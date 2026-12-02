@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- Smart Reminders no longer shows as out of date on Retail 12.1.5 and 12.1.7.
+
 ## 1.4.31
 
 ### Fixed
