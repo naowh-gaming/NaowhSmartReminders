@@ -44,12 +44,25 @@ local function Listed(sid)
     return false
 end
 
+local function BossOff()
+    local off = ns.DB().bossOff
+    return off ~= nil and off[tostring(encounterID)] == true
+end
+
 -- An ability fires when the player switched it on, or when it is in our data and they left it alone.
 function Timeline.Wanted(sid)
+    if BossOff() then return false end
     local binding = Binding(sid)
     if not binding then return Listed(sid), nil end
     if binding.enabled ~= true or binding.mode == "custom" then return false, binding end
     return not binding.healerReminder or Reminders.HealerRemindersEnabled(), binding
+end
+
+-- The ability's own preset, else the one picked for this boss; nil leaves the spec's active preset.
+function Timeline.Preset(binding, enc)
+    if binding and binding.preset then return binding.preset end
+    local picked = ns.DB().bossPreset
+    return picked and picked[tostring(ns.CurrentSpec()) .. ":" .. tostring(enc or encounterID)]
 end
 
 function Timeline.InEncounter()
@@ -79,7 +92,7 @@ local function Added(info)
     local wanted, binding = Timeline.Wanted(sid)
     if not wanted then return end
     local lead = binding and binding.leadTime or S.Get("leadTime")
-    local entry = { sid = sid, preset = binding and binding.preset, external = binding and binding.external, lead = lead }
+    local entry = { sid = sid, preset = Timeline.Preset(binding), external = binding and binding.external, lead = lead }
     pending[info.id] = entry
     Schedule(info.id, entry, info.duration - lead)
 end

@@ -26,8 +26,8 @@ local CATEGORIES = {
     { name = "Bosses", navIcon = "swords", noOverview = true,
       subtitle = "What each boss ability calls for, in dungeons and raids.",
       pages = {
-          { name = "Dungeon Bosses", cards = { "Smart Reminders/Dungeon Bosses" } },
-          { name = "Raid Bosses", cards = { "Smart Reminders/Raid Bosses" } },
+          { name = "Dungeon Bosses", tab = "Smart Reminders/Dungeon Bosses" },
+          { name = "Raid Bosses", tab = "Smart Reminders/Raid Bosses" },
       } },
     { name = "Trash & Debuffs", navIcon = "shield", noOverview = true,
       subtitle = "Reminders for dangerous trash casts and the debuffs that land on you.",

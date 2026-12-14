@@ -69,7 +69,11 @@ function Pick.List(specID, presetKey)
     local spec = tostring(specID)
     local presets = db.presets and db.presets[spec]
     if not presets then return {} end
-    local preset = presets[presetKey or (db.activePreset and db.activePreset[spec]) or "p1"]
+    local preset = presetKey and presets[presetKey]
+    -- A deleted or emptied preset falls back to the active one rather than calling nothing.
+    if not (preset and preset.list and #preset.list > 0) then
+        preset = presets[(db.activePreset and db.activePreset[spec]) or "p1"]
+    end
     return preset and preset.list or {}
 end
 

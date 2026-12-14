@@ -224,6 +224,36 @@ env.issecretvalue = function() return false end
 env.securecallfunction = function(f, ...) return f(...) end
 env.xpcall, env.geterrorhandler = xpcall, function() return function(e) error(e, 0) end end
 env.canaccessvalue = function() return true end
+env.tContains = function(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end
+env.CopyTable = function(t) local c = {} for k, v in pairs(t) do c[k] = type(v) == "table" and env.CopyTable(v) or v end return c end
+env.GetSpecializationInfoByID = function(id) return id, id == 71 and "Arms" or "Protection" end
+local journalSections = {
+    [1] = { title = "Crushing Blow", spellID = 1111, abilityIcon = 1, description = "Hits the tank.",
+        firstChildSectionID = 2, siblingSectionID = 4 },
+    [2] = { title = "Tanks", spellID = 0, firstChildSectionID = 3 },
+    [3] = { title = "Stomp", spellID = 2222, abilityIcon = 2, description = "" },
+    [4] = { title = "Crushing Blow", spellID = 1111, abilityIcon = 1, description = "", siblingSectionID = 5 },
+    [5] = { title = "Thick Hide", spellID = 4321, abilityIcon = 3, description = "Passive." },
+}
+local journalFlags = { [1] = { 0 }, [4] = { 1 }, [3] = { 3 } }
+local journalInstance
+env.EJ_GetCurrentTier = function() return 11 end
+env.EJ_SelectTier = function() end
+env.EJ_SelectInstance = function(id) journalInstance = id end
+env.EJ_GetInstanceInfo = function() return nil, nil, nil, nil, nil, nil, nil, nil, nil, 700 end
+env.EJ_GetInstanceByIndex = function(i, raid) if raid and i == 1 then return 600, "Test Raid" end end
+env.EJ_GetEncounterInfoByIndex = function(i)
+    if i ~= 1 then return nil end
+    if journalInstance == 500 then return "Big Boss", nil, 50 end
+    return "Raid Boss", nil, 60
+end
+env.EJ_GetEncounterInfo = function(id) if id == 50 then return nil, nil, nil, 1, nil, nil, 3001 end
+    return nil, nil, nil, nil, nil, nil, 3002 end
+env.C_EncounterJournal = { GetSectionInfo = function(id) return journalSections[id] end,
+    GetSectionIconFlags = function(id) return journalFlags[id] end,
+    GetInstanceForGameMap = function(map) return map == 100 and 500 or nil end }
+env.C_ChallengeMode = { GetMapTable = function() return { 1 } end,
+    GetMapUIInfo = function() return "Test Dungeon", nil, nil, nil, nil, 100 end }
 env.MenuUtil = NOTHING
 env.UNKNOWNOBJECT = "Unknown"
 env.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
@@ -468,7 +498,7 @@ env.C_Spell = { GetSpellCooldown = function(sid) return { isActive = cooling[sid
     GetSpellName = function(sid) return "Spell " .. sid end, GetSpellTexture = function(sid) return sid end,
     GetOverrideSpell = function(sid) return sid end, GetBaseSpell = function(sid) return sid end,
     GetSpellCharges = function() end, GetSpellChargeDuration = function() end,
-    GetSpellCooldownDuration = function() end }
+    GetSpellCooldownDuration = function() end, IsSpellPassive = function(sid) return sid == 4321 end }
 env.C_Secrets = { ShouldSpellCooldownBeSecret = function() return true end }
 env.C_UnitAuras = { GetAuraDataByIndex = function() end, GetPlayerAuraBySpellID = function() end }
 env.C_VoiceChat = { SpeakText = function(_, text) said[#said + 1] = text end }
@@ -764,5 +794,91 @@ Check(presetsDB.callouts[12975] == "Recklessness", "its callout can be renamed")
 Text("Audio"):GetParent()._cfg.setValue(false)
 Check(presetsDB.audioOff["12975"] and not Text("Edit Callout"), "and its audio switched off")
 Text("Close"):GetParent()._onClick()
+
+local function Starting(prefix)
+    for _, f in ipairs(frames) do
+        if type(f.text) == "string" and f.text:sub(1, #prefix) == prefix and f:IsShown() then return f end
+    end
+end
+local bossBindings = presetsDB.abilityBindings
+bossBindings["73"]["3001"] = nil
+ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
+Flush()
+Check(Text("Select a Dungeon") and Text("Test Dungeon") and not Text("Test Raid"),
+    "Dungeon Bosses lists the season's dungeons from the Adventure Guide")
+Text("Test Dungeon"):GetParent().scripts.OnClick(Text("Test Dungeon"):GetParent())
+Flush()
+Check(Text("Enable This Boss") and Text("+ Add Ability") and Starting("No abilities picked"),
+    "picking a dungeon shows its first boss, with nothing added yet")
+Text("+ Add Ability"):GetParent()._onClick()
+Flush()
+local pick = Starting("Crushing Blow")
+Check(pick and pick.text:find("Tank") and pick.text:find("Dps") and Starting("Stomp") and not Starting("Tanks"),
+    "Add Ability lists each journal spell once, with its roles, and skips section headers")
+pick:GetParent().toggle._set(true)
+Flush()
+Check(bossBindings["73"]["3001"][1111].enabled == true, "ticking an ability adds it to the boss")
+Text("Close"):GetParent()._onClick()
+local abilityTitle = Starting("Crushing Blow")
+Check(abilityTitle and Text("Hits the tank."), "the boss lists the added ability with its journal description")
+local abilityRow = abilityTitle:GetParent()
+Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+Check(ns.Reminders.Timeline.Wanted(1111), "an added ability fires")
+Text("Enable This Boss"):GetParent()._cfg.setValue(false)
+Flush()
+Check(not ns.Reminders.Timeline.Wanted(1111) and not Text("+ Add Ability"), "switching the boss off silences it")
+Text("Enable This Boss"):GetParent()._cfg.setValue(true)
+Flush()
+Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
+Text("Cooldown Preset"):GetParent()._cfg.setValue("p1")
+Check(presetsDB.bossPreset["73:3001"] == "p1" and ns.Reminders.Timeline.Preset(nil, 3001) == "p1",
+    "a boss can pick its own preset")
+abilityRow.settings._onClick()
+Text("Warning Time"):GetParent()._cfg.setValue(-5)
+Text("Call for an External"):GetParent()._cfg.setValue(not RS.Get("fallbackOn"))
+Text("Save"):GetParent()._onClick()
+local saved = bossBindings["73"]["3001"][1111]
+Check(saved.leadTime == -5 and saved.external == not RS.Get("fallbackOn") and saved.mode == "defensive",
+    "an ability's settings save its warning time and external call")
+abilityRow.test._onClick()
+abilityRow.remove._onClick()
+Text("Remove"):GetParent()._onClick()
+Flush()
+Check(bossBindings["73"]["3001"][1111] == nil and Starting("No abilities picked"), "removing an ability takes it off")
+bossBindings["71"] = { ["3001"] = { [2222] = { enabled = true } }, ["3002"] = { [7777] = { enabled = true } } }
+ns.UI:RefreshPage(true)
+Flush()
+Text("Copy All Dungeons From a Spec"):GetParent()._onClick()
+Text("Arms  (1)"):GetParent()._onClick()
+Check(bossBindings["73"]["3001"][2222] and not bossBindings["73"]["3002"],
+    "copying from a spec brings its dungeon abilities, not its raid ones")
+Check(bossBindings["73"]["3001"][2222] ~= bossBindings["71"]["3001"][2222], "as copies")
+
+local loadedZone
+local bossModule = { IsEncounterID = function(_, enc) return enc == 3001 end,
+    SetupOptions = function(self)
+        self.toggleOptions = { "stages", { 1111, "TANK" }, 8888, 9999, 1111, "berserk" }
+        self.optionHeaders = { stages = "General", [8888] = "Stage Two" }
+    end }
+env.BigWigsLoader = { LoadZone = function(_, map) loadedZone = map end }
+env.C_AddOns.LoadAddOn = function(name)
+    if name == "BigWigs_Core" then
+        env.BigWigs = { IterateBossModules = function() return next, { boss = bossModule } end }
+    end
+end
+env.C_Spell.GetSpellName = function(sid) return sid == 8888 and "Stomp" or "Spell " .. sid end
+env.C_Spell.GetSpellDescription = function(sid) return sid == 9999 and "Big slam." or "" end
+ns.UI:RefreshPage(true)
+Flush()
+Text("+ Add Ability"):GetParent()._onClick()
+Flush()
+Check(loadedZone == 100 and Text("General") and Text("Stage Two") and Starting("Crushing Blow")
+    and Starting("Spell 9999") and Starting("Stomp") and not Starting("Spell 2222") and not Text("berserk"),
+    "with a boss module installed, Add Ability lists its options under their stages")
+Starting("Spell 9999"):GetParent().toggle._set(true)
+Flush()
+Text("Close"):GetParent()._onClick()
+Check(Starting("Spell 9999") and Text("Big slam.") and Text("Stage Two"),
+    "a module ability missing from the journal takes the spell's own description")
 
 print(("test-shell: %d checks passed"):format(cases))

@@ -17,8 +17,8 @@ local MODULES = {
       tabs = {
           { name = "Setup", reuse = true },
           { name = "Cooldown Presets", build = "BuildPresetsPage", reuse = true },
-          { name = "Dungeon Bosses", reuse = true },
-          { name = "Raid Bosses", reuse = true },
+          { name = "Dungeon Bosses", build = "BuildBossesPage", arg = false, reuse = true },
+          { name = "Raid Bosses", build = "BuildBossesPage", arg = true, reuse = true },
           { name = "Trash", reuse = true },
           { name = "Debuffs", reuse = true },
       } },

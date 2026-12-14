@@ -4,6 +4,7 @@
     <Script file="Data\Timeline.lua"/>
     <Script file="UI\SetupPage.lua"/>
     <Script file="UI\PresetsPage.lua"/>
+    <Script file="UI\BossesPage.lua"/>
     <Script file="View\Callout.lua"/>
     <Script file="Engine\Charges.lua"/>
     <Script file="Engine\Pick.lua"/>
