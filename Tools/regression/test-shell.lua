@@ -466,7 +466,10 @@ env.IsPlayerSpell = function() return false end
 env.GetInventoryItemID = function() end
 env.C_Spell = { GetSpellCooldown = function(sid) return { isActive = cooling[sid] == true, isOnGCD = false } end,
     GetSpellName = function(sid) return "Spell " .. sid end, GetSpellTexture = function(sid) return sid end,
-    GetOverrideSpell = function(sid) return sid end, GetBaseSpell = function(sid) return sid end }
+    GetOverrideSpell = function(sid) return sid end, GetBaseSpell = function(sid) return sid end,
+    GetSpellCharges = function() end, GetSpellChargeDuration = function() end,
+    GetSpellCooldownDuration = function() end }
+env.C_Secrets = { ShouldSpellCooldownBeSecret = function() return true end }
 env.C_UnitAuras = { GetAuraDataByIndex = function() end, GetPlayerAuraBySpellID = function() end }
 env.C_VoiceChat = { SpeakText = function(_, text) said[#said + 1] = text end }
 env.C_TTSSettings = { GetSpeechRate = function() return 0 end }
@@ -600,5 +603,37 @@ DBMEvent("DBM_Announce", nil, nil, nil, 1111)
 Check(#fired == 3 and delays[3].timer.cancelled, "only the chosen boss mod is followed, with DBM's timers and stops")
 Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 Alert.Fire = realFire
+
+local Pick = ns.Reminders.Pick
+local shape, recharge = { maxCharges = 2, isActive = false }, nil
+known[5000] = true
+env.C_Spell.GetSpellCharges = function(sid) return sid == 5000 and shape or nil end
+env.C_Spell.GetSpellChargeDuration = function(sid)
+    if sid ~= 5000 or not recharge then return nil end
+    return { GetTotalDuration = function() return recharge.total end,
+        GetRemainingDuration = function() return recharge.total - (clock - recharge.start) end }
+end
+local list = { 5000, 871 }
+clock = 1000
+Check(Pick.Choose(list) == 5000, "a charge spell with every charge in hand is called")
+Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-6", 5000)
+shape.isActive, recharge = true, { total = 60, start = clock }
+Check(Pick.Choose(list) == 5000, "one charge spent leaves one in hand, though the spell is recharging")
+clock = 1005
+Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-7", 5000)
+Check(Pick.Choose(list) == 871, "with both spent it passes to the next defensive")
+Check(ns.DB().clientRecharge["5000"] == 60, "the client's recharge time is kept")
+clock = 1061
+recharge.start = 1060
+Check(Pick.Choose(list) == 5000, "a charge landing, seen as the recharge restarting, puts the spell back")
+Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-8", 5000)
+recharge = nil
+clock = 1200
+Check(Pick.Choose(list) == 5000 and ns.Reminders.Charges.Available(5000) == 1,
+    "with no recharge to read, time climbs the count back, but never to full while still recharging")
+env.C_Secrets.ShouldSpellCooldownBeSecret = function() return false end
+shape.currentCharges = 0
+Check(Pick.Choose(list) == 871, "a readable charge count is taken as it is")
+env.C_Secrets.ShouldSpellCooldownBeSecret = function() return true end
 
 print(("test-shell: %d checks passed"):format(cases))

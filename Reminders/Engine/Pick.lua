@@ -4,6 +4,7 @@ local ns = _G.NaowhSmartReminders
 local GetTime = GetTime
 
 local S = ns.Reminders.Settings
+local Charges = ns.Reminders.Charges
 local TRINKET_SLOTS = { 13, 14 }
 local GCD_MAX = 1.5
 local MAX_AURAS = 40
@@ -55,6 +56,8 @@ function Pick.Ready(sid)
         if issecretvalue(start) or issecretvalue(duration) then return true end
         return start <= 0 or duration <= GCD_MAX
     end
+    local charges = Charges.Available(sid)
+    if charges then return charges > 0 end
     local info = C_Spell.GetSpellCooldown(sid)
     return not (info and info.isActive and not info.isOnGCD)
 end
@@ -118,4 +121,5 @@ watch:SetScript("OnEvent", function(_, event, _, _, castID)
     ownCastAt[castID] = now
     local base = C_Spell.GetBaseSpell(castID)
     if base and base ~= castID then ownCastAt[base] = now end
+    Charges.Cast(base or castID)
 end)
