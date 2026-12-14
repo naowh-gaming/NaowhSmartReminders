@@ -169,7 +169,9 @@ env.C_AddOns = { GetAddOnMetadata = function() return "test" end, IsAddOnLoaded 
     LoadAddOn = function() return false end }
 env.SlashCmdList = {}
 env.StaticPopupDialogs = {}
-env.Enum = setmetatable({ UITextureSliceMode = { Stretched = 1 } },
+env.Enum = setmetatable({ UITextureSliceMode = { Stretched = 1 },
+    EncounterTimelineEventSource = { Encounter = 0, Script = 1, EditMode = 2 },
+    EncounterTimelineEventState = { Active = 0, Paused = 1, Finished = 2, Canceled = 3 } },
     { __index = function() return setmetatable({}, { __index = function() return 0 end }) end })
 env.PixelUtil = { GetPixelToUIUnitFactor = function() return 1 end,
     GetNearestPixelSize = function(v) return math.floor(v + 0.5) end, SetPoint = function() end,
@@ -512,5 +514,50 @@ Fire("PLAYER_EQUIPMENT_CHANGED")
 ns.DB().presets["73"].p1.list = { 5555, 871 }
 Alert.Fire("trinket")
 Check(Text("Spell 5555"), "a worn on-use trinket on the preset is called like a spell")
+
+local fired, delays, states = {}, {}, {}
+local realFire = Alert.Fire
+Alert.Fire = function(trigger, preset, external) fired[#fired + 1] = { trigger, preset, external } end
+env.C_Timer.NewTimer = function(delay, fn)
+    local t = { fn = fn, Cancel = function(self) self.cancelled = true end }
+    delays[#delays + 1] = { delay = delay, timer = t }
+    return t
+end
+env.C_EncounterTimeline = { GetEventState = function(id) return states[id] end }
+local function Run(i) local t = delays[i].timer; if not t.cancelled then t.fn() end end
+ns.Reminders.TIMELINE[3001] = { [0] = { { spellID = 1111, durations = { 30, 32.5 } },
+    { spellID = 2222, durations = { 45 } }, { spellID = 3333, durations = { 60 } }, { spellID = 4444, durations = { 60 } } } }
+ns.DB().abilityBindings["73"]["3001"] = { [2222] = { enabled = false }, [3333] = { enabled = true, leadTime = 1 } }
+RS.Set("leadTime", 3)
+Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 1, source = 0, duration = 32.5 })
+Check(#delays == 1 and delays[1].delay == 29.5, "a known bar is matched by its length and timed to the lead time")
+Run(1)
+Check(fired[1] and fired[1][1] == "timeline:1111", "it fires the reminder for that ability")
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 2, source = 1, duration = 30 })
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 3, source = 0, duration = 37 })
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 4, source = 0, duration = 45 })
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 5, source = 0, duration = 60 })
+Check(#delays == 1, "addon bars, unknown lengths, switched-off abilities and lengths two abilities share are left alone")
+ns.Reminders.TIMELINE[3001][0][4] = nil
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 6, source = 0, duration = 60 })
+Check(delays[2] and delays[2].delay == 59, "an ability's own lead time wins")
+clock = clock + 10
+states[6] = 1
+Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", 6)
+clock = clock + 100
+states[6] = 0
+Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", 6)
+Check(delays[2].timer.cancelled and delays[3] and delays[3].delay == 49, "a paused bar picks up where it stopped")
+states[6] = 3
+Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", 6)
+Run(3)
+Check(#fired == 1, "a cancelled bar does not fire")
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 7, source = 0, duration = 30 })
+Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
+Run(4)
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 8, source = 0, duration = 30 })
+Check(#fired == 1 and #delays == 4, "the end of the encounter drops what is pending and stops matching")
+Alert.Fire = realFire
 
 print(("test-shell: %d checks passed"):format(cases))
