@@ -1,0 +1,103 @@
+-- SetupPage.lua: Reminders > Setup, the profile's reminder settings.
+local ns = _G.NaowhSmartReminders
+
+local Settings = ns.Shared.Settings
+local Reminders = ns.Reminders
+local S = Reminders.Settings
+
+local SECONDS = "s"
+local PERCENT = "%"
+local TEXT_SIDES = { { TOP = "Above the Icon", BOTTOM = "Below the Icon", LEFT = "Left of the Icon",
+    RIGHT = "Right of the Icon" }, { "TOP", "BOTTOM", "LEFT", "RIGHT" } }
+local TEXT_ON = ns.L("On")
+local TEXT_OFF = ns.L("Off")
+local TEXT_SHOWN = ns.L("%s, %s")
+local TEXT_ICON = ns.L("Icon")
+local TEXT_TEXT = ns.L("Text")
+local TEXT_NOTHING = ns.L("Nothing shown")
+local TEXT_SOUND = ns.L("Sound")
+local TEXT_VOICE = ns.L("Voice")
+local TEXT_SILENT = ns.L("Silent")
+
+local function DisplaySummary(store)
+    local icon, text = store.Get("showIcon"), store.Get("showText")
+    if icon and text then return TEXT_SHOWN:format(TEXT_ICON, TEXT_TEXT) end
+    if icon then return TEXT_ICON end
+    if text then return TEXT_TEXT end
+    return TEXT_NOTHING
+end
+
+local function SoundSummary(store)
+    local sound, voice = store.Get("soundOn"), store.Get("voiceOn")
+    if sound and voice then return TEXT_SHOWN:format(TEXT_SOUND, TEXT_VOICE) end
+    if sound then return TEXT_SOUND end
+    if voice then return TEXT_VOICE end
+    return TEXT_SILENT
+end
+
+local page = Settings.Page("Smart Reminders/Setup", S)
+
+page:Card({
+    id = "reminders", name = "Smart Reminders", order = 10, switch = "enabled",
+    help = "Shows which defensive to press when a boss ability is about to land: the highest one on your "
+        .. "list that you have talented and off cooldown. Saved with this profile.",
+    summary = function(store) return store.Get("enabled") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "leadTime", label = "Warn This Many Seconds Early", slider = { 1, 5, 1 }, unit = SECONDS,
+          help = "How long before the hit the reminder fires. Every defensive uses this unless a boss ability "
+              .. "sets its own." },
+        { key = "coveredSkip", label = "Skip When Already Covered", toggle = true,
+          help = "Stays quiet when one of your defensives is already up as the warning fires." },
+        { key = "coveredCastWindow", label = "Your Own Cast Covers You For", slider = { 0, 15, 1 },
+          unit = SECONDS,
+          help = "How long after you press a defensive the reminders stay quiet. 0 warns on every hit." },
+        { label = "Healer Reminders", toggle = true, always = true,
+          get = Reminders.HealerRemindersEnabled, set = Reminders.SetHealerRemindersEnabled,
+          help = "Shows reminders marked Healer Reminder. For every character and profile; imports leave it "
+              .. "alone." },
+    },
+})
+
+page:Card({
+    id = "display", name = "Icon and Text", order = 20,
+    help = "What the reminder shows on screen, how big, and for how long.",
+    summary = DisplaySummary,
+    rows = {
+        { key = "showIcon", label = "Show Icon", toggle = true, help = "The icon of the defensive to press." },
+        { key = "showText", label = "Show Text Call Out", toggle = true,
+          help = "Writes the defensive's name on screen, or your fallback line when nothing is up." },
+        { key = "cdmGlow", label = "Glow It on the Cooldown Manager", toggle = true,
+          help = "Also glows the defensive on the game's Cooldown Manager, when it is placed there." },
+        { key = "lingerSec", label = "Display Duration", slider = { 1, 15, 1 }, unit = SECONDS,
+          help = "How long the icon and text stay up." },
+        { key = "hideOnCast", label = "Hide After Casting", toggle = true,
+          help = "Hides the reminder as soon as you cast the defensive it called." },
+        Settings.Group("Size"),
+        { key = "iconSize", label = "Icon Size", slider = { 32, 128, 1 }, needs = "showIcon" },
+        { key = "textSize", label = "Text Size", slider = { 10, 40, 1 }, needs = "showText" },
+        { key = "textSide", label = "Text Position", choice = TEXT_SIDES, needs = "showText",
+          help = "Which side of the icon the text sits on." },
+        { key = "fontName", label = "Font", font = true, needs = "showText" },
+        Settings.Group("Text Color"),
+        { key = "defensiveTextColorOn", label = "Color the Text", toggle = true, needs = "showText",
+          help = "Colors the defensive's name. Off leaves it white." },
+        { key = "defensiveTextColor", label = "Text Color", colour = true, needs = "defensiveTextColorOn" },
+    },
+})
+
+page:Card({
+    id = "sound", name = "Sounds and Voice", order = 30,
+    help = "A sound when a boss ability is coming, and a voice that says which defensive to press.",
+    summary = SoundSummary,
+    rows = {
+        { key = "soundOn", label = "Play a Sound", toggle = true,
+          help = "Plays a sound when a boss ability is coming." },
+        { key = "soundKey", label = "Alert Sound", sound = true, needs = "soundOn" },
+        { key = "voiceOn", label = "Speak Which Defensive to Use", toggle = true,
+          help = "Says the defensive it picked, or your fallback line when nothing is up." },
+        { key = "voiceVol", label = "Voice Volume", slider = { 0, 100, 5 }, unit = PERCENT, needs = "voiceOn" },
+        { key = "ttsVoiceID", label = "Voice", choice = ns.TTSVoiceChoices, needs = "voiceOn",
+          help = "Game Default follows the game's Text to Speech options; any other voice is for these "
+              .. "reminders only." },
+    },
+})

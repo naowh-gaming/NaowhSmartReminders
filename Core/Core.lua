@@ -979,9 +979,7 @@ end
 local activeRoot, provisional
 
 local function CharKey()
-    local name, surname = UnitFullName("player")
-    if surname and surname ~= "" then name = name .. " " .. surname end
-    return name .. "-" .. ns.RealmName()
+    return UnitName("player") .. "-" .. ns.RealmName()
 end
 
 function ns.CharKey(store)

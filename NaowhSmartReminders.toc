@@ -24,4 +24,5 @@ Locales\ruRU.lua [AllowLoadTextLocale ruRU]
 Core\Core.xml
 Core\Options.xml
 Shared\Shared.xml
+Reminders\Reminders.xml
 Core\Profiles.xml

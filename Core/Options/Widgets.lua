@@ -1464,8 +1464,6 @@ local bundledVoices = {
     { key = "voice:dispel-me", text = ns.L("Dispel me"), file = "dispel-me.ogg" },
     { key = "voice:move-out", text = ns.L("Move out"), file = "move-out.ogg" },
     { key = "voice:use-a-defensive", text = ns.L("Use a defensive"), file = "use-a-defensive.ogg" },
-    { key = "voice:combat", text = "Combat", file = "combat.ogg" },
-    { key = "voice:safe", text = ns.L("Safe"), file = "safe.ogg" },
 }
 
 function UI.BuildAlertSoundTables()

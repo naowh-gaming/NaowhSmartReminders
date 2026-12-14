@@ -1,0 +1,5 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- Reminders.xml: the reminders' settings and their pages. -->
+    <Script file="Settings.lua"/>
+    <Script file="UI\SetupPage.lua"/>
+</Ui>

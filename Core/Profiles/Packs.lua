@@ -1,0 +1,259 @@
+-- Packs.lua: reads Smart Reminders 1.x pack strings (NSRPACK2:, optionally naowh.gg-signed) as profile strings.
+local ns = _G.NaowhSmartReminders
+
+local PREFIX = "NSRPACK2:"
+local PACK_FORMAT = 1
+local PROFILE_FORMAT = 1
+local LICENSE_MARKER = ":LIC1:"
+local MAX_NODES = 100000
+local LIMITS = { maxChars = 1000000, maxBytes = 4194304, maxDepth = 32, maxValues = 1000000 }
+local MAX_DEPTH = 32
+local MAX_RULES = 500
+local MAX_NAME = 120
+local MAX_TEXT = 200
+local SECTIONS = { "presets", "activePreset", "bossLists", "callouts", "customReminders", "abilityBindings",
+    "audioOff", "raidReminders", "integrationRules" }
+local FLAT_VALUES = { activePreset = "string", bossLists = "table", callouts = "string", audioOff = "boolean" }
+local ENTRY_TABLES = { "trigger", "display", "target", "list", "together" }
+local TARGET_SETS = { "roles", "classes", "specs", "names", "subgroups" }
+local COLOR_FIELDS = { r = "number", g = "number", b = "number", a = "number" }
+local POS_FIELDS = { point = "string", relPoint = "string", x = "number", y = "number" }
+local TARGET_FIELDS = { all = "boolean", kind = "string", value = "string|number" }
+local TRIGGER_FIELDS = { type = "string", spellID = "number", delay = "number|string",
+    stage = "number", leadTime = "number", timeleft = "number", counter = "string|number",
+    target = "string", auraEvent = "string", mapID = "number" }
+local DISPLAY_FIELDS = { type = "string", text = "string", spellID = "number", dur = "number",
+    sound = "string", tts = "boolean", glowTarget = "string", hideAfterCastID = "number" }
+local ENTRY_FIELDS = { name = "string", enabled = "boolean", specID = "number", healerReminder = "boolean",
+    preset = "string", mode = "string", defensive = "boolean", dur = "number",
+    text = "string", sound = "string", abilitySpellID = "number" }
+local RACIALS = { ["voice:stoneform-ready"] = true, ["voice:shadowmeld-ready"] = true }
+local AURA_EVENTS = { Added = true, ApplicationsIncreased = true, Removed = true }
+local TEXT_NO_LIBRARIES = ns.L("The serializer libraries are missing from this build.")
+local TEXT_DAMAGED = ns.L("The string is damaged: copy it again in full.")
+local TEXT_TOO_BIG = ns.L("This string is too big.")
+local TEXT_NEWER = ns.L("This pack needs a newer version of the addon.")
+local TEXT_EMPTY = ns.L("The pack is empty.")
+local TEXT_SEVERAL = ns.L("This string holds several profiles. Only a single-profile pack can be imported.")
+local TEXT_A_PACK = ns.L("a pack")
+local TEXT_ITS_CURATOR = ns.L("its curator")
+
+local function Copy(v)
+    if type(v) ~= "table" then return v end
+    local out = {}
+    for k, val in pairs(v) do out[k] = Copy(val) end
+    return out
+end
+
+local function PlainData(value, seen, depth, budget)
+    local kind = type(value)
+    if kind == "number" then return value == value and math.abs(value) < math.huge end
+    if kind ~= "table" then return kind == "string" or kind == "boolean" end
+    if seen[value] or depth > MAX_DEPTH then return false end
+    seen[value] = true
+    for k, v in pairs(value) do
+        budget[1] = budget[1] - 1
+        if budget[1] < 0 or (type(k) ~= "string" and type(k) ~= "number")
+            or not PlainData(k, seen, depth + 1, budget) or not PlainData(v, seen, depth + 1, budget) then
+            return false
+        end
+    end
+    seen[value] = nil
+    return true
+end
+
+local function Fields(t, schema)
+    if type(t) ~= "table" then return false end
+    for key, kinds in pairs(schema) do
+        local v = t[key]
+        if v ~= nil and not ("|" .. kinds .. "|"):find("|" .. type(v) .. "|", 1, true) then return false end
+    end
+    return true
+end
+
+local function FlagMap(t)
+    if t == nil then return true end
+    if type(t) ~= "table" then return false end
+    for _, flag in pairs(t) do
+        if type(flag) ~= "boolean" then return false end
+    end
+    return true
+end
+
+local function Whole(v, lo, hi)
+    return type(v) == "number" and v >= lo and v <= hi and v % 1 == 0
+end
+
+local function Between(v, lo, hi)
+    return type(v) == "number" and v >= lo and v <= hi
+end
+
+local function SpellList(t)
+    if type(t) ~= "table" then return false end
+    local count = 0
+    for index, sid in pairs(t) do
+        if not Whole(index, 1, math.huge) or not Whole(sid, 1, math.huge) then return false end
+        count = count + 1
+    end
+    for i = 1, count do
+        if t[i] == nil then return false end
+    end
+    return true
+end
+
+local function ValidEntry(entry)
+    if not Fields(entry, ENTRY_FIELDS) then return false end
+    for _, key in ipairs(ENTRY_TABLES) do
+        if entry[key] ~= nil and type(entry[key]) ~= "table" then return false end
+    end
+    if entry.list and not SpellList(entry.list) then return false end
+    if not FlagMap(entry.together) then return false end
+    if entry.trigger and not Fields(entry.trigger, TRIGGER_FIELDS) then return false end
+    local display = entry.display
+    if display and (not Fields(display, DISPLAY_FIELDS) or (display.color and not Fields(display.color, COLOR_FIELDS))) then
+        return false
+    end
+    if entry.color and not Fields(entry.color, COLOR_FIELDS) then return false end
+    local target = entry.target
+    if target then
+        if not Fields(target, TARGET_FIELDS) then return false end
+        for _, key in ipairs(TARGET_SETS) do
+            if not FlagMap(target[key]) then return false end
+        end
+        if target.kind and target.kind ~= "all" and target.value == nil then return false end
+    end
+    return true
+end
+
+local function ValidRule(r)
+    if type(r) ~= "table" or type(r.trigger) ~= "table" or type(r.display) ~= "table" then return false end
+    local t, d = r.trigger, r.display
+    if t.type ~= "exboss" and t.type ~= "auraSound" then return false end
+    if not Whole(t.spellID, 1, 100000000) or not Whole(t.mapID, 0, 1000000) then return false end
+    if type(r.name) ~= "string" or #r.name > MAX_NAME then return false end
+    if r.enabled ~= nil and type(r.enabled) ~= "boolean" then return false end
+    if r.healerReminder ~= nil and type(r.healerReminder) ~= "boolean" then return false end
+    if not Between(d.dur, 1, 15) or type(d.text) ~= "string" or #d.text > MAX_TEXT then return false end
+    if d.sound ~= nil and (type(d.sound) ~= "string" or #d.sound > MAX_TEXT) then return false end
+    for _, key in ipairs({ "tts", "castRepeat", "castAudio" }) do
+        if d[key] ~= nil and type(d[key]) ~= "boolean" then return false end
+    end
+    if d.type ~= "icon" and d.type ~= "text" then return false end
+    if d.spellID ~= nil and not Whole(d.spellID, 1, 100000000) then return false end
+    if r.preset ~= nil and (type(r.preset) ~= "string" or #r.preset > MAX_NAME) then return false end
+    if RACIALS[d.sound] and (t.type ~= "auraSound" or t.target ~= "player") then return false end
+    if t.type == "exboss" then return Between(t.timeleft, 0, 30) end
+    return (t.target == "player" or t.target == "party") and AURA_EVENTS[t.auraEvent] == true
+        and type(d.sound) == "string" and d.sound ~= "none" and d.sound ~= ""
+end
+
+local function ValidNested(field, inner, bindingsBySpec)
+    if field == "integrationRules" then
+        local count = 0
+        for uid, rule in pairs(inner) do
+            count = count + 1
+            if type(uid) ~= "string" or count > MAX_RULES or not ValidRule(rule) then return false end
+        end
+        return true
+    end
+    for _, entry in pairs(inner) do
+        if type(entry) ~= "table" then return false end
+        if field == "abilityBindings" and bindingsBySpec ~= false then
+            for _, binding in pairs(entry) do
+                if not ValidEntry(binding) then return false end
+            end
+        elseif not ValidEntry(entry) then
+            return false
+        end
+    end
+    return true
+end
+
+local function ValidData(data)
+    if not PlainData(data, {}, 0, { MAX_NODES }) then return false end
+    for _, field in ipairs(SECTIONS) do
+        local t = data[field]
+        if t ~= nil and type(t) ~= "table" then return false end
+        for _, inner in pairs(t or {}) do
+            local want = FLAT_VALUES[field]
+            if want then
+                if type(inner) ~= want or (field == "bossLists" and not SpellList(inner)) then return false end
+            elseif type(inner) ~= "table" or not ValidNested(field, inner, data.bindingsBySpec) then
+                return false
+            end
+        end
+    end
+    local settings = data.settings
+    if settings == nil then return true end
+    return type(settings) == "table" and (settings.pos == nil or Fields(settings.pos, POS_FIELDS))
+end
+
+local function ApplySettings(tr, settings)
+    local defaults = ns.Reminders.DEFAULTS
+    for k, v in pairs(settings) do
+        if k == "pos" then
+            tr.pos = Copy(v)
+        elseif type(v) == type(defaults[k]) and not (k == "coveredSkip" and settings.coveredSkipDefaultOn == nil) then
+            tr[k] = v
+        end
+    end
+end
+
+local function Profile(payload)
+    local data, tr = payload.data, {}
+    for _, field in ipairs(SECTIONS) do
+        if type(data[field]) == "table" then tr[field] = Copy(data[field]) end
+    end
+    if type(data.settings) == "table" then ApplySettings(tr, data.settings) end
+    if type(data.leadTime) == "number" then tr.leadTime = data.leadTime end
+    if type(data.voiceNone) == "string" and data.voiceNone ~= "" then tr.voiceNone = data.voiceNone end
+    tr.bindingsBySpec = data.bindingsBySpec ~= false
+    tr.importedPack = {
+        name = tostring(payload.name or TEXT_A_PACK),
+        author = tostring(payload.author or TEXT_ITS_CURATOR),
+        licensed = payload.licensed or nil,
+    }
+    return tr
+end
+
+local function Unpack(text)
+    local payload, why = ns.Shared.Decode.String(text, LIMITS)
+    if why == "missing" then return nil, TEXT_NO_LIBRARIES end
+    if why == "big" then return nil, TEXT_TOO_BIG end
+    if type(payload) ~= "table" then return nil, TEXT_DAMAGED end
+    return payload
+end
+
+local function DecodePack(text)
+    local license
+    local at = text:find(LICENSE_MARKER, 1, true)
+    if at then
+        text, license = text:sub(1, at - 1), text:sub(at + #LICENSE_MARKER)
+    end
+    local payload, why = Unpack(text:sub(#PREFIX + 1))
+    if not payload then return nil, why end
+    if payload.format ~= PACK_FORMAT then return nil, TEXT_NEWER end
+    payload.licensed = nil
+    if license then
+        local ok, err = ns.CheckPackLicense(license)
+        if not ok then return nil, err end
+        payload.licensed = true
+    end
+    if type(payload.profiles) == "table" and next(payload.profiles) ~= nil then return nil, TEXT_SEVERAL end
+    if type(payload.data) ~= "table" then return nil, TEXT_EMPTY end
+    if not ValidData(payload.data) then return nil, TEXT_DAMAGED end
+    local Text = ns.Shared.Decode.Text
+    return {
+        format = PROFILE_FORMAT, name = Text(payload.name, MAX_NAME), author = Text(payload.author, MAX_NAME),
+        made = Text(payload.made, MAX_NAME), pack = true, licensed = payload.licensed,
+        parts = { settings = { tankReminder = Profile(payload) } },
+    }
+end
+
+local DecodeProfile = ns.DecodeProfile
+
+function ns.DecodeProfile(text)
+    local plain = (text or ""):gsub("%s", "")
+    if plain:sub(1, #PREFIX) == PREFIX then return DecodePack(plain) end
+    return DecodeProfile(text)
+end

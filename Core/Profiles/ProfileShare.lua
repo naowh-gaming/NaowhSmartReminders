@@ -24,6 +24,10 @@ local TEXT_NO_LIBRARIES = ns.L("The serializer libraries are missing from this b
 local TEXT_TOO_BIG_PROFILE = ns.L("This profile is too big to share.")
 local TEXT_TICK_PART = ns.L("Tick a part to share.")
 local TEXT_NOTHING_TO_EXPORT = ns.L("There is nothing to export yet.")
+local TEXT_LICENSED = ns.L("This profile came from %s, which is licensed to the account that downloaded it. It "
+    .. "cannot be exported. Get your own copy from naowh.gg.")
+local TEXT_FROM_PACK = ns.L("This profile contains an imported pack (%s by %s), so it cannot be shared onward. "
+    .. "Build your own profile to share one.")
 local TEXT_NOT_PROFILE = ns.L("This is not a Naowh Smart Reminders profile string.")
 local TEXT_TOO_BIG = ns.L("This string is too big.")
 local TEXT_DAMAGED = ns.L("The string is damaged: copy it again in full.")
@@ -100,6 +104,13 @@ local function CollectLook(account, budget)
     return next(look) and look or nil
 end
 
+local function PackLock(settings)
+    local pack = settings and type(settings[SR_KEY]) == "table" and settings[SR_KEY].importedPack
+    if type(pack) ~= "table" then return nil end
+    if pack.licensed then return TEXT_LICENSED:format(tostring(pack.name)) end
+    return TEXT_FROM_PACK:format(tostring(pack.name), tostring(pack.author))
+end
+
 local function Collect(root)
     root = root or ns.SettingsRoot()
     local budget = { n = 0 }
@@ -121,6 +132,8 @@ function ns.ExportProfile(wanted, profileName)
     if not next(parts) then
         return nil, next(all) and TEXT_TICK_PART or TEXT_NOTHING_TO_EXPORT
     end
+    local locked = PackLock(parts.settings)
+    if locked then return nil, locked end
     local payload = {
         format = FORMAT, name = profileName or ns.ActiveProfileName(), author = UnitName("player"),
         made = date("%Y-%m-%d"), build = ns.CODE_BUILD, parts = parts,

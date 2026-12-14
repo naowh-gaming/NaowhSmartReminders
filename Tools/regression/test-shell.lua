@@ -1,5 +1,6 @@
--- Loads every file the TOC loads, in order, against a frame double, then opens the options window
--- on each page, the HUD Editor, and round-trips a profile string. Run from the repo root:
+-- Loads every file the TOC loads, in order, against a frame double, over a Smart Reminders 1.x saved
+-- file, then checks the migration, opens the options window on each page, the HUD Editor, round-trips
+-- a profile string and imports a 1.x pack string. Run from the repo root:
 --   lua5.1 Tools/regression/test-shell.lua
 -- The libraries come from Libs/ (fetched by the packager; copy them in to run this).
 local ADDON = "NaowhSmartReminders"
@@ -224,6 +225,24 @@ env.UNKNOWNOBJECT = "Unknown"
 env.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 env.ReloadUI = function() end
 env.print = function() end
+env.bit = { band = function() return 0 end, bor = function() return 0 end, bxor = function() return 0 end,
+    bnot = function() return 0 end, lshift = function() return 0 end, rshift = function() return 0 end }
+env.BNGetInfo = function() return 1, "Preview#1234" end
+env.BNConnected = function() return true end
+env.NaowhUI_SmartRemindersDB = {
+    dbVersion = 1,
+    profiles = {
+        Default = { tankReminder = { enabled = true, leadTime = 3, iconSize = 80, showBar = false,
+            coveredSkip = false, lists = { ["71"] = { 871, 23920 } }, callouts = { [871] = "Use Shield Wall" },
+            callLog = { {} }, bwCatalogue = { ["0"] = {} } } },
+        Tanking = { tankReminder = { voiceOn = true, coveredSkip = false, coveredSkipDefaultOn = true } },
+    },
+    charActive = { ["Preview-Preview"] = "Tanking" },
+    defaultProfile = "Default",
+    specProfile = { ["71"] = "Tanking" },
+    account = { windowScale = 90, healerRemindersEnabled = false, minimap = { minimapPos = 100 } },
+    observed = { v = 1 },
+}
 
 local function Load(path)
     local chunk = assert(loadfile(path))
@@ -302,8 +321,22 @@ Fire("ADDON_LOADED", ADDON)
 Fire("PLAYER_LOGIN")
 Fire("PLAYER_ENTERING_WORLD", true, false)
 Flush()
-Check(type(env.NaowhSmartRemindersDB) == "table" and env.NaowhSmartRemindersDB.profiles.Default,
-    "a fresh install has the Default profile")
+local sv = env.NaowhSmartRemindersDB
+Check(type(sv) == "table" and sv.migratedFrom, "the 1.x saved data was migrated")
+local old = sv.profiles.Default.tankReminder
+Check(old.enabled == true and old.iconSize == 80 and old.leadTime == nil, "changed settings came over, defaults did not")
+Check(old.presets["71"].p1.list[2] == 23920 and old.activePreset["71"] == "p1" and old.lists == nil,
+    "an old spec list became that spec's Default preset")
+Check(old.callouts[871] == "Shield Wall", "the old 'Use' prefix is gone from callouts")
+Check(old.callLog == nil and old.bwCatalogue == nil and old.showBar == nil, "logs and dead keys were dropped")
+Check(old.coveredSkip ~= false, "Skip When Already Covered was flipped on, as 1.x did")
+Check(sv.profiles.Tanking.tankReminder.coveredSkip == false, "a profile that chose it off keeps it off")
+Check(sv.charActive["Preview-Preview"] == "Tanking" and sv.specProfile["71"] == "Tanking"
+    and sv.defaultProfile == "Default", "per-character and per-spec profiles came over")
+Check(sv.account.windowScale == 90 and sv.account.minimap.minimapPos == 100, "account settings came over")
+Check(sv.observed == nil and env.NaowhUI_SmartRemindersDB.profiles.Default, "the 1.x file is left as it was")
+Check(env.NaowhSmartReminders_API:GetCurrentProfileKey() == "Tanking", "this character is on its 1.x profile")
+Check(not ns.MigrateOldData(), "the migration runs once")
 
 ns.OpenOptionsWindow()
 Flush()
@@ -326,6 +359,18 @@ Flush()
 Check(Text("Window Scale") and Text("Minimap Button") and Text("Theme"), "the Settings page shows SR's own rows")
 Check(not Text("Language") and not Text("Skin") and not Text("Game Font"), "NF-only settings are gone")
 
+ns.OpenOptionsWindow("Reminders > Setup")
+Flush()
+Check(Text("Smart Reminders") and Text("Icon and Text") and Text("Sounds and Voice"), "the Setup page shows its cards")
+Check(Text("Nothing shown") and Text("Voice"), "the cards sum up the 1.x profile's settings")
+for _, id in ipairs({ "reminders", "display", "sound" }) do
+    ns.Shared.Settings.SetOpen(ns.Shared.Settings.CardOf("Smart Reminders/Setup:" .. id), true)
+end
+ns.UI:RefreshPage(true)
+Flush()
+Check(Text("Warn This Many Seconds Early") and Text("Show Icon") and Text("Speak Which Defensive to Use"),
+    "opened, the cards show the reminder settings")
+
 ns.OpenOptionsWindow("Profiles")
 Flush()
 Check(Text("Default") ~= nil, "the Profiles page lists the Default profile")
@@ -337,6 +382,7 @@ env.SlashCmdList.NAOWHSMARTREMINDERS("move")
 Flush()
 Check(not ns.IsUnlockModeActive(), "/nsr move closes it again")
 
+env.NaowhSmartReminders_API:SetProfile("Default")
 ns.DB().leadTime = 4
 local str = env.NaowhSmartReminders_API:ExportProfile("Default")
 Check(type(str) == "string" and str:find("^NSRPROFILE1:"), "a profile exports as an NSRPROFILE1 string")
@@ -347,6 +393,46 @@ Check(env.NaowhSmartReminders_API:GetCurrentProfileKey() == "Copy", "the import 
 Check(env.NaowhSmartReminders_API:SetProfile("Default"), "SetProfile switches back")
 Check(env.NaowhSmartReminders_API:GetProfileKeys().Copy, "GetProfileKeys lists both")
 local bad, why = env.NaowhSmartReminders_API:ImportProfile("NSRPACK2:abc", "X")
+Check(bad == false and type(why) == "string", "a damaged pack string is refused with a reason")
+bad, why = env.NaowhSmartReminders_API:ImportProfile("not a profile", "X")
 Check(bad == false and type(why) == "string", "a string that is not a profile is refused with a reason")
+
+local LS, LD = LibStub("LibSerialize"), LibStub("LibDeflate")
+local function PackString(payload)
+    return "NSRPACK2:" .. LD:EncodeForPrint(LD:CompressDeflate(LS:Serialize(payload)))
+end
+local pack = { format = 1, name = "Top Logs", author = "Curator", made = "2026-11-04", data = {
+    presets = { ["73"] = { p1 = { name = "Main", list = { 871, 12975 } } } }, activePreset = { ["73"] = "p1" },
+    callouts = { [871] = "Wall" }, bindingsBySpec = true, leadTime = 2, voiceNone = "Call external",
+    abilityBindings = { ["73"] = { ["2902"] = { [1234] = { enabled = true, mode = "defensive", preset = "p1" } } } },
+    integrationRules = { ["73"] = { i1 = { name = "Spike", enabled = true,
+        trigger = { type = "exboss", spellID = 5, mapID = 0, timeleft = 3 },
+        display = { type = "icon", text = "", dur = 3 } } } },
+    settings = { enabled = true, showIcon = true, bossSource = "bigwigs", coveredSkip = false,
+        coveredSkipDefaultOn = true, iconSize = "big", pos = { point = "CENTER", relPoint = "CENTER", x = 1, y = 2 } },
+} }
+ok, landed = env.NaowhSmartReminders_API:ImportProfile(PackString(pack), "Naowh")
+Check(ok and landed == "Naowh", "the installer's 1.x pack lands as Naowh")
+local naowh = sv.profiles.Naowh.tankReminder
+Check(naowh.presets["73"].p1.list[1] == 871 and naowh.callouts[871] == "Wall" and naowh.leadTime == 2,
+    "the pack's lists, callouts and lead time came across")
+Check(naowh.integrationRules["73"].i1 and naowh.abilityBindings["73"]["2902"][1234].enabled,
+    "trash rules and boss ability bindings came across")
+Check(naowh.enabled == true and naowh.bossSource == "bigwigs" and naowh.coveredSkip == false and naowh.pos.x == 1,
+    "its settings came across")
+Check(naowh.iconSize == nil, "a setting of the wrong type is left out")
+Check(naowh.importedPack.name == "Top Logs" and not naowh.importedPack.licensed, "the profile is marked as from a pack")
+Check(env.NaowhSmartReminders_API:GetCurrentProfileKey() == "Naowh", "the pack is now the active profile")
+Check(env.NaowhSmartReminders_API:ExportProfile("Naowh") == nil, "a profile from a pack is not shared onward")
+ok = env.NaowhSmartReminders_API:ImportProfile(PackString(pack), "Naowh")
+Check(ok and sv.profiles["Naowh 2"] == nil, "running the installer again refreshes Naowh in place")
+
+pack.data.integrationRules["73"].i1.display.dur = 99
+bad = env.NaowhSmartReminders_API:ImportProfile(PackString(pack), "Bad")
+Check(bad == false and sv.profiles.Bad == nil, "a pack with an invalid trash rule is refused whole")
+pack.data.integrationRules = nil
+bad, why = env.NaowhSmartReminders_API:ImportProfile(PackString(pack) .. ":LIC1:" .. LD:EncodeForPrint("\1\4abcd"),
+    "Bad")
+Check(bad == false and why:find("license"), "a pack with a broken licence is refused")
 
 print(("test-shell: %d checks passed"):format(cases))
