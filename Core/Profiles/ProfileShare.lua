@@ -1,0 +1,288 @@
+-- ProfileShare.lua: a whole profile as one string: what it holds, its export, decoding and import.
+local ns = _G.NaowhSmartReminders
+
+local PREFIX = "NSRPROFILE1:"
+local FORMAT = 1
+local MAX_DEPTH = 12
+local MAX_VALUES = 200000
+local LIMITS = { maxChars = 1000000, maxBytes = 4194304, maxDepth = 32, maxValues = 1000000 }
+local TEXT_MAX = 64
+local ZERO = "\0"
+local DEFAULT_PROFILE = "Default"
+local IMPORTED_PROFILE = ns.L("Imported Profile")
+local SR_KEY = "tankReminder"
+local LOOK = { "themePreset", "themeColors", "uiFont", "windowScale" }
+local LOOK_TYPES = { themePreset = "string", themeColors = "table", uiFont = "string", windowScale = "number" }
+local PARTS = {
+    { key = "settings", label = "Settings", help = "Every reminder setting and where its frames sit",
+      share = ns.L("Every reminder setting and where its frames sit.") },
+    { key = "look", label = "Look", help = "Theme colors, font and window scale, for every profile",
+      share = ns.L("Theme colors, font and window scale.") },
+}
+local API_PARTS = { settings = true, look = true }
+local TEXT_NO_LIBRARIES = ns.L("The serializer libraries are missing from this build.")
+local TEXT_TOO_BIG_PROFILE = ns.L("This profile is too big to share.")
+local TEXT_TICK_PART = ns.L("Tick a part to share.")
+local TEXT_NOTHING_TO_EXPORT = ns.L("There is nothing to export yet.")
+local TEXT_NOT_PROFILE = ns.L("This is not a Naowh Smart Reminders profile string.")
+local TEXT_TOO_BIG = ns.L("This string is too big.")
+local TEXT_DAMAGED = ns.L("The string is damaged: copy it again in full.")
+local TEXT_NEWER = ns.L("This string is from a newer Naowh Smart Reminders: update first.")
+local TEXT_SETTINGS = ns.L("%d areas")
+local TEXT_NOTHING_TO_READ = ns.L("Nothing to read.")
+local TEXT_IMPORT_FAILED = ns.L("Naowh Smart Reminders import failed: ")
+local TEXT_SPEC_SWITCH_OFF = ns.L("Per-spec profile switching is off while every character shares '%s'; your spec "
+    .. "choices are kept if you switch it back on.")
+
+local Profiles = {}
+ns.Profiles = Profiles
+
+local function Codec()
+    local LS = LibStub and LibStub("LibSerialize", true)
+    local LD = LibStub and LibStub("LibDeflate", true)
+    if LS and LD then return LS, LD end
+end
+
+local function Plain(v, depth, budget)
+    local t = type(v)
+    if t == "string" or t == "number" or t == "boolean" then return v end
+    if t ~= "table" or depth > MAX_DEPTH or budget.over then return nil end
+    local out = {}
+    for k, val in pairs(v) do
+        budget.n = budget.n + 1
+        if budget.n > MAX_VALUES then
+            budget.over = true
+            return nil
+        end
+        local kt = type(k)
+        if kt == "string" or kt == "number" then out[k] = Plain(val, depth + 1, budget) end
+    end
+    return out
+end
+
+local function Swap(v, from, to)
+    if v == from then return to end
+    if type(v) ~= "table" then return v end
+    local out = {}
+    for k, val in pairs(v) do out[Swap(k, from, to)] = Swap(val, from, to) end
+    return out
+end
+
+local function Spot(v)
+    return type(v) == "table" and type(v.x) == "number" and type(v.y) == "number"
+        and type(v.point) == type(v.relPoint) and (v.point == nil or type(v.point) == "string")
+end
+
+local function Checked(values, defaults)
+    local out = {}
+    for k, v in pairs(values) do
+        local d = defaults[k]
+        if d == nil or type(v) == type(d) or (d == false and k:find("Pos$") and Spot(v)) then out[k] = v end
+    end
+    return out
+end
+
+local function CollectSettings(root, budget)
+    local settings = {}
+    for key, values in pairs(root) do
+        if type(values) == "table" and (key == SR_KEY or ns.ModuleDefaults(key)) then
+            settings[key] = Plain(values, 1, budget)
+        end
+    end
+    return next(settings) and settings or nil
+end
+
+local function CollectLook(account, budget)
+    local look = {}
+    for _, key in ipairs(LOOK) do
+        if account[key] ~= nil then look[key] = Plain(account[key], 1, budget) end
+    end
+    return next(look) and look or nil
+end
+
+local function Collect(root)
+    root = root or ns.SettingsRoot()
+    local budget = { n = 0 }
+    local parts = {}
+    parts.settings = CollectSettings(root, budget)
+    parts.look = CollectLook(ns.AccountSettings(), budget)
+    return parts, budget.over
+end
+
+function ns.ExportProfile(wanted, profileName)
+    local LS, LD = Codec()
+    if not LS then return nil, TEXT_NO_LIBRARIES end
+    local all, over = Collect(profileName and ns.ProfileTable(profileName))
+    if over then return nil, TEXT_TOO_BIG_PROFILE end
+    local parts = {}
+    for key, data in pairs(all) do
+        if not wanted or wanted[key] then parts[key] = data end
+    end
+    if not next(parts) then
+        return nil, next(all) and TEXT_TICK_PART or TEXT_NOTHING_TO_EXPORT
+    end
+    local payload = {
+        format = FORMAT, name = profileName or ns.ActiveProfileName(), author = UnitName("player"),
+        made = date("%Y-%m-%d"), build = ns.CODE_BUILD, parts = parts,
+    }
+    return PREFIX .. LD:EncodeForPrint(LD:CompressDeflate(LS:Serialize(Swap(payload, 0, ZERO))))
+end
+
+function ns.DecodeProfile(text)
+    text = (text or ""):gsub("%s", "")
+    if text == "" then return nil end
+    if text:sub(1, #PREFIX) ~= PREFIX then return nil, TEXT_NOT_PROFILE end
+    local payload, why = ns.Shared.Decode.String(text:sub(#PREFIX + 1), LIMITS)
+    if why == "missing" then return nil, TEXT_NO_LIBRARIES end
+    if why == "big" then return nil, TEXT_TOO_BIG end
+    if type(payload) ~= "table" or type(payload.parts) ~= "table" then return nil, TEXT_DAMAGED end
+    if payload.format ~= FORMAT then return nil, TEXT_NEWER end
+    local budget = { n = 0 }
+    payload.parts = Plain(Swap(payload.parts, ZERO, 0), 1, budget)
+    if budget.over then return nil, TEXT_TOO_BIG end
+    local Text = ns.Shared.Decode.Text
+    payload.name, payload.author = Text(payload.name, TEXT_MAX), Text(payload.author, TEXT_MAX)
+    payload.made = Text(payload.made, TEXT_MAX)
+    return payload
+end
+
+local function Count(t)
+    local n = 0
+    for _ in pairs(t) do n = n + 1 end
+    return n
+end
+
+function ns.ProfileStringParts(payload)
+    local out, parts = {}, payload.parts
+    for _, part in ipairs(PARTS) do
+        local data = parts[part.key]
+        if type(data) == "table" and next(data) then
+            out[#out + 1] = { key = part.key, label = part.label, help = part.help,
+                detail = part.key == "settings" and TEXT_SETTINGS:format(Count(data)) or nil }
+        end
+    end
+    return out
+end
+
+local function Trim(text)
+    return text:match("^%s*(.-)%s*$")
+end
+
+local function FreeProfileName(base)
+    base = type(base) == "string" and Trim(base) or ""
+    if base == "" then base = IMPORTED_PROFILE end
+    if not ns.ProfileExists(base) then return base end
+    local n = 2
+    while ns.ProfileExists(base .. " " .. n) do n = n + 1 end
+    return base .. " " .. n
+end
+
+local function ImportSettings(root, settings)
+    for key, values in pairs(settings) do
+        if type(values) == "table" then
+            if key == SR_KEY then
+                root[key] = values
+            else
+                local defaults = ns.ModuleDefaults(key)
+                if defaults then root[key] = Checked(values, defaults) end
+            end
+        end
+    end
+end
+
+local function ImportLook(look)
+    local account = ns.AccountSettings()
+    for _, key in ipairs(LOOK) do
+        if type(look[key]) == LOOK_TYPES[key] then account[key] = look[key] end
+    end
+end
+
+local function ImportTarget(payload, name, overwrite)
+    local trimmed = type(name) == "string" and Trim(name)
+    local replace = overwrite and trimmed ~= DEFAULT_PROFILE and ns.ProfileExists(trimmed)
+    name = replace and trimmed or FreeProfileName(name or payload.name)
+    local root = ns.ProfileRoot(name)
+    if replace then
+        for key in pairs(root) do root[key] = nil end
+        root.tankReminder = {}
+    end
+    return name, root
+end
+
+function ns.ImportProfile(payload, wanted, name, overwrite)
+    local parts = payload.parts
+    local root
+    name, root = ImportTarget(payload, name, overwrite)
+    if wanted.settings and type(parts.settings) == "table" then ImportSettings(root, parts.settings) end
+    if wanted.look and type(parts.look) == "table" then ImportLook(parts.look) end
+    ns.SwitchProfile(name)
+    if ns.RefreshRuntime then ns.RefreshRuntime() end
+    return name, {}
+end
+
+local function CurrentSpecEntry()
+    local spec = ns.CurrentSpec and ns.CurrentSpec()
+    if not spec or spec <= 0 then return nil end
+    return tostring(spec), ns.SpecProfileMap()[tostring(spec)]
+end
+
+local API = {}
+_G.NaowhSmartReminders_API = API
+
+function API:ImportProfile(str, profileName)
+    local specKey, specWas = CurrentSpecEntry()
+    local payload, why = ns.DecodeProfile(str)
+    if not payload then
+        why = why or TEXT_NOTHING_TO_READ
+        ns.Print(TEXT_IMPORT_FAILED .. tostring(why))
+        return false, why
+    end
+    local landed = ns.ImportProfile(payload, API_PARTS, profileName, true)
+    local set, autoOff = ns.SetAccountProfile(landed)
+    if set and specKey then ns.SpecProfileMap()[specKey] = specWas end
+    if set and autoOff then ns.Print(TEXT_SPEC_SWITCH_OFF:format(landed)) end
+    return true, landed
+end
+
+function API:ExportProfile(profileKey)
+    if type(profileKey) ~= "string" or not self:GetProfileKeys()[profileKey] then return nil end
+    return (ns.ExportProfile(API_PARTS, profileKey))
+end
+
+function API:DecodeProfileString(str)
+    local payload = ns.DecodeProfile(str)
+    return payload and payload.parts
+end
+
+function API:SetProfile(profileKey)
+    if type(profileKey) ~= "string" or not self:GetProfileKeys()[profileKey] then return false end
+    return (ns.SwitchProfile(profileKey))
+end
+
+function API:GetProfileKeys()
+    local keys = {}
+    for _, name in ipairs(ns.ListProfiles()) do keys[name] = true end
+    return keys
+end
+
+function API:GetProfileAssignments()
+    local out = {}
+    for _, known in ipairs(ns.KnownCharacters()) do out[known.char] = known.profile end
+    return out
+end
+
+function API:GetCurrentProfileKey()
+    return ns.ActiveProfileName()
+end
+
+function API:OpenConfig()
+    ns.OpenOptionsWindow("Profiles")
+end
+
+function API:CloseConfig()
+    ns.StashOptionsWindow()
+end
+
+Profiles.PARTS = PARTS
+Profiles.Collect = Collect
+Profiles.FreeName = FreeProfileName

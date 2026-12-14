@@ -2,7 +2,7 @@
 param([string]$VoiceName = 'Microsoft Zira Desktop', [string[]]$Only)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Speech
-$voiceOutput = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../Media/Voice'))
+$voiceOutput = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../Core/Media/Voice'))
 New-Item -ItemType Directory -Force -Path $voiceOutput | Out-Null
 $clips = [ordered]@{
     'dispel-me' = 'Dispel me.'

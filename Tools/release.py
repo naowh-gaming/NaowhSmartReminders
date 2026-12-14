@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 TOC = "NaowhSmartReminders.toc"
-CORE = "NaowhUI_SmartReminders_Core.lua"
+CORE = "Core/Core.lua"
 CHANGELOG = "CHANGELOG.md"
 
 VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.]+)?")

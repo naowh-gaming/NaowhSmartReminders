@@ -1,0 +1,352 @@
+-- Loads every file the TOC loads, in order, against a frame double, then opens the options window
+-- on each page, the HUD Editor, and round-trips a profile string. Run from the repo root:
+--   lua5.1 Tools/regression/test-shell.lua
+-- The libraries come from Libs/ (fetched by the packager; copy them in to run this).
+local ADDON = "NaowhSmartReminders"
+local frames, timers, events = {}, {}, {}
+local methods = {}
+local NOTHING = setmetatable({}, { __index = function() return function() end end })
+local env = setmetatable({}, { __index = function(_, k)
+    local v = _G[k]
+    if v ~= nil then return v end
+    if type(k) == "string" and k:find("^C_") then return NOTHING end
+end })
+env._G = env
+
+local function New(kind, name, parent)
+    if type(parent) ~= "table" then parent = nil end
+    local f = setmetatable({ kind = kind, name = name, parent = parent, points = {}, scripts = {},
+        children = {}, visible = true, width = 0, height = 0, level = parent and parent.level + 1 or 0 },
+        { __index = methods })
+    frames[#frames + 1] = f
+    if parent then parent.children[#parent.children + 1] = f end
+    if name then env[name] = f end
+    return f
+end
+function methods:SetSize(w, h) self.width, self.height = w, h end
+function methods:SetWidth(w) self.width = w end
+function methods:SetHeight(h) self.height = h end
+function methods:SetPoint(point, relative, relativePoint, x, y)
+    if type(relative) == "number" then x, y, relative, relativePoint = relative, relativePoint, self.parent, point
+    elseif relative == nil then relative, relativePoint, x, y = self.parent, point, 0, 0
+    elseif type(relativePoint) == "number" then x, y, relativePoint = relativePoint, x, point end
+    self.points[point] = { relative or self.parent, relativePoint or point, x or 0, y or 0 }
+end
+function methods:ClearAllPoints() self.points = {}; self.all = nil end
+function methods:SetAllPoints(f) self.all = f or self.parent end
+function methods:GetWidth()
+    if self.all then return self.all:GetWidth() end
+    local left, right = self.points.TOPLEFT or self.points.BOTTOMLEFT or self.points.LEFT,
+        self.points.TOPRIGHT or self.points.BOTTOMRIGHT or self.points.RIGHT
+    if left and right and left[1] == right[1] and left[1] then return left[1]:GetWidth() + right[3] - left[3] end
+    if self.kind == "FontString" and self.width == 0 then return self:GetStringWidth() end
+    return self.width
+end
+function methods:GetHeight()
+    if self.all then return self.all:GetHeight() end
+    local top, bottom = self.points.TOPLEFT or self.points.TOPRIGHT or self.points.TOP,
+        self.points.BOTTOMLEFT or self.points.BOTTOMRIGHT or self.points.BOTTOM
+    if top and bottom and top[1] == bottom[1] and top[1] then return top[1]:GetHeight() + top[4] - bottom[4] end
+    if self.kind == "FontString" and self.height == 0 then return self:GetStringHeight() end
+    return self.height
+end
+function methods:GetSize() return self:GetWidth(), self:GetHeight() end
+function methods:SetScript(k, v) self.scripts[k] = v end
+function methods:GetScript(k) return self.scripts[k] end
+function methods:HookScript(k, v)
+    local prior = self.scripts[k]
+    self.scripts[k] = function(...) if prior then prior(...) end; v(...) end
+end
+function methods:Show()
+    local was = self.visible; self.visible = true
+    if not was and self.scripts.OnShow then self.scripts.OnShow(self) end
+end
+function methods:Hide()
+    local was = self.visible; self.visible = false
+    if was and self.scripts.OnHide then self.scripts.OnHide(self) end
+end
+function methods:SetShown(on) if on then self:Show() else self:Hide() end end
+function methods:IsShown() return self.visible and (not self.parent or self.parent:IsShown()) end
+function methods:IsVisible() return self:IsShown() end
+function methods:IsMouseOver() return false end
+function methods:SetParent(p) self.parent = p end
+function methods:GetParent() return self.parent end
+function methods:GetChildren() return unpack(self.children) end
+function methods:CreateTexture() return New("Texture", nil, self) end
+function methods:CreateMaskTexture() return New("MaskTexture", nil, self) end
+function methods:CreateFontString() return New("FontString", nil, self) end
+function methods:CreateAnimationGroup() return New("AnimationGroup", nil, self) end
+function methods:CreateAnimation() return New("Animation", nil, self) end
+function methods:GetObjectType() return self.kind end
+function methods:GetEffectiveScale() return 1 end
+function methods:GetScale() return 1 end
+function methods:SetFont(path, size, flags) self.font, self.size, self.flags = path, size, flags; return true end
+function methods:GetFont() return self.font, self.size, self.flags end
+function methods:SetText(t)
+    self.text = tostring(t or "")
+    if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, true) end
+end
+function methods:GetText() return self.text or "" end
+function methods:GetStringWidth() return #(self.text or "") * (self.size or 12) * 0.52 end
+function methods:GetStringHeight() return self.size or 12 end
+function methods:GetUnboundedStringWidth() return self:GetStringWidth() end
+function methods:GetNumLines() return 1 end
+function methods:SetTexture(path) self.texture = path; return true end
+function methods:GetTexture() return self.texture end
+function methods:SetFrameLevel(v) self.level = v end
+function methods:GetFrameLevel() return self.level end
+function methods:SetScrollChild(f) self.child = f; f:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0) end
+function methods:GetScrollChild() return self.child end
+function methods:SetVerticalScroll(v)
+    self.scroll = v
+    if self.scripts.OnVerticalScroll then self.scripts.OnVerticalScroll(self, v) end
+end
+function methods:GetVerticalScroll() return self.scroll or 0 end
+function methods:GetVerticalScrollRange()
+    return math.max(0, (self.child and self.child:GetHeight() or 0) - self:GetHeight())
+end
+function methods:GetPoint()
+    local p, v = next(self.points)
+    if p then return p, unpack(v) end
+end
+function methods:GetNumPoints() local n = 0; for _ in pairs(self.points) do n = n + 1 end; return n end
+function methods:SetValue(v) self.value = v end
+function methods:GetValue() return self.value or 0 end
+function methods:SetMinMaxValues(a, b) self.min, self.max = a, b end
+function methods:GetMinMaxValues() return self.min or 0, self.max or 0 end
+function methods:HasFocus() return self.focus == true end
+function methods:SetFocus() self.focus = true end
+function methods:ClearFocus() self.focus = false end
+function methods:IsMouseEnabled() return self.mouse == true end
+function methods:EnableMouse(v) self.mouse = v end
+function methods:GetCenter() return 0, 0 end
+function methods:GetLeft() return 0 end
+function methods:GetRight() return self:GetWidth() end
+function methods:GetTop() return self:GetHeight() end
+function methods:GetBottom() return 0 end
+function methods:GetRect() return 0, 0, self:GetWidth(), self:GetHeight() end
+function methods:IsProtected() return false end
+function methods:IsForbidden() return false end
+function methods:GetName() return self.name end
+function methods:GetID() return 0 end
+function methods:GetAlpha() return self.alpha or 1 end
+function methods:SetAlpha(a) self.alpha = a end
+function methods:IsEnabled() return self.enabled ~= false end
+function methods:SetEnabled(on) self.enabled = on end
+function methods:Enable() self.enabled = true end
+function methods:Disable() self.enabled = false end
+function methods:GetNormalTexture() return self.normal or New("Texture", nil, self) end
+function methods:GetHighlightTexture() return New("Texture", nil, self) end
+function methods:GetPushedTexture() return New("Texture", nil, self) end
+function methods:GetStatusBarTexture() return self.bar or New("Texture", nil, self) end
+function methods:RegisterEvent(event) events[event] = events[event] or {}; events[event][self] = true end
+function methods:UnregisterEvent(event) if events[event] then events[event][self] = nil end end
+function methods:UnregisterAllEvents() for _, set in pairs(events) do set[self] = nil end end
+function methods:IsEventRegistered(event) return events[event] ~= nil and events[event][self] == true end
+local VERBS = { "^Set", "^Get", "^Register", "^Unregister", "^Enable", "^Disable", "^Clear", "^Update",
+    "^Start", "^Stop", "^Add", "^Remove", "^Play", "^Lock", "^Unlock", "^Raise", "^Lower", "^Highlight",
+    "^Is", "^Has", "^Can" }
+setmetatable(methods, { __index = function(_, k)
+    if type(k) ~= "string" then return nil end
+    for _, verb in ipairs(VERBS) do
+        if k:find(verb) then return function() end end
+    end
+end })
+
+env.CreateFrame = function(kind, name, parent) return New(kind, name, parent) end
+env.UIParent = New("Frame", "UIParent"); env.UIParent:SetSize(1920, 1080)
+env.WorldFrame = New("Frame", "WorldFrame")
+env.Minimap = New("Frame", "Minimap")
+env.GameTooltip = New("GameTooltip", "GameTooltip")
+env.GameTooltip.GetOwner = function() return nil end
+env.C_Timer = { After = function(_, f) timers[#timers + 1] = f end,
+    NewTimer = function(_, f) timers[#timers + 1] = f; return { Cancel = function() end } end,
+    NewTicker = function() return { Cancel = function() end } end }
+env.C_AddOns = { GetAddOnMetadata = function() return "test" end, IsAddOnLoaded = function() return false end,
+    DoesAddOnExist = function() return false end, GetAddOnEnableState = function() return 0 end,
+    LoadAddOn = function() return false end }
+env.SlashCmdList = {}
+env.StaticPopupDialogs = {}
+env.Enum = setmetatable({ UITextureSliceMode = { Stretched = 1 } },
+    { __index = function() return setmetatable({}, { __index = function() return 0 end }) end })
+env.PixelUtil = { GetPixelToUIUnitFactor = function() return 1 end,
+    GetNearestPixelSize = function(v) return math.floor(v + 0.5) end, SetPoint = function() end,
+    SetSize = function() end, SetWidth = function() end, SetHeight = function() end }
+env.InputUtil = { IsGamepadUIEnabled = function() return false end }
+env.InCombatLockdown = function() return false end
+env.IsLoggedIn = function() return true end
+env.strtrim = function(s) return (s or ""):match("^%s*(.-)%s*$") end
+env.strsplit = function(sep, s) local out = {}; for part in (s .. sep):gmatch("(.-)%" .. sep) do out[#out + 1] = part end; return unpack(out) end
+env.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
+env.tinsert, env.tremove = table.insert, table.remove
+env.strmatch, env.strfind, env.strsub, env.strlower, env.strupper = string.match, string.find, string.sub, string.lower, string.upper
+env.format, env.gsub, env.strlen, env.strrep, env.strbyte, env.strchar = string.format, string.gsub, string.len, string.rep, string.byte, string.char
+env.floor, env.ceil, env.max, env.min, env.abs = math.floor, math.ceil, math.max, math.min, math.abs
+env.date, env.time = os.date, os.time
+env.GetTime = function() return 0 end
+env.GetLocale = function() return "enUS" end
+env.GetRealmName = function() return "Preview" end
+env.GetNormalizedRealmName = function() return "Preview" end
+env.UnitName = function() return "Preview" end
+env.UnitFullName = function() return "Preview", "Preview" end
+env.UnitGUID = function() return "Player-1-00000001" end
+env.UnitClass = function() return "Warrior", "WARRIOR", 1 end
+env.UnitFactionGroup = function() return "Horde" end
+env.GetSpecialization = function() return 1 end
+env.GetSpecializationInfo = function() return 71 end
+env.GetCursorPosition = function() return 0, 0 end
+env.GetScreenWidth = function() return 1920 end
+env.GetScreenHeight = function() return 1080 end
+env.GetPhysicalScreenSize = function() return 1920, 1080 end
+env.IsShiftKeyDown, env.IsControlKeyDown, env.IsAltKeyDown = function() end, function() end, function() end
+env.IsMouseButtonDown = function() return false end
+env.PlaySound, env.PlaySoundFile = function() end, function() end
+env.GetFonts = function() return {} end
+env.CreateColor = function(r, g, b, a) return { r = r, g = g, b = b, a = a, SetRGBA = function() end } end
+env.Mixin = function(object, ...)
+    for i = 1, select("#", ...) do
+        for k, v in pairs((select(i, ...))) do object[k] = v end
+    end
+    return object
+end
+env.CreateFromMixins = function(...) return env.Mixin({}, ...) end
+env.hooksecurefunc = function(target, key, fn)
+    if type(target) == "string" then target, key, fn = env, target, key end
+    local prior = target[key]
+    target[key] = function(...) if prior then prior(...) end; fn(...) end
+end
+env.issecretvalue = function() return false end
+env.securecallfunction = function(f, ...) return f(...) end
+env.xpcall, env.geterrorhandler = xpcall, function() return function(e) error(e, 0) end end
+env.canaccessvalue = function() return true end
+env.MenuUtil = NOTHING
+env.UNKNOWNOBJECT = "Unknown"
+env.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
+env.ReloadUI = function() end
+env.print = function() end
+
+local function Load(path)
+    local chunk = assert(loadfile(path))
+    setfenv(chunk, env)
+    chunk(ADDON, env[ADDON .. "Private"])
+end
+
+-- The real LibStub, LibDeflate and LibSerialize; the display libraries as doubles.
+Load("Libs/LibStub/LibStub.lua")
+Load("Libs/LibDeflate/LibDeflate.lua")
+Load("Libs/LibSerialize/LibSerialize.lua")
+local LibStub = env.LibStub
+for _, name in ipairs({ "LibDataBroker-1.1", "LibDBIcon-1.0", "LibSharedMedia-3.0", "LibCustomGlow-1.0" }) do
+    local lib = LibStub:NewLibrary(name, 1)
+    setmetatable(lib, { __index = function() return function() return {} end end })
+end
+LibStub("LibSharedMedia-3.0").Fetch = function() return nil end
+LibStub("LibSharedMedia-3.0").List = function() return {} end
+LibStub("LibSharedMedia-3.0").LOCALE_BIT_ruRU, LibStub("LibSharedMedia-3.0").LOCALE_BIT_western = 1, 2
+
+local function TocFiles(toc)
+    local out = {}
+    local function Expand(path)
+        if path:lower():find("%.xml$") then
+            local f = assert(io.open(path, "rb"))
+            local text = f:read("*a"):gsub("<!%-%-.-%-%->", "")
+            f:close()
+            local dir = path:match("^(.*)/[^/]*$") or ""
+            for entry in text:gmatch("<%a+%s+file%s*=%s*[\"']([^\"']+)[\"']") do
+                Expand(dir .. "/" .. entry:gsub("\\", "/"))
+            end
+        else
+            out[#out + 1] = path
+        end
+    end
+    for line in io.lines(toc) do
+        line = line:gsub("\r$", "")
+        local only = line:match("%[AllowLoadTextLocale (%a+)%]")
+        if line ~= "" and not line:find("^#") and not line:find("^Libs") and (not only or only == "enUS") then
+            Expand((line:match("^(%S+)"):gsub("\\", "/")))
+        end
+    end
+    return out
+end
+
+local cases = 0
+local function Check(ok, why)
+    if not ok then error("FAIL: " .. why, 2) end
+    cases = cases + 1
+end
+local function Flush()
+    for _ = 1, 50 do
+        if #timers == 0 then return end
+        local q = timers; timers = {}
+        for _, fn in ipairs(q) do fn() end
+    end
+end
+local function Fire(event, ...)
+    local list = {}
+    for f in pairs(events[event] or {}) do list[#list + 1] = f end
+    for _, f in ipairs(list) do
+        if f.scripts.OnEvent then f.scripts.OnEvent(f, event, ...) end
+    end
+end
+local function Text(text)
+    for _, f in ipairs(frames) do if f.text == text and f:IsShown() then return f end end
+end
+
+local files = TocFiles(ADDON .. ".toc")
+for _, path in ipairs(files) do Load(path) end
+Check(#files > 40, "the TOC loads the shell's files (" .. #files .. ")")
+local ns = env[ADDON]
+Check(type(ns) == "table" and ns.UI and ns.Shared and ns.Options, "the namespace, UI, Shared and Options exist")
+
+Fire("ADDON_LOADED", ADDON)
+Fire("PLAYER_LOGIN")
+Fire("PLAYER_ENTERING_WORLD", true, false)
+Flush()
+Check(type(env.NaowhSmartRemindersDB) == "table" and env.NaowhSmartRemindersDB.profiles.Default,
+    "a fresh install has the Default profile")
+
+ns.OpenOptionsWindow()
+Flush()
+Check(Text("Reminders") and Text("Bosses") and Text("Trash & Debuffs"), "the sidebar lists SR's categories")
+Check(Text("Settings") and Text("Profiles"), "the sidebar lists Settings and Profiles")
+
+local opened = 0
+local keys = {}
+for key in pairs(ns.Options.PAGES) do keys[#keys + 1] = key end
+table.sort(keys)
+for _, key in ipairs(keys) do
+    ns.OpenOptionsWindow(key)
+    Flush()
+    opened = opened + 1
+end
+Check(opened >= 10, "every page opens (" .. opened .. ")")
+
+ns.OpenOptionsWindow("Settings")
+Flush()
+Check(Text("Window Scale") and Text("Minimap Button") and Text("Theme"), "the Settings page shows SR's own rows")
+Check(not Text("Language") and not Text("Skin") and not Text("Game Font"), "NF-only settings are gone")
+
+ns.OpenOptionsWindow("Profiles")
+Flush()
+Check(Text("Default") ~= nil, "the Profiles page lists the Default profile")
+
+env.SlashCmdList.NAOWHSMARTREMINDERS("move")
+Flush()
+Check(ns.IsUnlockModeActive(), "/nsr move opens the HUD Editor")
+env.SlashCmdList.NAOWHSMARTREMINDERS("move")
+Flush()
+Check(not ns.IsUnlockModeActive(), "/nsr move closes it again")
+
+ns.DB().leadTime = 4
+local str = env.NaowhSmartReminders_API:ExportProfile("Default")
+Check(type(str) == "string" and str:find("^NSRPROFILE1:"), "a profile exports as an NSRPROFILE1 string")
+local ok, landed = env.NaowhSmartReminders_API:ImportProfile(str, "Copy")
+Check(ok and landed == "Copy", "the string imports as a named profile")
+Check(env.NaowhSmartRemindersDB.profiles.Copy.tankReminder.leadTime == 4, "its settings came across")
+Check(env.NaowhSmartReminders_API:GetCurrentProfileKey() == "Copy", "the import is now the active profile")
+Check(env.NaowhSmartReminders_API:SetProfile("Default"), "SetProfile switches back")
+Check(env.NaowhSmartReminders_API:GetProfileKeys().Copy, "GetProfileKeys lists both")
+local bad, why = env.NaowhSmartReminders_API:ImportProfile("NSRPACK2:abc", "X")
+Check(bad == false and type(why) == "string", "a string that is not a profile is refused with a reason")
+
+print(("test-shell: %d checks passed"):format(cases))

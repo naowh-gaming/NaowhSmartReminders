@@ -6,7 +6,7 @@ import math
 import os
 import struct
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "Media")
+OUT = os.path.join(os.path.dirname(__file__), "..", "Core", "Media")
 
 NAOWH_BLUE = (0x00, 0x91, 0xED)
 
