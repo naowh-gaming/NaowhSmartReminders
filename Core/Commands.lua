@@ -10,6 +10,7 @@ local HELP_LINES = {
     ns.L("/nsr: opens the settings"),
     "/nsr help: this list",
     ns.L("/nsr move (or /nsr hud): opens or closes the HUD Editor"),
+    ns.L("/nsr test: fires a reminder with your current preset"),
 }
 
 function _G.NaowhUI_SmartReminders_OnCompartmentClick()
@@ -43,6 +44,8 @@ SlashCmdList.NAOWHSMARTREMINDERS = function(msg)
         for _, line in ipairs(HELP_LINES) do print(line) end
     elseif cmd == "move" or cmd == "hud" then
         NaowhSmartReminders_ToggleHudEditor()
+    elseif cmd == "test" then
+        ns.Reminders.Alert.Fire("test")
     else
         ns.ToggleOptionsWindow()
     end

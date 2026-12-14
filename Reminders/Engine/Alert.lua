@@ -1,0 +1,94 @@
+-- Alert.lua: firing a reminder: the gates, the pick, and what the player sees and hears.
+local ns = _G.NaowhSmartReminders
+
+local GetTime = GetTime
+
+local UI = ns.UI
+local S = ns.Reminders.Settings
+local Pick = ns.Reminders.Pick
+local Callout = ns.Reminders.Callout
+
+local EXTERNAL = 0
+local REPEAT_SAME_TRIGGER, REPEAT_OTHER_TRIGGER = 12, 3
+local CHAT_GAP = 3
+local TEXT_EXTERNAL_CHAT = "EXTERNAL!"
+
+local Alert = {}
+ns.Reminders.Alert = Alert
+
+local shown
+local spoken = { at = 0 }
+local chatAt = 0
+
+local function CalloutText(sid)
+    local callouts = ns.DB().callouts
+    return callouts and callouts[sid] or C_Spell.GetSpellName(sid)
+end
+
+local function Muted(sid)
+    local off = ns.DB().audioOff
+    return off and off[tostring(sid)] == true
+end
+
+local function Speak(text)
+    C_VoiceChat.SpeakText(ns.TTSVoiceID(), text, C_TTSSettings.GetSpeechRate(), S.Get("voiceVol"), true)
+end
+
+local function Announce(trigger, sid, text)
+    local now = GetTime()
+    local gap = trigger == spoken.trigger and REPEAT_SAME_TRIGGER or REPEAT_OTHER_TRIGGER
+    if sid == spoken.sid and now - spoken.at < gap then return end
+    spoken.trigger, spoken.sid, spoken.at = trigger, sid, now
+    if Muted(sid) then return end
+    local sounds = ns.DB().sounds
+    local own = sounds and sounds[tostring(sid)]
+    if own then
+        UI.PlaySoundKey(own)
+    elseif S.Get("voiceOn") then
+        Speak(text)
+    end
+end
+
+-- Group channels only: SAY would carry the call to strangers in the open world.
+local function ExternalChat()
+    local now = GetTime()
+    if now - chatAt < CHAT_GAP or C_ChatInfo.InChatMessagingLockdown() then return end
+    local channel = (IsInGroup(LE_PARTY_CATEGORY_INSTANCE) and "INSTANCE_CHAT") or (IsInRaid() and "RAID")
+        or (IsInGroup() and "PARTY")
+    if not channel then return end
+    chatAt = now
+    C_ChatInfo.SendChatMessage(TEXT_EXTERNAL_CHAT, channel)
+end
+
+-- external: true or false from the ability's own setting, nil to follow the profile's fallback switch.
+function Alert.Fire(trigger, presetKey, external)
+    if not S.Get("enabled") then return false end
+    local list = Pick.List(ns.CurrentSpec(), presetKey)
+    if S.Get("coveredSkip") and Pick.Covered(list) then return false end
+    if S.Get("soundOn") then UI.PlaySoundKey(S.Get("soundKey")) end
+    local sid = Pick.Choose(list)
+    if sid then
+        local text = CalloutText(sid)
+        shown = sid
+        Callout.Show(C_Spell.GetSpellTexture(sid), text)
+        Announce(trigger, sid, text)
+        return true
+    end
+    if external == nil then external = S.Get("fallbackOn") end
+    if not external then return false end
+    local line = S.Get("voiceNone")
+    shown = nil
+    Callout.Show(nil, line)
+    Announce(trigger, EXTERNAL, line)
+    if S.Get("externalChat") then ExternalChat() end
+    return true
+end
+
+local watch = CreateFrame("Frame")
+watch:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+watch:SetScript("OnEvent", function(_, _, _, _, castID)
+    if shown and S.Get("hideOnCast") and Pick.Matches(shown, castID) then
+        shown = nil
+        Callout.Hide()
+    end
+end)

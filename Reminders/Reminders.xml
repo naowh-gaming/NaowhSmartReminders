@@ -1,6 +1,8 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-    <!-- Reminders.xml: the reminders' settings, their pages and the on-screen callout. -->
+    <!-- Reminders.xml: the reminders' settings, their pages, the on-screen callout and the engine. -->
     <Script file="Settings.lua"/>
     <Script file="UI\SetupPage.lua"/>
     <Script file="View\Callout.lua"/>
+    <Script file="Engine\Pick.lua"/>
+    <Script file="Engine\Alert.lua"/>
 </Ui>

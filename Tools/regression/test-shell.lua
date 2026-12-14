@@ -141,6 +141,7 @@ function methods:GetHighlightTexture() return New("Texture", nil, self) end
 function methods:GetPushedTexture() return New("Texture", nil, self) end
 function methods:GetStatusBarTexture() return self.bar or New("Texture", nil, self) end
 function methods:RegisterEvent(event) events[event] = events[event] or {}; events[event][self] = true end
+function methods:RegisterUnitEvent(event) self:RegisterEvent(event) end
 function methods:UnregisterEvent(event) if events[event] then events[event][self] = nil end end
 function methods:UnregisterAllEvents() for _, set in pairs(events) do set[self] = nil end end
 function methods:IsEventRegistered(event) return events[event] ~= nil and events[event][self] == true end
@@ -184,7 +185,8 @@ env.strmatch, env.strfind, env.strsub, env.strlower, env.strupper = string.match
 env.format, env.gsub, env.strlen, env.strrep, env.strbyte, env.strchar = string.format, string.gsub, string.len, string.rep, string.byte, string.char
 env.floor, env.ceil, env.max, env.min, env.abs = math.floor, math.ceil, math.max, math.min, math.abs
 env.date, env.time = os.date, os.time
-env.GetTime = function() return 0 end
+local clock = 0
+env.GetTime = function() return clock end
 env.GetLocale = function() return "enUS" end
 env.GetRealmName = function() return "Preview" end
 env.GetNormalizedRealmName = function() return "Preview" end
@@ -450,5 +452,65 @@ Check(Text("Icon and Text") and not Text("Sounds and Voice"), "its Settings open
 ns.HideUnlockMode()
 Check(not callout.mover:IsShown() and not preview:IsShown() and not Text("Icon and Text"),
     "closing the HUD Editor hides the mover, the preview and the settings panel")
+
+local known, cooling, said, chat = { [871] = true, [12975] = true }, {}, {}, {}
+env.C_SpecializationInfo = { GetSpecialization = function() return 3 end,
+    GetSpecializationInfo = function() return 73, nil, nil, nil, "TANK" end }
+env.C_SpellBook = { IsSpellKnownOrInSpellBook = function(sid) return known[sid] == true end }
+env.IsPlayerSpell = function() return false end
+env.GetInventoryItemID = function() end
+env.C_Spell = { GetSpellCooldown = function(sid) return { isActive = cooling[sid] == true, isOnGCD = false } end,
+    GetSpellName = function(sid) return "Spell " .. sid end, GetSpellTexture = function(sid) return sid end,
+    GetOverrideSpell = function(sid) return sid end, GetBaseSpell = function(sid) return sid end }
+env.C_UnitAuras = { GetAuraDataByIndex = function() end, GetPlayerAuraBySpellID = function() end }
+env.C_VoiceChat = { SpeakText = function(_, text) said[#said + 1] = text end }
+env.C_TTSSettings = { GetSpeechRate = function() return 0 end }
+env.C_ChatInfo = { InChatMessagingLockdown = function() return false end,
+    SendChatMessage = function(_, channel) chat[#chat + 1] = channel end }
+env.LE_PARTY_CATEGORY_INSTANCE = 2
+env.IsInGroup = function(category) return category == nil end
+env.IsInRaid = function() return false end
+local RS, Alert = ns.Reminders.Settings, ns.Reminders.Alert
+ns.DB().presets["73"].p1.list = { 99999, 871, 12975 }
+RS.Set("voiceOn", true)
+RS.Set("coveredSkip", false)
+Check(Alert.Fire("test") and Text("Wall") and said[1] == "Wall",
+    "a reminder calls the first known, ready defensive with its callout, on screen and aloud")
+clock = 20
+cooling[871] = true
+Alert.Fire("test")
+Check(Text("Spell 12975") and said[2] == "Spell 12975", "one on cooldown passes to the next, named by its spell")
+clock = 40
+cooling[12975] = true
+RS.Set("fallbackOn", true)
+RS.Set("externalChat", true)
+Alert.Fire("test")
+local line = RS.Get("voiceNone")
+Check(Text(line) and said[3] == line and chat[1] == "PARTY",
+    "nothing ready calls for an external, aloud and in party chat")
+clock = 41
+Alert.Fire("other")
+Check(#said == 3 and #chat == 1, "the same call is not repeated straight away")
+cooling[871], cooling[12975] = nil, nil
+clock = 60
+Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", 871)
+RS.Set("coveredSkip", true)
+Check(Alert.Fire("test") == false, "a defensive cast a moment ago covers the hit")
+clock = 80
+Alert.Fire("test")
+local wall = Text("Wall")
+RS.Set("hideOnCast", true)
+Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", 871)
+Check(wall and not wall:IsShown(), "casting the called defensive hides it")
+
+clock = 100
+RS.Set("coveredSkip", false)
+env.GetInventoryItemID = function(_, slot) return slot == 13 and 1234 or nil end
+env.C_Item = { GetItemSpell = function(itemID) return "Trinket", itemID == 1234 and 5555 or nil end }
+env.GetInventoryItemCooldown = function() return 0, 0 end
+Fire("PLAYER_EQUIPMENT_CHANGED")
+ns.DB().presets["73"].p1.list = { 5555, 871 }
+Alert.Fire("trinket")
+Check(Text("Spell 5555"), "a worn on-use trinket on the preset is called like a spell")
 
 print(("test-shell: %d checks passed"):format(cases))
