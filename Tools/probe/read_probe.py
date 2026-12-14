@@ -21,12 +21,14 @@ OTHER_KINDS = ("cast start", "cast", "channel", "interrupted", "warning", "boss 
 CAST_KINDS = ("cast start", "cast", "channel")
 QUIET_KINDS = ("health",)
 READ_FIELDS = {
-    "add": ("spellID", "name", "icon", "severity", "icons", "approx"),
+    "add": ("spellID", "name", "icon", "severity", "icons", "approx", "remaining"),
     "warning": ("spellID", "text", "severity", "duration"),
     "cast start": ("spellID",), "cast": ("spellID",), "channel": ("spellID",), "interrupted": ("spellID",),
     "boss emote": ("text",), "yell": ("text",),
     "aura added": ("spellID", "name", "stacks", "duration", "source"),
     "target": ("target", "role"), "health": ("health", "power"),
+    "own cast": ("spellID",), "cooldown after cast": ("active", "gcd", "start", "duration", "charges", "chargeActive"), "cooldown": ("active", "gcd", "start", "duration", "charges", "chargeActive"),
+    "trinket": ("start", "duration", "enable"), "chat lockdown": ("locked",), "big defensive": ("spellID", "big"),
 }
 
 TOKEN = re.compile(r"""
@@ -264,6 +266,23 @@ def readability(pulls, loose):
     return {"%s.%s" % key: {"readable": c[0], "secret": c[1]} for key, c in sorted(counts.items())}
 
 
+def engine(pulls):
+    rows = [row for p in pulls for row in as_list(p.get("rows"))]
+    found = defaultdict(lambda: [0, 0])
+    for row in rows:
+        if row.get("k") == "own aura":
+            found[row.get("spellID")][0 if row.get("found") else 1] += 1
+    big = defaultdict(int)
+    for row in rows:
+        if row.get("k") == "big defensive":
+            big[(row.get("spellID"), row.get("name"))] += 1
+    return {"ownAura": [{"spellID": sid, "found": n[0], "missing": n[1]} for sid, n in sorted(found.items(), key=str)],
+            "bigDefensives": [{"spellID": sid, "name": name, "count": n} for (sid, name), n in
+                              sorted(big.items(), key=lambda x: -x[1])],
+            "chatLocked": sum(1 for p in pulls if p.get("chatLockdown") is True),
+            "pulls": len(pulls)}
+
+
 def trash(loose):
     by_instance = defaultdict(lambda: {"casts": defaultdict(int), "debuffs": defaultdict(int)})
     for row in loose:
@@ -305,6 +324,7 @@ def build(data):
         })
     bosses.sort(key=lambda b: (str(b["instance"]), str(b["name"]), str(b["difficultyID"])))
     return {"bosses": bosses, "trash": trash(data["loose"]), "readability": readability(data["pulls"], data["loose"]),
+            "engine": engine(data["pulls"]),
             "runs": data["runs"],
             "notes": data["notes"],
             "journal": data["journal"] and {"build": data["journal"].get("build"), "at": data["journal"].get("at")},
@@ -349,6 +369,16 @@ def markdown(result):
     out += ["", "## What the game let the probe read", "", "| Field | Readable | Secret |", "|---|---|---|"]
     for field, n in result["readability"].items():
         out.append("| %s | %d | %d |" % (field, n["readable"], n["secret"]))
+    e = result["engine"]
+    out += ["", "## Engine checks", "", "Addon chat locked at the pull in %d of %d pulls." % (e["chatLocked"], e["pulls"])]
+    if e["ownAura"]:
+        out += ["", "| Your cast | Its aura found | Not found |", "|---|---|---|"]
+        for a in e["ownAura"]:
+            out.append("| %s | %d | %d |" % (a["spellID"], a["found"], a["missing"]))
+    if e["bigDefensives"]:
+        out += ["", "| Big defensive on you | Seen |", "|---|---|"]
+        for b in e["bigDefensives"]:
+            out.append("| %s (%s) | %d |" % (fmt(b["name"]), b["spellID"], b["count"]))
     for boss in result["bosses"]:
         pulls = boss["pulls"]
         out += ["", "## %s: %s (%s), encounter %s" % (boss["instance"], boss["name"], boss["difficulty"],

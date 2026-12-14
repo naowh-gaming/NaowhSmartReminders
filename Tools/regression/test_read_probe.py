@@ -55,8 +55,15 @@ PULL_1 = pull(1000, "2026-12-14 20:00:00", [
     {"k": "target", "t": 3.0, "unit": "boss1", "target": "Tankman", "role": "TANK"},
     {"k": "aura added", "t": 4.0, "unit": "boss1", "npcID": 227000, "spellID": "secret", "name": "secret"},
     {"k": "interrupted", "t": 6.0, "unit": "boss1", "npcID": 227000, "spellID": 459628, "name": "Kick Me"},
+    {"k": "own cast", "t": 7.0, "spellID": 871, "name": "Shield Wall"},
+    {"k": "cooldown after cast", "t": 7.2, "spellID": 871, "active": True, "gcd": False, "start": "secret",
+     "duration": "secret", "predicted": True},
+    {"k": "own aura", "t": 7.2, "spellID": 871, "found": True, "readable": True},
+    {"k": "big defensive", "t": 7.3, "spellID": 871, "name": "Shield Wall", "big": True},
+    {"k": "trinket", "t": 1.0, "slot": 13, "start": "secret", "duration": "secret", "enable": 1},
 ])
 PULL_1["zone"] = {"zone": "Undermine", "sub": "Arena", "mapID": 2406}
+PULL_1["chatLockdown"] = True
 LOOSE = [
     {"k": "cast start", "at": "2026-12-14 19:55:00", "instance": "Liberation of Undermine", "unit": "nameplate3",
      "npcID": 1111, "spellID": 300001, "name": "Trash Bolt"},
@@ -130,6 +137,13 @@ def run(tmp, check):
     check(boss["pulls"][0]["zone"]["sub"] == "Arena", "each pull keeps its zone")
     check(read["aura added.spellID"] == {"readable": 1, "secret": 1} and read["target.role"]["readable"] == 1,
           "aura and target fields are counted too")
+    check(read["cooldown after cast.active"] == {"readable": 1, "secret": 0}
+          and read["cooldown after cast.start"] == {"readable": 0, "secret": 1}
+          and read["trinket.start"] == {"readable": 0, "secret": 1}, "the engine checks are counted in the table")
+    engine = result["engine"]
+    check(engine["ownAura"] == [{"spellID": 871, "found": 1, "missing": 0}] and engine["chatLocked"] == 1
+          and engine["bigDefensives"][0]["name"] == "Shield Wall",
+          "own auras, big defensives and the chat lockdown are summed up")
     trash = result["trash"][0]
     check(trash["casts"] == [{"npcID": 1111, "spellID": 300001, "name": "Trash Bolt", "count": 2}],
           "trash casts are counted per mob and spell, once across files")
