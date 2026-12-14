@@ -22,8 +22,8 @@ local function Secret(...)
     return false
 end
 
-local function FireAbility(sid, binding)
-    Reminders.Alert.Fire("bossmod:" .. sid, binding and binding.preset, binding and binding.external)
+local function FireAbility(sid, binding, hitIn)
+    Reminders.Alert.Fire("bossmod:" .. sid, binding and binding.preset, binding and binding.external, hitIn)
 end
 
 local function Cancel(identity)
@@ -50,7 +50,7 @@ local function Start(identity, sid, duration, retried)
     local lead = binding and binding.leadTime or S.Get("leadTime")
     pending[identity] = C_Timer.NewTimer(math.max(0, duration - lead), function()
         pending[identity] = nil
-        FireAbility(sid, binding)
+        FireAbility(sid, binding, math.min(lead, duration))
     end)
 end
 

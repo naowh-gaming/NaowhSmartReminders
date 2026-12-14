@@ -80,6 +80,8 @@ page:Card({
         { key = "castTargetBoss", label = "Show Who a Boss Cast Targets", toggle = true,
           help = "While a reminder is up and a boss starts a cast aimed at a player, writes that player's "
               .. "name beside it in their class colour. Only for casts the game names a target for." },
+        { key = "hitBar", label = "Show Countdown Bar", toggle = true,
+          help = "Shows a bar under the icon that runs out as the boss hit lands." },
         Settings.Group("Size"),
         { key = "iconSize", label = "Icon Size", slider = { 32, 128, 1 }, needs = "showIcon" },
         { key = "textSize", label = "Text Size", slider = { 10, 40, 1 }, needs = "showText" },

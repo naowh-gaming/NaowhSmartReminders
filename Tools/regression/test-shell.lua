@@ -531,7 +531,7 @@ Check(Text("Spell 5555"), "a worn on-use trinket on the preset is called like a 
 
 local fired, delays, states = {}, {}, {}
 local realFire = Alert.Fire
-Alert.Fire = function(trigger, preset, external) fired[#fired + 1] = { trigger, preset, external } end
+Alert.Fire = function(trigger, preset, external, hitIn) fired[#fired + 1] = { trigger, preset, external, hitIn } end
 env.C_Timer.NewTimer = function(delay, fn)
     local t = { fn = fn, Cancel = function(self) self.cancelled = true end }
     delays[#delays + 1] = { delay = delay, timer = t }
@@ -548,7 +548,8 @@ Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 1, source = 0, duration = 32.5 })
 Check(#delays == 1 and delays[1].delay == 29.5, "a known bar is matched by its length and timed to the lead time")
 Run(1)
-Check(fired[1] and fired[1][1] == "timeline:1111", "it fires the reminder for that ability")
+Check(fired[1] and fired[1][1] == "timeline:1111" and fired[1][4] == 3,
+    "it fires the reminder for that ability, with the seconds left to the hit")
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 2, source = 1, duration = 30 })
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 3, source = 0, duration = 37 })
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 4, source = 0, duration = 45 })
@@ -577,7 +578,7 @@ Check(#fired == 1 and #delays == 4, "the end of the encounter drops what is pend
 local function BW(message, ...) bwHandlers[message](message, ...) end
 local function DBMEvent(event, ...) dbmHandlers[event](event, ...) end
 fired, delays = {}, {}
-Alert.Fire = function(trigger, preset, external) fired[#fired + 1] = { trigger, preset, external } end
+Alert.Fire = function(trigger, preset, external, hitIn) fired[#fired + 1] = { trigger, preset, external, hitIn } end
 RS.Set("bossSource", "bigwigs")
 Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 9, source = 0, duration = 30 })
@@ -587,13 +588,14 @@ BW("BigWigs_Timer", {}, 9999, 30, nil, "Unlisted")
 BW("BigWigs_Timer", {}, 2222, 45, nil, "Switched Off")
 Check(#delays == 1 and delays[1].delay == 27, "a boss mod bar for a listed ability is timed to the lead time")
 Run(1)
-Check(fired[1] and fired[1][1] == "bossmod:1111", "it fires the reminder for that ability")
+Check(fired[1] and fired[1][1] == "bossmod:1111" and fired[1][4] == 3,
+    "it fires the reminder for that ability, with the seconds left to the hit")
 BW("BigWigs_Timer", {}, 3333, 60, nil, "Slam")
 BW("BigWigs_StopBar", {}, "Slam")
 Run(2)
 Check(#fired == 1 and delays[2].delay == 59, "a stopped bar does not fire, and the ability's own lead time is used")
 BW("BigWigs_Message", {}, 1111, "Big Hit")
-Check(#fired == 2, "a boss mod message for a listed ability fires straight away")
+Check(#fired == 2 and fired[2][4] == nil, "a boss mod message for a listed ability fires straight away, with no countdown")
 RS.Set("bossSource", "dbm")
 BW("BigWigs_Message", {}, 1111, "Big Hit")
 DBMEvent("DBM_TimerBegin", "Timer1111", "Big Hit", 30, nil, nil, 1111)
@@ -661,5 +663,20 @@ ns.Reminders.Callout.Hide()
 aimed = true
 Fire("UNIT_SPELLCAST_START", "boss1", "Cast-7", 1)
 Check(not named:IsShown(), "no target line without a reminder on screen")
+
+local callout = named:GetParent()
+clock = 300
+Alert.Fire("test", nil, nil, 3)
+Check(not callout.bar:IsShown(), "the countdown bar stays hidden while the option is off")
+RS.Set("hitBar", true)
+clock = 330
+Alert.Fire("test", nil, nil, 3)
+Check(callout.bar:IsShown(), "a reminder that knows when the hit lands shows the countdown bar")
+Flush()
+Check(not callout.bar:IsShown(), "the bar goes when the hit lands")
+clock = 360
+Alert.Fire("test")
+Check(not callout.bar:IsShown(), "a reminder with no hit time shows no bar")
+RS.Set("hitBar", false)
 
 print(("test-shell: %d checks passed"):format(cases))

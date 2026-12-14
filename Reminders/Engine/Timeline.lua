@@ -60,7 +60,7 @@ local function Schedule(id, entry, delay)
     entry.fireAt = GetTime() + delay
     entry.timer = C_Timer.NewTimer(math.max(0, delay), function()
         pending[id] = nil
-        Reminders.Alert.Fire("timeline:" .. entry.sid, entry.preset, entry.external)
+        Reminders.Alert.Fire("timeline:" .. entry.sid, entry.preset, entry.external, entry.lead + math.min(0, delay))
     end)
 end
 
@@ -79,7 +79,7 @@ local function Added(info)
     local wanted, binding = Timeline.Wanted(sid)
     if not wanted then return end
     local lead = binding and binding.leadTime or S.Get("leadTime")
-    local entry = { sid = sid, preset = binding and binding.preset, external = binding and binding.external }
+    local entry = { sid = sid, preset = binding and binding.preset, external = binding and binding.external, lead = lead }
     pending[info.id] = entry
     Schedule(info.id, entry, info.duration - lead)
 end

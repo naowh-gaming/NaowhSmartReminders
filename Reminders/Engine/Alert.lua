@@ -62,7 +62,8 @@ local function ExternalChat()
 end
 
 -- external: true or false from the ability's own setting, nil to follow the profile's fallback switch.
-function Alert.Fire(trigger, presetKey, external)
+-- hitIn: seconds until the hit lands, for the countdown bar.
+function Alert.Fire(trigger, presetKey, external, hitIn)
     if not S.Get("enabled") then return false end
     local list = Pick.List(ns.CurrentSpec(), presetKey)
     if S.Get("coveredSkip") and Pick.Covered(list) then return false end
@@ -71,7 +72,7 @@ function Alert.Fire(trigger, presetKey, external)
     if sid then
         local text = CalloutText(sid)
         shown = sid
-        Callout.Show(C_Spell.GetSpellTexture(sid), text)
+        Callout.Show(C_Spell.GetSpellTexture(sid), text, hitIn)
         Announce(trigger, sid, text)
         return true
     end
@@ -79,7 +80,7 @@ function Alert.Fire(trigger, presetKey, external)
     if not external then return false end
     local line = S.Get("voiceNone")
     shown = nil
-    Callout.Show(nil, line)
+    Callout.Show(nil, line, hitIn)
     Announce(trigger, EXTERNAL, line)
     if S.Get("externalChat") then ExternalChat() end
     return true

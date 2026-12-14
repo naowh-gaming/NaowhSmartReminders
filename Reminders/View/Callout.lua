@@ -16,6 +16,7 @@ local PREVIEW_LOOP = 8
 local TEXT_GAP = 6
 local TARGET_SIZE = 15
 local TARGET_GAP = 2
+local BAR_HEIGHT, BAR_GAP, BAR_MIN_WIDTH = 8, 4, 120
 local EDIT_HEIGHT, EDIT_PANEL_GAP = 420, 8
 local WHITE = { r = 1, g = 1, b = 1, a = 1 }
 
@@ -58,13 +59,15 @@ local function Restyle()
     text:SetTextColor(c.r, c.g, c.b, c.a or 1)
     local side = S.Get("textSide")
     local p = TEXT_POINTS[side] or TEXT_POINTS.BOTTOM
+    local below = p == TEXT_POINTS.BOTTOM and S.Get("hitBar")
     text:ClearAllPoints()
-    text:SetPoint(p[1], frame, p[2], p[3], p[4])
+    text:SetPoint(p[1], frame, p[2], p[3], below and p[4] - BAR_GAP - BAR_HEIGHT or p[4])
     local target = frame.target
     target:SetFont(UI.FontPath(S.Get("fontName")), TARGET_SIZE, "OUTLINE")
     p = TARGET_POINTS[side] or TARGET_POINTS.BOTTOM
     target:ClearAllPoints()
     target:SetPoint(p[1], text, p[2], p[3], p[4])
+    frame.bar:SetWidth(math.max(S.Get("iconSize") * 2, BAR_MIN_WIDTH))
     Place()
 end
 
@@ -81,12 +84,21 @@ local function Build()
     frame.text:Hide()
     frame.target = frame:CreateFontString(nil, "OVERLAY")
     frame.target:Hide()
+    frame.bar = Parts.TimerLine(frame, BAR_HEIGHT)
+    frame.bar:SetPoint("TOP", frame, "BOTTOM", 0, -BAR_GAP)
+    frame.bar:Hide()
     frame.mover = UI.AttachMover(frame, LABEL, function(pos) S.Set("pos", pos) end, PAGE)
     UI.SetMoverSettings(frame.mover, function() Callout.Edit() end)
     Restyle()
 end
 
-function Callout.Show(texture, text)
+local function StopBar()
+    frame.bar:Stop()
+    frame.bar:Hide()
+end
+
+-- hitIn: seconds until the boss hit lands, when the trigger knows it.
+function Callout.Show(texture, text, hitIn)
     Build()
     shown = shown + 1
     local token = shown
@@ -95,6 +107,15 @@ function Callout.Show(texture, text)
     frame.text:SetText(text or "")
     frame.text:SetShown(S.Get("showText") and text ~= nil)
     frame.target:Hide()
+    if hitIn and hitIn > 0 and S.Get("hitBar") then
+        frame.bar:Run(GetTime(), hitIn)
+        frame.bar:Show()
+        C_Timer.After(hitIn, function()
+            if token == shown then StopBar() end
+        end)
+    else
+        StopBar()
+    end
     C_Timer.After(S.Get("lingerSec"), function()
         if token == shown then Callout.Hide() end
     end)
@@ -106,6 +127,7 @@ function Callout.Hide()
     frame.icon:Hide()
     frame.text:Hide()
     frame.target:Hide()
+    StopBar()
 end
 
 -- The name and class are secret, so they go straight into the font string and the colour
@@ -121,7 +143,7 @@ function Callout.ShowTarget(unit)
 end
 
 local function Preview()
-    Callout.Show(PREVIEW_ICON, PREVIEW_TEXT)
+    Callout.Show(PREVIEW_ICON, PREVIEW_TEXT, S.Get("leadTime"))
     if S.Get("castTargetBoss") then
         frame.target:SetText(UnitName("player"))
         frame.target:SetTextColor(C_ClassColor.GetClassColor(UnitClassBase("player")):GetRGB())
@@ -203,7 +225,7 @@ end
 
 S.OnChange(function(key)
     if key ~= "pos" then Restyle() end
-    if unlocked and (key == "showIcon" or key == "showText" or key == "castTargetBoss") then Preview() end
+    if unlocked and (key == "showIcon" or key == "showText" or key == "castTargetBoss" or key == "hitBar") then Preview() end
 end)
 ns.OnApply(Restyle)
 hooksecurefunc(ns, "ShowUnlockMode", Unlock)

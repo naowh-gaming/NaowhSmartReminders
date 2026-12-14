@@ -23,6 +23,7 @@ local DEFAULTS = {
     bossSource = "timeline",
     hideOnCast = false,
     castTargetBoss = false,
+    hitBar = false,
     fontName = "",
     ttsVoiceID = "",
     defensiveTextColorOn = false,
