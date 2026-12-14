@@ -7,4 +7,5 @@
     <Script file="Engine\Pick.lua"/>
     <Script file="Engine\Alert.lua"/>
     <Script file="Engine\Timeline.lua"/>
+    <Script file="Engine\BossMods.lua"/>
 </Ui>

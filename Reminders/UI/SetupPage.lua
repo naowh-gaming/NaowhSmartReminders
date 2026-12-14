@@ -9,6 +9,8 @@ local SECONDS = "s"
 local PERCENT = "%"
 local TEXT_SIDES = { { TOP = "Above the Icon", BOTTOM = "Below the Icon", LEFT = "Left of the Icon",
     RIGHT = "Right of the Icon" }, { "TOP", "BOTTOM", "LEFT", "RIGHT" } }
+local BOSS_SOURCES = { { timeline = "The Game's Boss Timeline", bigwigs = "BigWigs", dbm = "DBM" },
+    { "timeline", "bigwigs", "dbm" } }
 local TEXT_ON = ns.L("On")
 local TEXT_OFF = ns.L("Off")
 local TEXT_SHOWN = ns.L("%s, %s")
@@ -43,6 +45,9 @@ page:Card({
         .. "list that you have talented and off cooldown. Saved with this profile.",
     summary = function(store) return store.Get("enabled") and TEXT_ON or TEXT_OFF end,
     rows = {
+        { key = "bossSource", label = "Boss Timers From", choice = BOSS_SOURCES,
+          help = "Where reminders take boss timings from. BigWigs or DBM is only used while it is installed; "
+              .. "otherwise the game's own boss timeline is." },
         { key = "leadTime", label = "Warn This Many Seconds Early", slider = { 1, 5, 1 }, unit = SECONDS,
           help = "How long before the hit the reminder fires. Every defensive uses this unless a boss ability "
               .. "sets its own." },

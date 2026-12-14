@@ -37,10 +37,23 @@ local function Binding(sid)
     return boss and boss[sid]
 end
 
-local function Wanted(binding)
-    if not binding then return true end
-    if binding.enabled ~= true or binding.mode == "custom" then return false end
-    return not binding.healerReminder or Reminders.HealerRemindersEnabled()
+local function Listed(sid)
+    for _, ability in ipairs(abilities or {}) do
+        if ability.spellID == sid then return true end
+    end
+    return false
+end
+
+-- An ability fires when the player switched it on, or when it is in our data and they left it alone.
+function Timeline.Wanted(sid)
+    local binding = Binding(sid)
+    if not binding then return Listed(sid), nil end
+    if binding.enabled ~= true or binding.mode == "custom" then return false, binding end
+    return not binding.healerReminder or Reminders.HealerRemindersEnabled(), binding
+end
+
+function Timeline.InEncounter()
+    return encounterID ~= nil
 end
 
 local function Schedule(id, entry, delay)
@@ -60,10 +73,11 @@ end
 
 local function Added(info)
     if not abilities or info.source ~= ENCOUNTER then return end
+    if Reminders.BossModSource and Reminders.BossModSource() then return end
     local sid = Timeline.Match(abilities, info.duration)
     if not sid then return end
-    local binding = Binding(sid)
-    if not Wanted(binding) then return end
+    local wanted, binding = Timeline.Wanted(sid)
+    if not wanted then return end
     local lead = binding and binding.leadTime or S.Get("leadTime")
     local entry = { sid = sid, preset = binding and binding.preset, external = binding and binding.external }
     pending[info.id] = entry

@@ -233,6 +233,9 @@ env.bit = { band = function() return 0 end, bor = function() return 0 end, bxor 
     bnot = function() return 0 end, lshift = function() return 0 end, rshift = function() return 0 end }
 env.BNGetInfo = function() return 1, "Preview#1234" end
 env.BNConnected = function() return true end
+local bwHandlers, dbmHandlers = {}, {}
+env.BigWigsLoader = { RegisterMessage = function(_, message, fn) bwHandlers[message] = fn end }
+env.DBM = { RegisterCallback = function(_, event, fn) dbmHandlers[event] = fn end }
 env.NaowhUI_SmartRemindersDB = {
     dbVersion = 1,
     profiles = {
@@ -529,6 +532,7 @@ ns.Reminders.TIMELINE[3001] = { [0] = { { spellID = 1111, durations = { 30, 32.5
     { spellID = 2222, durations = { 45 } }, { spellID = 3333, durations = { 60 } }, { spellID = 4444, durations = { 60 } } } }
 ns.DB().abilityBindings["73"]["3001"] = { [2222] = { enabled = false }, [3333] = { enabled = true, leadTime = 1 } }
 RS.Set("leadTime", 3)
+RS.Set("bossSource", "timeline")
 Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 1, source = 0, duration = 32.5 })
 Check(#delays == 1 and delays[1].delay == 29.5, "a known bar is matched by its length and timed to the lead time")
@@ -558,6 +562,35 @@ Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 Run(4)
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 8, source = 0, duration = 30 })
 Check(#fired == 1 and #delays == 4, "the end of the encounter drops what is pending and stops matching")
+
+local function BW(message, ...) bwHandlers[message](message, ...) end
+local function DBMEvent(event, ...) dbmHandlers[event](event, ...) end
+fired, delays = {}, {}
+Alert.Fire = function(trigger, preset, external) fired[#fired + 1] = { trigger, preset, external } end
+RS.Set("bossSource", "bigwigs")
+Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 9, source = 0, duration = 30 })
+Check(#delays == 0, "the game's timeline stands down while the chosen boss mod is loaded")
+BW("BigWigs_Timer", {}, 1111, 30, nil, "Big Hit")
+BW("BigWigs_Timer", {}, 9999, 30, nil, "Unlisted")
+BW("BigWigs_Timer", {}, 2222, 45, nil, "Switched Off")
+Check(#delays == 1 and delays[1].delay == 27, "a boss mod bar for a listed ability is timed to the lead time")
+Run(1)
+Check(fired[1] and fired[1][1] == "bossmod:1111", "it fires the reminder for that ability")
+BW("BigWigs_Timer", {}, 3333, 60, nil, "Slam")
+BW("BigWigs_StopBar", {}, "Slam")
+Run(2)
+Check(#fired == 1 and delays[2].delay == 59, "a stopped bar does not fire, and the ability's own lead time is used")
+BW("BigWigs_Message", {}, 1111, "Big Hit")
+Check(#fired == 2, "a boss mod message for a listed ability fires straight away")
+RS.Set("bossSource", "dbm")
+BW("BigWigs_Message", {}, 1111, "Big Hit")
+DBMEvent("DBM_TimerBegin", "Timer1111", "Big Hit", 30, nil, nil, 1111)
+DBMEvent("DBM_TimerStop", "Timer1111")
+Run(3)
+DBMEvent("DBM_Announce", nil, nil, nil, 1111)
+Check(#fired == 3 and delays[3].timer.cancelled, "only the chosen boss mod is followed, with DBM's timers and stops")
+Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 Alert.Fire = realFire
 
 print(("test-shell: %d checks passed"):format(cases))

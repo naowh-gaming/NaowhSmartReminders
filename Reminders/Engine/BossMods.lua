@@ -1,0 +1,109 @@
+-- BossMods.lua: fires reminders from BigWigs' or DBM's public message and bar callbacks, when one is the chosen boss timer source.
+local ns = _G.NaowhSmartReminders
+
+local Reminders = ns.Reminders
+local S = Reminders.Settings
+local Timeline = Reminders.Timeline
+
+local MOD_GLOBAL = { bigwigs = "BigWigsLoader", dbm = "DBM" }
+
+local pending = {}
+
+function Reminders.BossModSource()
+    local source = S.Get("bossSource")
+    local global = MOD_GLOBAL[source]
+    if global and _G[global] then return source end
+end
+
+local function Secret(...)
+    for i = 1, select("#", ...) do
+        if issecretvalue((select(i, ...))) then return true end
+    end
+    return false
+end
+
+local function FireAbility(sid, binding)
+    Reminders.Alert.Fire("bossmod:" .. sid, binding and binding.preset, binding and binding.external)
+end
+
+local function Cancel(identity)
+    if pending[identity] then
+        pending[identity]:Cancel()
+        pending[identity] = nil
+    end
+end
+
+local function CancelAll()
+    for identity in pairs(pending) do Cancel(identity) end
+end
+
+-- Boss mods can start a pull's first bars a frame before ENCOUNTER_START names the boss.
+local function Start(identity, sid, duration, retried)
+    if not Timeline.InEncounter() then
+        if not retried then C_Timer.After(0, function() Start(identity, sid, duration, true) end) end
+        return
+    end
+    local wanted, binding = Timeline.Wanted(sid)
+    if not wanted then return end
+    Cancel(identity)
+    if not duration then return FireAbility(sid, binding) end
+    local lead = binding and binding.leadTime or S.Get("leadTime")
+    pending[identity] = C_Timer.NewTimer(math.max(0, duration - lead), function()
+        pending[identity] = nil
+        FireAbility(sid, binding)
+    end)
+end
+
+local function OnBigWigs(event, ...)
+    if Reminders.BossModSource() ~= "bigwigs" then return end
+    if event == "BigWigs_Message" then
+        local _, key = ...
+        if key == nil or Secret(key) then return end
+        Start("message", key)
+    elseif event == "BigWigs_Timer" then
+        local _, key, duration, _, text = ...
+        if key == nil or Secret(key, duration, text) then return end
+        Start(text, key, duration)
+    elseif event == "BigWigs_StopBar" or event == "BigWigs_PauseBar" then
+        local _, text = ...
+        if not Secret(text) then Cancel(text) end
+    else
+        CancelAll()
+    end
+end
+
+local function OnDBM(event, ...)
+    if Reminders.BossModSource() ~= "dbm" then return end
+    if event == "DBM_Announce" then
+        local spellID = select(4, ...)
+        if spellID == nil or Secret(spellID) then return end
+        Start("message", spellID)
+    elseif event == "DBM_TimerBegin" then
+        local id, _, duration, _, _, spellID = ...
+        if spellID == nil or Secret(id, duration, spellID) then return end
+        Start(id, spellID, duration)
+    elseif not Secret(...) then
+        Cancel((...))
+    end
+end
+
+local boot = CreateFrame("Frame")
+boot:RegisterEvent("PLAYER_LOGIN")
+boot:RegisterEvent("ENCOUNTER_END")
+boot:SetScript("OnEvent", function(self, event)
+    if event == "ENCOUNTER_END" then return CancelAll() end
+    self:UnregisterEvent("PLAYER_LOGIN")
+    local loader = _G.BigWigsLoader
+    if loader then
+        for _, message in ipairs({ "BigWigs_Message", "BigWigs_Timer", "BigWigs_StopBar", "BigWigs_PauseBar",
+            "BigWigs_StopBars", "BigWigs_OnBossDisable" }) do
+            loader.RegisterMessage(Reminders, message, OnBigWigs)
+        end
+    end
+    local dbm = _G.DBM
+    if dbm then
+        for _, callback in ipairs({ "DBM_Announce", "DBM_TimerBegin", "DBM_TimerStop", "DBM_TimerPause" }) do
+            dbm:RegisterCallback(callback, OnDBM)
+        end
+    end
+end)
