@@ -21,7 +21,7 @@ local CATEGORIES = {
       subtitle = "How reminders look and sound, and the defensives you press.",
       pages = {
           { name = "Setup", cards = { "Smart Reminders/Setup" } },
-          { name = "Cooldown Presets", cards = { "Smart Reminders/Cooldown Presets" } },
+          { name = "Cooldown Presets", tab = "Smart Reminders/Cooldown Presets" },
       } },
     { name = "Bosses", navIcon = "swords", noOverview = true,
       subtitle = "What each boss ability calls for, in dungeons and raids.",

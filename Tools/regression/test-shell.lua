@@ -701,4 +701,68 @@ Alert.Fire("test")
 Check(not callout.bar:IsShown(), "a reminder with no hit time shows no bar")
 RS.Set("hitBar", false)
 
+local cdm = {
+    { spellID = 871, linkedSpellIDs = {}, isKnown = true, hasAura = false, selfAura = true },
+    { spellID = 12975, linkedSpellIDs = {}, isKnown = true, hasAura = false, selfAura = true },
+    { spellID = 3411, linkedSpellIDs = {}, isKnown = true, hasAura = true, selfAura = false },
+    { spellID = 6673, linkedSpellIDs = {}, isKnown = true, hasAura = true, selfAura = true },
+}
+env.Enum.CooldownViewerCategory = { Essential = 0, Utility = 1 }
+env.INVSLOT_TRINKET1, env.INVSLOT_TRINKET2 = 13, 14
+env.C_CooldownViewer = { GetCooldownViewerCategorySet = function(category) return category == 0 and { 1, 2, 3, 4 } or {} end,
+    GetCooldownViewerCooldownInfo = function(id) return cdm[id] end }
+env.C_UnitAuras.AuraIsBigDefensive = function(sid) return sid == 871 or sid == 12975 or sid == 3411 end
+env.C_Spell.IsExternalDefensive = function(sid) return sid == 3411 end
+local presetsDB = ns.DB()
+presetsDB.presets["73"] = { p1 = { name = "Default", list = { 871 } } }
+presetsDB.activePreset["73"] = "p1"
+local function Tick(label, value) Text(label):GetParent()._cfg.setValue(value) end
+local function Spare(name) return "      |cff9a9ea6" .. name .. "|r" end
+ns.OpenOptionsWindow("Reminders > Cooldown Presets")
+Flush()
+Check(Text("Default") and Text("+ Add Preset"), "the Cooldown Presets page lists the spec's presets")
+Check(Text("      1.  Spell 871") and Text(Spare("Spell 12975")) and Text(Spare("Trinket")),
+    "it lists the active preset in order, then the spare defensives and worn trinkets")
+Check(not Text(Spare("Spell 3411")) and not Text(Spare("Spell 6673")), "externals and non-defensives are left out")
+Tick(Spare("Spell 12975"), true)
+Flush()
+Check(presetsDB.presets["73"].p1.list[2] == 12975 and Text("      2.  Spell 12975"), "ticking a spare adds it to the list")
+Tick("      1.  Spell 871", false)
+Flush()
+Check(presetsDB.presets["73"].p1.list[1] == 12975 and #presetsDB.presets["73"].p1.list == 1 and Text(Spare("Spell 871")),
+    "unticking takes it off the list")
+Text(Spare("Spell 871")):GetParent():GetParent().srRemove.onClick()
+Flush()
+Check(presetsDB.hidden["73"]["871"] and not Text(Spare("Spell 871")) and Text("      Restore Removed Abilities"),
+    "removing a spare hides it from the choices")
+Tick("      Restore Removed Abilities", true)
+Flush()
+Check(presetsDB.hidden["73"] == nil and Text(Spare("Spell 871")), "restoring brings it back")
+Text("+ Add Preset"):GetParent().scripts.OnClick()
+Text("Create"):GetParent()._onClick()
+Flush()
+Check(presetsDB.presets["73"].p2 and presetsDB.activePreset["73"] == "p2" and Text("Preset 1"),
+    "adding a preset names it and makes it active")
+Check(Pick.List(73)[1] == nil, "the engine follows the active preset")
+Text("Default"):GetParent().scripts.OnClick(Text("Default"):GetParent())
+Flush()
+Check(presetsDB.activePreset["73"] == "p1" and Pick.List(73)[1] == 12975, "clicking a preset switches to it")
+Text("Preset 1"):GetParent().delete.onClick()
+Flush()
+Check(presetsDB.presets["73"].p2 == nil and not Text("Preset 1"), "a preset can be deleted")
+Check(not Text("Default"):GetParent().delete:IsShown(), "the last preset cannot be")
+
+Text("      1.  Spell 12975"):GetParent():GetParent().srCog.onClick()
+Flush()
+Check(Text("Audio") and Text("Edit Callout"), "an ability's cog opens its audio settings")
+Text("Edit Callout"):GetParent()._onClick()
+local calloutBox
+for _, f in ipairs(frames) do if f.kind == "EditBox" and f:IsShown() and f.text == "Spell 12975" then calloutBox = f end end
+calloutBox:SetText("Recklessness")
+Text("Save"):GetParent()._onClick()
+Check(presetsDB.callouts[12975] == "Recklessness", "its callout can be renamed")
+Text("Audio"):GetParent()._cfg.setValue(false)
+Check(presetsDB.audioOff["12975"] and not Text("Edit Callout"), "and its audio switched off")
+Text("Close"):GetParent()._onClick()
+
 print(("test-shell: %d checks passed"):format(cases))

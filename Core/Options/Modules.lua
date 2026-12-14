@@ -16,7 +16,7 @@ local MODULES = {
       subtitle = "Which defensive to press before each boss ability, shown and spoken.",
       tabs = {
           { name = "Setup", reuse = true },
-          { name = "Cooldown Presets", reuse = true },
+          { name = "Cooldown Presets", build = "BuildPresetsPage", reuse = true },
           { name = "Dungeon Bosses", reuse = true },
           { name = "Raid Bosses", reuse = true },
           { name = "Trash", reuse = true },
