@@ -435,4 +435,20 @@ bad, why = env.NaowhSmartReminders_API:ImportProfile(PackString(pack) .. ":LIC1:
     "Bad")
 Check(bad == false and why:find("license"), "a pack with a broken licence is refused")
 
+ns.Reminders.Settings.Set("showText", true)
+ns.ShowUnlockMode()
+local preview = Text("Use Your Defensive")
+Check(preview, "the HUD Editor previews the reminder callout")
+local callout = preview:GetParent()
+local _, _, _, x, y = callout:GetPoint()
+Check(x == 1 and y == 2 and callout.mover:IsShown(), "the callout's mover sits at the profile's saved position")
+callout.mover._placement.save({ point = "CENTER", relPoint = "CENTER", x = 5, y = 6 })
+local pos = sv.profiles.Naowh.tankReminder.pos
+Check(pos.x == 5 and pos.y == 6, "moving it saves the position to the profile")
+callout.mover._placement.openSettings()
+Check(Text("Icon and Text") and not Text("Sounds and Voice"), "its Settings opens only the Icon and Text card")
+ns.HideUnlockMode()
+Check(not callout.mover:IsShown() and not preview:IsShown() and not Text("Icon and Text"),
+    "closing the HUD Editor hides the mover, the preview and the settings panel")
+
 print(("test-shell: %d checks passed"):format(cases))

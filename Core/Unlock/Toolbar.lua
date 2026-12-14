@@ -35,9 +35,7 @@ local TEXT_GUIDES = ns.L("Guides")
 local TEXT_GUIDES_HELP = ns.L("Lines a dragged element up with the others and the screen centre. Hold Alt to drag freely.")
 local TEXT_LAYOUTS = ns.L("Layouts")
 local TEXT_LAYOUTS_HELP = ns.L("Saves where everything is under a name, to load again later.")
-local TEXT_REMINDERS = ns.L("Reminders Only")
-local TEXT_REMINDERS_HELP = ns.L("Shows only the boss reminders and power bar, which the rest of the HUD leaves out.")
-local HUD_VIEW, REMINDERS_VIEW = H.HUD_VIEW, H.REMINDERS_VIEW
+local HUD_VIEW = H.HUD_VIEW
 
 
 local configActive, reopenWindowOnExit = false, false
@@ -164,14 +162,6 @@ local function SetView(view)
     UI.ClearMoverSelection()
     for _, item in ipairs(placement.items) do Fade(item, Filtered(item)) end
     H.RefreshPanel()
-    if configToolbar then configToolbar._reminders._refreshValue() end
-end
-
-local function RemindersRow(f, y)
-    f._reminders = BarSwitch(f, TEXT_REMINDERS, 0, y, function() return placement.view == REMINDERS_VIEW end,
-        function(v) SetView(v and REMINDERS_VIEW or HUD_VIEW) end)
-    ns.Tooltip(f._reminders, TEXT_REMINDERS, TEXT_REMINDERS_HELP)
-    return y + math.max(f._reminders:GetHeight(), SWITCH_ROW)
 end
 
 local function BuildConfigToolbar()
@@ -181,7 +171,6 @@ local function BuildConfigToolbar()
     local y = HistoryButtons(f, BAR_HEAD + BAR_GAP)
 
     y = GuidesRow(f, y)
-    y = RemindersRow(f, y)
     f:SetHeight(y)
     configToolbar = f
     return f
@@ -218,11 +207,6 @@ end
 
 function ns.IsUnlockModeActive()
     return configActive
-end
-
-function ns.ShowReminderPlacement()
-    if not configActive then ns.ShowUnlockMode() end
-    SetView(REMINDERS_VIEW)
 end
 
 H.PaintHistory, H.PaintLayout = PaintHistory, PaintLayout

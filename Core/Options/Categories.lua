@@ -5,14 +5,12 @@ local O = ns.Options
 local MODULES, PAGES = O.MODULES, O.PAGES
 local Loaded = O.Loaded
 
-local HOME, HOME_ICON = "Home", "bell"
 local OVERVIEW = "Overview"
 local PAGE_KEY = "%s > %s"
 local MODULE_CARD = "^@(.+)$"
 local CARD_UID = "^(.-):[^:]+$"
 local COMMAND = "/nsr %s"
 local NONE = {}
-local TEXT_HOME_SUB = "Open a window, or pick what you are doing in the game on the left."
 local TEXT_OTHER_CLASSES = "Other Classes"
 local ERROR_NO_MODULE = "Categories: no module named "
 local ERROR_NO_PAGE = "Categories: no module page for "
@@ -218,10 +216,9 @@ local function ModuleHome(mod)
 end
 
 for _, cat in ipairs(CATEGORIES) do AddCategory(cat) end
-PAGES[HOME] = { key = HOME, name = HOME, title = HOME, subtitle = TEXT_HOME_SUB, navIcon = HOME_ICON,
-    build = "BuildHomePage", reuse = true }
 
-O.CATEGORIES, O.HOME = CATEGORIES, HOME
+O.CATEGORIES = CATEGORIES
+O.FIRST_PAGE = PAGE_KEY:format(CATEGORIES[1].name, CATEGORIES[1].pages[1].name)
 
 function O.Compose(page)
     local Settings = ns.Shared.Settings

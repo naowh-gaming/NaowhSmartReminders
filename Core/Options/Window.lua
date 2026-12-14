@@ -50,7 +50,7 @@ local MW = { titleSize = 20, titleX = 30, titleY = 18, subSize = 12, subX = 1, s
     closeInset = 12, switchGap = 14, tabX = 30, tabDrop = 2, tabRoom = 60, scrollX = 10, scrollY = 5,
     scrollRight = 30, scrollBottom = 22, childRoom = 40, h = 560, minH = 360, switchRaise = 2 }
 local OPTIONS_NAME = "NaowhSmartRemindersOptions"
-local FIRST_PAGE = O.HOME
+local FIRST_PAGE = O.FIRST_PAGE
 local LINKS = {
     { "Discord", "discord", function() return "https://discord.gg/jdDKHPMvxf" end },
     { "Website", "website", function() return "https://naowh.gg" end },
@@ -651,9 +651,7 @@ local function NavRow(nav, key, label, icon, ny, onClick)
 end
 
 local function CategoryNav(nav)
-    local home = PAGES[FIRST_PAGE]
-    local _, ny = NavRow(nav, home.key, home.name, home.navIcon, 0, function() ShowPage(home.key) end)
-    local band
+    local ny, band = 0, nil
     for _, cat in ipairs(CATEGORIES) do
         if cat.band and cat.band ~= band then ny = BandHeading(nav, cat.band, ny) end
         band = cat.band

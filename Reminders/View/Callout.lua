@@ -1,0 +1,180 @@
+-- Callout.lua: the reminder's icon and text on screen, and their mover in the HUD Editor.
+local ns = _G.NaowhSmartReminders
+
+local UI = ns.UI
+local Parts = ns.Shared.Parts
+local Settings = ns.Shared.Settings
+local S = ns.Reminders.Settings
+
+local PAGE = "Smart Reminders/Setup"
+local CARD = PAGE .. ":display"
+local LABEL = "Smart Reminders"
+local DEFAULT_POS = { point = "CENTER", relPoint = "CENTER", x = 0, y = 160 }
+local PREVIEW_ICON = "Interface\\Icons\\Spell_Holy_PowerWordShield"
+local PREVIEW_TEXT = ns.L("Use Your Defensive")
+local PREVIEW_LOOP = 8
+local TEXT_GAP = 6
+local EDIT_HEIGHT, EDIT_PANEL_GAP = 420, 8
+local WHITE = { r = 1, g = 1, b = 1, a = 1 }
+
+local Callout = {}
+ns.Reminders.Callout = Callout
+
+local frame, editPanel, previewTimer
+local unlocked = false
+local shown = 0
+
+local function Place()
+    local pos = S.Get("pos") or DEFAULT_POS
+    frame:ClearAllPoints()
+    frame:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+end
+
+local TEXT_POINTS = {
+    TOP = { "BOTTOM", "TOP", 0, TEXT_GAP },
+    BOTTOM = { "TOP", "BOTTOM", 0, -TEXT_GAP },
+    LEFT = { "RIGHT", "LEFT", -TEXT_GAP, 0 },
+    RIGHT = { "LEFT", "RIGHT", TEXT_GAP, 0 },
+}
+
+local function Restyle()
+    if not frame then return end
+    local size = S.Get("iconSize")
+    frame:SetSize(size, size)
+    frame.icon:SetSize(size, size)
+    local text = frame.text
+    text:SetFont(UI.FontPath(S.Get("fontName")), S.Get("textSize"), "OUTLINE")
+    local c = S.Get("defensiveTextColorOn") and S.Get("defensiveTextColor") or WHITE
+    text:SetTextColor(c.r, c.g, c.b, c.a or 1)
+    local p = TEXT_POINTS[S.Get("textSide")] or TEXT_POINTS.BOTTOM
+    text:ClearAllPoints()
+    text:SetPoint(p[1], frame, p[2], p[3], p[4])
+    Place()
+end
+
+local function Build()
+    if frame then return end
+    frame = CreateFrame("Frame", nil, UIParent)
+    frame:SetFrameStrata("HIGH")
+    frame:SetMovable(true)
+    frame:SetClampedToScreen(true)
+    frame.icon = Parts.ItemIcon(frame, S.Get("iconSize"))
+    frame.icon:SetPoint("CENTER")
+    frame.icon:Hide()
+    frame.text = frame:CreateFontString(nil, "OVERLAY")
+    frame.text:Hide()
+    frame.mover = UI.AttachMover(frame, LABEL, function(pos) S.Set("pos", pos) end, PAGE)
+    UI.SetMoverSettings(frame.mover, function() Callout.Edit() end)
+    Restyle()
+end
+
+function Callout.Show(texture, text)
+    Build()
+    shown = shown + 1
+    local token = shown
+    frame.icon.texture:SetTexture(texture)
+    frame.icon:SetShown(S.Get("showIcon") and texture ~= nil)
+    frame.text:SetText(text or "")
+    frame.text:SetShown(S.Get("showText") and text ~= nil)
+    C_Timer.After(S.Get("lingerSec"), function()
+        if token == shown then Callout.Hide() end
+    end)
+end
+
+function Callout.Hide()
+    if not frame then return end
+    shown = shown + 1
+    frame.icon:Hide()
+    frame.text:Hide()
+end
+
+local function Preview()
+    Callout.Show(PREVIEW_ICON, PREVIEW_TEXT)
+end
+
+local function EditView(scroll)
+    local holder = CreateFrame("Frame", nil, scroll)
+    holder:SetHeight(1)
+    return holder
+end
+
+local function Opaque()
+    return 1
+end
+
+local function Span(f)
+    local left, right, scale = f:GetLeft(), f:GetRight(), f:GetEffectiveScale()
+    if left and right then return left * scale, right * scale end
+end
+
+local function PlaceEdit()
+    editPanel:ClearAllPoints()
+    local scale = editPanel:GetEffectiveScale()
+    local anchorLeft, anchorRight = Span(frame)
+    if not anchorLeft then
+        editPanel:SetPoint("TOPLEFT", frame, "TOPRIGHT", EDIT_PANEL_GAP, 0)
+        return
+    end
+    local left, right = anchorLeft, anchorRight
+    local tag = UI.MoverTag(frame.mover)
+    if tag then
+        local tagLeft, tagRight = Span(tag)
+        if tagLeft then left, right = math.min(left, tagLeft), math.max(right, tagRight) end
+    end
+    local gap, width = EDIT_PANEL_GAP * scale, editPanel:GetWidth() * scale
+    local screen = UIParent:GetRight() * UIParent:GetEffectiveScale()
+    if right + gap + width <= screen or left - gap - width < 0 then
+        editPanel:SetPoint("TOPLEFT", frame, "TOPRIGHT", (right - anchorRight + gap) / scale, 0)
+    else
+        editPanel:SetPoint("TOPRIGHT", frame, "TOPLEFT", (left - anchorLeft - gap) / scale, 0)
+    end
+end
+
+function Callout.Edit()
+    if not editPanel then
+        editPanel = Parts.SidePanel({}, EditView, Opaque)
+        editPanel:SetFrameStrata("FULLSCREEN_DIALOG")
+        editPanel.title:SetText(ns.L(LABEL))
+        editPanel:Hide()
+    end
+    if editPanel:IsShown() then return editPanel:Hide() end
+    local holder = editPanel.view
+    local only = { all = {}, cards = { [CARD] = true } }
+    holder:SetHeight(Settings.Render(holder, PAGE, function(h) holder:SetHeight(h + UI.CONTENT_PAD) end, only))
+    editPanel:SetHeight(EDIT_HEIGHT)
+    PlaceEdit()
+    editPanel:Show()
+end
+
+local function Unlock()
+    if unlocked then return end
+    Build()
+    unlocked = true
+    frame.mover:Show()
+    Preview()
+    previewTimer = C_Timer.NewTicker(PREVIEW_LOOP, Preview)
+end
+
+local function Lock()
+    if not unlocked then return end
+    unlocked = false
+    previewTimer:Cancel()
+    frame.mover:Hide()
+    if editPanel then editPanel:Hide() end
+    Callout.Hide()
+end
+
+S.OnChange(function(key)
+    if key ~= "pos" then Restyle() end
+    if unlocked and (key == "showIcon" or key == "showText") then Preview() end
+end)
+ns.OnApply(Restyle)
+hooksecurefunc(ns, "ShowUnlockMode", Unlock)
+hooksecurefunc(ns, "HideUnlockMode", Lock)
+
+local boot = CreateFrame("Frame")
+boot:RegisterEvent("PLAYER_LOGIN")
+boot:SetScript("OnEvent", function(self)
+    self:UnregisterAllEvents()
+    Build()
+end)

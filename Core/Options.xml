@@ -15,7 +15,6 @@
     <Script file="Options\Modules.lua"/>
     <Script file="Options\Categories.lua"/>
     <Script file="Options\Window.lua"/>
-    <Script file="Options\HomePage.lua"/>
     <Script file="Options\SettingsPage.lua"/>
     <Script file="Commands.lua"/>
     <Script file="Options\Launchers.lua"/>
