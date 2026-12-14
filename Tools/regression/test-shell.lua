@@ -521,13 +521,36 @@ env.C_UnitAuras.GetAuraDataByIndex = function() end
 
 clock = 100
 RS.Set("coveredSkip", false)
+local Pick = ns.Reminders.Pick
+local itemCached = false
 env.GetInventoryItemID = function(_, slot) return slot == 13 and 1234 or nil end
-env.C_Item = { GetItemSpell = function(itemID) return "Trinket", itemID == 1234 and 5555 or nil end }
-env.GetInventoryItemCooldown = function() return 0, 0 end
+env.C_Item = { GetItemSpell = function(itemID) if itemCached and itemID == 1234 then return "Trinket", 5555 end end,
+    IsItemDataCachedByID = function() return itemCached end }
+env.GetInventoryItemTexture = function(_, slot) return "item" .. slot end
+local trinketStart, trinketLength = 0, 0
+env.GetInventoryItemCooldown = function() return trinketStart, trinketLength end
 Fire("PLAYER_EQUIPMENT_CHANGED")
 ns.DB().presets["73"].p1.list = { 5555, 871 }
+Check(Pick.Choose(ns.DB().presets["73"].p1.list) == 871, "a trinket still loading is not offered yet")
+itemCached = true
 Alert.Fire("trinket")
-Check(Text("Spell 5555"), "a worn on-use trinket on the preset is called like a spell")
+local trinketText = Text("Spell 5555")
+Check(trinketText, "a worn on-use trinket on the preset is called like a spell once its item has loaded")
+Check(trinketText:GetParent().icon.texture:GetTexture() == "item13", "a trinket is shown with its item's icon")
+trinketStart, trinketLength = clock, 90
+Check(Pick.Choose({ 5555, 871 }) == 871 and ns.DB().learned["5555"] == 90,
+    "a readable trinket cooldown is respected and its length learned")
+trinketStart, trinketLength = 0, 0
+env.issecretvalue = function(v) return v == "sealed" end
+env.GetInventoryItemCooldown = function() return "sealed", "sealed" end
+Check(Pick.Choose({ 5555, 871 }) == 5555, "a sealed trinket nobody has used is offered")
+Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-9", 5555)
+clock = clock + 60
+Check(Pick.Choose({ 5555, 871 }) == 871, "after its use, a sealed trinket is counted down from the learned length")
+clock = clock + 31
+Check(Pick.Choose({ 5555, 871 }) == 5555, "and offered again when that runs out")
+env.issecretvalue = function() return false end
+env.GetInventoryItemCooldown = function() return 0, 0 end
 
 local fired, delays, states = {}, {}, {}
 local realFire = Alert.Fire
@@ -606,7 +629,6 @@ Check(#fired == 3 and delays[3].timer.cancelled, "only the chosen boss mod is fo
 Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 Alert.Fire = realFire
 
-local Pick = ns.Reminders.Pick
 local shape, recharge = { maxCharges = 2, isActive = false }, nil
 known[5000] = true
 env.C_Spell.GetSpellCharges = function(sid) return sid == 5000 and shape or nil end

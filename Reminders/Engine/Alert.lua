@@ -72,7 +72,7 @@ function Alert.Fire(trigger, presetKey, external, hitIn)
     if sid then
         local text = CalloutText(sid)
         shown = sid
-        Callout.Show(C_Spell.GetSpellTexture(sid), text, hitIn)
+        Callout.Show(Pick.Texture(sid), text, hitIn)
         Announce(trigger, sid, text)
         return true
     end
