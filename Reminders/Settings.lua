@@ -22,6 +22,7 @@ local DEFAULTS = {
     textSide = "BOTTOM",
     bossSource = "timeline",
     hideOnCast = false,
+    castTargetBoss = false,
     fontName = "",
     ttsVoiceID = "",
     defensiveTextColorOn = false,

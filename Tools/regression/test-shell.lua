@@ -636,4 +636,30 @@ shape.currentCharges = 0
 Check(Pick.Choose(list) == 871, "a readable charge count is taken as it is")
 env.C_Secrets.ShouldSpellCooldownBeSecret = function() return true end
 
+local aimed = true
+env.UnitShouldDisplaySpellTargetName = function(unit) return unit == "boss1" and aimed end
+env.UnitSpellTargetName = function() return "Tankname" end
+env.UnitSpellTargetClass = function() return "WARRIOR" end
+env.C_ClassColor = { GetClassColor = function() error("secret class") end }
+clock = 200
+Alert.Fire("test")
+Fire("UNIT_SPELLCAST_START", "boss1", "Cast-3", 1)
+Check(not Text("Tankname"), "boss cast targets stay hidden while the option is off")
+RS.Set("castTargetBoss", true)
+Fire("UNIT_SPELLCAST_START", "target", "Cast-4", 1)
+Check(not Text("Tankname"), "only boss units name a cast target")
+Fire("UNIT_SPELLCAST_START", "boss1", "Cast-5", 1)
+local named = Text("Tankname")
+Check(named, "a boss cast names its target under the reminder, even when the class colour cannot be read")
+clock = 230
+Alert.Fire("test")
+Check(not named:IsShown(), "a new reminder clears the previous target")
+aimed = false
+Fire("UNIT_SPELLCAST_START", "boss1", "Cast-6", 1)
+Check(not named:IsShown(), "casts the game names no target for show nothing")
+ns.Reminders.Callout.Hide()
+aimed = true
+Fire("UNIT_SPELLCAST_START", "boss1", "Cast-7", 1)
+Check(not named:IsShown(), "no target line without a reminder on screen")
+
 print(("test-shell: %d checks passed"):format(cases))

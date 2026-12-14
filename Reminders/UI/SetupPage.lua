@@ -77,6 +77,9 @@ page:Card({
           help = "How long the icon and text stay up." },
         { key = "hideOnCast", label = "Hide After Casting", toggle = true,
           help = "Hides the reminder as soon as you cast the defensive it called." },
+        { key = "castTargetBoss", label = "Show Who a Boss Cast Targets", toggle = true,
+          help = "While a reminder is up and a boss starts a cast aimed at a player, writes that player's "
+              .. "name beside it in their class colour. Only for casts the game names a target for." },
         Settings.Group("Size"),
         { key = "iconSize", label = "Icon Size", slider = { 32, 128, 1 }, needs = "showIcon" },
         { key = "textSize", label = "Text Size", slider = { 10, 40, 1 }, needs = "showText" },

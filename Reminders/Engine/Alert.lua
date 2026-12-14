@@ -11,6 +11,7 @@ local Callout = ns.Reminders.Callout
 local EXTERNAL = 0
 local REPEAT_SAME_TRIGGER, REPEAT_OTHER_TRIGGER = 12, 3
 local CHAT_GAP = 3
+local BOSS_UNIT = "^boss%d$"
 local TEXT_EXTERNAL_CHAT = "EXTERNAL!"
 
 local Alert = {}
@@ -86,7 +87,14 @@ end
 
 local watch = CreateFrame("Frame")
 watch:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
-watch:SetScript("OnEvent", function(_, _, _, _, castID)
+watch:RegisterEvent("UNIT_SPELLCAST_START")
+watch:SetScript("OnEvent", function(_, event, unit, _, castID)
+    if event == "UNIT_SPELLCAST_START" then
+        if S.Get("castTargetBoss") and unit:match(BOSS_UNIT) then
+            Callout.ShowTarget(unit)
+        end
+        return
+    end
     if shown and S.Get("hideOnCast") and Pick.Matches(shown, castID) then
         shown = nil
         Callout.Hide()

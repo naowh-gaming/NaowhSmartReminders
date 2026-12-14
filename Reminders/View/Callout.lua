@@ -14,6 +14,8 @@ local PREVIEW_ICON = "Interface\\Icons\\Spell_Holy_PowerWordShield"
 local PREVIEW_TEXT = ns.L("Use Your Defensive")
 local PREVIEW_LOOP = 8
 local TEXT_GAP = 6
+local TARGET_SIZE = 15
+local TARGET_GAP = 2
 local EDIT_HEIGHT, EDIT_PANEL_GAP = 420, 8
 local WHITE = { r = 1, g = 1, b = 1, a = 1 }
 
@@ -29,6 +31,14 @@ local function Place()
     frame:ClearAllPoints()
     frame:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
 end
+
+-- The target line sits one line further out than the callout text.
+local TARGET_POINTS = {
+    TOP = { "BOTTOM", "TOP", 0, TARGET_GAP },
+    BOTTOM = { "TOP", "BOTTOM", 0, -TARGET_GAP },
+    LEFT = { "TOPRIGHT", "BOTTOMRIGHT", 0, -TARGET_GAP },
+    RIGHT = { "TOPLEFT", "BOTTOMLEFT", 0, -TARGET_GAP },
+}
 
 local TEXT_POINTS = {
     TOP = { "BOTTOM", "TOP", 0, TEXT_GAP },
@@ -46,9 +56,15 @@ local function Restyle()
     text:SetFont(UI.FontPath(S.Get("fontName")), S.Get("textSize"), "OUTLINE")
     local c = S.Get("defensiveTextColorOn") and S.Get("defensiveTextColor") or WHITE
     text:SetTextColor(c.r, c.g, c.b, c.a or 1)
-    local p = TEXT_POINTS[S.Get("textSide")] or TEXT_POINTS.BOTTOM
+    local side = S.Get("textSide")
+    local p = TEXT_POINTS[side] or TEXT_POINTS.BOTTOM
     text:ClearAllPoints()
     text:SetPoint(p[1], frame, p[2], p[3], p[4])
+    local target = frame.target
+    target:SetFont(UI.FontPath(S.Get("fontName")), TARGET_SIZE, "OUTLINE")
+    p = TARGET_POINTS[side] or TARGET_POINTS.BOTTOM
+    target:ClearAllPoints()
+    target:SetPoint(p[1], text, p[2], p[3], p[4])
     Place()
 end
 
@@ -63,6 +79,8 @@ local function Build()
     frame.icon:Hide()
     frame.text = frame:CreateFontString(nil, "OVERLAY")
     frame.text:Hide()
+    frame.target = frame:CreateFontString(nil, "OVERLAY")
+    frame.target:Hide()
     frame.mover = UI.AttachMover(frame, LABEL, function(pos) S.Set("pos", pos) end, PAGE)
     UI.SetMoverSettings(frame.mover, function() Callout.Edit() end)
     Restyle()
@@ -76,6 +94,7 @@ function Callout.Show(texture, text)
     frame.icon:SetShown(S.Get("showIcon") and texture ~= nil)
     frame.text:SetText(text or "")
     frame.text:SetShown(S.Get("showText") and text ~= nil)
+    frame.target:Hide()
     C_Timer.After(S.Get("lingerSec"), function()
         if token == shown then Callout.Hide() end
     end)
@@ -86,10 +105,28 @@ function Callout.Hide()
     shown = shown + 1
     frame.icon:Hide()
     frame.text:Hide()
+    frame.target:Hide()
+end
+
+-- The name and class are secret, so they go straight into the font string and the colour
+-- without being read; only whether there is a name to show is plain.
+function Callout.ShowTarget(unit)
+    if not (frame and (frame.icon:IsShown() or frame.text:IsShown())) then return end
+    if not UnitShouldDisplaySpellTargetName(unit) then return end
+    local target = frame.target
+    target:SetText(UnitSpellTargetName(unit))
+    target:SetTextColor(1, 1, 1, 1)
+    pcall(function() target:SetTextColor(C_ClassColor.GetClassColor(UnitSpellTargetClass(unit)):GetRGB()) end)
+    target:Show()
 end
 
 local function Preview()
     Callout.Show(PREVIEW_ICON, PREVIEW_TEXT)
+    if S.Get("castTargetBoss") then
+        frame.target:SetText(UnitName("player"))
+        frame.target:SetTextColor(C_ClassColor.GetClassColor(UnitClassBase("player")):GetRGB())
+        frame.target:Show()
+    end
 end
 
 local function EditView(scroll)
@@ -166,7 +203,7 @@ end
 
 S.OnChange(function(key)
     if key ~= "pos" then Restyle() end
-    if unlocked and (key == "showIcon" or key == "showText") then Preview() end
+    if unlocked and (key == "showIcon" or key == "showText" or key == "castTargetBoss") then Preview() end
 end)
 ns.OnApply(Restyle)
 hooksecurefunc(ns, "ShowUnlockMode", Unlock)
