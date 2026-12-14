@@ -507,6 +507,14 @@ local wall = Text("Wall")
 RS.Set("hideOnCast", true)
 Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", 871)
 Check(wall and not wall:IsShown(), "casting the called defensive hides it")
+clock = 90
+local buffs = { { spellId = 2565 }, { spellId = 642 } }
+env.C_UnitAuras.GetAuraDataByIndex = function(_, i) return buffs[i] end
+env.C_UnitAuras.AuraIsBigDefensive = function(spellID) return spellID == 642 end
+Check(Alert.Fire("test") == false, "a big defensive already up covers the hit")
+buffs[2] = nil
+Check(Alert.Fire("test") == true, "other buffs do not")
+env.C_UnitAuras.GetAuraDataByIndex = function() end
 
 clock = 100
 RS.Set("coveredSkip", false)

@@ -73,14 +73,14 @@ function Pick.Choose(list)
     end
 end
 
--- Aura reads by index can be refused in restricted content, and IsBigDefensive is the
--- one classification that still answers for an aura whose spellID is secret.
+-- Aura reads by index can be refused in restricted content. AuraIsBigDefensive takes a secret
+-- spellID; AuraUtil.IsBigDefensive caches by spellID, so a secret one can break it.
 local function BigDefensiveUp()
     local ok, found = pcall(function()
         for i = 1, MAX_AURAS do
             local aura = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
             if type(aura) == "table" then
-                if AuraUtil.IsBigDefensive(aura) == true then return true end
+                if C_UnitAuras.AuraIsBigDefensive(aura.spellId) == true then return true end
             elseif not issecretvalue(aura) then
                 return false
             end
