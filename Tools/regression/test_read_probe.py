@@ -1,0 +1,129 @@
+# Runs Tools/probe/read_probe.py over two probe files written the way the game writes saved variables.
+# Run from the repo root: python Tools/regression/test_read_probe.py
+import json
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "probe"))
+import read_probe  # noqa: E402
+
+
+def lua(v, depth=1):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    if isinstance(v, str):
+        return '"%s"' % v.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+    tab = "\t" * depth
+    lines = ["{"]
+    if isinstance(v, list):
+        for i, item in enumerate(v, 1):
+            lines.append("%s%s, -- [%d]" % (tab, lua(item, depth + 1), i))
+    else:
+        for k, item in v.items():
+            key = "[%s]" % (lua(k) if isinstance(k, str) else k)
+            lines.append("%s%s = %s," % (tab, key, lua(item, depth + 1)))
+    lines.append("\t" * (depth - 1) + "}")
+    return "\n".join(lines)
+
+
+def write(path, db):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\nNaowhSmartRemindersProbeDB = %s\n" % lua(db))
+
+
+def pull(epoch, date, rows, result="wipe", length=60.0):
+    return {"build": "12.2.0.70000", "date": date, "epoch": epoch, "encounterID": 3009, "name": "Vexie",
+            "difficultyID": 16, "difficulty": "Mythic", "size": 20, "instance": "Liberation of Undermine",
+            "result": result, "length": length, "player": {"class": "WARRIOR", "specID": 73, "role": "TANK"},
+            "timeline": {"available": True, "enabled": True}, "rows": rows}
+
+
+PULL_1 = pull(1000, "2026-12-14 20:00:00", [
+    {"k": "add", "t": 2.0, "id": 11, "duration": 10.0, "queue": 2.0, "spellID": "secret", "name": "secret",
+     "severity": "secret", "approx": False},
+    {"k": "state", "t": 12.0, "id": 11, "state": 2},
+    {"k": "add", "t": 5.0, "id": 12, "duration": 30.0, "spellID": "secret"},
+    {"k": "state", "t": 20.0, "id": 12, "state": 3},
+    {"k": "cast start", "t": 11.5, "unit": "boss1", "spellID": 459627, "name": "Tank Buster", "health": 98.5},
+    {"k": "boss emote", "t": 30.0, "text": 'Vexie says "Gas!"\nduck', "from": "Vexie"},
+    {"k": "warning", "t": 11.0, "spellID": "secret", "severity": 2},
+    {"k": "note", "t": 40.0, "text": "tank swapped"},
+])
+PULL_2 = pull(2000, "2026-12-14 20:10:00", [
+    {"k": "add", "t": 2.8, "id": 21, "duration": 10.0, "spellID": "secret"},
+    {"k": "add", "t": 50.0, "id": 22, "duration": 15.0, "spellID": "secret"},
+    {"k": "add", "t": 1.0, "id": "secret"},
+], result="kill", length=90.0)
+JOURNAL = {"build": "12.2.0.70000", "at": "2026-12-14 19:00:00", "tier": 12, "instances": [
+    {"journalID": 1296, "name": "Liberation of Undermine", "isRaid": True, "bosses": [
+        {"name": "Vexie and the Geargrinders", "journalEncounterID": 2639, "encounterID": 3009, "sections": [
+            {"id": 1, "title": "Tank Buster", "spellID": 459627, "depth": 2, "difficulties": [14, 15, 16]},
+            {"id": 2, "title": "Phase One", "spellID": 0, "depth": 1, "difficulties": [16]},
+        ]}]}]}
+
+
+def main():
+    checks = 0
+
+    def check(ok, why):
+        nonlocal checks
+        if not ok:
+            raise SystemExit("FAIL: " + why)
+        checks += 1
+
+    with tempfile.TemporaryDirectory() as tmp:
+        run(tmp, check)
+    print("test_read_probe: %d checks passed" % checks)
+
+
+def run(tmp, check):
+    first, second, out = (os.path.join(tmp, n) for n in ("a.lua", "b.lua", "out"))
+    write(first, {"pulls": [PULL_1], "runs": [], "loose": [], "notes": [{"at": "x", "text": "before"}],
+                  "journal": JOURNAL, "catalogue": {"build": "12.2.0.70000", "at": "2026-12-14 19:00:00",
+                  "events": [{"id": 1, "spellID": 459627, "name": "Tank Buster"}, {"id": 2, "secretTable": True}]},
+                  "enums": {"EncounterTimelineEventState": {"Active": 0, "Finished": 2}}})
+    write(second, {"pulls": [PULL_1, PULL_2], "runs": [], "loose": [], "notes": []})
+
+    result = read_probe.main([first, second, "--out", out])
+    check(len(result["bosses"]) == 1, "both files' pulls of one boss land in one group")
+    boss = result["bosses"][0]
+    check(len(boss["pulls"]) == 2, "a pull repeated in a later file is kept once")
+    check(boss["name"] == "Vexie and the Geargrinders" and boss["abilities"][0]["spellID"] == 459627,
+          "the boss is named and given its abilities from the Adventure Guide")
+
+    first_bars = {b["id"]: b for b in boss["pulls"][0]["bars"]}
+    check(first_bars[11]["hit"] == 12.0 and first_bars[11]["outcome"] == "Finished",
+          "a finished bar lands when it finished")
+    check("hit" not in first_bars[12] and first_bars[12]["outcome"] == "Canceled", "a canceled bar never lands")
+    second_bars = {b["id"]: b for b in boss["pulls"][1]["bars"]}
+    check(second_bars[21]["hit"] == 12.8, "an open bar lands at its start plus its length")
+    check(len(second_bars) == 2, "a bar with a secret id is left out")
+
+    schedule = boss["schedule"]
+    check(len(schedule) == 2 and schedule[0]["pulls"] == 2 and schedule[0]["at"] == 12.4,
+          "bars landing together across pulls form one schedule line")
+    check(schedule[1]["at"] == 65.0 and schedule[1]["pulls"] == 1, "a later bar is its own line")
+
+    events = boss["pulls"][0]["events"]
+    check(any(e["k"] == "boss emote" and e["text"] == 'Vexie says "Gas!"\nduck' for e in events),
+          "quotes and new lines in strings read back exactly")
+    check(any(e["k"] == "cast start" and e["spellID"] == 459627 for e in events), "boss casts are kept")
+    read = result["readability"]
+    check(read["add.spellID"] == {"readable": 0, "secret": 4} and read["cast start.spellID"]["readable"] == 1,
+          "the readability table counts secret and readable fields")
+    check(result["catalogue"]["events"] == 2 and result["catalogue"]["withSpell"] == 1,
+          "the encounter event catalogue is summed up")
+
+    with open(os.path.join(out, "summary.md"), encoding="utf-8") as f:
+        summary = f.read()
+    check("Vexie and the Geargrinders (Mythic)" in summary and "| 12.4s | 12.0-12.8s | 2/2 |" in summary,
+          "summary.md shows the boss and its schedule")
+    with open(os.path.join(out, "bosses.json"), encoding="utf-8") as f:
+        check(json.load(f)["bosses"][0]["encounterID"] == 3009, "bosses.json is written")
+
+
+if __name__ == "__main__":
+    main()

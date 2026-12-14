@@ -1,0 +1,365 @@
+# Reads one or more NaowhSmartRemindersProbe.lua saved-variables files and writes, per boss and
+# difficulty, the pulls, the Adventure Guide abilities and the timeline bars lined up across pulls.
+# Run from the repo root:
+#   python Tools/probe/read_probe.py path/to/NaowhSmartRemindersProbe.lua [more files...] --out probe-out
+# Later files may repeat earlier pulls (the probe keeps its last 400); each pull is kept once.
+import argparse
+import json
+import os
+import re
+from collections import defaultdict
+
+SECRET = "secret"
+CLUSTER_GAP = 2.0
+STATE_NAMES = {0: "Active", 1: "Paused", 2: "Finished", 3: "Canceled"}
+FINISHED, CANCELED = 2, 3
+DIFFICULTY_NAMES = {1: "Normal", 2: "Heroic", 8: "Mythic+", 14: "Normal", 15: "Heroic", 16: "Mythic",
+                    17: "LFR", 23: "Mythic"}
+OTHER_KINDS = ("cast start", "cast", "channel", "warning", "boss emote", "boss whisper", "yell", "emote", "say",
+               "death", "note", "restriction")
+READ_FIELDS = {
+    "add": ("spellID", "name", "icon", "severity", "icons", "approx"),
+    "warning": ("spellID", "text", "severity", "duration"),
+    "cast start": ("spellID",), "cast": ("spellID",), "channel": ("spellID",),
+    "boss emote": ("text",), "yell": ("text",),
+}
+
+TOKEN = re.compile(r"""
+    (?P<space>\s+|--[^\n]*)
+  | (?P<string>"(?:\\.|[^"\\])*")
+  | (?P<number>-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?|-?inf|-?nan)
+  | (?P<name>[A-Za-z_][A-Za-z0-9_]*)
+  | (?P<punct>[{}\[\]=,;])
+""", re.VERBOSE)
+ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", '"': '"', "'": "'", "\n": "\n"}
+
+
+def unescape(body):
+    out, i = [], 0
+    while i < len(body):
+        c = body[i]
+        if c != "\\":
+            out.append(c)
+            i += 1
+            continue
+        nxt = body[i + 1]
+        if nxt.isdigit():
+            digits = re.match(r"\d{1,3}", body[i + 1:]).group(0)
+            out.append(chr(int(digits)))
+            i += 1 + len(digits)
+        else:
+            out.append(ESCAPES.get(nxt, nxt))
+            i += 2
+    return "".join(out)
+
+
+def tokens(text):
+    pos = 0
+    while pos < len(text):
+        m = TOKEN.match(text, pos)
+        if not m:
+            raise ValueError("unreadable saved-variables text at offset %d: %r" % (pos, text[pos:pos + 40]))
+        pos = m.end()
+        kind = m.lastgroup
+        if kind == "space":
+            continue
+        value = m.group(kind)
+        if kind == "string":
+            value = unescape(value[1:-1])
+        elif kind == "number":
+            value = float(value)
+            if value.is_integer() and abs(value) < 2 ** 53:
+                value = int(value)
+        yield kind, value
+
+
+class Parser:
+    def __init__(self, text):
+        self.toks = list(tokens(text))
+        self.i = 0
+
+    def peek(self):
+        return self.toks[self.i] if self.i < len(self.toks) else (None, None)
+
+    def take(self, value=None):
+        tok = self.peek()
+        if value is not None and tok[1] != value:
+            raise ValueError("expected %r, found %r" % (value, tok[1]))
+        self.i += 1
+        return tok
+
+    def value(self):
+        kind, v = self.take()
+        if kind == "punct" and v == "{":
+            return self.table()
+        if kind == "name":
+            return {"true": True, "false": False, "nil": None}[v]
+        return v
+
+    def table(self):
+        out, n = {}, 0
+        while self.peek()[1] != "}":
+            if self.peek()[1] == "[":
+                self.take("[")
+                key = self.value()
+                self.take("]")
+                self.take("=")
+                out[key] = self.value()
+            else:
+                n += 1
+                out[n] = self.value()
+            if self.peek()[1] in (",", ";"):
+                self.take()
+        self.take("}")
+        return out
+
+    def assignments(self):
+        out = {}
+        while self.peek()[0] is not None:
+            _, name = self.take()
+            self.take("=")
+            out[name] = self.value()
+        return out
+
+
+def as_list(t):
+    if not isinstance(t, dict):
+        return []
+    return [t[i] for i in range(1, len(t) + 1) if i in t]
+
+
+def load(path):
+    with open(path, encoding="utf-8", errors="replace") as f:
+        saved = Parser(f.read()).assignments()
+    db = saved.get("NaowhSmartRemindersProbeDB")
+    if not isinstance(db, dict):
+        raise ValueError("%s has no NaowhSmartRemindersProbeDB" % path)
+    return db
+
+
+def merge(dbs):
+    pulls, seen, runs, notes = [], set(), {}, []
+    journal = catalogue = None
+    enums = {}
+    for db in dbs:
+        for pull in as_list(db.get("pulls")):
+            key = (pull.get("epoch"), pull.get("encounterID"), pull.get("date"))
+            if key not in seen:
+                seen.add(key)
+                pulls.append(pull)
+        for run in as_list(db.get("runs")):
+            runs[(run.get("epoch"), run.get("mapID"))] = run
+        notes.extend(as_list(db.get("notes")))
+        if isinstance(db.get("journal"), dict) and (journal is None or db["journal"].get("at", "") > journal.get("at", "")):
+            journal = db["journal"]
+        if isinstance(db.get("catalogue"), dict) and (catalogue is None or db["catalogue"].get("at", "") > catalogue.get("at", "")):
+            catalogue = db["catalogue"]
+        enums.update(db.get("enums") or {})
+    pulls.sort(key=lambda p: p.get("epoch") or 0)
+    return {"pulls": pulls, "runs": list(runs.values()), "notes": notes, "journal": journal,
+            "catalogue": catalogue, "enums": enums}
+
+
+def readable(v):
+    return v is not None and v != SECRET
+
+
+def bars(pull):
+    found, order = {}, []
+    for row in as_list(pull.get("rows")):
+        k, bar_id = row.get("k"), row.get("id")
+        if k in ("add", "present") and readable(bar_id):
+            if bar_id not in found:
+                order.append(bar_id)
+                found[bar_id] = {"id": bar_id, "added": row.get("t"), "atPull": k == "present",
+                                 "duration": row.get("duration"), "queue": row.get("queue"),
+                                 "spellID": row.get("spellID"), "name": row.get("name"),
+                                 "severity": row.get("severity"), "approx": row.get("approx"), "states": []}
+        elif bar_id in found:
+            bar = found[bar_id]
+            if k == "state":
+                bar["states"].append((row.get("t"), row.get("state")))
+            elif k == "removed":
+                bar["removed"] = row.get("t")
+            elif k == "highlight":
+                bar.setdefault("highlights", []).append(row.get("t"))
+    out = []
+    for bar_id in order:
+        bar = found[bar_id]
+        ended = [(t, s) for t, s in bar["states"] if s in (FINISHED, CANCELED)]
+        if ended:
+            bar["end"], state = ended[0]
+            bar["outcome"] = STATE_NAMES[state]
+        else:
+            bar["outcome"] = "open"
+        if bar["outcome"] == "Finished":
+            bar["hit"] = bar["end"]
+        elif bar["outcome"] == "open" and not bar["atPull"] and isinstance(bar["duration"], (int, float)):
+            bar["hit"] = round(bar["added"] + bar["duration"], 3)
+        bar["paused"] = any(s == 1 for _, s in bar["states"])
+        out.append(bar)
+    return out
+
+
+def others(pull):
+    return [row for row in as_list(pull.get("rows")) if row.get("k") in OTHER_KINDS]
+
+
+def cluster(groups):
+    hits = sorted((bar["hit"], index, bar) for index, pull_bars in enumerate(groups)
+                  for bar in pull_bars if isinstance(bar.get("hit"), (int, float)))
+    clusters, current = [], []
+    for hit, index, bar in hits:
+        if current and hit - current[-1][0] > CLUSTER_GAP:
+            clusters.append(current)
+            current = []
+        current.append((hit, index, bar))
+    if current:
+        clusters.append(current)
+    out = []
+    for members in clusters:
+        times = [m[0] for m in members]
+        durations = sorted({m[2]["duration"] for m in members if isinstance(m[2]["duration"], (int, float))})
+        out.append({"at": round(sum(times) / len(times), 1), "from": min(times), "to": max(times),
+                    "pulls": len({m[1] for m in members}), "bars": len(members), "durations": durations,
+                    "paused": any(m[2]["paused"] for m in members)})
+    return out
+
+
+def journal_bosses(journal):
+    by_encounter = {}
+    for inst in as_list((journal or {}).get("instances")):
+        for boss in as_list(inst.get("bosses")):
+            abilities = [{"title": s.get("title"), "spellID": s.get("spellID") or None, "depth": s.get("depth"),
+                          "difficulties": as_list(s.get("difficulties"))}
+                         for s in as_list(boss.get("sections"))]
+            by_encounter[boss.get("encounterID")] = {"name": boss.get("name"), "instance": inst.get("name"),
+                                                     "isRaid": inst.get("isRaid"), "abilities": abilities}
+    return by_encounter
+
+
+def readability(pulls):
+    counts = defaultdict(lambda: [0, 0])
+    for pull in pulls:
+        for row in as_list(pull.get("rows")):
+            fields = READ_FIELDS.get(row.get("k"), ())
+            if row.get("secretTable"):
+                counts[(row.get("k"), "(whole row)")][1] += 1
+            for field in fields:
+                v = row.get(field)
+                if v is None:
+                    continue
+                counts[(row.get("k"), field)][0 if v != SECRET else 1] += 1
+    return {"%s.%s" % key: {"readable": c[0], "secret": c[1]} for key, c in sorted(counts.items())}
+
+
+def build(data):
+    guide = journal_bosses(data["journal"])
+    groups = defaultdict(list)
+    for pull in data["pulls"]:
+        groups[(pull.get("encounterID"), pull.get("difficultyID"))].append(pull)
+    bosses = []
+    for (encounter, difficulty), pulls in groups.items():
+        per_pull = [bars(p) for p in pulls]
+        info = guide.get(encounter, {})
+        bosses.append({
+            "encounterID": encounter, "difficultyID": difficulty,
+            "difficulty": pulls[0].get("difficulty") or DIFFICULTY_NAMES.get(difficulty, str(difficulty)),
+            "name": info.get("name") or pulls[0].get("name"), "instance": info.get("instance") or pulls[0].get("instance"),
+            "abilities": info.get("abilities", []),
+            "schedule": cluster(per_pull),
+            "pulls": [{"date": p.get("date"), "build": p.get("build"), "result": p.get("result") or "unfinished",
+                       "length": p.get("length"), "key": p.get("key"), "player": p.get("player"),
+                       "timeline": p.get("timeline"), "truncated": bool(p.get("truncated")),
+                       "bars": b, "events": others(p)} for p, b in zip(pulls, per_pull)],
+        })
+    bosses.sort(key=lambda b: (str(b["instance"]), str(b["name"]), str(b["difficultyID"])))
+    return {"bosses": bosses, "readability": readability(data["pulls"]), "runs": data["runs"],
+            "notes": data["notes"],
+            "journal": data["journal"] and {"build": data["journal"].get("build"), "at": data["journal"].get("at")},
+            "catalogue": catalogue_summary(data["catalogue"])}
+
+
+def catalogue_summary(catalogue):
+    events = as_list((catalogue or {}).get("events"))
+    named = [e for e in events if readable(e.get("spellID"))]
+    return catalogue and {"build": catalogue.get("build"), "events": len(events), "withSpell": len(named),
+                          "list": [{"id": e.get("id"), "spellID": e.get("spellID"), "name": e.get("name")}
+                                   for e in named]}
+
+
+def fmt(v):
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return "%.1f" % v
+    return "" if v is None else str(v)
+
+
+def event_line(row):
+    k = row.get("k")
+    what = row.get("name") or row.get("text") or row.get("spellID") or ""
+    if k == "restriction":
+        what = "%s -> %s" % (row.get("restriction"), row.get("state"))
+    return "%s %s" % (k, what)
+
+
+def markdown(result):
+    out = ["# Smart Reminders probe data", ""]
+    j, c = result["journal"], result["catalogue"]
+    out.append("Adventure Guide read: %s. Encounter events: %s." % (
+        j and j["build"] or "no", c and "%d (%d with a spell)" % (c["events"], c["withSpell"]) or "no"))
+    out += ["", "## What the game let the probe read", "", "| Field | Readable | Secret |", "|---|---|---|"]
+    for field, n in result["readability"].items():
+        out.append("| %s | %d | %d |" % (field, n["readable"], n["secret"]))
+    for boss in result["bosses"]:
+        pulls = boss["pulls"]
+        out += ["", "## %s: %s (%s), encounter %s" % (boss["instance"], boss["name"], boss["difficulty"],
+                                                       boss["encounterID"]), ""]
+        kills = sum(1 for p in pulls if p["result"] == "kill")
+        out.append("%d pulls, %d kills, longest %ss." % (len(pulls), kills,
+                                                         fmt(max((p["length"] or 0) for p in pulls))))
+        if boss["abilities"]:
+            names = ["%s (%s)" % (a["title"], a["spellID"]) if a["spellID"] else str(a["title"])
+                     for a in boss["abilities"]]
+            out += ["", "Adventure Guide: " + "; ".join(names)]
+        out += ["", "### Bar schedule across pulls", "",
+                "| Lands at | Spread | Pulls | Bar lengths | Paused |", "|---|---|---|---|---|"]
+        for c in boss["schedule"]:
+            out.append("| %ss | %s-%ss | %d/%d | %s | %s |" % (
+                fmt(c["at"]), fmt(c["from"]), fmt(c["to"]), c["pulls"], len(pulls),
+                ", ".join(fmt(d) for d in c["durations"]), "yes" if c["paused"] else ""))
+        for n, pull in enumerate(pulls, 1):
+            key = pull["key"] and " +%s" % pull["key"].get("level") or ""
+            out += ["", "### Pull %d: %s, %s after %ss%s%s" % (
+                n, pull["date"], pull["result"], fmt(pull["length"]), key,
+                " (truncated)" if pull["truncated"] else ""), "", "| Time | What |", "|---|---|"]
+            lines = []
+            for bar in pull["bars"]:
+                label = bar["name"] if readable(bar["name"]) else "bar %s" % bar["id"]
+                lands = "lands %ss" % fmt(bar["hit"]) if "hit" in bar else "never lands"
+                lines.append((bar["added"] or 0, "bar added: %s, %ss, %s (%s)" % (
+                    label, fmt(bar["duration"]), lands, bar["outcome"])))
+            for row in pull["events"]:
+                lines.append((row.get("t") or 0, event_line(row)))
+            for t, text in sorted(lines, key=lambda x: x[0]):
+                out.append("| %s | %s |" % (fmt(t), text.replace("|", "/").replace("\n", " ")))
+    return "\n".join(out) + "\n"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("files", nargs="+")
+    parser.add_argument("--out", default="probe-out")
+    args = parser.parse_args(argv)
+    result = build(merge([load(path) for path in args.files]))
+    os.makedirs(args.out, exist_ok=True)
+    with open(os.path.join(args.out, "bosses.json"), "w", encoding="utf-8") as f:
+        json.dump(result, f, indent=1, default=str)
+    with open(os.path.join(args.out, "summary.md"), "w", encoding="utf-8") as f:
+        f.write(markdown(result))
+    print("read %d pulls of %d bosses into %s" % (sum(len(b["pulls"]) for b in result["bosses"]),
+                                                  len(result["bosses"]), os.path.normpath(args.out)))
+    return result
+
+
+if __name__ == "__main__":
+    main()

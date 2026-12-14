@@ -4,3 +4,6 @@ __pycache__/
 # Fetched by the packager from .pkgmeta externals; only the loader is ours.
 /Libs/*
 !/Libs/embeds.xml
+
+# The probe reader's output (Tools/probe/read_probe.py): recorded pull data, never shipped.
+/probe-out/
