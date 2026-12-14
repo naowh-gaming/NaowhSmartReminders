@@ -51,7 +51,20 @@ PULL_1 = pull(1000, "2026-12-14 20:00:00", [
     {"k": "boss emote", "t": 30.0, "text": 'Vexie says "Gas!"\nduck', "from": "Vexie"},
     {"k": "warning", "t": 11.0, "spellID": "secret", "severity": 2},
     {"k": "note", "t": 40.0, "text": "tank swapped"},
+    {"k": "health", "t": 1.0, "unit": "boss1", "health": 99, "power": "secret"},
+    {"k": "target", "t": 3.0, "unit": "boss1", "target": "Tankman", "role": "TANK"},
+    {"k": "aura added", "t": 4.0, "unit": "boss1", "npcID": 227000, "spellID": "secret", "name": "secret"},
+    {"k": "interrupted", "t": 6.0, "unit": "boss1", "npcID": 227000, "spellID": 459628, "name": "Kick Me"},
 ])
+PULL_1["zone"] = {"zone": "Undermine", "sub": "Arena", "mapID": 2406}
+LOOSE = [
+    {"k": "cast start", "at": "2026-12-14 19:55:00", "instance": "Liberation of Undermine", "unit": "nameplate3",
+     "npcID": 1111, "spellID": 300001, "name": "Trash Bolt"},
+    {"k": "cast start", "at": "2026-12-14 19:55:09", "instance": "Liberation of Undermine", "unit": "nameplate3",
+     "npcID": 1111, "spellID": 300001, "name": "Trash Bolt"},
+    {"k": "aura added", "at": "2026-12-14 19:55:10", "instance": "Liberation of Undermine", "unit": "player",
+     "spellID": 400001, "name": "Bleed", "harmful": True},
+]
 PULL_2 = pull(2000, "2026-12-14 20:10:00", [
     {"k": "add", "t": 2.8, "id": 21, "duration": 10.0, "spellID": "secret"},
     {"k": "add", "t": 50.0, "id": 22, "duration": 15.0, "spellID": "secret"},
@@ -81,11 +94,11 @@ def main():
 
 def run(tmp, check):
     first, second, out = (os.path.join(tmp, n) for n in ("a.lua", "b.lua", "out"))
-    write(first, {"pulls": [PULL_1], "runs": [], "loose": [], "notes": [{"at": "x", "text": "before"}],
+    write(first, {"pulls": [PULL_1], "runs": [], "loose": LOOSE, "notes": [{"at": "x", "text": "before"}],
                   "journal": JOURNAL, "catalogue": {"build": "12.2.0.70000", "at": "2026-12-14 19:00:00",
                   "events": [{"id": 1, "spellID": 459627, "name": "Tank Buster"}, {"id": 2, "secretTable": True}]},
                   "enums": {"EncounterTimelineEventState": {"Active": 0, "Finished": 2}}})
-    write(second, {"pulls": [PULL_1, PULL_2], "runs": [], "loose": [], "notes": []})
+    write(second, {"pulls": [PULL_1, PULL_2], "runs": [], "loose": LOOSE[:2], "notes": []})
 
     result = read_probe.main([first, second, "--out", out])
     check(len(result["bosses"]) == 1, "both files' pulls of one boss land in one group")
@@ -112,8 +125,15 @@ def run(tmp, check):
           "quotes and new lines in strings read back exactly")
     check(any(e["k"] == "cast start" and e["spellID"] == 459627 for e in events), "boss casts are kept")
     read = result["readability"]
-    check(read["add.spellID"] == {"readable": 0, "secret": 4} and read["cast start.spellID"]["readable"] == 1,
+    check(read["add.spellID"] == {"readable": 0, "secret": 4} and read["cast start.spellID"]["readable"] == 3,
           "the readability table counts secret and readable fields")
+    check(boss["pulls"][0]["zone"]["sub"] == "Arena", "each pull keeps its zone")
+    check(read["aura added.spellID"] == {"readable": 1, "secret": 1} and read["target.role"]["readable"] == 1,
+          "aura and target fields are counted too")
+    trash = result["trash"][0]
+    check(trash["casts"] == [{"npcID": 1111, "spellID": 300001, "name": "Trash Bolt", "count": 2}],
+          "trash casts are counted per mob and spell, once across files")
+    check(trash["debuffs"][0]["spellID"] == 400001, "your debuffs from trash are listed")
     check(result["catalogue"]["events"] == 2 and result["catalogue"]["withSpell"] == 1,
           "the encounter event catalogue is summed up")
 
@@ -121,6 +141,9 @@ def run(tmp, check):
         summary = f.read()
     check("Vexie and the Geargrinders (Mythic)" in summary and "| 12.4s | 12.0-12.8s | 2/2 |" in summary,
           "summary.md shows the boss and its schedule")
+    check("target Tankman (TANK)" in summary and "interrupted Kick Me" in summary and "| 1.0 | health" not in summary,
+          "the pull's timeline shows targets and interrupts but not health samples")
+    check("| 1111 | Trash Bolt (300001) | 2 |" in summary, "summary.md has the trash table")
     with open(os.path.join(out, "bosses.json"), encoding="utf-8") as f:
         check(json.load(f)["bosses"][0]["encounterID"] == 3009, "bosses.json is written")
 

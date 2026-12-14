@@ -15,13 +15,18 @@ STATE_NAMES = {0: "Active", 1: "Paused", 2: "Finished", 3: "Canceled"}
 FINISHED, CANCELED = 2, 3
 DIFFICULTY_NAMES = {1: "Normal", 2: "Heroic", 8: "Mythic+", 14: "Normal", 15: "Heroic", 16: "Mythic",
                     17: "LFR", 23: "Mythic"}
-OTHER_KINDS = ("cast start", "cast", "channel", "warning", "boss emote", "boss whisper", "yell", "emote", "say",
-               "death", "note", "restriction")
+OTHER_KINDS = ("cast start", "cast", "channel", "interrupted", "warning", "boss emote", "boss whisper", "yell",
+               "emote", "say", "death", "note", "restriction", "aura added", "aura removed", "targetable", "target",
+               "zone", "health")
+CAST_KINDS = ("cast start", "cast", "channel")
+QUIET_KINDS = ("health",)
 READ_FIELDS = {
     "add": ("spellID", "name", "icon", "severity", "icons", "approx"),
     "warning": ("spellID", "text", "severity", "duration"),
-    "cast start": ("spellID",), "cast": ("spellID",), "channel": ("spellID",),
+    "cast start": ("spellID",), "cast": ("spellID",), "channel": ("spellID",), "interrupted": ("spellID",),
     "boss emote": ("text",), "yell": ("text",),
+    "aura added": ("spellID", "name", "stacks", "duration", "source"),
+    "target": ("target", "role"), "health": ("health", "power"),
 }
 
 TOKEN = re.compile(r"""
@@ -139,6 +144,7 @@ def load(path):
 
 def merge(dbs):
     pulls, seen, runs, notes = [], set(), {}, []
+    loose, seen_loose = [], set()
     journal = catalogue = None
     enums = {}
     for db in dbs:
@@ -150,13 +156,18 @@ def merge(dbs):
         for run in as_list(db.get("runs")):
             runs[(run.get("epoch"), run.get("mapID"))] = run
         notes.extend(as_list(db.get("notes")))
+        for row in as_list(db.get("loose")):
+            key = tuple(sorted((k, str(v)) for k, v in row.items() if not isinstance(v, dict)))
+            if key not in seen_loose:
+                seen_loose.add(key)
+                loose.append(row)
         if isinstance(db.get("journal"), dict) and (journal is None or db["journal"].get("at", "") > journal.get("at", "")):
             journal = db["journal"]
         if isinstance(db.get("catalogue"), dict) and (catalogue is None or db["catalogue"].get("at", "") > catalogue.get("at", "")):
             catalogue = db["catalogue"]
         enums.update(db.get("enums") or {})
     pulls.sort(key=lambda p: p.get("epoch") or 0)
-    return {"pulls": pulls, "runs": list(runs.values()), "notes": notes, "journal": journal,
+    return {"pulls": pulls, "loose": loose, "runs": list(runs.values()), "notes": notes, "journal": journal,
             "catalogue": catalogue, "enums": enums}
 
 
@@ -238,10 +249,10 @@ def journal_bosses(journal):
     return by_encounter
 
 
-def readability(pulls):
+def readability(pulls, loose):
     counts = defaultdict(lambda: [0, 0])
-    for pull in pulls:
-        for row in as_list(pull.get("rows")):
+    for rows in [as_list(p.get("rows")) for p in pulls] + [loose]:
+        for row in rows:
             fields = READ_FIELDS.get(row.get("k"), ())
             if row.get("secretTable"):
                 counts[(row.get("k"), "(whole row)")][1] += 1
@@ -251,6 +262,25 @@ def readability(pulls):
                     continue
                 counts[(row.get("k"), field)][0 if v != SECRET else 1] += 1
     return {"%s.%s" % key: {"readable": c[0], "secret": c[1]} for key, c in sorted(counts.items())}
+
+
+def trash(loose):
+    by_instance = defaultdict(lambda: {"casts": defaultdict(int), "debuffs": defaultdict(int)})
+    for row in loose:
+        inst = by_instance[row.get("instance") or "unknown"]
+        k = row.get("k")
+        if k in CAST_KINDS:
+            inst["casts"][(row.get("npcID"), row.get("spellID"), row.get("name"))] += 1
+        elif k == "aura added" and row.get("unit") == "player":
+            inst["debuffs"][(row.get("spellID"), row.get("name"))] += 1
+    out = []
+    for name, inst in sorted(by_instance.items()):
+        casts = sorted(inst["casts"].items(), key=lambda x: -x[1])
+        debuffs = sorted(inst["debuffs"].items(), key=lambda x: -x[1])
+        out.append({"instance": name,
+                    "casts": [{"npcID": n, "spellID": sid, "name": nm, "count": c} for (n, sid, nm), c in casts],
+                    "debuffs": [{"spellID": sid, "name": nm, "count": c} for (sid, nm), c in debuffs]})
+    return out
 
 
 def build(data):
@@ -270,11 +300,12 @@ def build(data):
             "schedule": cluster(per_pull),
             "pulls": [{"date": p.get("date"), "build": p.get("build"), "result": p.get("result") or "unfinished",
                        "length": p.get("length"), "key": p.get("key"), "player": p.get("player"),
-                       "timeline": p.get("timeline"), "truncated": bool(p.get("truncated")),
+                       "timeline": p.get("timeline"), "zone": p.get("zone"), "truncated": bool(p.get("truncated")),
                        "bars": b, "events": others(p)} for p, b in zip(pulls, per_pull)],
         })
     bosses.sort(key=lambda b: (str(b["instance"]), str(b["name"]), str(b["difficultyID"])))
-    return {"bosses": bosses, "readability": readability(data["pulls"]), "runs": data["runs"],
+    return {"bosses": bosses, "trash": trash(data["loose"]), "readability": readability(data["pulls"], data["loose"]),
+            "runs": data["runs"],
             "notes": data["notes"],
             "journal": data["journal"] and {"build": data["journal"].get("build"), "at": data["journal"].get("at")},
             "catalogue": catalogue_summary(data["catalogue"])}
@@ -299,6 +330,14 @@ def event_line(row):
     what = row.get("name") or row.get("text") or row.get("spellID") or ""
     if k == "restriction":
         what = "%s -> %s" % (row.get("restriction"), row.get("state"))
+    elif k == "target":
+        what = "%s (%s)" % (fmt(row.get("target")) or "nobody", fmt(row.get("role")))
+    elif k == "targetable":
+        what = "%s, attackable %s" % ("present" if row.get("exists") else "gone", fmt(row.get("attackable")))
+    elif k == "zone":
+        what = "%s, %s" % (fmt(row.get("zone")), fmt(row.get("sub")))
+    elif k in ("aura added", "aura removed"):
+        what = "%s on %s" % (what, row.get("unit"))
     return "%s %s" % (k, what)
 
 
@@ -339,9 +378,18 @@ def markdown(result):
                 lines.append((bar["added"] or 0, "bar added: %s, %ss, %s (%s)" % (
                     label, fmt(bar["duration"]), lands, bar["outcome"])))
             for row in pull["events"]:
-                lines.append((row.get("t") or 0, event_line(row)))
+                if row.get("k") not in QUIET_KINDS:
+                    lines.append((row.get("t") or 0, event_line(row)))
             for t, text in sorted(lines, key=lambda x: x[0]):
                 out.append("| %s | %s |" % (fmt(t), text.replace("|", "/").replace("\n", " ")))
+    for inst in result["trash"]:
+        out += ["", "## Trash: %s" % inst["instance"], "", "| Mob (npc) | Cast | Seen |", "|---|---|---|"]
+        for c in inst["casts"]:
+            out.append("| %s | %s (%s) | %d |" % (c["npcID"], fmt(c["name"]), c["spellID"], c["count"]))
+        if inst["debuffs"]:
+            out += ["", "| Your debuff | Seen |", "|---|---|"]
+            for d in inst["debuffs"]:
+                out.append("| %s (%s) | %d |" % (fmt(d["name"]), d["spellID"], d["count"]))
     return "\n".join(out) + "\n"
 
 
