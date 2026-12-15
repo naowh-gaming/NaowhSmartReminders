@@ -77,6 +77,22 @@ PULL_2 = pull(2000, "2026-12-14 20:10:00", [
     {"k": "add", "t": 50.0, "id": 22, "duration": 15.0, "spellID": "secret"},
     {"k": "add", "t": 1.0, "id": "secret"},
 ], result="kill", length=90.0)
+TRASH = {"build": "12.2.0.70000", "date": "2026-12-14 19:50:00", "epoch": 900, "instance": "Liberation of Undermine",
+         "instanceID": 2769, "difficultyID": 16, "result": "out of combat", "length": 30.0, "rows": [
+    {"k": "mob", "t": 0.0, "mob": 1, "npcID": 2222, "name": "Caster", "combat": True},
+    {"k": "mob", "t": 0.0, "mob": 2, "npcID": 2222, "name": "Caster", "combat": False},
+    {"k": "mob", "t": 0.0, "mob": 3, "npcID": "secret", "name": "secret", "combat": "secret"},
+    {"k": "mob combat", "t": 2.0, "mob": 2},
+    {"k": "cast start", "t": 3.0, "mob": 1, "npcID": 2222, "spellID": 600001, "name": "Bolt", "length": 2.5,
+     "notInterruptible": False, "aimed": True},
+    {"k": "cast", "t": 5.5, "mob": 1, "npcID": 2222, "spellID": 600001, "name": "Bolt"},
+    {"k": "cast", "t": 6.0, "mob": 1, "npcID": 2222, "spellID": 600002, "name": "Shout"},
+    {"k": "cast start", "t": 7.0, "mob": 2, "npcID": 2222, "spellID": 600001, "name": "Bolt", "length": 2.5},
+    {"k": "interrupted", "t": 8.0, "mob": 2, "npcID": 2222, "spellID": 600001, "name": "Bolt"},
+    {"k": "cast start", "t": 11.0, "mob": 1, "npcID": 2222, "spellID": 600001, "name": "Bolt", "length": 2.5},
+    {"k": "channel", "t": 12.0, "mob": 3, "npcID": "secret", "spellID": "secret", "length": "secret"},
+    {"k": "mob gone", "t": 20.0, "mob": 1, "dead": True},
+]}
 JOURNAL = {"build": "12.2.0.70000", "at": "2026-12-14 19:00:00", "tier": 12, "instances": [
     {"journalID": 1296, "name": "Liberation of Undermine", "isRaid": True, "bosses": [
         {"name": "Vexie and the Geargrinders", "journalEncounterID": 2639, "encounterID": 3009, "sections": [
@@ -101,11 +117,11 @@ def main():
 
 def run(tmp, check):
     first, second, out = (os.path.join(tmp, n) for n in ("a.lua", "b.lua", "out"))
-    write(first, {"pulls": [PULL_1], "runs": [], "loose": LOOSE, "notes": [{"at": "x", "text": "before"}],
+    write(first, {"pulls": [PULL_1], "trash": [TRASH], "runs": [], "loose": LOOSE, "notes": [{"at": "x", "text": "before"}],
                   "journal": JOURNAL, "catalogue": {"build": "12.2.0.70000", "at": "2026-12-14 19:00:00",
                   "events": [{"id": 1, "spellID": 459627, "name": "Tank Buster"}, {"id": 2, "secretTable": True}]},
                   "enums": {"EncounterTimelineEventState": {"Active": 0, "Finished": 2}}})
-    write(second, {"pulls": [PULL_1, PULL_2], "runs": [], "loose": LOOSE[:2], "notes": []})
+    write(second, {"pulls": [PULL_1, PULL_2], "trash": [TRASH], "runs": [], "loose": LOOSE[:2], "notes": []})
 
     result = read_probe.main([first, second, "--out", out])
     check(len(result["bosses"]) == 1, "both files' pulls of one boss land in one group")
@@ -132,7 +148,7 @@ def run(tmp, check):
           "quotes and new lines in strings read back exactly")
     check(any(e["k"] == "cast start" and e["spellID"] == 459627 for e in events), "boss casts are kept")
     read = result["readability"]
-    check(read["add.spellID"] == {"readable": 0, "secret": 4} and read["cast start.spellID"]["readable"] == 3,
+    check(read["add.spellID"] == {"readable": 0, "secret": 4} and read["cast start.spellID"]["readable"] == 6,
           "the readability table counts secret and readable fields")
     check(boss["pulls"][0]["zone"]["sub"] == "Arena", "each pull keeps its zone")
     check(read["aura added.spellID"] == {"readable": 1, "secret": 1} and read["target.role"]["readable"] == 1,
@@ -148,6 +164,21 @@ def run(tmp, check):
     check(trash["casts"] == [{"npcID": 1111, "spellID": 300001, "name": "Trash Bolt", "count": 2}],
           "trash casts are counted per mob and spell, once across files")
     check(trash["debuffs"][0]["spellID"] == 400001, "your debuffs from trash are listed")
+    pulled = result["trashPulls"][0]
+    check(pulled["pulls"] == 1 and [m["mob"] for m in pulled["mobs"]] == [2222, "unknown"],
+          "a trash pull repeated in a later file is kept once, its mobs grouped by NPC ID")
+    caster = pulled["mobs"][0]
+    bolt, shout = caster["spells"]
+    check(caster["seen"] == 2 and caster["name"] == "Caster", "both casters count as one kind of mob")
+    check(bolt["spellID"] == 600001 and bolt["casts"] == 3 and bolt["interrupted"] == 1 and bolt["lengths"] == [2.5],
+          "a cast-time spell counts by its start, not its success too")
+    check(bolt["first"] == [3.0, 5.0] and bolt["gaps"] == [8.0],
+          "first casts count from each mob's combat start, gaps from that mob's last cast of the spell")
+    check(bolt["notInterruptible"] == [False] and bolt["aimed"] == [True], "kick state and aim are kept")
+    check(shout["casts"] == 1 and shout["first"] == [6.0], "an instant counts by its success")
+    check(pulled["mobs"][1]["spells"][0]["lengths"] == ["secret"], "a secret mob's channel is still listed")
+    check(read["cast start.length"] == {"readable": 3, "secret": 0} and read["mob.npcID"] == {"readable": 2, "secret": 1},
+          "trash pull fields are counted in the readability table")
     check(result["catalogue"]["events"] == 2 and result["catalogue"]["withSpell"] == 1,
           "the encounter event catalogue is summed up")
 
@@ -158,6 +189,8 @@ def run(tmp, check):
     check("target Tankman (TANK)" in summary and "interrupted Kick Me" in summary and "| 1.0 | health" not in summary,
           "the pull's timeline shows targets and interrupts but not health samples")
     check("| 1111 | Trash Bolt (300001) | 2 |" in summary, "summary.md has the trash table")
+    check("| Caster (2222) | 2 | Bolt (600001) | 3 | 1 | 2.5 | 3.0, 5.0 | 8.0 | False | True |" in summary,
+          "summary.md has the trash pull table")
     with open(os.path.join(out, "bosses.json"), encoding="utf-8") as f:
         check(json.load(f)["bosses"][0]["encounterID"] == 3009, "bosses.json is written")
 

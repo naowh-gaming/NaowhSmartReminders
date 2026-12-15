@@ -1,5 +1,6 @@
 # Reads one or more NaowhSmartRemindersProbe.lua saved-variables files and writes, per boss and
-# difficulty, the pulls, the Adventure Guide abilities and the timeline bars lined up across pulls.
+# difficulty, the pulls, the Adventure Guide abilities and the timeline bars lined up across pulls, and per
+# instance, what each kind of trash mob cast and when.
 # Run from the repo root:
 #   python Tools/probe/read_probe.py path/to/NaowhSmartRemindersProbe.lua [more files...] --out probe-out
 # Later files may repeat earlier pulls (the probe keeps its last 400); each pull is kept once.
@@ -19,11 +20,16 @@ OTHER_KINDS = ("cast start", "cast", "channel", "interrupted", "warning", "boss 
                "emote", "say", "death", "note", "restriction", "aura added", "aura removed", "targetable", "target",
                "zone", "health")
 CAST_KINDS = ("cast start", "cast", "channel")
+STARTED_KINDS = ("cast start", "channel")
 QUIET_KINDS = ("health",)
 READ_FIELDS = {
     "add": ("spellID", "name", "icon", "severity", "icons", "approx", "remaining"),
     "warning": ("spellID", "text", "severity", "duration"),
-    "cast start": ("spellID",), "cast": ("spellID",), "channel": ("spellID",), "interrupted": ("spellID",),
+    "cast start": ("spellID", "length", "notInterruptible", "aimed"), "cast": ("spellID",),
+    "channel": ("spellID", "length", "notInterruptible", "aimed"), "interrupted": ("spellID",),
+    "mob": ("npcID", "name", "level", "classification", "creatureType", "healthMax", "powerType", "powerMax",
+            "combat"),
+    "mob combat": ("combat",), "mob gone": ("dead",),
     "boss emote": ("text",), "yell": ("text",),
     "aura added": ("spellID", "name", "stacks", "duration", "source"),
     "target": ("target", "role"), "health": ("health", "power"),
@@ -146,6 +152,7 @@ def load(path):
 
 def merge(dbs):
     pulls, seen, runs, notes = [], set(), {}, []
+    trash_pulls, seen_trash = [], set()
     loose, seen_loose = [], set()
     journal = catalogue = None
     enums = {}
@@ -155,6 +162,11 @@ def merge(dbs):
             if key not in seen:
                 seen.add(key)
                 pulls.append(pull)
+        for pull in as_list(db.get("trash")):
+            key = (pull.get("epoch"), pull.get("date"), pull.get("instance"))
+            if key not in seen_trash:
+                seen_trash.add(key)
+                trash_pulls.append(pull)
         for run in as_list(db.get("runs")):
             runs[(run.get("epoch"), run.get("mapID"))] = run
         notes.extend(as_list(db.get("notes")))
@@ -169,7 +181,8 @@ def merge(dbs):
             catalogue = db["catalogue"]
         enums.update(db.get("enums") or {})
     pulls.sort(key=lambda p: p.get("epoch") or 0)
-    return {"pulls": pulls, "loose": loose, "runs": list(runs.values()), "notes": notes, "journal": journal,
+    trash_pulls.sort(key=lambda p: p.get("epoch") or 0)
+    return {"pulls": pulls, "trashPulls": trash_pulls, "loose": loose, "runs": list(runs.values()), "notes": notes, "journal": journal,
             "catalogue": catalogue, "enums": enums}
 
 
@@ -251,6 +264,76 @@ def journal_bosses(journal):
     return by_encounter
 
 
+def mob_kind(row):
+    for field in ("npcID", "name"):
+        if readable(row.get(field)):
+            return row[field]
+    return "unknown"
+
+
+def trash_pulls(pulls):
+    by_instance = defaultdict(lambda: {"pulls": 0, "mobs": defaultdict(lambda: {
+        "name": None, "seen": 0, "spells": defaultdict(lambda: {"name": None, "casts": 0, "interrupted": 0,
+                                                                "lengths": set(), "first": [], "gaps": [],
+                                                                "notInterruptible": set(), "aimed": set()})})})
+    for pull in pulls:
+        inst = by_instance[pull.get("instance") or "unknown"]
+        inst["pulls"] += 1
+        rows = as_list(pull.get("rows"))
+        kinds, engaged, casts = {}, {}, defaultdict(list)
+        for row in rows:
+            k, mob = row.get("k"), row.get("mob")
+            if k == "mob":
+                kinds[mob] = mob_kind(row)
+                entry = inst["mobs"][kinds[mob]]
+                entry["seen"] += 1
+                if readable(row.get("name")):
+                    entry["name"] = row["name"]
+                if row.get("combat") is True:
+                    engaged[mob] = row.get("t")
+            elif k == "mob combat":
+                engaged.setdefault(mob, row.get("t"))
+            elif k in CAST_KINDS or k == "interrupted":
+                casts[mob if mob is not None else mob_kind(row)].append(row)
+        for mob, mob_rows in casts.items():
+            entry = inst["mobs"][kinds.get(mob, mob)]
+            # Cast-time spells also send a success; count those by their start, and instants by their success.
+            started = {r.get("spellID") for r in mob_rows if r.get("k") in STARTED_KINDS}
+            last = {}
+            for row in mob_rows:
+                spell_id, k = row.get("spellID"), row.get("k")
+                spell = entry["spells"][spell_id]
+                if readable(row.get("name")):
+                    spell["name"] = row["name"]
+                if k == "interrupted":
+                    spell["interrupted"] += 1
+                    continue
+                if (k == "cast") == (spell_id in started):
+                    continue
+                spell["casts"] += 1
+                for field in ("length", "notInterruptible", "aimed"):
+                    if row.get(field) is not None:
+                        spell[field + "s" if field == "length" else field].add(row[field])
+                t = row.get("t")
+                if spell_id in last:
+                    spell["gaps"].append(round(t - last[spell_id], 1))
+                elif engaged.get(mob) is not None:
+                    spell["first"].append(round(t - engaged[mob], 1))
+                last[spell_id] = t
+    out = []
+    for name, inst in sorted(by_instance.items()):
+        mobs = []
+        for kind, entry in sorted(inst["mobs"].items(), key=lambda x: str(x[0])):
+            spells = [{"spellID": sid, "name": sp["name"], "casts": sp["casts"], "interrupted": sp["interrupted"],
+                       "lengths": sorted(sp["lengths"], key=str), "first": sorted(sp["first"]),
+                       "gaps": sorted(sp["gaps"]), "notInterruptible": sorted(sp["notInterruptible"], key=str),
+                       "aimed": sorted(sp["aimed"], key=str)}
+                      for sid, sp in sorted(entry["spells"].items(), key=lambda x: -x[1]["casts"])]
+            mobs.append({"mob": kind, "name": entry["name"], "seen": entry["seen"], "spells": spells})
+        out.append({"instance": name, "pulls": inst["pulls"], "mobs": mobs})
+    return out
+
+
 def readability(pulls, loose):
     counts = defaultdict(lambda: [0, 0])
     for rows in [as_list(p.get("rows")) for p in pulls] + [loose]:
@@ -323,7 +406,8 @@ def build(data):
                        "bars": b, "events": others(p)} for p, b in zip(pulls, per_pull)],
         })
     bosses.sort(key=lambda b: (str(b["instance"]), str(b["name"]), str(b["difficultyID"])))
-    return {"bosses": bosses, "trash": trash(data["loose"]), "readability": readability(data["pulls"], data["loose"]),
+    return {"bosses": bosses, "trash": trash(data["loose"]), "trashPulls": trash_pulls(data["trashPulls"]),
+            "readability": readability(data["pulls"] + data["trashPulls"], data["loose"]),
             "engine": engine(data["pulls"]),
             "runs": data["runs"],
             "notes": data["notes"],
@@ -412,6 +496,20 @@ def markdown(result):
                     lines.append((row.get("t") or 0, event_line(row)))
             for t, text in sorted(lines, key=lambda x: x[0]):
                 out.append("| %s | %s |" % (fmt(t), text.replace("|", "/").replace("\n", " ")))
+    for inst in result["trashPulls"]:
+        out += ["", "## Trash pulls: %s" % inst["instance"], "",
+                "%d pulls. First is seconds from the mob entering combat to its first cast; gaps are between "
+                "one mob's casts of the same spell." % inst["pulls"], "",
+                "| Mob | Seen | Cast | Casts | Interrupted | Cast time | First | Gaps | Unkickable | Aimed |",
+                "|---|---|---|---|---|---|---|---|---|---|"]
+        for mob in inst["mobs"]:
+            label = "%s (%s)" % (mob["name"], mob["mob"]) if mob["name"] and mob["name"] != mob["mob"] else str(mob["mob"])
+            for sp in mob["spells"]:
+                out.append("| %s | %d | %s (%s) | %d | %d | %s | %s | %s | %s | %s |" % (
+                    label, mob["seen"], fmt(sp["name"]), sp["spellID"], sp["casts"], sp["interrupted"],
+                    ", ".join(fmt(v) for v in sp["lengths"]), ", ".join(fmt(v) for v in sp["first"]),
+                    ", ".join(fmt(v) for v in sp["gaps"]), ", ".join(fmt(v) for v in sp["notInterruptible"]),
+                    ", ".join(fmt(v) for v in sp["aimed"])))
     for inst in result["trash"]:
         out += ["", "## Trash: %s" % inst["instance"], "", "| Mob (npc) | Cast | Seen |", "|---|---|---|"]
         for c in inst["casts"]:
@@ -434,8 +532,9 @@ def main(argv=None):
         json.dump(result, f, indent=1, default=str)
     with open(os.path.join(args.out, "summary.md"), "w", encoding="utf-8") as f:
         f.write(markdown(result))
-    print("read %d pulls of %d bosses into %s" % (sum(len(b["pulls"]) for b in result["bosses"]),
-                                                  len(result["bosses"]), os.path.normpath(args.out)))
+    print("read %d pulls of %d bosses and %d trash pulls into %s" % (
+        sum(len(b["pulls"]) for b in result["bosses"]), len(result["bosses"]),
+        sum(i["pulls"] for i in result["trashPulls"]), os.path.normpath(args.out)))
     return result
 
 
