@@ -7,6 +7,7 @@
     <Script file="UI\SetupPage.lua"/>
     <Script file="UI\PresetsPage.lua"/>
     <Script file="UI\BossesPage.lua"/>
+    <Script file="Engine\Diagnostics.lua"/>
     <Script file="View\Callout.lua"/>
     <Script file="View\RaidDisplay.lua"/>
     <Script file="Engine\Charges.lua"/>

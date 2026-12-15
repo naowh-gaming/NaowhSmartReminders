@@ -9,7 +9,7 @@ Reminders.Custom = Custom
 
 local COUNTER_OPS = { ">=", "<=", ">", "<", "!", "=" }
 
-local counts, delayed, bars = {}, {}, {}
+local counts, delayed, bars, armed, paused = {}, {}, {}, {}, {}
 local latched
 
 -- profile.customReminders[encounterID][uid] = { name, preset, dur, enabled, healerReminder, specID,
@@ -134,6 +134,16 @@ function Custom.Message(mod, key)
     return matched
 end
 
+local function Arm(id, delay, fire)
+    if bars[id] then bars[id]:Cancel() end
+    delay = math.max(delay, 0.01)
+    armed[id] = { GetTime() + delay, fire }
+    bars[id] = C_Timer.NewTimer(delay, function()
+        bars[id], armed[id] = nil, nil
+        fire()
+    end)
+end
+
 -- A bar reminder fires timeleft seconds before the bar ends. identity is what a stop or pause hands back:
 -- BigWigs' bar text, DBM's timer ID. A count the bar's text shows as "(n)" wins over our own.
 function Custom.Bar(mod, key, duration, identity, text, retried)
@@ -162,9 +172,7 @@ function Custom.Bar(mod, key, duration, identity, text, retried)
             counts[uid] = (counts[uid] or 0) + 1
             if not trigger.counter or Custom.Counted(trigger.counter, shown or counts[uid]) then
                 local id = uid .. "|" .. mod .. ":" .. tostring(identity)
-                if bars[id] then bars[id]:Cancel() end
-                bars[id] = C_Timer.NewTimer(math.max(duration - trigger.timeleft, 0.01), function()
-                    bars[id] = nil
+                Arm(id, duration - trigger.timeleft, function()
                     if (Custom.Set(enc) or {})[uid] == r and Custom.On(r) then Activate(uid, r) end
                 end)
             end
@@ -177,10 +185,33 @@ end
 function Custom.Stop(mod, identity)
     local tag = "|" .. mod .. ":"
     local suffix = identity ~= nil and tag .. tostring(identity)
+    for _, list in ipairs({ bars, paused }) do
+        for id, timer in pairs(list) do
+            if suffix and id:sub(-#suffix) == suffix or not suffix and id:find(tag, 1, true) then
+                if list == bars then timer:Cancel() end
+                list[id], armed[id] = nil, nil
+            end
+        end
+    end
+end
+
+function Custom.Pause(mod, identity)
+    local suffix = "|" .. mod .. ":" .. tostring(identity)
     for id, timer in pairs(bars) do
-        if suffix and id:sub(-#suffix) == suffix or not suffix and id:find(tag, 1, true) then
+        if id:sub(-#suffix) == suffix then
             timer:Cancel()
-            bars[id] = nil
+            paused[id] = { armed[id][1] - GetTime(), armed[id][2] }
+            bars[id], armed[id] = nil, nil
+        end
+    end
+end
+
+function Custom.Resume(mod, identity)
+    local suffix = "|" .. mod .. ":" .. tostring(identity)
+    for id, held in pairs(paused) do
+        if id:sub(-#suffix) == suffix then
+            paused[id] = nil
+            Arm(id, held[1], held[2])
         end
     end
 end
@@ -203,4 +234,6 @@ watch:SetScript("OnEvent", function(_, event, enc)
     wipe(delayed)
     for _, timer in pairs(bars) do timer:Cancel() end
     wipe(bars)
+    wipe(armed)
+    wipe(paused)
 end)

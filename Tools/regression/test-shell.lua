@@ -778,6 +778,46 @@ ns.DB().abilityBindings["73"]["3001"][8888] = { enabled = false }
 DBMEvent("DBM_TimerBegin", "Timer8888", "Slam", 60, nil, nil, 8888)
 Check(#delays == 4, "a binding under DBM's own ID is kept, though BigWigs has another ID for it")
 ns.DB().abilityBindings["73"]["3001"][8888] = nil
+local n, startClock = #delays, clock
+DBMEvent("DBM_TimerBegin", "Timer1111", "Big Hit", 30, nil, nil, 1111)
+clock = clock + 7
+DBMEvent("DBM_TimerPause", "Timer1111")
+Check(delays[n + 1].timer.cancelled and #delays == n + 1, "a paused DBM timer holds its callout")
+clock = clock + 100
+DBMEvent("DBM_TimerResume", "Timer1111")
+Check(delays[n + 2] and delays[n + 2].delay == 20, "and a resumed one picks it up where it paused")
+RS.Set("bossSource", "bigwigs")
+BW("BigWigs_Timer", {}, 3333, 60, nil, "Slam")
+BW("BigWigs_PauseBar", {}, "Slam")
+BW("BigWigs_StopBar", nil, nil, 42)
+BW("BigWigs_ResumeBar", {}, "Slam")
+Check(delays[n + 3].timer.cancelled and delays[n + 4] and delays[n + 4].delay == 59,
+    "BigWigs bars pause and resume too, and a stop by timeline event alone leaves them be")
+local printed, realPrint, realCopy, copied = {}, ns.Print, ns.ShowCopyBox, nil
+ns.Print = function(msg) printed[#printed + 1] = msg end
+ns.ShowCopyBox = function(_, text, onClose) copied = { text, onClose } end
+local function Said(...)
+    for _, line in ipairs(printed) do
+        local all = true
+        for i = 1, select("#", ...) do all = all and line:find((select(i, ...)), 1, true) ~= nil end
+        if all then return true end
+    end
+end
+env.SlashCmdList.NAOWHSMARTREMINDERS("keys")
+Check(Said("(1111)", "calls") and Said("(9999)", "not on this boss") and Said("(2222)", "switched off for this boss"),
+    "/nsr keys lists what the boss timer named this pull and what each did")
+env.SlashCmdList.NAOWHSMARTREMINDERS("status")
+Check(Said("boss timer: BigWigs") and Said("in encounter 3001"), "/nsr status says where callouts come from")
+env.SlashCmdList.NAOWHSMARTREMINDERS("trace")
+BW("BigWigs_Message", {}, 1111, "Big Hit")
+env.SlashCmdList.NAOWHSMARTREMINDERS("trace")
+env.SlashCmdList.NAOWHSMARTREMINDERS("export")
+Check(copied and copied[2] == nil and copied[1]:find("message", 1, true) and copied[1]:find("(1111): calls", 1, true)
+    and not copied[1]:find("|c", 1, true), "/nsr trace records the pull and /nsr export opens it as plain text")
+env.SlashCmdList.NAOWHSMARTREMINDERS("cds")
+Check(Said("1. ") and Said("a callout now"), "/nsr cds reads the preset and says what a callout would do now")
+ns.Print, ns.ShowCopyBox = realPrint, realCopy
+clock = startClock
 Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 Alert.Fire = realFire
 
@@ -983,6 +1023,7 @@ local function Starting(prefix)
 end
 local bossBindings = presetsDB.abilityBindings
 bossBindings["73"]["3001"] = nil
+ns.Reminders.TIMELINE[3001] = { [0] = { { spellID = 1111, durations = { 30 }, listed = false } } }
 ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
 Flush()
 Check(Text("Select a Dungeon") and Text("Test Dungeon") and not Text("Test Raid"),
@@ -1026,6 +1067,35 @@ abilityRow.remove._onClick()
 Text("Remove"):GetParent()._onClick()
 Flush()
 Check(bossBindings["73"]["3001"][1111] == nil and Starting("No abilities picked"), "removing an ability takes it off")
+ns.Reminders.TIMELINE[3001][0][1].listed = nil
+ns.UI:RefreshPage(true)
+Flush()
+Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+Check(Starting("Crushing Blow") and ns.Reminders.Timeline.Wanted(1111), "an ability our data lists shows on the boss and fires")
+Check(bossBindings["73"]["3001"][1111] == nil, "showing it saves nothing")
+Starting("Crushing Blow"):GetParent().toggle._set(false)
+Check(bossBindings["73"]["3001"][1111].enabled == false and not ns.Reminders.Timeline.Wanted(1111),
+    "switching it off saves that, and it stops firing")
+Flush()
+Starting("Crushing Blow"):GetParent().toggle._set(true)
+Flush()
+Starting("Crushing Blow"):GetParent().remove._onClick()
+Text("Remove"):GetParent()._onClick()
+Flush()
+Check(bossBindings["73"]["3001"][1111].removed and not ns.Reminders.Timeline.Wanted(1111)
+    and Starting("No abilities picked"), "removing a listed ability keeps it off")
+Text("+ Add Ability"):GetParent()._onClick()
+Flush()
+local relisted = Starting("Crushing Blow"):GetParent()
+Check(not relisted.toggle._get(), "Add Ability shows a removed listed ability as off")
+relisted.toggle._set(true)
+Check(ns.Reminders.Timeline.Wanted(1111) and not bossBindings["73"]["3001"][1111].removed, "and can add it back")
+Text("Close"):GetParent()._onClick()
+Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
+bossBindings["73"]["3001"][1111] = nil
+ns.Reminders.TIMELINE[3001][0][1].listed = false
+ns.UI:RefreshPage(true)
+Flush()
 bossBindings["71"] = { ["3001"] = { [2222] = { enabled = true } }, ["3002"] = { [7777] = { enabled = true } } }
 ns.UI:RefreshPage(true)
 Flush()
@@ -1141,6 +1211,49 @@ saved.pull = { name = "Pull Reminder", preset = written.preset, dur = 3, trigger
 ns.UI:RefreshPage(true)
 Flush()
 Check(Text("Timer: Spell 2222, 5s before it ends") and Text("Pull"), "saved 1.x bar and pull reminders say what fires them")
+local function EditorBoxes(title)
+    local panel, list = Text(title):GetParent(), {}
+    for _, f in ipairs(frames) do
+        if f.kind == "EditBox" and f.parent == panel and f:IsShown() then list[#list + 1] = f end
+    end
+    return list
+end
+saved.bar.specID = 71
+ns.UI:RefreshPage(true)
+Flush()
+Text("Bar Reminder"):GetParent().edit._onClick()
+Flush()
+local barBoxes = EditorBoxes("Edit Reminder")
+Check(barBoxes[2]:GetText() == "2222" and barBoxes[5]:GetText() == "5", "editing a bar reminder shows its bar and timing")
+Text("Save"):GetParent()._onClick()
+Check(saved.bar.trigger.type == "bwtimer" and saved.bar.trigger.timeleft == 5 and saved.bar.specID == 71,
+    "and saving it keeps its trigger and its spec")
+saved.bar.specID = nil
+Text("+ Add a Defensive Reminder"):GetParent()._onClick()
+Flush()
+Text("Trigger"):GetParent()._cfg.setValue("pull")
+Flush()
+local pullBoxes = EditorBoxes("New Reminder")
+pullBoxes[1]:SetText("New Pull")
+pullBoxes[2]:SetText("3, 6")
+Text("Save"):GetParent()._onClick()
+local newPull
+for key, r in pairs(saved) do if r.name == "New Pull" then newPull = key end end
+Check(newPull and saved[newPull].trigger.type == "pull" and saved[newPull].trigger.delay == "3, 6"
+    and not saved[newPull].trigger.spellID, "a new reminder can fire off the pull")
+saved[newPull] = nil
+Text("+ Add a Defensive Reminder"):GetParent()._onClick()
+Flush()
+local keyBoxes = EditorBoxes("New Reminder")
+keyBoxes[1]:SetText("Named Key")
+keyBoxes[2]:SetText(" custom_on_slam ")
+Text("Save"):GetParent()._onClick()
+local named
+for key, r in pairs(saved) do if r.name == "Named Key" then named = key end end
+Check(named and saved[named].trigger.spellID == "custom_on_slam", "a message reminder takes a named boss mod key")
+saved[named] = nil
+ns.UI:RefreshPage(true)
+Flush()
 fired, delays = {}, {}
 local function Waiting(delay)
     local n, last = 0, nil
@@ -1161,6 +1274,14 @@ BW("BigWigs_Timer", {}, 2222, 30, nil, "Slam (2)")
 Check(Waiting(25) == 1, "then is timed to its seconds before the bar ends, whichever boss mod is the source")
 BW("BigWigs_StopBar", {}, "Slam (2)")
 Check(Waiting(25) == 0, "a stopped bar drops its reminder")
+BW("BigWigs_Timer", {}, 2222, 30, nil, "Slam (2)")
+clock = clock + 10
+BW("BigWigs_PauseBar", {}, "Slam (2)")
+Check(Waiting(25) == 0 and Waiting(15) == 0, "a paused bar holds its reminder")
+BW("BigWigs_ResumeBar", {}, "Slam (2)")
+Check(Waiting(15) == 1, "and a resumed one picks it up where it paused")
+BW("BigWigs_StopBar", {}, "Slam (2)")
+clock = clock - 10
 BW("BigWigs_Timer", {}, 2222, 4, nil, "Slam (2)")
 DBMEvent("DBM_TimerBegin", "Timer2222", "Slam", 30, nil, nil, 2222)
 Check(Waiting(25) == 0 and Waiting(1) == 0, "a bar shorter than the warning is skipped, and the other boss mod's bars too")
@@ -1258,6 +1379,14 @@ local barTimer = Pending(25)
 Check(barTimer, "a bar reminder fires its warning time before the bar ends")
 BW("BigWigs_StopBar", {}, "Crushing Blow")
 Check(delays[barTimer].timer.cancelled, "a stopped bar drops its reminder")
+BW("BigWigs_Timer", {}, 1111, 30, nil, "Crushing Blow")
+clock = clock + 5
+BW("BigWigs_PauseBar", {}, "Crushing Blow")
+Check(delays[#delays].timer.cancelled and not Pending(20), "a paused bar holds its raid reminder")
+BW("BigWigs_ResumeBar", {}, "Crushing Blow")
+Check(Pending(20), "and a resumed one picks it up where it paused")
+BW("BigWigs_StopBar", {}, "Crushing Blow")
+clock = clock - 5
 BW("BigWigs_Timer", {}, 1111, 30, nil, "Crushing Blow")
 Run(#delays)
 Check(shown[1] == raidEntry, "then shows it to the players it targets")

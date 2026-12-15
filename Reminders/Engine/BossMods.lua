@@ -5,10 +5,11 @@ local Reminders = ns.Reminders
 local S = Reminders.Settings
 local Timeline = Reminders.Timeline
 local Raid = Reminders.Raid
+local Diag = Reminders.Diagnostics
 
 local MOD_GLOBAL = { bigwigs = "BigWigsLoader", dbm = "DBM" }
 
-local pending = {}
+local pending, armed, paused = {}, {}, {}
 
 function Reminders.BossModSource()
     local source = S.Get("bossSource")
@@ -32,10 +33,34 @@ local function Cancel(identity)
         pending[identity]:Cancel()
         pending[identity] = nil
     end
+    armed[identity], paused[identity] = nil, nil
 end
 
 local function CancelAll()
     for identity in pairs(pending) do Cancel(identity) end
+    wipe(paused)
+end
+
+local function Arm(identity, delay, fire)
+    armed[identity] = { GetTime() + delay, fire }
+    pending[identity] = C_Timer.NewTimer(delay, function()
+        pending[identity], armed[identity] = nil, nil
+        fire()
+    end)
+end
+
+local function Pause(identity)
+    local at = armed[identity]
+    if not at then return end
+    Cancel(identity)
+    paused[identity] = { at[1] - GetTime(), at[2] }
+end
+
+local function Resume(identity)
+    local held = paused[identity]
+    if not held then return end
+    paused[identity] = nil
+    Arm(identity, math.max(0, held[1]), held[2])
 end
 
 -- Boss mods can start a pull's first bars a frame before ENCOUNTER_START names the boss.
@@ -51,14 +76,13 @@ local function Start(identity, sid, duration, retried)
         sid = bigwigs
         wanted, binding = Timeline.Wanted(sid)
     end
+    Diag.Key(duration and "bar" or "message", sid,
+        wanted and "calls" or binding and "switched off for this boss" or "not on this boss")
     if not wanted then return end
     Cancel(identity)
     if not duration then return FireAbility(sid, binding) end
     local lead = binding and binding.leadTime or S.Get("leadTime")
-    pending[identity] = C_Timer.NewTimer(math.max(0, duration - lead), function()
-        pending[identity] = nil
-        FireAbility(sid, binding, math.min(lead, duration))
-    end)
+    Arm(identity, math.max(0, duration - lead), function() FireAbility(sid, binding, math.min(lead, duration)) end)
 end
 
 -- Custom reminders listen to either boss mod; the ability callouts only to the chosen source.
@@ -67,7 +91,8 @@ local function Message(mod, key, retried)
         if not retried then C_Timer.After(0, function() Message(mod, key, true) end) end
         return
     end
-    if Reminders.Custom.Message(mod, key) or Reminders.BossModSource() ~= mod then return end
+    if Reminders.Custom.Message(mod, key) then return Diag.Key("message", key, "custom reminder") end
+    if Reminders.BossModSource() ~= mod then return end
     Start("message", key)
 end
 
@@ -87,13 +112,26 @@ local function OnBigWigs(event, ...)
         if not source then return end
         Start(text, key, duration)
         Raid.Bar(key, duration, text)
-    elseif event == "BigWigs_StopBar" or event == "BigWigs_PauseBar" then
+    elseif event == "BigWigs_StopBar" or event == "BigWigs_PauseBar" or event == "BigWigs_ResumeBar" then
         local _, text = ...
-        if Secret(text) then return end
-        Reminders.Custom.Stop("bigwigs", text)
-        if not source then return end
-        Cancel(text)
-        Raid.Stop(text)
+        -- BigWigs' fallback bars for timeline events it has no option for stop and pause by event ID, with no text.
+        if text == nil or Secret(text) then return end
+        if event == "BigWigs_PauseBar" then
+            Reminders.Custom.Pause("bigwigs", text)
+            if not source then return end
+            Pause(text)
+            Raid.Pause(text)
+        elseif event == "BigWigs_ResumeBar" then
+            Reminders.Custom.Resume("bigwigs", text)
+            if not source then return end
+            Resume(text)
+            Raid.Resume(text)
+        else
+            Reminders.Custom.Stop("bigwigs", text)
+            if not source then return end
+            Cancel(text)
+            Raid.Stop(text)
+        end
     elseif event == "BigWigs_SetStage" then
         local _, stage = ...
         if source and type(stage) == "number" and not Secret(stage) then Raid.Stage(stage) end
@@ -121,8 +159,17 @@ local function OnDBM(event, ...)
         local _, _, stage = ...
         if source and type(stage) == "number" and not Secret(stage) then Raid.Stage(stage) end
     elseif not Secret(...) then
-        Reminders.Custom.Stop("dbm", (...))
-        if source then Cancel((...)) end
+        local id = ...
+        if event == "DBM_TimerPause" then
+            Reminders.Custom.Pause("dbm", id)
+            if source then Pause(id) end
+        elseif event == "DBM_TimerResume" then
+            Reminders.Custom.Resume("dbm", id)
+            if source then Resume(id) end
+        else
+            Reminders.Custom.Stop("dbm", id)
+            if source then Cancel(id) end
+        end
     end
 end
 
@@ -135,14 +182,14 @@ boot:SetScript("OnEvent", function(self, event)
     local loader = _G.BigWigsLoader
     if loader then
         for _, message in ipairs({ "BigWigs_Message", "BigWigs_Timer", "BigWigs_StopBar", "BigWigs_PauseBar",
-            "BigWigs_StopBars", "BigWigs_OnBossDisable", "BigWigs_SetStage" }) do
+            "BigWigs_ResumeBar", "BigWigs_StopBars", "BigWigs_OnBossDisable", "BigWigs_SetStage" }) do
             loader.RegisterMessage(Reminders, message, OnBigWigs)
         end
     end
     local dbm = _G.DBM
     if dbm then
         for _, callback in ipairs({ "DBM_Announce", "DBM_TimerBegin", "DBM_TimerStop", "DBM_TimerPause",
-            "DBM_SetStage" }) do
+            "DBM_TimerResume", "DBM_SetStage" }) do
             dbm:RegisterCallback(callback, OnDBM)
         end
     end

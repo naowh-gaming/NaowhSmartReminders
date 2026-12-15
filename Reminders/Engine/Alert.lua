@@ -7,6 +7,7 @@ local UI = ns.UI
 local S = ns.Reminders.Settings
 local Pick = ns.Reminders.Pick
 local Callout = ns.Reminders.Callout
+local Diag = ns.Reminders.Diagnostics
 
 local EXTERNAL = 0
 local REPEAT_SAME_TRIGGER, REPEAT_OTHER_TRIGGER = 12, 3
@@ -79,7 +80,10 @@ end
 function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak)
     if not S.Get("enabled") then return false end
     local list, together = Pick.List(ns.CurrentSpec(), presetKey)
-    if S.Get("coveredSkip") and Pick.Covered(list) then return false end
+    if S.Get("coveredSkip") and Pick.Covered(list) then
+        Diag.Note(trigger .. ": skipped, a defensive is already up or was just used")
+        return false
+    end
     if S.Get("soundOn") then UI.PlaySoundKey(S.Get("soundKey")) end
     local sid = Pick.Choose(list)
     if sid then
@@ -91,15 +95,20 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak)
         Callout.Show(textures, text, hitIn, linger)
         if S.Get("cdmGlow") then Callout.Glow(members) end
         Announce(trigger, sid, said, speak)
+        Diag.Note(trigger .. ": called " .. text)
         return true
     end
     if external == nil then external = S.Get("fallbackOn") end
-    if not external then return false end
+    if not external then
+        Diag.Note(trigger .. ": nothing ready, and no external call")
+        return false
+    end
     local line = S.Get("voiceNone")
     shown = nil
     Callout.Show(nil, line, hitIn, linger)
     Announce(trigger, EXTERNAL, line, speak)
     if S.Get("externalChat") then ExternalChat() end
+    Diag.Note(trigger .. ": called for an external")
     return true
 end
 

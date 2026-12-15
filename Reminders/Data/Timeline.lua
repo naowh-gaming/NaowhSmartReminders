@@ -130,14 +130,14 @@ ns.Reminders.TIMELINE = {
     },
     [2125] = { -- Merektha
         [0] = { -- Any
-            { spellID = 1290797, durations = { 5 }, round = 0, listed = false },
+            { spellID = 1290797, durations = { 5 }, round = 0 },
         },
         [8] = { -- Mythic+
-            { spellID = 1290797, durations = { 5 }, round = 0, listed = false },
+            { spellID = 1290797, durations = { 5 }, round = 0 },
             { spellID = 1290029, durations = { 13 }, round = 0, listed = false },
         },
         [23] = { -- Mythic
-            { spellID = 1290797, durations = { 5 }, round = 0, listed = false },
+            { spellID = 1290797, durations = { 5 }, round = 0 },
             { spellID = 1290029, durations = { 13 }, round = 0, listed = false },
         },
     },
@@ -158,7 +158,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1305810, durations = { 2, 7 }, round = 1, listed = false },
             { spellID = 266206, durations = { 8, 14.8 }, round = 1, listed = false }, -- Whirling Axes
             { spellID = 267273, durations = { 10, 24, 24.4, 24.7, 25.2 }, round = 1, listed = false }, -- Poison Nova
-            { spellID = 266237, durations = { 14, 22 }, round = 1, listed = false }, -- Debilitating Backhand
+            { spellID = 266237, durations = { 14, 22 }, round = 1 }, -- Debilitating Backhand
             { spellID = 266231, durations = { 15, 16.5 }, round = 1, listed = false }, -- Severing Axe
             { spellID = 267060, durations = { 20, 52.5 }, round = 1, listed = false }, -- Call of the Elements
         },
@@ -172,7 +172,7 @@ ns.Reminders.TIMELINE = {
         [0] = { -- Any
             { spellID = 1303327, durations = { 9 }, round = 0, listed = false },
             { spellID = 1303115, durations = { 15 }, round = 0, listed = false },
-            { spellID = 268586, durations = { 23, 38 }, round = 0, listed = false }, -- Blade Combo
+            { spellID = 268586, durations = { 23, 38 }, round = 0 }, -- Blade Combo
             { spellID = 1303488, durations = { 36 }, round = 0, listed = false },
         },
     },
@@ -270,7 +270,7 @@ ns.Reminders.TIMELINE = {
     [3057] = { -- Derelict Duo
         [0] = { -- Any
             { spellID = 472745, durations = { 8, 27.33 }, round = 2, listed = false }, -- Splattering Spew
-            { spellID = 472888, durations = { 17.33 }, round = 2, listed = false }, -- Bone Hack
+            { spellID = 472888, durations = { 17.33 }, round = 2 }, -- Bone Hack
             { spellID = 474105, durations = { 22.67 }, round = 2, listed = false }, -- Curse of Darkness
             { spellID = 472736, durations = { 48 }, round = 2, listed = false }, -- Debilitating Shriek
         },
@@ -278,7 +278,7 @@ ns.Reminders.TIMELINE = {
     [3059] = { -- Restless Heart
         [0] = { -- Any
             { spellID = 472556, durations = { 9, 11 }, round = 1, listed = false }, -- Arrow Rain
-            { spellID = 472662, durations = { 21 }, round = 1, listed = false }, -- Tempest Slash
+            { spellID = 472662, durations = { 21 }, round = 1 }, -- Tempest Slash
             { spellID = 1253986, durations = { 23.5 }, round = 1, listed = false }, -- Gust Shot
             { spellID = 468429, durations = { 24, 53 }, round = 1, listed = false }, -- Bullseye Windblast
             { spellID = 474528, durations = { 39 }, round = 1, listed = false }, -- Bolt Gale
@@ -286,7 +286,7 @@ ns.Reminders.TIMELINE = {
     },
     [3071] = { -- Arcanotron Custos
         [0] = { -- Any
-            { spellID = 474496, durations = { 5, 22.5 }, round = 1, listed = false }, -- Repulsing Slam
+            { spellID = 474496, durations = { 5, 22.5 }, round = 1 }, -- Repulsing Slam
             { spellID = 1214081, durations = { 15, 23 }, round = 1, listed = false }, -- Arcane Expulsion
             { spellID = 1214032, durations = { 22 }, round = 1, listed = false }, -- Ethereal Shackles
             { spellID = 474345, durations = { 45, 48 }, round = 1, listed = false }, -- Refueling Protocol
@@ -318,13 +318,13 @@ ns.Reminders.TIMELINE = {
             { spellID = 474478, durations = { 8 }, round = 0, listed = false }, -- Killing Spree
             { spellID = 474765, durations = { 12, 16 }, round = 0, listed = false }, -- Same-Day Delivery
             { spellID = 1214357, durations = { 18 }, round = 0, listed = false }, -- Fire Bomb
-            { spellID = 1222795, durations = { 26 }, round = 0, listed = false }, -- Envenom
+            { spellID = 1222795, durations = { 26 }, round = 0 }, -- Envenom
             { spellID = 1218347, durations = { 36 }, round = 0, listed = false }, -- Murder in a Row
         },
     },
     [3103] = { -- Xathuux the Annihilator
         [0] = { -- Any
-            { spellID = 473898, durations = { 6, 27 }, round = 0, listed = false }, -- Legion Strike
+            { spellID = 473898, durations = { 6, 27 }, round = 0 }, -- Legion Strike
             { spellID = 1214637, durations = { 15 }, round = 0, listed = false }, -- Axe Toss
             { spellID = 474197, durations = { 35 }, round = 0, listed = false }, -- Demonic Rage
         },
@@ -339,7 +339,7 @@ ns.Reminders.TIMELINE = {
     [3159] = { -- Rotmire
         [0] = { -- Any
             { spellID = 1221787, durations = { 8, 21 }, round = 0, listed = false }, -- Bursting Pustules
-            { spellID = 1221781, durations = { 12, 24 }, round = 0, listed = false }, -- Putrid Fist
+            { spellID = 1221781, durations = { 12, 24 }, round = 0 }, -- Putrid Fist
             { spellID = 1222088, durations = { 41 }, round = 0, listed = false }, -- Festering Vines
             { spellID = 1221637, durations = { 114 }, round = 0, listed = false }, -- Fungal Bloom
         },
@@ -378,40 +378,40 @@ ns.Reminders.TIMELINE = {
     [3177] = { -- Vorasius
         [0] = { -- Any
             { spellID = 1260052, durations = { 6, 120 }, round = 0, listed = false }, -- Primordial Roar
-            { spellID = 1241692, durations = { 16, 136, 240 }, round = 0, listed = false }, -- Shadowclaw Slam
+            { spellID = 1241692, durations = { 16, 136, 240 }, round = 0 }, -- Shadowclaw Slam
             { spellID = 1254199, durations = { 57, 123 }, round = 0, listed = false }, -- Parasite Expulsion
         },
     },
     [3178] = { -- Vaelgor & Ezzorak
         [14] = { -- Normal
-            { spellID = 1245645, durations = { 15 }, round = 0, listed = false }, -- Rakfang
+            { spellID = 1245645, durations = { 15 }, round = 0 }, -- Rakfang
             { spellID = 1244917, durations = { 16, 25, 32 }, round = 0, listed = false }, -- Void Howl
-            { spellID = 1280458, durations = { 19 }, round = 0, listed = false }, -- Grappling Maw
+            { spellID = 1280458, durations = { 19 }, round = 0 }, -- Grappling Maw
             { spellID = 1244221, durations = { 28, 65 }, round = 0, listed = false }, -- Dread Breath
-            { spellID = 1262623, durations = { 47 }, round = 0, listed = false }, -- Nullbeam
+            { spellID = 1262623, durations = { 47 }, round = 0 }, -- Nullbeam
             { spellID = 1245391, durations = { 50, 53 }, round = 0, listed = false }, -- Gloom
         },
         [15] = { -- Heroic
-            { spellID = 1262623, durations = { 13, 45 }, round = 0, listed = false }, -- Nullbeam
-            { spellID = 1280458, durations = { 18 }, round = 0, listed = false }, -- Grappling Maw
+            { spellID = 1262623, durations = { 13, 45 }, round = 0 }, -- Nullbeam
+            { spellID = 1280458, durations = { 18 }, round = 0 }, -- Grappling Maw
             { spellID = 1244917, durations = { 25 }, round = 0, listed = false }, -- Void Howl
             { spellID = 1244221, durations = { 27, 65 }, round = 0, listed = false }, -- Dread Breath
             { spellID = 1245391, durations = { 50 }, round = 0, listed = false }, -- Gloom
         },
         [16] = { -- Mythic
-            { spellID = 1265131, durations = { 6, 19, 21 }, round = 0, listed = false }, -- Vaelwing
+            { spellID = 1265131, durations = { 6, 19, 21 }, round = 0 }, -- Vaelwing
             { spellID = 1244221, durations = { 7, 32 }, round = 0, listed = false }, -- Dread Breath
             { spellID = 1244917, durations = { 8, 35, 40, 43 }, round = 0, listed = false }, -- Void Howl
             { spellID = 1245391, durations = { 10, 25, 48 }, round = 0, listed = false }, -- Gloom
-            { spellID = 1245645, durations = { 12, 27 }, round = 0, listed = false }, -- Rakfang
-            { spellID = 1262623, durations = { 18, 30, 45 }, round = 0, listed = false }, -- Nullbeam
+            { spellID = 1245645, durations = { 12, 27 }, round = 0 }, -- Rakfang
+            { spellID = 1262623, durations = { 18, 30, 45 }, round = 0 }, -- Nullbeam
         },
         [17] = { -- LFR
-            { spellID = 1245645, durations = { 15 }, round = 0, listed = false }, -- Rakfang
+            { spellID = 1245645, durations = { 15 }, round = 0 }, -- Rakfang
             { spellID = 1244917, durations = { 16, 25, 32 }, round = 0, listed = false }, -- Void Howl
-            { spellID = 1280458, durations = { 19 }, round = 0, listed = false }, -- Grappling Maw
+            { spellID = 1280458, durations = { 19 }, round = 0 }, -- Grappling Maw
             { spellID = 1244221, durations = { 28, 65 }, round = 0, listed = false }, -- Dread Breath
-            { spellID = 1262623, durations = { 47 }, round = 0, listed = false }, -- Nullbeam
+            { spellID = 1262623, durations = { 47 }, round = 0 }, -- Nullbeam
             { spellID = 1245391, durations = { 50, 53 }, round = 0, listed = false }, -- Gloom
         },
     },
@@ -421,7 +421,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1250686, durations = { 15 }, round = 0, listed = false }, -- Twisting Obscurity
             { spellID = 1254081, durations = { 18 }, round = 0, listed = false }, -- Fractured Projection
             { spellID = 1248697, durations = { 27 }, round = 0, listed = false }, -- Despotic Command
-            { spellID = 1250803, durations = { 34, 35, 36, 42 }, round = 0, listed = false }, -- Shattering Twilight
+            { spellID = 1250803, durations = { 34, 35, 36, 42 }, round = 0 }, -- Shattering Twilight
             { spellID = 1246175, durations = { 100 }, round = 0, listed = false }, -- Entropic Unraveling
         },
         [15] = { -- Heroic
@@ -429,7 +429,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1250686, durations = { 15 }, round = 0, listed = false }, -- Twisting Obscurity
             { spellID = 1254081, durations = { 18 }, round = 0, listed = false }, -- Fractured Projection
             { spellID = 1248697, durations = { 27 }, round = 0, listed = false }, -- Despotic Command
-            { spellID = 1250803, durations = { 34, 35, 36, 42 }, round = 0, listed = false }, -- Shattering Twilight
+            { spellID = 1250803, durations = { 34, 35, 36, 42 }, round = 0 }, -- Shattering Twilight
             { spellID = 1246175, durations = { 100 }, round = 0, listed = false }, -- Entropic Unraveling
         },
         [16] = { -- Mythic
@@ -437,7 +437,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1250686, durations = { 15 }, round = 0, listed = false }, -- Twisting Obscurity
             { spellID = 1248697, durations = { 22 }, round = 0, listed = false }, -- Despotic Command
             { spellID = 1254081, durations = { 27 }, round = 0, listed = false }, -- Fractured Projection
-            { spellID = 1250803, durations = { 34, 35, 36, 44 }, round = 0, listed = false }, -- Shattering Twilight
+            { spellID = 1250803, durations = { 34, 35, 36, 44 }, round = 0 }, -- Shattering Twilight
             { spellID = 1246175, durations = { 100 }, round = 0, listed = false }, -- Entropic Unraveling
         },
         [17] = { -- LFR
@@ -445,7 +445,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1250686, durations = { 15 }, round = 0, listed = false }, -- Twisting Obscurity
             { spellID = 1254081, durations = { 18 }, round = 0, listed = false }, -- Fractured Projection
             { spellID = 1248697, durations = { 27 }, round = 0, listed = false }, -- Despotic Command
-            { spellID = 1250803, durations = { 34, 35, 36, 42 }, round = 0, listed = false }, -- Shattering Twilight
+            { spellID = 1250803, durations = { 34, 35, 36, 42 }, round = 0 }, -- Shattering Twilight
             { spellID = 1246175, durations = { 100 }, round = 0, listed = false }, -- Entropic Unraveling
         },
     },
@@ -454,7 +454,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1246485, durations = { 10 }, round = 0, listed = false }, -- Avenger's Shield
             { spellID = 1248674, durations = { 17 }, round = 0, listed = false }, -- Sacred Shield
             { spellID = 1246749, durations = { 23 }, round = 0, listed = false }, -- Sacred Toll
-            { spellID = 1251857, durations = { 26 }, round = 0, listed = false }, -- Judgement (Blue)
+            { spellID = 1251857, durations = { 26 }, round = 0 }, -- Judgement (Blue)
             { spellID = 1246162, durations = { 35 }, round = 0, listed = false }, -- Aura of Devotion
             { spellID = 1248644, durations = { 38 }, round = 0, listed = false }, -- Divine Toll
             { spellID = 1248449, durations = { 83 }, round = 0, listed = false }, -- Aura of Wrath
@@ -466,7 +466,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1246485, durations = { 15 }, round = 0, listed = false }, -- Avenger's Shield
             { spellID = 1248674, durations = { 17 }, round = 0, listed = false }, -- Sacred Shield
             { spellID = 1246765, durations = { 18 }, round = 0, listed = false }, -- Divine Storm
-            { spellID = 1251857, durations = { 26 }, round = 0, listed = false }, -- Judgement (Blue)
+            { spellID = 1251857, durations = { 26 }, round = 0 }, -- Judgement (Blue)
             { spellID = 1246162, durations = { 35 }, round = 0, listed = false }, -- Aura of Devotion
             { spellID = 1248644, durations = { 38 }, round = 0, listed = false }, -- Divine Toll
             { spellID = 1255738, durations = { 47 }, round = 0, listed = false }, -- Searing Radiance
@@ -483,8 +483,8 @@ ns.Reminders.TIMELINE = {
             { spellID = 1246162, durations = { 26 }, round = 2, listed = false }, -- Aura of Devotion
             { spellID = 1248644, durations = { 29 }, round = 2, listed = false }, -- Divine Toll
             { spellID = 1248674, durations = { 30 }, round = 2, listed = false }, -- Sacred Shield
-            { spellID = 1251857, durations = { 36, 58 }, round = 2, listed = false }, -- Judgement (Blue)
-            { spellID = 1246736, durations = { 62 }, round = 2, listed = false }, -- Judgement (Red)
+            { spellID = 1251857, durations = { 36, 58 }, round = 2 }, -- Judgement (Blue)
+            { spellID = 1246736, durations = { 62 }, round = 2 }, -- Judgement (Red)
             { spellID = 1248449, durations = { 79 }, round = 2, listed = false }, -- Aura of Wrath
             { spellID = 1248983, durations = { 82 }, round = 2, listed = false }, -- Execution Sentence
             { spellID = 1248451, durations = { 132 }, round = 2, listed = false }, -- Aura of Peace
@@ -494,7 +494,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1246485, durations = { 10 }, round = 0, listed = false }, -- Avenger's Shield
             { spellID = 1248674, durations = { 17 }, round = 0, listed = false }, -- Sacred Shield
             { spellID = 1246749, durations = { 23 }, round = 0, listed = false }, -- Sacred Toll
-            { spellID = 1251857, durations = { 26 }, round = 0, listed = false }, -- Judgement (Blue)
+            { spellID = 1251857, durations = { 26 }, round = 0 }, -- Judgement (Blue)
             { spellID = 1246162, durations = { 35 }, round = 0, listed = false }, -- Aura of Devotion
             { spellID = 1248644, durations = { 38 }, round = 0, listed = false }, -- Divine Toll
             { spellID = 1248449, durations = { 83 }, round = 0, listed = false }, -- Aura of Wrath
@@ -508,7 +508,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1233865, durations = { 2, 13, 29, 30, 46.5 }, round = 1, listed = false }, -- Null Corona
             { spellID = 1232467, durations = { 7, 28, 31.5, 32 }, round = 1, listed = false }, -- Grasp of Emptiness
             { spellID = 1239080, durations = { 9 }, round = 1, listed = false }, -- Aspect of the End
-            { spellID = 1246461, durations = { 12 }, round = 1, listed = false }, -- Rift Slash
+            { spellID = 1246461, durations = { 12 }, round = 1 }, -- Rift Slash
             { spellID = 1237038, durations = { 15 }, round = 1, listed = false }, -- Voidstalker's Sting
             { spellID = 1255368, durations = { 16, 59.5 }, round = 1, listed = false }, -- Void Expulsion
             { spellID = 1243753, durations = { 19.5 }, round = 1, listed = false }, -- Ravenous Abyss [Vorelus]
@@ -526,7 +526,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1243753, durations = { 19.5 }, round = 1, listed = false }, -- Ravenous Abyss [Vorelus]
             { spellID = 1246918, durations = { 22 }, round = 1, listed = false }, -- Cosmic Barrier
             { spellID = 1233602, durations = { 23, 23.5 }, round = 1, listed = false }, -- Silverstrike Arrow
-            { spellID = 1233787, durations = { 26 }, round = 1, listed = false }, -- Dark Hand [Morium]
+            { spellID = 1233787, durations = { 26 }, round = 1 }, -- Dark Hand [Morium]
             { spellID = 1238843, durations = { 59, 60 }, round = 1, listed = false }, -- Devouring Cosmos
         },
         [16] = { -- Mythic
@@ -536,14 +536,14 @@ ns.Reminders.TIMELINE = {
             { spellID = 1237038, durations = { 15.5 }, round = 1, listed = false }, -- Voidstalker's Sting
             { spellID = 1233602, durations = { 17.5, 19.2, 19.6 }, round = 1, listed = false }, -- Silverstrike Arrow
             { spellID = 1243753, durations = { 19.5 }, round = 1, listed = false }, -- Ravenous Abyss [Vorelus]
-            { spellID = 1233787, durations = { 26 }, round = 1, listed = false }, -- Dark Hand [Morium]
+            { spellID = 1233787, durations = { 26 }, round = 1 }, -- Dark Hand [Morium]
         },
         [17] = { -- LFR
             { spellID = 1243982, durations = { 1.5, 3, 6, 9.5 }, round = 1, listed = false }, -- Silverstrike Barrage
             { spellID = 1233865, durations = { 2, 13, 29, 30, 46.5 }, round = 1, listed = false }, -- Null Corona
             { spellID = 1232467, durations = { 7, 28, 31.5, 32 }, round = 1, listed = false }, -- Grasp of Emptiness
             { spellID = 1239080, durations = { 9 }, round = 1, listed = false }, -- Aspect of the End
-            { spellID = 1246461, durations = { 12 }, round = 1, listed = false }, -- Rift Slash
+            { spellID = 1246461, durations = { 12 }, round = 1 }, -- Rift Slash
             { spellID = 1237038, durations = { 15 }, round = 1, listed = false }, -- Voidstalker's Sting
             { spellID = 1255368, durations = { 16, 59.5 }, round = 1, listed = false }, -- Void Expulsion
             { spellID = 1243753, durations = { 19.5 }, round = 1, listed = false }, -- Ravenous Abyss [Vorelus]
@@ -554,13 +554,13 @@ ns.Reminders.TIMELINE = {
     },
     [3182] = { -- Belo'ren, Child of Al'ar
         [14] = { -- Normal
-            { spellID = 1260763, durations = { 18, 20 }, round = 0, listed = false }, -- Guardian's Edict
+            { spellID = 1260763, durations = { 18, 20 }, round = 0 }, -- Guardian's Edict
             { spellID = 1242260, durations = { 21 }, round = 0, listed = false }, -- Infused Quills
             { spellID = 1244344, durations = { 34 }, round = 0, listed = false }, -- Eternal Burns
             { spellID = 1242515, durations = { 50 }, round = 0, listed = false }, -- Voidlight Convergence
         },
         [15] = { -- Heroic
-            { spellID = 1260763, durations = { 18, 20 }, round = 0, listed = false }, -- Guardian's Edict
+            { spellID = 1260763, durations = { 18, 20 }, round = 0 }, -- Guardian's Edict
             { spellID = 1242260, durations = { 21 }, round = 0, listed = false }, -- Infused Quills
             { spellID = 1244344, durations = { 34 }, round = 0, listed = false }, -- Eternal Burns
             { spellID = 1242515, durations = { 50 }, round = 0, listed = false }, -- Voidlight Convergence
@@ -568,12 +568,12 @@ ns.Reminders.TIMELINE = {
         [16] = { -- Mythic
             { spellID = 1241292, durations = { 8 }, round = 0, listed = false }, -- Light/Void Dive
             { spellID = 1242260, durations = { 10, 19 }, round = 0, listed = false }, -- Infused Quills
-            { spellID = 1260763, durations = { 16, 20 }, round = 0, listed = false }, -- Guardian's Edict
+            { spellID = 1260763, durations = { 16, 20 }, round = 0 }, -- Guardian's Edict
             { spellID = 1244344, durations = { 30 }, round = 0, listed = false }, -- Eternal Burns
             { spellID = 1242515, durations = { 50 }, round = 0, listed = false }, -- Voidlight Convergence
         },
         [17] = { -- LFR
-            { spellID = 1260763, durations = { 18, 20 }, round = 0, listed = false }, -- Guardian's Edict
+            { spellID = 1260763, durations = { 18, 20 }, round = 0 }, -- Guardian's Edict
             { spellID = 1242260, durations = { 21 }, round = 0, listed = false }, -- Infused Quills
             { spellID = 1244344, durations = { 34 }, round = 0, listed = false }, -- Eternal Burns
             { spellID = 1242515, durations = { 50 }, round = 0, listed = false }, -- Voidlight Convergence
@@ -584,7 +584,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1266388, durations = { 6, 26 }, round = 0, listed = false }, -- Dark Constellation
             { spellID = 1249620, durations = { 10 }, round = 0, listed = false }, -- Death's Dirge
             { spellID = 1250898, durations = { 14 }, round = 0, listed = false }, -- The Dark Archangel
-            { spellID = 1267049, durations = { 20, 23 }, round = 0, listed = false }, -- Heaven's Lance
+            { spellID = 1267049, durations = { 20, 23 }, round = 0 }, -- Heaven's Lance
             { spellID = 1266897, durations = { 31 }, round = 0, listed = false }, -- Light Siphon
             { spellID = 1253915, durations = { 35 }, round = 0, listed = false }, -- Heaven's Glaives
             { spellID = 1279420, durations = { 40 }, round = 0, listed = false }, -- Dark Quasar [Stage 1 Only]
@@ -596,7 +596,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1266388, durations = { 6, 26 }, round = 0, listed = false }, -- Dark Constellation
             { spellID = 1249620, durations = { 10 }, round = 0, listed = false }, -- Death's Dirge
             { spellID = 1250898, durations = { 14 }, round = 0, listed = false }, -- The Dark Archangel
-            { spellID = 1267049, durations = { 20, 23 }, round = 0, listed = false }, -- Heaven's Lance
+            { spellID = 1267049, durations = { 20, 23 }, round = 0 }, -- Heaven's Lance
             { spellID = 1266897, durations = { 31 }, round = 0, listed = false }, -- Light Siphon
             { spellID = 1253915, durations = { 35 }, round = 0, listed = false }, -- Heaven's Glaives
             { spellID = 1279420, durations = { 40 }, round = 0, listed = false }, -- Dark Quasar [Stage 1 Only]
@@ -606,7 +606,7 @@ ns.Reminders.TIMELINE = {
         },
         [16] = { -- Mythic
             { spellID = 1284931, durations = { 3 }, round = 0, listed = false }, -- Termination Prism
-            { spellID = 1267049, durations = { 20, 30, 40 }, round = 0, listed = false }, -- Heaven's Lance
+            { spellID = 1267049, durations = { 20, 30, 40 }, round = 0 }, -- Heaven's Lance
             { spellID = 1253915, durations = { 26 }, round = 0, listed = false }, -- Heaven's Glaives
             { spellID = 1284980, durations = { 31 }, round = 0, listed = false }, -- Grim Symphony
             { spellID = 1282412, durations = { 33 }, round = 0, listed = false }, -- Core Harvest
@@ -618,7 +618,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1266388, durations = { 6, 26 }, round = 0, listed = false }, -- Dark Constellation
             { spellID = 1249620, durations = { 10 }, round = 0, listed = false }, -- Death's Dirge
             { spellID = 1250898, durations = { 14 }, round = 0, listed = false }, -- The Dark Archangel
-            { spellID = 1267049, durations = { 20, 23 }, round = 0, listed = false }, -- Heaven's Lance
+            { spellID = 1267049, durations = { 20, 23 }, round = 0 }, -- Heaven's Lance
             { spellID = 1266897, durations = { 31 }, round = 0, listed = false }, -- Light Siphon
             { spellID = 1253915, durations = { 35 }, round = 0, listed = false }, -- Heaven's Glaives
             { spellID = 1279420, durations = { 40 }, round = 0, listed = false }, -- Dark Quasar [Stage 1 Only]
@@ -654,7 +654,7 @@ ns.Reminders.TIMELINE = {
     [3209] = { -- Nalorakk Den
         [0] = { -- Any
             { spellID = 1242860, durations = { 5, 10 }, round = 0, listed = false }, -- Echoing Maul
-            { spellID = 1243569, durations = { 13 }, round = 0, listed = false }, -- Overwhelming Onslaught
+            { spellID = 1243569, durations = { 13 }, round = 0 }, -- Overwhelming Onslaught
             { spellID = 1243011, durations = { 54 }, round = 0, listed = false }, -- Fury of the War God
         },
     },
@@ -672,7 +672,7 @@ ns.Reminders.TIMELINE = {
         [0] = { -- Any
             { spellID = 1222098, durations = { 6 }, round = 0, listed = false }, -- Nether Dash
             { spellID = 1296963, durations = { 16 }, round = 0, listed = false }, -- Umbral Rupture
-            { spellID = 1297017, durations = { 25 }, round = 0, listed = false }, -- Void Blast
+            { spellID = 1297017, durations = { 25 }, round = 0 }, -- Void Blast
             { spellID = 1300259, durations = { 31 }, round = 0, listed = false }, -- Dark Bloom
         },
     },
@@ -686,7 +686,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1282770, durations = { 5 }, round = 0, listed = false }, -- Unstable Singularity
             { spellID = 1227264, durations = { 17 }, round = 0, listed = false }, -- Cosmic Crash
             { spellID = 1263982, durations = { 28 }, round = 0, listed = false }, -- Gravitic Orbs
-            { spellID = 1311923, durations = { 34 }, round = 0, listed = false }, -- Dark Waves
+            { spellID = 1311923, durations = { 34 }, round = 0 }, -- Dark Waves
             { spellID = 1222755, durations = { 43 }, round = 0, listed = false }, -- Void Cascade (Mythic)
         },
     },
@@ -745,7 +745,7 @@ ns.Reminders.TIMELINE = {
     },
     [3333] = { -- Lothraxion
         [0] = { -- Any
-            { spellID = 1253950, durations = { 2, 26 }, round = 0, listed = false }, -- Searing Rend
+            { spellID = 1253950, durations = { 2, 26 }, round = 0 }, -- Searing Rend
             { spellID = 1255531, durations = { 10, 24 }, round = 0, listed = false }, -- Flicker
             { spellID = 1253855, durations = { 11, 25 }, round = 0, listed = false }, -- Brilliant Dispersion
             { spellID = 1257595, durations = { 52 }, round = 0, listed = false }, -- Divine Guile
@@ -769,7 +769,7 @@ ns.Reminders.TIMELINE = {
     },
     [3420] = { -- Sszorak
         [0] = { -- Any
-            { spellID = 1277025, durations = { 5, 6 }, round = 0, listed = false }, -- Apex Predator
+            { spellID = 1277025, durations = { 5, 6 }, round = 0 }, -- Apex Predator
             { spellID = 1305959, durations = { 29, 32, 36 }, round = 0, listed = false }, -- Venomous Surge
             { spellID = 1285425, durations = { 39, 43, 49 }, round = 0, listed = false }, -- Raging Crosswinds
             { spellID = 1285732, durations = { 100, 111, 125 }, round = 0, listed = false }, -- Howling Maelstrom
@@ -778,7 +778,7 @@ ns.Reminders.TIMELINE = {
     [3421] = { -- The Twin Fangs
         [14] = { -- Normal
             { spellID = 1289192, durations = { 10 }, round = 0, listed = false }, -- Caustic Deluge
-            { spellID = 1288538, durations = { 22, 23 }, round = 0, listed = false }, -- Stone Breaker
+            { spellID = 1288538, durations = { 22, 23 }, round = 0 }, -- Stone Breaker
             { spellID = 1291404, durations = { 41 }, round = 0, listed = false }, -- Venomous Emergence
             { spellID = 1290809, durations = { 50 }, round = 0, listed = false }, -- Coiling Ichor
             { spellID = 1290956, durations = { 59 }, round = 0, listed = false }, -- Stir the Depths
@@ -787,7 +787,7 @@ ns.Reminders.TIMELINE = {
         },
         [15] = { -- Heroic
             { spellID = 1289192, durations = { 9 }, round = 0, listed = false }, -- Caustic Deluge
-            { spellID = 1288538, durations = { 20, 22 }, round = 0, listed = false }, -- Stone Breaker
+            { spellID = 1288538, durations = { 20, 22 }, round = 0 }, -- Stone Breaker
             { spellID = 1291404, durations = { 37 }, round = 0, listed = false }, -- Venomous Emergence
             { spellID = 1290809, durations = { 44 }, round = 0, listed = false }, -- Coiling Ichor
             { spellID = 1290956, durations = { 52 }, round = 0, listed = false }, -- Stir the Depths
@@ -795,7 +795,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1308556, durations = { 144 }, round = 0, listed = false }, -- Submerge
         },
         [16] = { -- Mythic
-            { spellID = 1288538, durations = { 18 }, round = 0, listed = false }, -- Stone Breaker
+            { spellID = 1288538, durations = { 18 }, round = 0 }, -- Stone Breaker
             { spellID = 1290809, durations = { 40 }, round = 0, listed = false }, -- Coiling Ichor
             { spellID = 1290956, durations = { 47 }, round = 0, listed = false }, -- Stir the Depths
             { spellID = 1290516, durations = { 57 }, round = 0, listed = false }, -- Ravenous Feast
@@ -803,7 +803,7 @@ ns.Reminders.TIMELINE = {
         },
         [17] = { -- LFR
             { spellID = 1289192, durations = { 10 }, round = 0, listed = false }, -- Caustic Deluge
-            { spellID = 1288538, durations = { 22, 23 }, round = 0, listed = false }, -- Stone Breaker
+            { spellID = 1288538, durations = { 22, 23 }, round = 0 }, -- Stone Breaker
             { spellID = 1291404, durations = { 41 }, round = 0, listed = false }, -- Venomous Emergence
             { spellID = 1290809, durations = { 50 }, round = 0, listed = false }, -- Coiling Ichor
             { spellID = 1290956, durations = { 59 }, round = 0, listed = false }, -- Stir the Depths
@@ -818,9 +818,9 @@ ns.Reminders.TIMELINE = {
             { spellID = 1283832, durations = { 12 }, round = 0, listed = false }, -- Axegrinder
             { spellID = 1286441, durations = { 13, 62, 90 }, round = 0, listed = false }, -- Spiritcackle
             { spellID = 1286895, durations = { 18, 24, 44, 63 }, round = 0, listed = false }, -- Gloombomb
-            { spellID = 1299680, durations = { 20 }, round = 0, listed = false }, -- Sever
+            { spellID = 1299680, durations = { 20 }, round = 0 }, -- Sever
             { spellID = 1282281, durations = { 28, 35 }, round = 0, listed = false }, -- Venomfang
-            { spellID = 1307279, durations = { 32 }, round = 0, listed = false }, -- Blighted Sever
+            { spellID = 1307279, durations = { 32 }, round = 0 }, -- Blighted Sever
             { spellID = 1299266, durations = { 56, 64, 100 }, round = 0, listed = false }, -- Grim Guillotine
             { spellID = 1286918, durations = { 70 }, round = 0, listed = false }, -- Eternal Nightfall
             { spellID = 1282487, durations = { 85 }, round = 0, listed = false }, -- Fangs of the Coiled Altar
@@ -836,7 +836,7 @@ ns.Reminders.TIMELINE = {
     },
     [3455] = { -- Vashnik the Malignant
         [14] = { -- Normal
-            { spellID = 1280935, durations = { 2, 30, 33 }, round = 0, listed = false }, -- Dripping Fangs
+            { spellID = 1280935, durations = { 2, 30, 33 }, round = 0 }, -- Dripping Fangs
             { spellID = 1282525, durations = { 6, 39 }, round = 0, listed = false }, -- Malignant Catalyst
             { spellID = 1281907, durations = { 10, 13, 17, 26, 36 }, round = 0, listed = false }, -- Plague Froth
             { spellID = 1283164, durations = { 20, 80 }, round = 0, listed = false }, -- Imbibe ,"CASTBAR", "CASTBAR_COUNTDOWN"}
@@ -844,20 +844,20 @@ ns.Reminders.TIMELINE = {
         },
         [15] = { -- Heroic
             { spellID = 1282525, durations = { 6, 39 }, round = 0, listed = false }, -- Malignant Catalyst
-            { spellID = 1280935, durations = { 8, 27, 28 }, round = 0, listed = false }, -- Dripping Fangs
+            { spellID = 1280935, durations = { 8, 27, 28 }, round = 0 }, -- Dripping Fangs
             { spellID = 1282117, durations = { 18, 52 }, round = 0, listed = false }, -- Adaptive Infection
             { spellID = 1283164, durations = { 20, 80 }, round = 0, listed = false }, -- Imbibe ,"CASTBAR", "CASTBAR_COUNTDOWN"}
             { spellID = 1281907, durations = { 30, 33 }, round = 0, listed = false }, -- Plague Froth
         },
         [16] = { -- Mythic
             { spellID = 1282525, durations = { 6, 39 }, round = 0, listed = false }, -- Malignant Catalyst
-            { spellID = 1280935, durations = { 8, 27, 28 }, round = 0, listed = false }, -- Dripping Fangs
+            { spellID = 1280935, durations = { 8, 27, 28 }, round = 0 }, -- Dripping Fangs
             { spellID = 1282117, durations = { 18, 52 }, round = 0, listed = false }, -- Adaptive Infection
             { spellID = 1283164, durations = { 20, 80 }, round = 0, listed = false }, -- Imbibe ,"CASTBAR", "CASTBAR_COUNTDOWN"}
             { spellID = 1281907, durations = { 30, 33 }, round = 0, listed = false }, -- Plague Froth
         },
         [17] = { -- LFR
-            { spellID = 1280935, durations = { 2, 30, 33 }, round = 0, listed = false }, -- Dripping Fangs
+            { spellID = 1280935, durations = { 2, 30, 33 }, round = 0 }, -- Dripping Fangs
             { spellID = 1282525, durations = { 6, 39 }, round = 0, listed = false }, -- Malignant Catalyst
             { spellID = 1281907, durations = { 10, 13, 17, 26, 36 }, round = 0, listed = false }, -- Plague Froth
             { spellID = 1283164, durations = { 20, 80 }, round = 0, listed = false }, -- Imbibe ,"CASTBAR", "CASTBAR_COUNTDOWN"}
@@ -874,7 +874,7 @@ ns.Reminders.TIMELINE = {
     },
     [3457] = { -- The Writhing Coil
         [0] = { -- Any
-            { spellID = 1298949, durations = { 7, 16 }, round = 0, listed = false }, -- Tail Scythe
+            { spellID = 1298949, durations = { 7, 16 }, round = 0 }, -- Tail Scythe
             { spellID = 1310357, durations = { 14, 23 }, round = 0, listed = false }, -- Preparing Toxin
             { spellID = 1300686, durations = { 25 }, round = 0, listed = false }, -- Assimilation
             { spellID = 1299940, durations = { 30, 39 }, round = 0, listed = false }, -- Vindictive Onslaught
@@ -894,35 +894,35 @@ ns.Reminders.TIMELINE = {
             { spellID = 1305421, durations = { 11 }, round = 0, listed = false }, -- Hungering Pyre
             { spellID = 1287426, durations = { 15, 50 }, round = 0, listed = false }, -- Essence Rend
             { spellID = 1295397, durations = { 20 }, round = 0, listed = false }, -- Restless Amani
-            { spellID = 1292036, durations = { 28, 36 }, round = 0, listed = false }, -- Possession Barrage
+            { spellID = 1292036, durations = { 28, 36 }, round = 0 }, -- Possession Barrage
         },
         [14] = { -- Normal
             { spellID = 1299673, durations = { 8, 48 }, round = 0, listed = false }, -- Invoke
             { spellID = 1305421, durations = { 11 }, round = 0, listed = false }, -- Hungering Pyre
             { spellID = 1287426, durations = { 15, 50 }, round = 0, listed = false }, -- Essence Rend
             { spellID = 1295397, durations = { 20, 30 }, round = 0, listed = false }, -- Restless Amani
-            { spellID = 1292036, durations = { 28, 36 }, round = 0, listed = false }, -- Possession Barrage
+            { spellID = 1292036, durations = { 28, 36 }, round = 0 }, -- Possession Barrage
         },
         [15] = { -- Heroic
             { spellID = 1299673, durations = { 8, 48 }, round = 0, listed = false }, -- Invoke
             { spellID = 1305421, durations = { 11 }, round = 0, listed = false }, -- Hungering Pyre
             { spellID = 1287426, durations = { 15, 50 }, round = 0, listed = false }, -- Essence Rend
             { spellID = 1295397, durations = { 20, 30 }, round = 0, listed = false }, -- Restless Amani
-            { spellID = 1292036, durations = { 28, 36 }, round = 0, listed = false }, -- Possession Barrage
+            { spellID = 1292036, durations = { 28, 36 }, round = 0 }, -- Possession Barrage
         },
         [16] = { -- Mythic
             { spellID = 1299673, durations = { 8, 48 }, round = 0, listed = false }, -- Invoke
             { spellID = 1305421, durations = { 11 }, round = 0, listed = false }, -- Hungering Pyre
             { spellID = 1287426, durations = { 15, 50 }, round = 0, listed = false }, -- Essence Rend
             { spellID = 1295397, durations = { 20, 25 }, round = 0, listed = false }, -- Restless Amani
-            { spellID = 1292036, durations = { 28, 36 }, round = 0, listed = false }, -- Possession Barrage
+            { spellID = 1292036, durations = { 28, 36 }, round = 0 }, -- Possession Barrage
         },
         [17] = { -- LFR
             { spellID = 1299673, durations = { 8, 48 }, round = 0, listed = false }, -- Invoke
             { spellID = 1305421, durations = { 11 }, round = 0, listed = false }, -- Hungering Pyre
             { spellID = 1287426, durations = { 15, 50 }, round = 0, listed = false }, -- Essence Rend
             { spellID = 1295397, durations = { 20, 30 }, round = 0, listed = false }, -- Restless Amani
-            { spellID = 1292036, durations = { 28, 36 }, round = 0, listed = false }, -- Possession Barrage
+            { spellID = 1292036, durations = { 28, 36 }, round = 0 }, -- Possession Barrage
         },
     },
     [3492] = { -- Ula'tek
@@ -931,7 +931,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1295905, durations = { 25, 61 }, round = 0, listed = false }, -- Serpent's Bite
             { spellID = 1292188, durations = { 42 }, round = 0, listed = false }, -- Caustic Waves
             { spellID = 1301510, durations = { 47 }, round = 0, listed = false }, -- Circling Prey
-            { spellID = 1298367, durations = { 62, 86 }, round = 0, listed = false }, -- Mother's Wrath
+            { spellID = 1298367, durations = { 62, 86 }, round = 0 }, -- Mother's Wrath
             { spellID = 1300751, durations = { 63 }, round = 0, listed = false }, -- Call of the Serpent
             { spellID = 1286860, durations = { 118, 130, 200 }, round = 0, listed = false }, -- Rage of the Shackled,
             { spellID = 1286905, durations = { 230 }, round = 0, listed = false }, -- Fury Unleashed
@@ -943,14 +943,14 @@ ns.Reminders.TIMELINE = {
             { spellID = 1292188, durations = { 42 }, round = 0, listed = false }, -- Caustic Waves
             { spellID = 1300751, durations = { 45 }, round = 0, listed = false }, -- Call of the Serpent
             { spellID = 1292999, durations = { 62 }, round = 0, listed = false }, -- Submerge (P1)
-            { spellID = 1298367, durations = { 67, 75, 76 }, round = 0, listed = false }, -- Mother's Wrath
+            { spellID = 1298367, durations = { 67, 75, 76 }, round = 0 }, -- Mother's Wrath
             { spellID = 1298559, durations = { 70 }, round = 0, listed = false }, -- Gore Rattle
             { spellID = 1286860, durations = { 118, 129, 205 }, round = 0, listed = false }, -- Rage of the Shackled,
             { spellID = 1286905, durations = { 235 }, round = 0, listed = false }, -- Fury Unleashed
         },
         [16] = { -- Mythic
             { spellID = 1298559, durations = { 20, 90 }, round = 0, listed = false }, -- Gore Rattle
-            { spellID = 1298367, durations = { 22, 68, 85 }, round = 0, listed = false }, -- Mother's Wrath
+            { spellID = 1298367, durations = { 22, 68, 85 }, round = 0 }, -- Mother's Wrath
             { spellID = 1295905, durations = { 25, 64, 104 }, round = 0, listed = false }, -- Serpent's Bite
             { spellID = 1302982, durations = { 30, 40 }, round = 0, listed = false }, -- [[,1301117, 1290779, 1301213 ]] },
             { spellID = 1300530, durations = { 33, 94 }, round = 0, listed = false }, -- Spectral Coils (1287265)
@@ -964,7 +964,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1295905, durations = { 25, 61 }, round = 0, listed = false }, -- Serpent's Bite
             { spellID = 1292188, durations = { 42 }, round = 0, listed = false }, -- Caustic Waves
             { spellID = 1301510, durations = { 47 }, round = 0, listed = false }, -- Circling Prey
-            { spellID = 1298367, durations = { 62, 86 }, round = 0, listed = false }, -- Mother's Wrath
+            { spellID = 1298367, durations = { 62, 86 }, round = 0 }, -- Mother's Wrath
             { spellID = 1300751, durations = { 63 }, round = 0, listed = false }, -- Call of the Serpent
             { spellID = 1286860, durations = { 118, 130, 200 }, round = 0, listed = false }, -- Rage of the Shackled,
             { spellID = 1286905, durations = { 230 }, round = 0, listed = false }, -- Fury Unleashed

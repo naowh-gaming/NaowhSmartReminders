@@ -11,6 +11,10 @@ local HELP_LINES = {
     "/nsr help: this list",
     ns.L("/nsr move (or /nsr hud): opens or closes the HUD Editor"),
     ns.L("/nsr test: fires a reminder with your current preset"),
+    ns.L("/nsr status: what is set up, and anything stopping callouts"),
+    ns.L("/nsr cds: your preset's defensives and what a callout would say right now"),
+    ns.L("/nsr keys: the abilities the boss timer named this pull, and what each did"),
+    ns.L("/nsr trace, then /nsr export: records every callout and defensive cast to copy out"),
 }
 
 function _G.NaowhUI_SmartReminders_OnCompartmentClick()
@@ -37,6 +41,7 @@ SLASH_NAOWHSMARTREMINDERS1 = "/nsr"
 SLASH_NAOWHSMARTREMINDERS2 = "/smartreminders"
 SLASH_NAOWHSMARTREMINDERS3 = "/naowh"
 SLASH_NAOWHSMARTREMINDERS4 = "/nao"
+SLASH_NAOWHSMARTREMINDERS5 = "/nutank"
 SlashCmdList.NAOWHSMARTREMINDERS = function(msg)
     local cmd = strtrim(msg or ""):lower():match("^(%S*)")
     if cmd == "help" or cmd == "?" then
@@ -46,6 +51,8 @@ SlashCmdList.NAOWHSMARTREMINDERS = function(msg)
         NaowhSmartReminders_ToggleHudEditor()
     elseif cmd == "test" then
         ns.Reminders.Alert.Fire("test")
+    elseif ns.Reminders.Diagnostics.commands[cmd] then
+        ns.Reminders.Diagnostics.commands[cmd]()
     else
         ns.ToggleOptionsWindow()
     end

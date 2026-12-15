@@ -15,7 +15,7 @@ local SOON = 0.01
 local Raid = {}
 Reminders.Raid = Raid
 
-local bars, pulled, phased = {}, {}, {}
+local bars, pulled, phased, paused, armed = {}, {}, {}, {}, {}
 local stage
 
 -- profile.raidReminders[encounterID][uid] = { name, enabled, healerReminder, abilitySpellID,
@@ -60,7 +60,9 @@ end
 
 local function Schedule(list, key, delay, enc, uid, entry)
     if list[key] then list[key]:Cancel() end
-    list[key] = C_Timer.NewTimer(math.max(delay, SOON), function()
+    delay = math.max(delay, SOON)
+    if list == bars then armed[key] = { GetTime() + delay, enc, uid, entry } end
+    list[key] = C_Timer.NewTimer(delay, function()
         list[key] = nil
         Fire(enc, uid, entry)
     end)
@@ -121,6 +123,31 @@ function Raid.Stop(identity)
             bars[key] = nil
         end
     end
+    for key in pairs(paused) do
+        if key:sub(-#suffix) == suffix then paused[key] = nil end
+    end
+end
+
+function Raid.Pause(identity)
+    local suffix = "|" .. tostring(identity)
+    for key, timer in pairs(bars) do
+        if key:sub(-#suffix) == suffix then
+            timer:Cancel()
+            local at = armed[key]
+            paused[key] = { at[1] - GetTime(), at[2], at[3], at[4] }
+            bars[key] = nil
+        end
+    end
+end
+
+function Raid.Resume(identity)
+    local suffix = "|" .. tostring(identity)
+    for key, held in pairs(paused) do
+        if key:sub(-#suffix) == suffix then
+            paused[key] = nil
+            Schedule(bars, key, unpack(held))
+        end
+    end
 end
 
 -- pull and stage reminders fire delay seconds after their moment, leadTime early so a countdown ends on it.
@@ -145,6 +172,8 @@ end
 -- The boss module turning off mid-pull ends its bars and its phase.
 function Raid.StopAll()
     Cancel(bars)
+    wipe(paused)
+    wipe(armed)
     Cancel(phased)
     stage = nil
 end

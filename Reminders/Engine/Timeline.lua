@@ -5,6 +5,7 @@ local GetTime = GetTime
 
 local Reminders = ns.Reminders
 local S = Reminders.Settings
+local Diag = Reminders.Diagnostics
 
 local MATCH = 0.05
 local ENCOUNTER = Enum.EncounterTimelineEventSource.Encounter
@@ -49,6 +50,16 @@ local function Listed(sid)
     return false
 end
 
+-- Whether our data fires this ability on the boss, in any difficulty, unless the player removed it.
+function Timeline.Lists(enc, sid)
+    for _, list in pairs(Reminders.TIMELINE[enc] or {}) do
+        for _, ability in ipairs(list) do
+            if ability.spellID == sid and ability.listed ~= false then return true end
+        end
+    end
+    return false
+end
+
 local function BossOff()
     local off = ns.DB().bossOff
     return off ~= nil and off[tostring(encounterID)] == true
@@ -68,6 +79,10 @@ function Timeline.Preset(binding, enc)
     if binding and binding.preset then return binding.preset end
     local picked = ns.DB().bossPreset
     return picked and picked[tostring(ns.CurrentSpec()) .. ":" .. tostring(enc or encounterID)]
+end
+
+function Timeline.Abilities()
+    return abilities
 end
 
 function Timeline.InEncounter()
@@ -97,8 +112,11 @@ local function Added(info)
     if not abilities or info.source ~= ENCOUNTER then return end
     if Reminders.BossModSource and Reminders.BossModSource() then return end
     local sid = Timeline.Match(abilities, info.duration)
-    if not sid then return end
+    if not sid then
+        return Diag.Key("timeline", ("%.1fs bar"):format(info.duration), "no ability in our data has this length")
+    end
     local wanted, binding = Timeline.Wanted(sid)
+    Diag.Key("timeline", sid, wanted and "calls" or binding and "switched off for this boss" or "not on this boss")
     if not wanted then return end
     local lead = binding and binding.leadTime or S.Get("leadTime")
     local entry = { sid = sid, preset = Timeline.Preset(binding), external = binding and binding.external, lead = lead }

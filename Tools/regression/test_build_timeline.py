@@ -165,15 +165,18 @@ with tempfile.TemporaryDirectory() as tmp:
     build_timeline.main(["seed", addons, "--names", names])
     check(len(load(names)["bosses"][0]["bars"]) == len([k for k in seeded if k[0] == 0]), "seeding again replaces the seeds")
 
-    build_timeline.main(["build", names, "--out", out])
+    hits = os.path.join(tmp, "TankHits.lua")
+    with open(hits, "w") as f:
+        f.write("ns.Reminders.TANK_HITS = {\n    [459627] = \"Physical\",\n}\n")
+    build_timeline.main(["build", names, "--out", out, "--tank-hits", hits])
     script = ("_G.NaowhSmartReminders = { Reminders = {} }; dofile([[%s]]); "
               "for _, a in ipairs(NaowhSmartReminders.Reminders.TIMELINE[3009][16]) do "
               "io.write(a.spellID, ':', table.concat(a.durations, ','), ':', tostring(a.round), ':', "
               "tostring(a.listed), ';') end") % out
     mythic = subprocess.run([shutil.which("lua5.1"), "-e", script], capture_output=True, text=True,
                             check=True).stdout
-    check(mythic == "459700:20:0:false;459627:30,46:0:false;459999:60.5:nil:nil;",
-          "a named difficulty gets the seeds for every difficulty, rounded and not listed, besides its own,"
+    check(mythic == "459700:20:0:false;459627:30,46:0:nil;459999:60.5:nil:nil;",
+          "a named difficulty gets the seeds for every difficulty, rounded, switched on only for tank hits, besides its own,"
           " and a seed clashing with a recorded name is dropped")
 
 print("test_build_timeline: %d checks passed" % cases)

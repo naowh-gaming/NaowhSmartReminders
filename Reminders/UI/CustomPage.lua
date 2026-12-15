@@ -1,4 +1,4 @@
--- CustomPage.lua: Bosses > Custom Reminders, reminders written per boss and fired by a boss mod's message.
+-- CustomPage.lua: Bosses > Custom Reminders, reminders written per boss and fired by a boss mod's message or bar, or the pull.
 local ns = _G.NaowhSmartReminders
 
 local UI = ns.UI
@@ -14,10 +14,15 @@ local PAD = 20
 local ROW_H = 44
 local FIELD_H = 50
 local LINGER_MIN, LINGER_MAX = 1, 10
-local NAME_LETTERS, KEY_LETTERS, COUNTER_LETTERS, DELAY_LETTERS = 40, 12, 40, 60
+local NAME_LETTERS, KEY_LETTERS, COUNTER_LETTERS, DELAY_LETTERS, TIMELEFT_LETTERS = 40, 40, 40, 60, 6
+local DEFAULT_TIMELEFT = 5
 local REMOVE_RED = { r = 1, g = 0.38, b = 0.38 }
 local DEAD_TRIGGER = "|cffff6060%s|r"
 
+local TRIGGERS = { bwmsg = "Boss Mod Message", bwtimer = "Boss Mod Bar", pull = "Pull" }
+local TRIGGER_ORDER = { "bwmsg", "bwtimer", "pull" }
+local DELAY_LABEL = { bwmsg = "Show Seconds After the Message", bwtimer = "Show Seconds After That",
+    pull = "Show Seconds After the Pull" }
 local TRIGGER_NAMES = {
     combat = "In Combat", aura = "Aura", spell = "Spell",
     caststart = "Boss Cast Starts", castend = "Boss Cast Finishes",
@@ -27,6 +32,9 @@ local TEXT_SWITCH_ON = ns.L("switch Smart Reminders on first.")
 local TEXT_REMINDER_OFF = ns.L("this reminder is switched off or belongs to another spec.")
 local TEXT_NOTHING_TO_CALL = ns.L("nothing on that preset is talented and ready, so there is nothing to call.")
 local TEXT_BAD_TRIGGER = ns.L("|cffff6060Enter a spell ID or key, and a delay of zero or more seconds.|r")
+local TEXT_BAD_TIMELEFT = ns.L("|cffff6060Enter how many seconds before the bar ends, zero or more.|r")
+local TEXT_TRIGGER_TIP = ns.L("Message fires when your boss mod announces the ability. Bar fires a set time before "
+    .. "the ability's bar ends. Pull fires as the fight starts. Blank delays fire straight away.")
 local TEXT_COUNTER_TIP = ns.L("Blank fires every time. Match a count with >N, >=N, <N, <=N, !N (not N) or a bare "
     .. "number (exactly N). Separate conditions with a comma to match any of them, or add a leading + on the "
     .. "second one to require both: >3,+<7 fires on the 4th to 6th.")
@@ -40,7 +48,7 @@ local function Refresh()
 end
 
 local function SpellName(key)
-    return key and key > 0 and C_Spell.GetSpellName(key) or tostring(key)
+    return type(key) == "number" and key > 0 and C_Spell.GetSpellName(key) or tostring(key)
 end
 
 local function Describe(r)
@@ -91,59 +99,91 @@ local function Instances(data)
     return list
 end
 
-local function ShowEditor(inst, boss, uid)
-    local W = UI.Widgets
-    local enc = boss.encounterID
-    local set = Custom.Set(enc)
-    local r = uid and set and set[uid]
-    local trigger = r and r.trigger or {}
-    local values, order = Bosses.PresetChoices()
-    local state = {
-        preset = r and r.preset or Bosses.ActivePreset() or order[1],
-        dur = r and r.dur or S.Get("lingerSec"),
-        enabled = not r or r.enabled ~= false,
-        healer = r and r.healerReminder == true or false,
-    }
+-- BigWigs keys an option by spell ID, a negative journal section ID or a name.
+local function Key(text)
+    text = text:match("^%s*(.-)%s*$")
+    local n = tonumber(text)
+    if n then return n ~= 0 and n == math.floor(n) and n or nil end
+    return text ~= "" and text or nil
+end
 
+local Render
+
+local function Box(panel, key, label, state, field, letters, y, tip)
+    local title = UI.KeepFont(panel, key .. "Label", 11, nil, T.muted)
+    title:SetPoint("TOPLEFT", PAD, y)
+    title:SetText(ns.L(label))
+    local box = UI.Keep(panel, key, ns.NewEditBox)
+    box:SetPoint("TOPLEFT", PAD, y - 16)
+    box:SetPoint("RIGHT", -PAD, 0)
+    box:SetHeight(26)
+    box:SetMaxLetters(letters)
+    box:SetText(state[field])
+    box:SetScript("OnTextChanged", function(self) state[field] = self:GetText() end)
+    if tip then ns.Tooltip(box, label, tip) end
+    return y - FIELD_H
+end
+
+local function Save(state, ctx)
+    local r = ctx.r
+    local delayText = state.delay:match("^%s*(.-)%s*$")
+    local trigger = r and r.trigger and r.trigger.type == state.type and CopyTable(r.trigger) or {}
+    trigger.type = state.type
+    trigger.delay = delayText ~= "" and delayText or nil
+    if delayText ~= "" and not Custom.Delays(delayText) then return ns.Print(TEXT_BAD_TRIGGER) end
+    if state.type ~= "pull" then
+        trigger.spellID = Key(state.key)
+        trigger.counter = state.counter ~= "" and state.counter or nil
+        if not trigger.spellID then return ns.Print(TEXT_BAD_TRIGGER) end
+    end
+    if state.type == "bwtimer" then
+        trigger.timeleft = tonumber(state.timeleft)
+        if not trigger.timeleft or trigger.timeleft < 0 then return ns.Print(TEXT_BAD_TIMELEFT) end
+    end
+    local saved = r and CopyTable(r) or { defensive = true, specID = ns.CurrentSpec() }
+    saved.name = state.name ~= "" and state.name or ns.L("Reminder")
+    saved.preset, saved.dur, saved.enabled = state.preset, state.dur, state.enabled
+    saved.healerReminder = state.healer or nil
+    saved.trigger = trigger
+    Custom.Set(ctx.enc, true)[ctx.uid or ("r" .. math.floor(GetTime() * 1000) .. math.random(1, 9999))] = saved
+    return true
+end
+
+Render = function(state, ctx)
+    local W = UI.Widgets
     local dimmer, panel = ns.MakeModal(PANEL_W, 600, "customReminderEditor")
     local head = UI.KeepFont(panel, "head", 14, "OUTLINE")
     head:SetPoint("TOP", 0, -16)
-    head:SetText(ns.L(r and "Edit Reminder" or "New Reminder"))
+    head:SetText(ns.L(ctx.r and "Edit Reminder" or "New Reminder"))
 
-    local y = -46
-    local function Label(key, text)
-        local label = UI.KeepFont(panel, key, 11, nil, T.muted)
+    local y = Box(panel, "name", "Name", state, "name", NAME_LETTERS, -46)
+    local _, h = W:DualRow(panel, y,
+        { type = "dropdown", text = ns.L("Trigger"), values = TRIGGERS, order = TRIGGER_ORDER, tooltip = TEXT_TRIGGER_TIP,
+          getValue = function() return state.type end,
+          setValue = function(v)
+              state.type = v
+              Render(state, ctx)
+          end })
+    y = y - h
+    if state.type ~= "pull" then
+        local label = UI.KeepFont(panel, "pickLabel", 11, nil, T.muted)
         label:SetPoint("TOPLEFT", PAD, y)
-        label:SetText(ns.L(text))
-        y = y - 16
+        label:SetText(ns.L("Ability"))
+        y = Bosses.AbilityList(panel, PAD, y - 16, PANEL_W - PAD * 2 - 14, ctx.inst, ctx.boss, function(ability)
+            state.key = tostring(ability.spellID)
+            if state.name == "" then state.name = ability.title end
+            Render(state, ctx)
+        end)
+        y = Box(panel, "key", "Spell ID / Key", state, "key", KEY_LETTERS, y)
+        if state.type == "bwtimer" then
+            y = Box(panel, "timeleft", "Seconds Before the Bar Ends", state, "timeleft", TIMELEFT_LETTERS, y)
+        end
+        y = Box(panel, "counter", "Counter", state, "counter", COUNTER_LETTERS, y, TEXT_COUNTER_TIP)
     end
-    local function Field(key, text, value, letters, tip)
-        Label(key .. "Label", text)
-        local box = UI.Keep(panel, key, ns.NewEditBox)
-        box:SetPoint("TOPLEFT", PAD, y)
-        box:SetPoint("RIGHT", -PAD, 0)
-        box:SetHeight(26)
-        box:SetMaxLetters(letters)
-        box:SetText(value or "")
-        if tip then ns.Tooltip(box, text, tip) end
-        y = y - (FIELD_H - 16)
-        return box
-    end
+    y = Box(panel, "delay", DELAY_LABEL[state.type], state, "delay", DELAY_LETTERS, y,
+        state.type == "bwmsg" and TEXT_DELAY_TIP or nil)
 
-    local name = Field("name", "Name", r and r.name, NAME_LETTERS)
-
-    Label("pickLabel", "Ability")
-    local key
-    y = Bosses.AbilityList(panel, PAD, y, PANEL_W - PAD * 2 - 14, inst, boss, function(ability)
-        key:SetText(tostring(ability.spellID))
-        if name:GetText() == "" then name:SetText(ability.title) end
-    end)
-
-    key = Field("key", "Message Spell ID / Key", trigger.spellID and tostring(trigger.spellID), KEY_LETTERS)
-    local counter = Field("counter", "Counter", trigger.counter, COUNTER_LETTERS, TEXT_COUNTER_TIP)
-    local delay = Field("delay", "Show Seconds After the Message", trigger.delay, DELAY_LETTERS, TEXT_DELAY_TIP)
-
-    local h
+    local values, order = Bosses.PresetChoices()
     if #order > 0 then
         _, h = W:DualRow(panel, y,
             { type = "dropdown", text = ns.L("Cooldown Preset"), values = values, order = order,
@@ -170,26 +210,32 @@ local function ShowEditor(inst, boss, uid)
     panel:SetHeight(-y + 60)
 
     UI.KeepButton(panel, "save", "Save", 90, 26, function()
-        local sid = tonumber(key:GetText())
-        local delayText, counterText = delay:GetText(), counter:GetText()
-        if not sid or sid == 0 or sid ~= math.floor(sid)
-            or (delayText ~= "" and not Custom.Delays(delayText)) then
-            return ns.Print(TEXT_BAD_TRIGGER)
-        end
-        local saveTo = Custom.Set(enc, true)
-        saveTo[uid or ("r" .. math.floor(GetTime() * 1000) .. math.random(1, 9999))] = {
-            name = name:GetText() ~= "" and name:GetText() or ns.L("Reminder"),
-            preset = state.preset, dur = state.dur, enabled = state.enabled,
-            healerReminder = state.healer or nil, defensive = true, specID = ns.CurrentSpec(),
-            trigger = { type = "bwmsg", spellID = sid, counter = counterText ~= "" and counterText or nil,
-                delay = delayText ~= "" and delayText or nil },
-        }
+        if not Save(state, ctx) then return end
         dimmer:Hide()
         Refresh()
     end):SetPoint("BOTTOM", panel, "BOTTOM", -50, 16)
     UI.KeepButton(panel, "cancel", "Cancel", 90, 26, function() dimmer:Hide() end)
         :SetPoint("BOTTOM", panel, "BOTTOM", 50, 16)
     dimmer:Show()
+end
+
+local function ShowEditor(inst, boss, uid)
+    local set = Custom.Set(boss.encounterID)
+    local r = uid and set and set[uid]
+    local trigger = r and r.trigger or {}
+    local _, order = Bosses.PresetChoices()
+    Render({
+        name = r and r.name or "",
+        type = TRIGGERS[trigger.type] and trigger.type or "bwmsg",
+        key = trigger.spellID and tostring(trigger.spellID) or "",
+        timeleft = tostring(trigger.timeleft or DEFAULT_TIMELEFT),
+        counter = trigger.counter or "",
+        delay = trigger.delay and tostring(trigger.delay) or "",
+        preset = r and r.preset or Bosses.ActivePreset() or order[1],
+        dur = r and r.dur or S.Get("lingerSec"),
+        enabled = not r or r.enabled ~= false,
+        healer = r and r.healerReminder == true or false,
+    }, { inst = inst, boss = boss, enc = boss.encounterID, uid = uid, r = r })
 end
 
 local function NewReminderRow(pane)

@@ -6,7 +6,7 @@
 # Running names again after new recordings adds the new lengths and keeps what is already named.
 # Until recordings exist, seed lists the lengths BigWigs' modules recognise each ability by:
 #   python Tools/probe/build_timeline.py seed "C:/Program Files (x86)/World of Warcraft/_retail_/Interface/AddOns"
-# Seeded lengths only recognise a bar; the ability fires when the player switched it on.
+# A seeded ability fires by default only when it is in Reminders/Data/TankHits.lua; the rest wait to be switched on.
 import argparse
 import json
 import os
@@ -16,6 +16,7 @@ import sys
 MATCH = 0.05
 FIRST_HITS = 5
 DATA_FILE = os.path.join("Reminders", "Data", "Timeline.lua")
+TANK_HITS_FILE = os.path.join("Reminders", "Data", "TankHits.lua")
 HEADER = [
     "-- Timeline.lua: the boss abilities each encounter's timeline bars are recognised by, from our own PTR"
     " recordings",
@@ -320,9 +321,11 @@ def seconds(v):
     return ("%.3f" % v).rstrip("0").rstrip(".")
 
 
-def build(names_path, out_path):
+def build(names_path, out_path, tank_hits_path=TANK_HITS_FILE):
     with open(names_path, encoding="utf-8") as f:
         bosses = json.load(f)["bosses"]
+    with open(tank_hits_path, encoding="utf-8") as f:
+        tank_hits = {int(k) for k in re.findall(r"^\s*\[(\d+)\]\s*=", f.read(), re.M)}
     data, problems = {}, []
     named = {}
     for boss in bosses:
@@ -351,7 +354,7 @@ def build(names_path, out_path):
                                 % (boss["boss"], boss["difficulty"], seconds(d1), s1, seconds(d2), s2))
         abilities = {}
         for bar in bars:
-            key = (bar["spellID"], bar.get("round"), bar.get("source") == "seed")
+            key = (bar["spellID"], bar.get("round"), bar.get("source") == "seed" and bar["spellID"] not in tank_hits)
             ability = abilities.setdefault(key, {"names": set(), "durations": []})
             if bar["duration"] not in ability["durations"]:
                 ability["durations"].append(bar["duration"])
@@ -369,10 +372,10 @@ def build(names_path, out_path):
             boss, abilities = difficulties[difficulty]
             lines.append("        [%d] = { -- %s" % (difficulty, boss["difficulty"]))
             for key in sorted(abilities, key=lambda k: (min(abilities[k]["durations"]), k[0])):
-                sid, decimals, seeded = key
+                sid, decimals, unlisted = key
                 ability = abilities[key]
                 durations = ", ".join(seconds(d) for d in sorted(ability["durations"]))
-                extra = ("" if decimals is None else ", round = %d" % decimals) + (", listed = false" if seeded else "")
+                extra = ("" if decimals is None else ", round = %d" % decimals) + (", listed = false" if unlisted else "")
                 note = " -- " + ", ".join(sorted(ability["names"])) if ability["names"] else ""
                 lines.append("            { spellID = %d, durations = { %s }%s },%s" % (sid, durations, extra, note))
             lines.append("        },")
@@ -395,13 +398,14 @@ def main(argv=None):
     writing = commands.add_parser("build")
     writing.add_argument("names")
     writing.add_argument("--out", default=DATA_FILE)
+    writing.add_argument("--tank-hits", default=TANK_HITS_FILE)
     args = parser.parse_args(argv)
     if args.command == "names":
         names(args.bosses, args.names)
     elif args.command == "seed":
         seed(args.addons, args.names)
     else:
-        build(args.names, args.out)
+        build(args.names, args.out, args.tank_hits)
 
 
 if __name__ == "__main__":

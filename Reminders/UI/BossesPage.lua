@@ -229,13 +229,25 @@ local function Binding(enc, sid)
     return bindings and bindings[sid]
 end
 
+-- An ability our data lists is on the boss until removed, and stays as { removed = true } so it no longer fires.
+local function OnBoss(enc, sid)
+    local binding = Binding(enc, sid)
+    if binding then return not binding.removed end
+    return Reminders.Timeline.Lists(enc, sid)
+end
+
 local function AddAbility(enc, sid)
     local bindings = Bindings(enc, true)
     bindings[sid] = bindings[sid] or {}
-    bindings[sid].enabled = true
+    bindings[sid].enabled, bindings[sid].removed = true, nil
+    return bindings[sid]
 end
 
 local function RemoveAbility(enc, sid)
+    if Reminders.Timeline.Lists(enc, sid) then
+        Bindings(enc, true)[sid] = { removed = true }
+        return
+    end
     local bindings = Bindings(enc, false)
     if bindings then bindings[sid] = nil end
 end
@@ -303,9 +315,11 @@ local function OtherSpecs(enc, encSet)
             local total, here = 0, 0
             for key, bySpell in pairs(byEnc) do
                 if encSet[key] then
-                    for _ in pairs(bySpell) do
-                        total = total + 1
-                        if key == tostring(enc) then here = here + 1 end
+                    for _, binding in pairs(bySpell) do
+                        if not binding.removed then
+                            total = total + 1
+                            if key == tostring(enc) then here = here + 1 end
+                        end
                     end
                 end
             end
@@ -320,7 +334,9 @@ local function OwnCount(encSet)
     local n = 0
     for key, bySpell in pairs(((ns.DB().abilityBindings or {})[SpecKey()]) or {}) do
         if encSet[key] then
-            for _ in pairs(bySpell) do n = n + 1 end
+            for _, binding in pairs(bySpell) do
+                if not binding.removed then n = n + 1 end
+            end
         end
     end
     return n
@@ -349,9 +365,9 @@ end
 local function Test(enc, sid)
     if not S.Get("enabled") then return ns.Print(TEXT_SWITCH_ON) end
     local binding = Binding(enc, sid)
-    if not (binding and binding.enabled) then return ns.Print(TEXT_TOGGLED_OFF) end
-    local fired = Reminders.Alert.Fire("test:" .. sid, Reminders.Timeline.Preset(binding, enc), binding.external,
-        binding.leadTime or S.Get("leadTime"))
+    if binding and not binding.enabled then return ns.Print(TEXT_TOGGLED_OFF) end
+    local fired = Reminders.Alert.Fire("test:" .. sid, Reminders.Timeline.Preset(binding, enc),
+        binding and binding.external, binding and binding.leadTime or S.Get("leadTime"))
     if not fired then ns.Print(TEXT_NOTHING_TO_CALL) end
 end
 
@@ -369,7 +385,7 @@ end
 
 local function ShowAbilitySettings(enc, ability)
     local W = UI.Widgets
-    local binding = Binding(enc, ability.spellID)
+    local binding = Binding(enc, ability.spellID) or {}
     local values, order = PresetChoices()
     local fallbackOn = S.Get("fallbackOn")
     local preset = binding.preset or BossPreset(enc) or ActivePreset() or order[1]
@@ -411,6 +427,7 @@ local function ShowAbilitySettings(enc, ability)
           setValue = function(v) external = v end })
 
     UI.KeepButton(panel, "save", "Save", 90, 26, function()
+        binding = Binding(enc, ability.spellID) or AddAbility(enc, ability.spellID)
         binding.mode = "defensive"
         binding.preset = preset
         binding.leadTime = lead ~= S.Get("leadTime") and lead or nil
@@ -428,7 +445,7 @@ local function NewPickRow(content)
     local row = CreateFrame("Frame", nil, content)
     row:SetHeight(PICK_ROW_H - 2)
     row.toggle = UI.BuildToggleControl(row, nil,
-        function() return row.enc ~= nil and Binding(row.enc, row.sid) ~= nil end,
+        function() return row.enc ~= nil and OnBoss(row.enc, row.sid) end,
         function(v)
             if v then AddAbility(row.enc, row.sid) else RemoveAbility(row.enc, row.sid) end
             Refresh()
@@ -601,8 +618,9 @@ local function NewAbilityRow(pane)
     local row = CreateFrame("Frame", nil, pane)
     row:SetHeight(ABILITY_ROW_H)
     row.toggle = UI.BuildToggleControl(row, nil,
-        function() return row.binding ~= nil and row.binding.enabled == true end,
+        function() return row.enc ~= nil and (row.binding == nil or row.binding.enabled == true) end,
         function(v)
+            row.binding = row.binding or AddAbility(row.enc, row.ability.spellID)
             row.binding.enabled = v
             Refresh()
         end)
@@ -655,7 +673,7 @@ local function AbilityRow(pane, y, enc, ability)
     row.icon:SetTexture(ability.icon)
     local roles, rest = RoleTags(ability)
     row.title:SetText(ability.title .. (roles and "  " .. roles or "")
-        .. (row.binding.healerReminder and TEXT_HEALER_TAG or ""))
+        .. (row.binding and row.binding.healerReminder and TEXT_HEALER_TAG or ""))
     local desc = ability.description and ability.description ~= "" and ability.description or TEXT_NO_DESCRIPTION
     row.desc:SetText((rest and ("|cff9a9ea6[%s]|r  "):format(rest) or "") .. desc)
     return y - ABILITY_ROW_H
@@ -726,7 +744,7 @@ local function Detail(pane, inst, isRaid)
 
     local shown, stage = 0
     for _, ability in ipairs(abilities) do
-        if Binding(enc, ability.spellID) then
+        if OnBoss(enc, ability.spellID) then
             y, stage = StageHeading(pane, y, ability, stage)
             y = AbilityRow(pane, y, enc, ability)
             shown = shown + 1
