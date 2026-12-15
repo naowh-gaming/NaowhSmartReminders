@@ -35,7 +35,7 @@ local function Speak(text)
     C_VoiceChat.SpeakText(ns.TTSVoiceID(), text, C_TTSSettings.GetSpeechRate(), S.Get("voiceVol"), true)
 end
 
-local function Announce(trigger, sid, text)
+local function Announce(trigger, sid, text, speak)
     local now = GetTime()
     local gap = trigger == spoken.trigger and REPEAT_SAME_TRIGGER or REPEAT_OTHER_TRIGGER
     if sid == spoken.sid and now - spoken.at < gap then return end
@@ -45,7 +45,7 @@ local function Announce(trigger, sid, text)
     local own = sounds and sounds[tostring(sid)]
     if own then
         UI.PlaySoundKey(own)
-    elseif S.Get("voiceOn") then
+    elseif S.Get("voiceOn") or speak then
         Speak(text)
     end
 end
@@ -63,7 +63,8 @@ end
 
 -- external: true or false from the ability's own setting, nil to follow the profile's fallback switch.
 -- hitIn: seconds until the hit lands, for the countdown bar. linger: seconds on screen, nil for the setting.
-function Alert.Fire(trigger, presetKey, external, hitIn, linger)
+-- speak: say the pick even with the voice switched off.
+function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak)
     if not S.Get("enabled") then return false end
     local list = Pick.List(ns.CurrentSpec(), presetKey)
     if S.Get("coveredSkip") and Pick.Covered(list) then return false end
@@ -73,7 +74,7 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger)
         local text = CalloutText(sid)
         shown = sid
         Callout.Show(Pick.Texture(sid), text, hitIn, linger)
-        Announce(trigger, sid, text)
+        Announce(trigger, sid, text, speak)
         return true
     end
     if external == nil then external = S.Get("fallbackOn") end
@@ -81,7 +82,7 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger)
     local line = S.Get("voiceNone")
     shown = nil
     Callout.Show(nil, line, hitIn, linger)
-    Announce(trigger, EXTERNAL, line)
+    Announce(trigger, EXTERNAL, line, speak)
     if S.Get("externalChat") then ExternalChat() end
     return true
 end

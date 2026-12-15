@@ -147,6 +147,8 @@ local function ValidRule(r)
         and type(d.sound) == "string" and d.sound ~= "none" and d.sound ~= ""
 end
 
+ns.ValidIntegrationRule = ValidRule
+
 local function ValidNested(field, inner, bindingsBySpec)
     if field == "integrationRules" then
         local count = 0

@@ -227,6 +227,12 @@ env.canaccessvalue = function() return true end
 env.tContains = function(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end
 env.tDeleteItem = function(t, v) for i = #t, 1, -1 do if t[i] == v then table.remove(t, i) end end end
 env.CopyTable = function(t) local c = {} for k, v in pairs(t) do c[k] = type(v) == "table" and env.CopyTable(v) or v end return c end
+local instance = { "Preview", "none", 0, "", 5, 0, false, 0 }
+env.GetInstanceInfo = function() return unpack(instance) end
+local muted = {}
+env.MuteSoundFile = function(path) muted[path] = true end
+env.UnmuteSoundFile = function(path) muted[path] = nil end
+env.UnitIsDeadOrGhost = function() return false end
 env.GetSpecializationInfoByID = function(id) return id, id == 71 and "Arms" or "Protection" end
 local journalSections = {
     [1] = { title = "Crushing Blow", spellID = 1111, abilityIcon = 1, description = "Hits the tank.",
@@ -1084,5 +1090,137 @@ Check(eventSounds[1], "and sounds again away from that boss")
 ns.Reminders.SetHealerRemindersEnabled(true)
 RS.Set("tankHitSound", false)
 Check(not next(eventSounds), "switching tank hit sounds off takes every one off")
+
+local I = ns.Reminders.Integrations
+local auraSounds, auraCount = {}, 0
+env.C_UnitAuras.AddAuraSound = function(trigger, info)
+    auraCount = auraCount + 1
+    auraSounds[auraCount] = { trigger = trigger, info = info }
+    return auraCount
+end
+env.C_UnitAuras.RemoveAuraSound = function(id) auraSounds[id] = nil end
+env.Enum.UnitAuraSoundTrigger = { Added = 0, ApplicationsIncreased = 1, Removed = 2 }
+env.Enum.AddOnRestrictionType = { Combat = 0, Encounter = 1 }
+env.Enum.AddOnRestrictionState = { Inactive = 0, Active = 1 }
+local restricted = 0
+env.C_RestrictedActions = { GetAddOnRestrictionState = function() return restricted end }
+env.C_SpellBook.IsSpellKnown = function() return true end
+local racialCD = { isActive = true, isEnabled = true }
+local realCooldown, realUsable = env.C_Spell.GetSpellCooldown, env.C_Spell.IsSpellUsable
+env.C_Spell.GetSpellCooldown = function() return racialCD end
+env.C_Spell.IsSpellUsable = function() return true end
+local activeTimers = {}
+local scheduler = { GetActiveTimers = function() return activeTimers end, RegisterTrashLocalTimer = function() end,
+    _RemoveActiveTimerByID = function(_, id) activeTimers[id] = nil end }
+env.ExBoss = { Timeline = { Scheduler = scheduler }, TrashCD = { Data = { GetTrashCDDataRoot = function()
+    return { [249] = { mapName = "Kings", mobs = { [10] = { spells = { [7001] = {}, [7002] = {} } } } } }
+end } } }
+env.EXBossData = { GetEncounterDataRoot = function() return { [1762] = { mapName = "Kings" } } end }
+env.EXBOSS_TRASH_CD_LOCALE = { [10] = { enUS = "Guard" } }
+instance[2], instance[8] = "party", 1762
+RS.Set("enabled", true)
+
+ns.OpenOptionsWindow("Trash & Debuffs > Trash")
+Flush()
+local trashRow = Starting("Guard, not set up")
+Check(trashRow and Text("Test Dungeon") and Text("Spell 7001") and Text("Spell 7002"),
+    "Trash lists ExBoss's trash abilities for the dungeon, with the mob that casts each")
+trashRow:GetParent().toggle._set(true)
+Flush()
+local trashUid, trashRule
+for key, rule in pairs(I.Rules(false)) do
+    if rule.trigger.spellID == 7001 then trashUid, trashRule = key, rule end
+end
+Check(trashRule and trashRule.trigger.type == "exboss" and trashRule.trigger.mapID == 1762
+    and trashRule.trigger.timeleft == 5 and Starting("Guard, 5s before it is ready"),
+    "switching an ability on saves an alert with the defaults")
+
+fired, delays = {}, {}
+Alert.Fire = function(...) fired[#fired + 1] = { ... }; return true end
+activeTimers[3] = { id = 3, source = "trash", spellID = 7001, castTime = clock + 20 }
+scheduler:RegisterTrashLocalTimer({ localTimerIDsBySpellID = { [7001] = 3 } }, {}, { spellID = 7001 })
+Check(#delays == 1 and delays[1].delay == 15, "a trash timer schedules the alert its warning time before it is ready")
+scheduler:RegisterTrashLocalTimer({ localTimerIDsBySpellID = { [7001] = 3 } }, {}, { spellID = 7001 })
+Check(#delays == 1, "the same timer seen again schedules nothing new")
+Run(1)
+Check(fired[1] and fired[1][1] == "trash:7001" and fired[1][2] == nil and fired[1][5] == 3 and not fired[1][6],
+    "then calls the spec's active preset for its linger")
+activeTimers[3].castTime = clock + 40
+activeTimers[3].trashRuntime = { nextSpellAnchorAt = { [7001] = 40 } }
+scheduler:RegisterTrashLocalTimer({ localTimerIDsBySpellID = { [7001] = 3 } }, {}, { spellID = 7001 })
+scheduler:_RemoveActiveTimerByID(3)
+Check(#delays == 2 and delays[2].timer.cancelled, "a new cast cycle schedules again, and a removed timer drops it")
+instance[8] = 999
+I.Refresh()
+activeTimers[4] = { id = 4, source = "trash", spellID = 7001, castTime = clock + 20 }
+scheduler:RegisterTrashLocalTimer({ localTimerIDsBySpellID = { [7001] = 4 } }, {}, { spellID = 7001 })
+Check(#delays == 2, "another dungeon's alert stays quiet")
+instance[8] = 1762
+Alert.Fire = realFire
+
+local function Field(label)
+    local title = Text(label)
+    local top = title.points.TOPLEFT[4] - 16
+    for _, f in ipairs(frames) do
+        if f.kind == "EditBox" and f.parent == title.parent and f:IsShown() and f.points.TOPLEFT[4] == top then
+            return f
+        end
+    end
+end
+ns.OpenOptionsWindow("Trash & Debuffs > Debuffs")
+Flush()
+Text("+ Add a Debuff Alert"):GetParent()._onClick()
+Flush()
+Field("Debuff Spell ID"):SetText("8001")
+Field("Name"):SetText("Rot")
+Text("Sound"):GetParent()._cfg.setValue("voice:stoneform-ready")
+Text("Save"):GetParent()._onClick()
+Flush()
+local auraUid, auraRule
+for key, rule in pairs(I.Rules(false)) do
+    if rule.trigger.spellID == 8001 then auraUid, auraRule = key, rule end
+end
+local stoneform = ns.UI.SoundPathFor("voice:stoneform-ready")
+local _, registeredSound = next(auraSounds)
+Check(auraRule and auraRule.trigger.type == "auraSound" and auraRule.trigger.mapID == 1762
+    and auraRule.trigger.auraEvent == "Added" and auraRule.trigger.target == "player" and Text("Test Dungeon")
+    and Starting("Aura 8001 on you, when applied"), "saving a debuff alert lists it under its dungeon")
+Check(registeredSound and registeredSound.trigger == 0 and registeredSound.info.unitToken == "player"
+    and registeredSound.info.spellID == 8001 and registeredSound.info.soundFileName == stoneform,
+    "and registers its sound with the game")
+Check(muted[stoneform], "a racial's voice stays muted while the racial is on cooldown")
+racialCD = { isActive = false, isEnabled = true }
+Fire("SPELL_UPDATE_COOLDOWN")
+Check(not muted[stoneform], "and plays once it is ready")
+auraRule.trigger.target = "party"
+Check(not I.Valid(auraRule), "a racial's voice cannot answer for a party member's debuff")
+auraRule.trigger.target = "player"
+restricted = 1
+I.Rules(false)[auraUid] = nil
+I.Refresh()
+Check(next(auraSounds), "sound changes wait out combat and encounter restrictions")
+restricted = 0
+Fire("ADDON_RESTRICTION_STATE_CHANGED", 0, 0)
+Check(not next(auraSounds) and not muted[stoneform], "then the removed sound goes, and the racial's file is unmuted")
+
+I.Rules(true, 71).i1 = { name = "Copy", enabled = true,
+    trigger = { type = "auraSound", spellID = 8002, mapID = 0, auraEvent = "Removed", target = "party" },
+    display = { type = "icon", text = "", sound = "voice:move-out", dur = 3 } }
+local copied = I.CopyFromSpec("71", "auraSound")
+local again = I.CopyFromSpec("71", "auraSound")
+Check(copied == 1 and again == 0, "Copy From Spec brings another spec's alerts once")
+Check(#I.SpecsWithRules("exboss") == 0 and #I.SpecsWithRules("auraSound") == 1,
+    "and lists only specs holding that kind")
+ns.DB().presets["73"].spare = { name = "Spare", list = {} }
+trashRule.preset = "spare"
+ns.OpenOptionsWindow("Reminders > Cooldown Presets")
+Flush()
+for _, f in ipairs(frames) do
+    if f.key == "spare" and f.delete and f:IsShown() then f.delete.onClick() end
+end
+Check(ns.DB().presets["73"].spare, "a preset a trash alert uses cannot be deleted")
+ns.DB().presets["73"].spare = nil
+I.Rules(false)[trashUid] = nil
+env.C_Spell.GetSpellCooldown, env.C_Spell.IsSpellUsable = realCooldown, realUsable
 
 print(("test-shell: %d checks passed"):format(cases))

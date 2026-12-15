@@ -33,8 +33,8 @@ local CATEGORIES = {
     { name = "Trash & Debuffs", navIcon = "shield", noOverview = true,
       subtitle = "Reminders for dangerous trash casts and the debuffs that land on you.",
       pages = {
-          { name = "Trash", cards = { "Smart Reminders/Trash" } },
-          { name = "Debuffs", cards = { "Smart Reminders/Debuffs" } },
+          { name = "Trash", tab = "Smart Reminders/Trash" },
+          { name = "Debuffs", tab = "Smart Reminders/Debuffs" },
       } },
 }
 

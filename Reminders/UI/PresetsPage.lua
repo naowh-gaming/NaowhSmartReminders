@@ -25,6 +25,7 @@ local TEXT_NOT_TALENTED = ns.L("  (not talented)")
 local TEXT_SPARE = INDENT .. "|cff9a9ea6%s%s|r"
 local TEXT_ADDED_BY_YOU = ns.L(" (added by you)")
 local TEXT_LAST = INDENT .. "|cff0091ed" .. ns.L("Last:  %s") .. "|r"
+local TEXT_IN_USE = ns.L("reassign or delete |cff0091ed%s|r before deleting this preset.")
 
 local dragRows, dragging = {}, nil
 
@@ -112,9 +113,24 @@ local function AddPreset(name)
     Select("p" .. n)
 end
 
+-- A reminder pointing at a deleted preset would quietly fall back to the active one.
+local function PresetUser(key)
+    local db, spec = ns.DB(), ns.CurrentSpec()
+    for _, set in pairs(db.customReminders or {}) do
+        for _, r in pairs(set) do
+            if r.preset == key and (not r.specID or r.specID == spec) then return r.name or ns.L("Reminder") end
+        end
+    end
+    for _, rule in pairs(ns.Reminders.Integrations.Rules(false) or {}) do
+        if rule.preset == key then return rule.name or ns.L("Alert") end
+    end
+end
+
 local function DeletePreset(key)
     local presets = Presets(false)
     if not presets or #SortedPresets() <= 1 then return end
+    local user = PresetUser(key)
+    if user then return ns.Print(TEXT_IN_USE:format(user)) end
     presets[key] = nil
     ActiveKey()
 end

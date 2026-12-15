@@ -16,6 +16,8 @@
     <Script file="Engine\Raid.lua"/>
     <Script file="Engine\BossMods.lua"/>
     <Script file="Engine\TankSounds.lua"/>
+    <Script file="Engine\Integrations.lua"/>
     <Script file="UI\RaidEditor.lua"/>
     <Script file="UI\CustomPage.lua"/>
+    <Script file="UI\IntegrationsPage.lua"/>
 </Ui>
