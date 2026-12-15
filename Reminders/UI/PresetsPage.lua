@@ -16,6 +16,8 @@ local INDENT = "      "
 local MODAL_W = 360
 local EDITOR_W, EDITOR_H = 400, 240
 local FIELD_W = 356
+local MAX_SLOTS = 8
+local SET_ROW_GAP = 32
 
 local TEXT_DEFAULT = "Default"
 local TEXT_PRESET_N = ns.L("Preset %d")
@@ -26,6 +28,8 @@ local TEXT_SPARE = INDENT .. "|cff9a9ea6%s%s|r"
 local TEXT_ADDED_BY_YOU = ns.L(" (added by you)")
 local TEXT_LAST = INDENT .. "|cff0091ed" .. ns.L("Last:  %s") .. "|r"
 local TEXT_IN_USE = ns.L("reassign or delete |cff0091ed%s|r before deleting this preset.")
+local TEXT_FULL = ns.L("your list is full (%d maximum), remove one first.")
+local TEXT_AND = ns.L(" and ")
 
 local dragRows, dragging = {}, nil
 
@@ -145,6 +149,7 @@ local function SetOnList(sid, on)
     local list = List()
     local at = IndexOf(list, sid)
     if on and not at then
+        if #list >= MAX_SLOTS then return ns.Print(TEXT_FULL:format(MAX_SLOTS)) end
         list[#list + 1] = sid
     elseif not on and at then
         table.remove(list, at)
@@ -210,6 +215,24 @@ local function SetCallout(sid, text)
     db.callouts[sid] = text ~= "" and text ~= SpellName(sid) and text or nil
 end
 
+-- The active preset's Call Together set, in 1.x's shape: preset.together[tostring(spellID)] = true.
+local function Together(create)
+    local preset = Presets(create)[ActiveKey()]
+    if create then preset.together = preset.together or {} end
+    return preset.together
+end
+
+local function InSet(sid)
+    local set = Together(false)
+    return set ~= nil and set[tostring(sid)] == true
+end
+
+local function SetInSet(sid, on)
+    local set = Together(true)
+    set[tostring(sid)] = on or nil
+    if next(set) == nil then Presets(false)[ActiveKey()].together = nil end
+end
+
 local function Known(sid)
     return ns.Reminders.Pick.Known(sid)
 end
@@ -251,14 +274,32 @@ local function Candidates()
             if sid then Add(sid, name) end
         end
     end
-    local CV = C_CooldownViewer
+    local CV, fromManager = C_CooldownViewer, false
     for _, category in ipairs({ Enum.CooldownViewerCategory.Essential, Enum.CooldownViewerCategory.Utility }) do
         for _, id in ipairs(CV.GetCooldownViewerCategorySet(category, false) or {}) do
             local info = CV.GetCooldownViewerCooldownInfo(id)
             if info and info.isKnown and Defensive(info) then
                 local sid = info.overrideSpellID
                 if not sid or sid == 0 then sid = info.spellID end
-                if sid then Add(sid) end
+                if sid then
+                    Add(sid)
+                    fromManager = true
+                end
+            end
+        end
+    end
+    -- The Cooldown Manager lists nothing while it is switched off or still loading; the spellbook stands in.
+    if not fromManager then
+        for line = 1, C_SpellBook.GetNumSpellBookSkillLines() do
+            local info = C_SpellBook.GetSpellBookSkillLineInfo(line)
+            if info and not info.isGuild and not info.offSpecID then
+                for i = info.itemIndexOffset + 1, info.itemIndexOffset + info.numSpellBookItems do
+                    local item = C_SpellBook.GetSpellBookItemInfo(i, Enum.SpellBookSpellBank.Player)
+                    if item and item.spellID and not item.isPassive and not item.isOffSpec
+                        and BigDefensive(item.spellID) then
+                        Add(item.spellID, item.name)
+                    end
+                end
             end
         end
     end
@@ -338,7 +379,7 @@ end
 -- Audio and the spoken line for one ability, behind its row's cog.
 local function ShowAbilitySettings(sid)
     local W = UI.Widgets
-    local dimmer, panel = ns.MakeModal(MODAL_W, 140, "abilitySettings")
+    local dimmer, panel = ns.MakeModal(MODAL_W, 176, "abilitySettings")
     local name = SpellName(sid)
     local head = UI.KeepFont(panel, "head", 14, "OUTLINE")
     head:SetPoint("TOP", 0, -16)
@@ -350,12 +391,22 @@ local function ShowAbilitySettings(sid)
         close:ClearAllPoints()
         close:SetPoint("BOTTOM", panel, "BOTTOM", edit:IsShown() and 65 or 0, 16)
     end
-    W:DualRow(panel, -46,
+    local _, h = W:DualRow(panel, -46,
         { type = "toggle", text = ns.L("Audio"),
           tooltip = ns.L("Speaks this one when it is the defensive to press. Switch it off to keep it in your "
               .. "priority order but stay silent for it; the icon and text still show."),
           getValue = function() return not Muted(sid) end,
           setValue = function(v) SetMuted(sid, not v); Place() end })
+    W:DualRow(panel, -46 - h,
+        { type = "toggle", text = ns.L("Call Together"),
+          tooltip = ns.L("Tick this on every cooldown that should be called as a set. When one of them comes up, "
+              .. "the rest that are ready are named with it, \"Vampiric Blood and Icebound Fortitude\". Order "
+              .. "does not matter, and one on cooldown is left out rather than holding the callout back."),
+          getValue = function() return InSet(sid) end,
+          setValue = function(v)
+              SetInSet(sid, v)
+              Refresh()
+          end })
     edit = UI.KeepButton(panel, "edit", "Edit Callout", 120, 26, function()
         ShowCalloutEditor(ns.L("Audio callout for %s"):format(name), sid, CalloutFor(sid), function(text)
             SetCallout(sid, text)
@@ -365,6 +416,26 @@ local function ShowAbilitySettings(sid)
     edit:SetPoint("BOTTOM", panel, "BOTTOM", -55, 16)
     close = CloseButton(panel, dimmer, 0)
     Place()
+    dimmer:Show()
+end
+
+-- A set is drawn as one row, so its cog opens this: one button per member, each to that member's settings.
+local function ShowSetSettings(members)
+    local dimmer, panel = ns.MakeModal(MODAL_W, 104 + #members * SET_ROW_GAP, "setSettings")
+    local head = UI.KeepFont(panel, "head", 14, "OUTLINE")
+    head:SetPoint("TOP", 0, -16)
+    head:SetText(ns.L("Called Together"))
+    for i = 1, MAX_SLOTS do
+        local sid = members[i]
+        local btn = UI.KeepButton(panel, "member" .. i, sid and CalloutFor(sid) or "", FIELD_W, 26, function()
+            dimmer:Hide()
+            ShowAbilitySettings(sid)
+        end)
+        btn:ClearAllPoints()
+        btn:SetPoint("TOP", panel, "TOP", 0, -44 - (i - 1) * SET_ROW_GAP)
+        btn:SetShown(sid ~= nil)
+    end
+    CloseButton(panel, dimmer, 0)
     dimmer:Show()
 end
 
@@ -683,26 +754,55 @@ local function ListColumn(pane)
     local hidden = SpecSet("hidden", false)
     local function Hidden(sid) return hidden ~= nil and hidden[tostring(sid)] == true end
 
+    -- A Called Together set reads as one row, at its first member. An untalented member can never be called
+    -- with the rest, so it keeps its own row; a set of one is an ordinary row.
+    local members = {}
+    for _, sid in ipairs(list) do
+        if InSet(sid) and Known(sid) then members[#members + 1] = sid end
+    end
+    if #members < 2 then members = {} end
+    local function Member(sid) return IndexOf(members, sid) ~= nil end
+
     local y = 0
     local row, h
     for i, sid in ipairs(list) do
-        local label = TEXT_ROW:format(i, SpellName(sid))
-        if not Known(sid) then label = label .. TEXT_NOT_TALENTED end
-        row, h = W:DualRow(pane, y,
-            { type = "toggle", text = label,
-              tooltip = ns.L("Spell ID %d. Untick to take it off the list."):format(sid),
-              getValue = function() return true end,
-              setValue = function()
-                  SetOnList(sid, false)
-                  Refresh()
-              end })
-        y = y - h
-        Grabber(row, sid, i)
-        Remove(row, ns.L("Takes this out of your choices. Restore them with the button at the bottom."), function()
-            SetOnList(sid, false)
-            SpecSet("hidden", true)[tostring(sid)] = true
-        end)
-        Cog(row, ns.L("Settings: audio and what it is called."), function() ShowAbilitySettings(sid) end)
+        local set = Member(sid)
+        if not set or members[1] == sid then
+            local label
+            if set then
+                local names = {}
+                for m, member in ipairs(members) do names[m] = CalloutFor(member) end
+                label = TEXT_ROW:format(i, table.concat(names, TEXT_AND))
+            else
+                label = TEXT_ROW:format(i, SpellName(sid))
+                if not Known(sid) then label = label .. TEXT_NOT_TALENTED end
+            end
+            local leaving = set and members or { sid }
+            row, h = W:DualRow(pane, y,
+                { type = "toggle", text = label,
+                  tooltip = set and ns.L("Called as one. Open the cog to rename one or take it out of the set.")
+                      or ns.L("Spell ID %d. Untick to take it off the list."):format(sid),
+                  getValue = function() return true end,
+                  setValue = function()
+                      for _, member in ipairs(leaving) do SetOnList(member, false) end
+                      Refresh()
+                  end })
+            y = y - h
+            Grabber(row, sid, i)
+            Remove(row, ns.L("Takes this out of your choices. Restore them with the button at the bottom."), function()
+                for _, member in ipairs(leaving) do
+                    SetOnList(member, false)
+                    SpecSet("hidden", true)[tostring(member)] = true
+                end
+            end)
+            if set then
+                Cog(row, ns.L("Settings: what each one is called, and leaving the set."),
+                    function() ShowSetSettings(members) end)
+            else
+                Cog(row, ns.L("Settings: audio, what it is called, and calling it together with others."),
+                    function() ShowAbilitySettings(sid) end)
+            end
+        end
     end
 
     local spare, seen = {}, {}

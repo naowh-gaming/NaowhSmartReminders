@@ -17,6 +17,7 @@ local TEXT_GAP = 6
 local TARGET_SIZE = 15
 local TARGET_GAP = 2
 local BAR_HEIGHT, BAR_GAP, BAR_MIN_WIDTH = 8, 4, 120
+local ICON_GAP = 4
 local EDIT_HEIGHT, EDIT_PANEL_GAP = 420, 8
 local WHITE = { r = 1, g = 1, b = 1, a = 1 }
 
@@ -53,6 +54,7 @@ local function Restyle()
     local size = S.Get("iconSize")
     frame:SetSize(size, size)
     frame.icon:SetSize(size, size)
+    for _, icon in ipairs(frame.extra) do icon:SetSize(size, size) end
     local text = frame.text
     text:SetFont(UI.FontPath(S.Get("fontName")), S.Get("textSize"), "OUTLINE")
     local c = S.Get("defensiveTextColorOn") and S.Get("defensiveTextColor") or WHITE
@@ -80,6 +82,7 @@ local function Build()
     frame.icon = Parts.ItemIcon(frame, S.Get("iconSize"))
     frame.icon:SetPoint("CENTER")
     frame.icon:Hide()
+    frame.extra = {}
     frame.text = frame:CreateFontString(nil, "OVERLAY")
     frame.text:Hide()
     frame.target = frame:CreateFontString(nil, "OVERLAY")
@@ -97,13 +100,34 @@ local function StopBar()
     frame.bar:Hide()
 end
 
--- hitIn: seconds until the boss hit lands, when the trigger knows it.
+-- Called Together members beyond the first sit to its right.
+local function ShowExtra(textures)
+    local size, last = S.Get("iconSize"), frame.icon
+    for i = 2, #textures do
+        local icon = frame.extra[i - 1]
+        if not icon then
+            icon = Parts.ItemIcon(frame, size)
+            frame.extra[i - 1] = icon
+        end
+        icon:ClearAllPoints()
+        icon:SetPoint("LEFT", last, "RIGHT", ICON_GAP, 0)
+        icon.texture:SetTexture(textures[i])
+        icon:SetShown(S.Get("showIcon"))
+        last = icon
+    end
+    for i = math.max(#textures, 1), #frame.extra do frame.extra[i]:Hide() end
+end
+
+-- texture: one texture, or a list for a Called Together set. hitIn: seconds until the boss hit lands, when the
+-- trigger knows it.
 function Callout.Show(texture, text, hitIn, linger)
     Build()
     shown = shown + 1
     local token = shown
-    frame.icon.texture:SetTexture(texture)
-    frame.icon:SetShown(S.Get("showIcon") and texture ~= nil)
+    local textures = type(texture) == "table" and texture or { texture }
+    frame.icon.texture:SetTexture(textures[1])
+    frame.icon:SetShown(S.Get("showIcon") and textures[1] ~= nil)
+    ShowExtra(textures)
     frame.text:SetText(text or "")
     frame.text:SetShown(S.Get("showText") and text ~= nil)
     frame.target:Hide()
@@ -125,6 +149,7 @@ function Callout.Hide()
     if not frame then return end
     shown = shown + 1
     frame.icon:Hide()
+    for _, icon in ipairs(frame.extra) do icon:Hide() end
     frame.text:Hide()
     frame.target:Hide()
     StopBar()

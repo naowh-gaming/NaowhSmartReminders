@@ -13,6 +13,7 @@ local REPEAT_SAME_TRIGGER, REPEAT_OTHER_TRIGGER = 12, 3
 local CHAT_GAP = 3
 local BOSS_UNIT = "^boss%d$"
 local TEXT_EXTERNAL_CHAT = "EXTERNAL!"
+local TEXT_AND = ns.L(" and ")
 
 local Alert = {}
 ns.Reminders.Alert = Alert
@@ -50,6 +51,17 @@ local function Announce(trigger, sid, text, speak)
     end
 end
 
+-- The callout names every member; the voice leaves out members whose audio is off.
+local function Lines(members)
+    local shownNames, spokenNames = {}, {}
+    for _, sid in ipairs(members) do
+        local text = CalloutText(sid)
+        shownNames[#shownNames + 1] = text
+        if not Muted(sid) then spokenNames[#spokenNames + 1] = text end
+    end
+    return table.concat(shownNames, TEXT_AND), table.concat(spokenNames, TEXT_AND)
+end
+
 -- Group channels only: SAY would carry the call to strangers in the open world.
 local function ExternalChat()
     local now = GetTime()
@@ -66,15 +78,18 @@ end
 -- speak: say the pick even with the voice switched off.
 function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak)
     if not S.Get("enabled") then return false end
-    local list = Pick.List(ns.CurrentSpec(), presetKey)
+    local list, together = Pick.List(ns.CurrentSpec(), presetKey)
     if S.Get("coveredSkip") and Pick.Covered(list) then return false end
     if S.Get("soundOn") then UI.PlaySoundKey(S.Get("soundKey")) end
     local sid = Pick.Choose(list)
     if sid then
-        local text = CalloutText(sid)
-        shown = sid
-        Callout.Show(Pick.Texture(sid), text, hitIn, linger)
-        Announce(trigger, sid, text, speak)
+        local members = Pick.Members(list, together, sid)
+        local textures = {}
+        for i, member in ipairs(members) do textures[i] = Pick.Texture(member) end
+        local text, said = Lines(members)
+        shown = members
+        Callout.Show(textures, text, hitIn, linger)
+        Announce(trigger, sid, said, speak)
         return true
     end
     if external == nil then external = S.Get("fallbackOn") end
@@ -97,8 +112,11 @@ watch:SetScript("OnEvent", function(_, event, unit, _, castID)
         end
         return
     end
-    if shown and S.Get("hideOnCast") and Pick.Matches(shown, castID) then
-        shown = nil
-        Callout.Hide()
+    if not (shown and S.Get("hideOnCast")) then return end
+    for _, sid in ipairs(shown) do
+        if Pick.Matches(sid, castID) then
+            shown = nil
+            return Callout.Hide()
+        end
     end
 end)

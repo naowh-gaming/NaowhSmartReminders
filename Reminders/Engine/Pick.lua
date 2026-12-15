@@ -64,6 +64,7 @@ local function TrinketCast(sid, slot)
     trinketReadyAt[sid] = GetTime() + (learned and learned[tostring(sid)] or TRINKET_DEFAULT_CD)
 end
 
+-- The preset's list, and its Call Together set: profile.presets[spec][key].together[tostring(spellID)] = true.
 function Pick.List(specID, presetKey)
     local db = ns.DB()
     local spec = tostring(specID)
@@ -74,7 +75,7 @@ function Pick.List(specID, presetKey)
     if not (preset and preset.list and #preset.list > 0) then
         preset = presets[(db.activePreset and db.activePreset[spec]) or "p1"]
     end
-    return preset and preset.list or {}
+    return preset and preset.list or {}, preset and preset.together
 end
 
 function Pick.Known(sid)
@@ -114,6 +115,17 @@ function Pick.Choose(list)
     for _, sid in ipairs(Pick.Usable(list)) do
         if Pick.Ready(sid) then return sid end
     end
+end
+
+-- The pick and the other ready members of its Call Together set, in list order. A member that is down is
+-- left out rather than holding the callout back.
+function Pick.Members(list, together, sid)
+    if not (together and together[tostring(sid)]) then return { sid } end
+    local out = {}
+    for _, other in ipairs(Pick.Usable(list)) do
+        if other == sid or (together[tostring(other)] and Pick.Ready(other)) then out[#out + 1] = other end
+    end
+    return out
 end
 
 -- Aura reads by index can be refused in restricted content. AuraIsBigDefensive takes a secret

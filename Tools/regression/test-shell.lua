@@ -13,6 +13,7 @@ local env = setmetatable({}, { __index = function(_, k)
     if type(k) == "string" and k:find("^C_") then return NOTHING end
 end })
 env._G = env
+env.C_SpellBook = setmetatable({ GetNumSpellBookSkillLines = function() return 0 end }, { __index = NOTHING })
 
 local function New(kind, name, parent)
     if type(parent) ~= "table" then parent = nil end
@@ -500,7 +501,11 @@ Check(not callout.mover:IsShown() and not preview:IsShown() and not Text("Icon a
 local known, cooling, said, chat = { [871] = true, [12975] = true }, {}, {}, {}
 env.C_SpecializationInfo = { GetSpecialization = function() return 3 end,
     GetSpecializationInfo = function() return 73, nil, nil, nil, "TANK" end }
-env.C_SpellBook = { IsSpellKnownOrInSpellBook = function(sid) return known[sid] == true end }
+local book = {}
+env.C_SpellBook = { IsSpellKnownOrInSpellBook = function(sid) return known[sid] == true end,
+    GetNumSpellBookSkillLines = function() return #book > 0 and 1 or 0 end,
+    GetSpellBookSkillLineInfo = function() return { itemIndexOffset = 0, numSpellBookItems = #book } end,
+    GetSpellBookItemInfo = function(i) return book[i] end }
 env.IsPlayerSpell = function() return false end
 env.GetInventoryItemID = function() end
 env.C_Spell = { GetSpellCooldown = function(sid) return { isActive = cooling[sid] == true, isOnGCD = false } end,
@@ -557,6 +562,23 @@ Check(Alert.Fire("test") == false, "a big defensive already up covers the hit")
 buffs[2] = nil
 Check(Alert.Fire("test") == true, "other buffs do not")
 env.C_UnitAuras.GetAuraDataByIndex = function() end
+
+clock = 95
+RS.Set("coveredSkip", false)
+ns.DB().presets["73"].p1.together = { ["871"] = true, ["12975"] = true }
+Alert.Fire("together")
+Check(Text("Wall and Spell 12975") and said[#said] == "Wall and Spell 12975",
+    "a Called Together set is named as one, shown and spoken in list order")
+cooling[12975] = true
+clock = 110
+Alert.Fire("together")
+Check(Text("Wall") and said[#said] == "Wall", "a member on cooldown is left out rather than holding the call back")
+cooling[12975] = nil
+ns.DB().audioOff = { ["12975"] = true }
+clock = 125
+Alert.Fire("together")
+Check(Text("Wall and Spell 12975") and said[#said] == "Wall", "a muted member is shown but not spoken")
+ns.DB().presets["73"].p1.together, ns.DB().audioOff = nil, nil
 
 clock = 100
 RS.Set("coveredSkip", false)
@@ -826,6 +848,50 @@ Check(presetsDB.callouts[12975] == "Recklessness", "its callout can be renamed")
 Text("Audio"):GetParent()._cfg.setValue(false)
 Check(presetsDB.audioOff["12975"] and not Text("Edit Callout"), "and its audio switched off")
 Text("Close"):GetParent()._onClick()
+Tick(Spare("Spell 871"), true)
+Flush()
+local function Cogs(label) Text(label):GetParent():GetParent().srCog.onClick(); Flush() end
+Cogs("      1.  Spell 12975")
+Text("Call Together"):GetParent()._cfg.setValue(true)
+Text("Close"):GetParent()._onClick()
+Flush()
+Check(Text("      1.  Spell 12975") and presetsDB.presets["73"].p1.together["12975"], "a set of one is an ordinary row")
+Cogs("      2.  Spell 871")
+Text("Call Together"):GetParent()._cfg.setValue(true)
+Text("Close"):GetParent()._onClick()
+Flush()
+Check(Text("      1.  Recklessness and Wall") and not Text("      2.  Spell 871"),
+    "a Called Together set is drawn as one row, by its callouts")
+Cogs("      1.  Recklessness and Wall")
+Check(Text("Called Together") and Text("Recklessness"), "the set's cog lists its members")
+Text("Recklessness"):GetParent()._onClick()
+Flush()
+Check(Text("Call Together") and Text("Audio"), "each member opens its own settings")
+Text("Close"):GetParent()._onClick()
+Tick("      1.  Recklessness and Wall", false)
+Flush()
+Check(#presetsDB.presets["73"].p1.list == 0, "unticking the set takes every member off the list")
+presetsDB.presets["73"].p1.together = nil
+presetsDB.presets["73"].p1.list = { 1, 2, 3, 4, 5, 6, 7, 8 }
+ns.UI:RefreshPage(true)
+Flush()
+Tick(Spare("Spell 871"), true)
+Check(#presetsDB.presets["73"].p1.list == 8, "the list holds eight at most")
+presetsDB.presets["73"].p1.list = { 12975 }
+local realSet = env.C_CooldownViewer.GetCooldownViewerCategorySet
+env.C_CooldownViewer.GetCooldownViewerCategorySet = function() return {} end
+local realBig = env.C_UnitAuras.AuraIsBigDefensive
+env.C_UnitAuras.AuraIsBigDefensive = function(sid) return sid == 642 or sid == 643 end
+book[1] = { spellID = 642, name = "Divine Shield", isPassive = false, isOffSpec = false }
+book[2] = { spellID = 643, name = "Passive Shield", isPassive = true, isOffSpec = false }
+ns.UI:RefreshPage(true)
+Flush()
+Check(Text(Spare("Divine Shield")) and not Text(Spare("Passive Shield")),
+    "with the Cooldown Manager empty, the spellbook's big defensives are offered")
+env.C_CooldownViewer.GetCooldownViewerCategorySet, env.C_UnitAuras.AuraIsBigDefensive = realSet, realBig
+book[1], book[2] = nil, nil
+ns.UI:RefreshPage(true)
+Flush()
 
 local function Starting(prefix)
     for _, f in ipairs(frames) do
