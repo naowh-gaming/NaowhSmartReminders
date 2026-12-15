@@ -2,6 +2,7 @@
     <!-- Reminders.xml: the reminders' settings, their pages, the on-screen callout, the engine and its boss data. -->
     <Script file="Settings.lua"/>
     <Script file="Data\Timeline.lua"/>
+    <Script file="Data\TankHits.lua"/>
     <Script file="UI\SetupPage.lua"/>
     <Script file="UI\PresetsPage.lua"/>
     <Script file="UI\BossesPage.lua"/>

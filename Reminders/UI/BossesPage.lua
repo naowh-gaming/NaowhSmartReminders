@@ -24,6 +24,7 @@ local FLAG_LABELS = {
     [5] = "Important", [6] = "Interruptible", [7] = "Magic", [13] = "Bleed",
 }
 local ROLE_COLOR = { Tank = "|cffF0A830", Dps = "|cffFF6060", Healer = "|cff6DD09A" }
+local TANK_HIT_TAG = "  |cff0091ed[tank hit]|r"
 
 local TEXT_HEALER_TAG = "  |cff6DD09A[" .. ns.L("Healer Reminder") .. "]|r"
 local TEXT_NO_DESCRIPTION = "|cff9a9ea6" .. ns.L("No description in the journal.") .. "|r"
@@ -511,8 +512,8 @@ local function ShowAbilityPicker(boss, abilities)
     hint:SetPoint("RIGHT", -20, 0)
     hint:SetJustifyH("LEFT")
     hint:SetWordWrap(true)
-    hint:SetText(ns.L("Tick the abilities you want a defensive called for. Unticking one drops it from the boss, "
-        .. "along with any warning time set up on it."))
+    hint:SetText(ns.L("Tick the abilities you want a defensive called for. Marked ones are known tank hits on "
+        .. "this boss. Unticking one drops it from the boss, along with any warning time set up on it."))
 
     local scroll = UI.Keep(panel, "scroll", NewPickScroll)
     scroll:SetPoint("TOPLEFT", 20, -82)
@@ -530,7 +531,8 @@ local function ShowAbilityPicker(boss, abilities)
         row.toggle._refreshValue()
         row.icon:SetTexture(ability.icon)
         local roles = RoleTags(ability)
-        row.label:SetText(ability.title .. (roles and "  " .. roles or ""))
+        row.label:SetText(ability.title .. (roles and "  " .. roles or "")
+            .. (Reminders.TANK_HITS[ability.spellID] and ns.L(TANK_HIT_TAG) or ""))
         y = y - PICK_ROW_H
     end
     if #abilities == 0 then
@@ -732,7 +734,8 @@ local function Detail(pane, inst, isRaid)
     end
     if shown == 0 then
         y = Note(pane, "noAbilities", y, #abilities == 0 and "No abilities listed in the journal for this boss."
-            or "No abilities picked for this boss yet. Add Ability lists everything the journal has for the fight.")
+            or "No abilities picked for this boss yet. Add Ability lists everything the journal has for the fight, "
+                .. "with the known tank hits marked.")
     end
     return y
 end

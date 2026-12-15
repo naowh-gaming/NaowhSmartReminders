@@ -869,6 +869,7 @@ env.C_AddOns.LoadAddOn = function(name)
 end
 env.C_Spell.GetSpellName = function(sid) return sid == 8888 and "Stomp" or "Spell " .. sid end
 env.C_Spell.GetSpellDescription = function(sid) return sid == 9999 and "Big slam." or "" end
+ns.Reminders.TANK_HITS[1111] = "Physical"
 ns.UI:RefreshPage(true)
 Flush()
 Text("+ Add Ability"):GetParent()._onClick()
@@ -876,6 +877,9 @@ Flush()
 Check(loadedZone == 100 and Text("General") and Text("Stage Two") and Starting("Crushing Blow")
     and Starting("Spell 9999") and Starting("Stomp") and not Starting("Spell 2222") and not Text("berserk"),
     "with a boss module installed, Add Ability lists its options under their stages")
+Check(Starting("Crushing Blow"):GetText():find("[tank hit]", 1, true)
+    and not Starting("Stomp"):GetText():find("[tank hit]", 1, true),
+    "Add Ability marks the listed tank hits")
 Starting("Spell 9999"):GetParent().toggle._set(true)
 Flush()
 Text("Close"):GetParent()._onClick()
