@@ -177,8 +177,11 @@ watch:SetScript("OnEvent", function(_, event, _, _, castID)
     local now = GetTime()
     ownCastAt[castID] = now
     local base = C_Spell.GetBaseSpell(castID)
-    if base and base ~= castID then ownCastAt[base] = now end
-    Charges.Cast(base or castID)
+    Charges.Cast(castID)
+    if base and base ~= castID then
+        ownCastAt[base] = now
+        Charges.Cast(base)
+    end
     local slot = Trinkets()[castID]
     if slot then TrinketCast(castID, slot) end
 end)

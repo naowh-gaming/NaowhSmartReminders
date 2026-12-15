@@ -44,7 +44,7 @@ local function Announce(trigger, sid, text, speak)
     if Muted(sid) then return end
     local sounds = ns.DB().sounds
     local own = sounds and sounds[tostring(sid)]
-    if own then
+    if own and own ~= "none" then
         UI.PlaySoundKey(own)
     elseif S.Get("voiceOn") or speak then
         Speak(text)

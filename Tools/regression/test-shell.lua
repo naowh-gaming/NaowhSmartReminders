@@ -618,6 +618,11 @@ ns.DB().audioOff = { ["12975"] = true }
 clock = 125
 Alert.Fire("together")
 Check(Text("Wall and Spell 12975") and said[#said] == "Wall", "a muted member is shown but not spoken")
+ns.DB().audioOff, ns.DB().sounds = nil, { ["871"] = "none" }
+clock = 130
+Alert.Fire("sound none")
+Check(said[#said] == "Wall and Spell 12975", "a spell whose saved sound is none is still spoken")
+ns.DB().sounds = nil
 local lit, LCG = {}, LibStub("LibCustomGlow-1.0")
 LCG.PixelGlow_Start = function(w) lit[w] = true end
 LCG.PixelGlow_Stop = function(w) lit[w] = nil end
@@ -806,6 +811,15 @@ env.C_Secrets.ShouldSpellCooldownBeSecret = function() return false end
 shape.currentCharges = 0
 Check(Pick.Choose(list) == 871, "a readable charge count is taken as it is")
 env.C_Secrets.ShouldSpellCooldownBeSecret = function() return true end
+local overShape = { maxCharges = 2, isActive = false }
+known[5001] = true
+env.C_Spell.GetSpellCharges = function(sid) return sid == 5001 and overShape or nil end
+env.C_Spell.GetBaseSpell = function(sid) return sid == 5001 and 5000 or sid end
+clock = 1300
+Check(ns.Reminders.Charges.Available(5001) == 2, "a charge spell listed under its override ID starts full")
+Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-10", 5001)
+Check(ns.Reminders.Charges.Available(5001) == 1, "and counts its own casts down")
+env.C_Spell.GetBaseSpell = function(sid) return sid end
 
 local aimed = true
 env.UnitShouldDisplaySpellTargetName = function(unit) return unit == "boss1" and aimed end
