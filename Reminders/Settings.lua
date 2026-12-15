@@ -28,6 +28,18 @@ local DEFAULTS = {
     ttsVoiceID = "",
     defensiveTextColorOn = false,
     defensiveTextColor = { r = 1, g = 1, b = 1, a = 1 },
+    raidReminderTextWidth = 320,
+    raidReminderTextFontSize = 16,
+    raidReminderTimerTextSize = 11,
+    raidReminderTimerNumberSize = 26,
+    raidReminderIconSize = 48,
+    raidReminderIconTextSize = 12,
+    raidReminderBarWidth = 240,
+    raidReminderBarHeight = 16,
+    raidReminderBarTextSize = 12,
+    raidReminderCircleSize = 56,
+    raidReminderCircleThickness = 10,
+    raidReminderCircleTextSize = 12,
 }
 
 local Reminders = {}

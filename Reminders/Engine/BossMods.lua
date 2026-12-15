@@ -4,6 +4,7 @@ local ns = _G.NaowhSmartReminders
 local Reminders = ns.Reminders
 local S = Reminders.Settings
 local Timeline = Reminders.Timeline
+local Raid = Reminders.Raid
 
 local MOD_GLOBAL = { bigwigs = "BigWigsLoader", dbm = "DBM" }
 
@@ -67,7 +68,9 @@ end
 local function OnBigWigs(event, ...)
     if event == "BigWigs_Message" then
         local _, key = ...
-        if key ~= nil and not Secret(key) then Message("bigwigs", key) end
+        if key == nil or Secret(key) then return end
+        Message("bigwigs", key)
+        if Reminders.BossModSource() == "bigwigs" then Raid.Message(key) end
         return
     end
     if Reminders.BossModSource() ~= "bigwigs" then return end
@@ -75,11 +78,18 @@ local function OnBigWigs(event, ...)
         local _, key, duration, _, text = ...
         if key == nil or Secret(key, duration, text) then return end
         Start(text, key, duration)
+        Raid.Bar(key, duration, text)
     elseif event == "BigWigs_StopBar" or event == "BigWigs_PauseBar" then
         local _, text = ...
-        if not Secret(text) then Cancel(text) end
+        if Secret(text) then return end
+        Cancel(text)
+        Raid.Stop(text)
+    elseif event == "BigWigs_SetStage" then
+        local _, stage = ...
+        if type(stage) == "number" and not Secret(stage) then Raid.Stage(stage) end
     else
         CancelAll()
+        Raid.StopAll()
     end
 end
 
@@ -94,6 +104,9 @@ local function OnDBM(event, ...)
         local id, _, duration, _, _, spellID = ...
         if spellID == nil or Secret(id, duration, spellID) then return end
         Start(id, spellID, duration)
+    elseif event == "DBM_SetStage" then
+        local _, _, stage = ...
+        if type(stage) == "number" and not Secret(stage) then Raid.Stage(stage) end
     elseif not Secret(...) then
         Cancel((...))
     end
@@ -108,13 +121,14 @@ boot:SetScript("OnEvent", function(self, event)
     local loader = _G.BigWigsLoader
     if loader then
         for _, message in ipairs({ "BigWigs_Message", "BigWigs_Timer", "BigWigs_StopBar", "BigWigs_PauseBar",
-            "BigWigs_StopBars", "BigWigs_OnBossDisable" }) do
+            "BigWigs_StopBars", "BigWigs_OnBossDisable", "BigWigs_SetStage" }) do
             loader.RegisterMessage(Reminders, message, OnBigWigs)
         end
     end
     local dbm = _G.DBM
     if dbm then
-        for _, callback in ipairs({ "DBM_Announce", "DBM_TimerBegin", "DBM_TimerStop", "DBM_TimerPause" }) do
+        for _, callback in ipairs({ "DBM_Announce", "DBM_TimerBegin", "DBM_TimerStop", "DBM_TimerPause",
+            "DBM_SetStage" }) do
             dbm:RegisterCallback(callback, OnDBM)
         end
     end

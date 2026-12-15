@@ -14,6 +14,7 @@ local LEFT_W, PANE_GAP = 190, 16
 local INST_ROW_H = 26
 local ABILITY_ROW_H = 62
 local PICK_ROW_H = 28
+local CHOICE_ROW_H, CHOICE_LIST_H = 24, 120
 local LEAD_MIN, LEAD_MAX = -30, 10
 local REMOVE_RED = { r = 1, g = 0.38, b = 0.38 }
 
@@ -451,6 +452,53 @@ local function NewPickScroll(panel)
     return scroll
 end
 
+local function NewChoiceRow(content)
+    local row = CreateFrame("Button", nil, content)
+    row:SetHeight(CHOICE_ROW_H)
+    row.hl = ns.Solid(row, "BACKGROUND", T.accent, 0.14)
+    row.hl:SetAllPoints()
+    row.hl:Hide()
+    row:SetScript("OnEnter", function(self) self.hl:Show() end)
+    row:SetScript("OnLeave", function(self) self.hl:Hide() end)
+    row.icon = row:CreateTexture(nil, "ARTWORK")
+    row.icon:SetSize(18, 18)
+    row.icon:SetPoint("LEFT", 2, 0)
+    row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    row.label = ns.Font(row, 11)
+    row.label:SetPoint("LEFT", 26, 0)
+    row.label:SetPoint("RIGHT", -4, 0)
+    row.label:SetJustifyH("LEFT")
+    row.label:SetWordWrap(false)
+    row:SetScript("OnClick", function(self) self.onPick() end)
+    return row
+end
+
+-- The boss's abilities as a clickable list, for filling in a reminder's spell ID.
+local function AbilityList(panel, x, y, width, inst, boss, onPick)
+    local abilities = {}
+    for _, ability in ipairs(Abilities(boss, inst.mapID)) do abilities[#abilities + 1] = ability end
+    table.sort(abilities, function(a, b) return a.title < b.title end)
+    local scroll = UI.Keep(panel, "abilityList", NewPickScroll)
+    scroll:SetPoint("TOPLEFT", x, y)
+    scroll:SetSize(width, CHOICE_LIST_H)
+    local content = scroll.content
+    content:SetSize(width, math.max(1, #abilities * CHOICE_ROW_H))
+    UI.BeginReusableRows(content)
+    for i, ability in ipairs(abilities) do
+        local row = UI.Keep(content, "choice", NewChoiceRow)
+        row:SetPoint("TOPLEFT", 0, -(i - 1) * CHOICE_ROW_H)
+        row:SetPoint("RIGHT")
+        row.icon:SetTexture(ability.icon)
+        row.label:SetText(ability.title)
+        row.onPick = function() onPick(ability) end
+    end
+    local none = UI.KeepFont(content, "none", 11, nil, T.muted)
+    none:SetPoint("TOPLEFT")
+    none:SetShown(#abilities == 0)
+    none:SetText(ns.L("No abilities listed for this boss. Enter a spell ID below."))
+    return y - CHOICE_LIST_H - 10
+end
+
 -- Tick the journal abilities this boss should call a defensive for; unticking drops the ability and its settings.
 local function ShowAbilityPicker(boss, abilities)
     local panelW = 460
@@ -715,7 +763,7 @@ end
 
 Reminders.Bosses = {
     Journal = function() return Scrape(false) end,
-    Abilities = Abilities, PresetChoices = PresetChoices, ActivePreset = ActivePreset,
+    Abilities = Abilities, AbilityList = AbilityList, PresetChoices = PresetChoices, ActivePreset = ActivePreset,
 }
 
 function ns.BuildBossesPage(parent, y, isRaid)

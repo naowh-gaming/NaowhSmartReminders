@@ -225,6 +225,7 @@ env.securecallfunction = function(f, ...) return f(...) end
 env.xpcall, env.geterrorhandler = xpcall, function() return function(e) error(e, 0) end end
 env.canaccessvalue = function() return true end
 env.tContains = function(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end
+env.tDeleteItem = function(t, v) for i = #t, 1, -1 do if t[i] == v then table.remove(t, i) end end end
 env.CopyTable = function(t) local c = {} for k, v in pairs(t) do c[k] = type(v) == "table" and env.CopyTable(v) or v end return c end
 env.GetSpecializationInfoByID = function(id) return id, id == 71 and "Arms" or "Protection" end
 local journalSections = {
@@ -900,7 +901,7 @@ Check(Text("Old Cast") and Starting("|cffff6060Boss Cast Starts, which this vers
     "a saved reminder with a trigger this version cannot fire still shows, marked as such")
 Text("Instance"):GetParent()._cfg.setValue(1)
 Flush()
-Text("+ Add Reminder"):GetParent()._onClick()
+Text("+ Add a Defensive Reminder"):GetParent()._onClick()
 Flush()
 local editor = Text("New Reminder"):GetParent()
 local boxes = {}
@@ -947,5 +948,109 @@ Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 Text("Crushing Blow"):GetParent().test._onClick()
 Check(#fired == 3 and fired[3][1] == "custom:" .. uid, "Test fires the reminder")
 Alert.Fire = realFire
+
+env.UnitGroupRolesAssigned = function() return "TANK" end
+env.UnitClassBase = function() return "WARRIOR" end
+env.UnitInRaid = function() return nil end
+env.GetRaidRosterInfo = function() end
+env.GetNumClasses = function() return 2 end
+env.GetClassInfo = function(i) return ({ "Warrior", "Priest" })[i], ({ "WARRIOR", "PRIEST" })[i] end
+env.C_ClassColor = { GetClassColor = function()
+    return { r = 1, g = 1, b = 1, WrapTextInColorCode = function(_, s) return "|cffffffff" .. s .. "|r" end }
+end }
+local Raid, RaidDisplay = ns.Reminders.Raid, ns.Reminders.RaidDisplay
+Check(Raid.TargetsMe({ roles = { TANK = true }, classes = { WARRIOR = true, PRIEST = true } })
+    and not Raid.TargetsMe({ roles = { HEALER = true }, classes = { WARRIOR = true } })
+    and not Raid.TargetsMe({ subgroups = { [2] = true } }) and Raid.TargetsMe({ names = { Preview = true } })
+    and Raid.TargetsMe({ all = true, roles = { HEALER = true } }),
+    "raid reminders need every category picked, and any one entry within it")
+
+Check(Text("Dungeon Reminders") and Text("Defensive Reminders") and Text("+ Add a Dungeon Reminder"),
+    "Custom Reminders lists the boss's raid reminders above its defensive ones")
+Text("+ Add a Dungeon Reminder"):GetParent()._onClick()
+Flush()
+local raidPanel = Text("New Dungeon Reminder"):GetParent()
+local function BoxUnder(label)
+    local title = Text(label)
+    local y = title.points.TOPLEFT[4] - 16
+    for _, f in ipairs(frames) do
+        if f.kind == "EditBox" and f.parent == raidPanel and f:IsShown() and f.points.TOPLEFT[4] == y then return f end
+    end
+end
+for _, f in ipairs(frames) do
+    if f.text == "Crushing Blow" and f.parent.onPick and f:IsShown() and f.parent.parent ~= editor then
+        f.parent.onPick()
+    end
+end
+Flush()
+Check(BoxUnder("Name"):GetText() == "Crushing Blow" and BoxUnder("Spell ID"):GetText() == "1111",
+    "a raid reminder picks its ability from the same list")
+Text("Warning Time"):GetParent()._cfg.setValue(5)
+Text("Who Sees It"):GetParent()._onClick()
+Flush()
+Text("Tank"):GetParent().toggle._set(true)
+BoxUnder("Player Names (comma separated, exact)"):SetText("Preview, Someone")
+Text("Display"):GetParent()._onClick()
+Flush()
+BoxUnder("Text"):SetText("Taunt %name")
+Text("Save"):GetParent()._onClick()
+Flush()
+local raidUid, raidEntry = next(presetsDB.raidReminders["3001"])
+Check(raidEntry and raidEntry.name == "Crushing Blow" and raidEntry.trigger.type == "bwtimer"
+    and raidEntry.trigger.spellID == 1111 and raidEntry.trigger.leadTime == 5 and raidEntry.target.roles.TANK
+    and raidEntry.target.names.Preview and raidEntry.target.names.Someone and raidEntry.display.type == "text"
+    and raidEntry.display.text == "Taunt %name", "saving writes a raid reminder in the 1.x shape")
+Check(Starting("Bar: Spell 1111, 5s early"), "the boss lists the new raid reminder")
+
+local set = Raid.Set(3001)
+set.msg = { name = "Msg", trigger = { type = "bwmsg", spellID = 9999 }, target = { all = true },
+    display = { type = "chat" } }
+set.other = { name = "Other", trigger = { type = "bwmsg", spellID = 9999 }, target = { roles = { HEALER = true } },
+    display = { type = "chat" } }
+set.pull = { name = "Pull", trigger = { type = "pull", delay = 10, leadTime = 2 }, target = { all = true },
+    display = { type = "timer" } }
+set.phase = { name = "Phase", trigger = { type = "stage", stage = 2, delay = 4 }, target = { all = true },
+    display = { type = "text" } }
+local shown, realShow = {}, RaidDisplay.Show
+RaidDisplay.Show = function(entry) shown[#shown + 1] = entry end
+Alert.Fire = function() end
+fired, delays = {}, {}
+local function Pending(delay)
+    for i, d in ipairs(delays) do if d.delay == delay then return i end end
+end
+Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+local pullTimer = Pending(8)
+Check(pullTimer, "a pull reminder waits its delay less its early time")
+BW("BigWigs_Timer", {}, 1111, 30, nil, "Crushing Blow")
+local barTimer = Pending(25)
+Check(barTimer, "a bar reminder fires its warning time before the bar ends")
+BW("BigWigs_StopBar", {}, "Crushing Blow")
+Check(delays[barTimer].timer.cancelled, "a stopped bar drops its reminder")
+BW("BigWigs_Timer", {}, 1111, 30, nil, "Crushing Blow")
+Run(#delays)
+Check(shown[1] == raidEntry, "then shows it to the players it targets")
+BW("BigWigs_Message", {}, 9999, "Big slam")
+Check(#shown == 2 and shown[2] == set.msg, "a message reminder shows at once, and only to its targets")
+BW("BigWigs_SetStage", {}, 2)
+local phaseTimer = Pending(4)
+local before = #delays
+BW("BigWigs_SetStage", {}, 2)
+DBMEvent("DBM_SetStage", nil, nil, 2)
+Check(phaseTimer and #delays == before, "a phase reminder arms once per phase change")
+Run(phaseTimer)
+Run(pullTimer)
+Check(shown[3] == set.phase and shown[4] == set.pull, "phase and pull reminders show when their time comes")
+BW("BigWigs_Timer", {}, 1111, 30, nil, "Crushing Blow")
+Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
+Check(delays[#delays].timer.cancelled, "the end of the pull drops pending raid reminders")
+RaidDisplay.Show = realShow
+Alert.Fire = realFire
+RaidDisplay.Show(raidEntry, true)
+RaidDisplay.Show({ display = { type = "bar", text = "Soak {spell:8888}", dur = 5 } }, true)
+Check(Text("Taunt |cffffffffPreview|r") and Text("Soak |T8888:16|tStomp"),
+    "the displays fill in the player's name and a spell's icon and name")
+Starting("Bar: Spell 1111"):GetParent().remove._onClick()
+Text("Delete"):GetParent()._onClick()
+Check(set[raidUid] == nil, "deleting a raid reminder removes it")
 
 print(("test-shell: %d checks passed"):format(cases))

@@ -7,12 +7,11 @@ local Reminders = ns.Reminders
 local S = Reminders.Settings
 local Custom = Reminders.Custom
 local Bosses = Reminders.Bosses
+local Raid = Reminders.Raid
 
 local PANEL_W = 480
 local PAD = 20
 local ROW_H = 44
-local PICK_ROW_H = 24
-local PICK_H = 120
 local FIELD_H = 50
 local LINGER_MIN, LINGER_MAX = 1, 10
 local NAME_LETTERS, KEY_LETTERS, COUNTER_LETTERS, DELAY_LETTERS = 40, 12, 40, 60
@@ -73,43 +72,19 @@ local function Instances(data)
         list[#list + 1] = inst
         for _, boss in ipairs(inst.bosses) do known[tostring(boss.encounterID)] = true end
     end
-    for key, set in pairs(ns.DB().customReminders or {}) do
-        local enc = tonumber(key)
-        if enc and enc > 0 and not known[key] and next(set) then
-            saved[#saved + 1] = { name = ns.L("Encounter %d"):format(enc), encounterID = enc, abilities = {} }
+    local db = ns.DB()
+    for _, field in ipairs({ "customReminders", "raidReminders" }) do
+        for key, set in pairs(db[field] or {}) do
+            local enc = tonumber(key)
+            if enc and enc > 0 and not known[key] and next(set) then
+                known[key] = true
+                saved[#saved + 1] = { name = ns.L("Encounter %d"):format(enc), encounterID = enc, abilities = {} }
+            end
         end
     end
     table.sort(saved, function(a, b) return a.encounterID < b.encounterID end)
     if #saved > 0 then list[#list + 1] = { id = "saved", name = ns.L("Saved (not in the journal)"), bosses = saved } end
     return list
-end
-
-local function NewPickRow(content)
-    local row = CreateFrame("Button", nil, content)
-    row:SetHeight(PICK_ROW_H)
-    row.hl = ns.Solid(row, "BACKGROUND", T.accent, 0.14)
-    row.hl:SetAllPoints()
-    row.hl:Hide()
-    row:SetScript("OnEnter", function(self) self.hl:Show() end)
-    row:SetScript("OnLeave", function(self) self.hl:Hide() end)
-    row.icon = row:CreateTexture(nil, "ARTWORK")
-    row.icon:SetSize(18, 18)
-    row.icon:SetPoint("LEFT", 2, 0)
-    row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    row.label = ns.Font(row, 11)
-    row.label:SetPoint("LEFT", 26, 0)
-    row.label:SetPoint("RIGHT", -4, 0)
-    row.label:SetJustifyH("LEFT")
-    row.label:SetWordWrap(false)
-    row:SetScript("OnClick", function(self) self.onPick() end)
-    return row
-end
-
-local function NewPickScroll(panel)
-    local scroll = UI.SlimScroll(panel)
-    scroll.content = CreateFrame("Frame", nil, scroll)
-    scroll:SetScrollChild(scroll.content)
-    return scroll
 end
 
 local function ShowEditor(inst, boss, uid)
@@ -154,33 +129,11 @@ local function ShowEditor(inst, boss, uid)
     local name = Field("name", "Name", r and r.name, NAME_LETTERS)
 
     Label("pickLabel", "Ability")
-    local abilities = Bosses.Abilities(boss, inst.mapID)
-    local sorted = {}
-    for _, ability in ipairs(abilities) do sorted[#sorted + 1] = ability end
-    table.sort(sorted, function(a, b) return a.title < b.title end)
-    local scroll = UI.Keep(panel, "scroll", NewPickScroll)
-    scroll:SetPoint("TOPLEFT", PAD, y)
-    scroll:SetSize(PANEL_W - PAD * 2 - 14, PICK_H)
-    local content = scroll.content
-    content:SetSize(PANEL_W - PAD * 2 - 14, math.max(1, #sorted * PICK_ROW_H))
-    UI.BeginReusableRows(content)
     local key
-    for i, ability in ipairs(sorted) do
-        local row = UI.Keep(content, "pick", NewPickRow)
-        row:SetPoint("TOPLEFT", 0, -(i - 1) * PICK_ROW_H)
-        row:SetPoint("RIGHT")
-        row.icon:SetTexture(ability.icon)
-        row.label:SetText(ability.title)
-        row.onPick = function()
-            key:SetText(tostring(ability.spellID))
-            if name:GetText() == "" then name:SetText(ability.title) end
-        end
-    end
-    local none = UI.KeepFont(content, "none", 11, nil, T.muted)
-    none:SetPoint("TOPLEFT")
-    none:SetShown(#sorted == 0)
-    none:SetText(ns.L("No abilities listed for this boss. Enter a spell ID below."))
-    y = y - PICK_H - 10
+    y = Bosses.AbilityList(panel, PAD, y, PANEL_W - PAD * 2 - 14, inst, boss, function(ability)
+        key:SetText(tostring(ability.spellID))
+        if name:GetText() == "" then name:SetText(ability.title) end
+    end)
 
     key = Field("key", "Message Spell ID / Key", trigger.spellID and tostring(trigger.spellID), KEY_LETTERS)
     local counter = Field("counter", "Counter", trigger.counter, COUNTER_LETTERS, TEXT_COUNTER_TIP)
@@ -245,14 +198,13 @@ local function NewReminderRow(pane)
             Refresh()
         end)
     row.toggle:SetPoint("LEFT", row, "LEFT", 0, 0)
-    row.edit = ns.Button(row, "...", 30, 26, function() ShowEditor(row.inst, row.boss, row.uid) end)
+    row.edit = ns.Button(row, "...", 30, 26, function() row.onEdit() end)
     row.edit:SetPoint("RIGHT", row, "RIGHT", 0, 0)
-    ns.Tooltip(row.edit, "Edit", "Its ability, counter, delay and preset.")
-    row.test = ns.Button(row, "Test", 44, 26, function() Test(row.uid, row.reminder) end)
+    row.test = ns.Button(row, "Test", 44, 26, function() row.onTest() end)
     row.test:SetPoint("RIGHT", row.edit, "LEFT", -4, 0)
     row.remove = ns.Button(row, "X", 26, 26, function()
         ns.Confirm(ns.L("Delete the reminder |cff0091ed%s|r?"):format(row.reminder.name or ""), function()
-            Custom.Set(row.boss.encounterID)[row.uid] = nil
+            row.onDelete()
             Refresh()
         end, nil, "Delete", "Cancel")
     end)
@@ -273,10 +225,46 @@ local function NewReminderRow(pane)
     return row
 end
 
+local function Sorted(set)
+    local list = {}
+    for uid, r in pairs(set or {}) do list[#list + 1] = { uid = uid, r = r } end
+    table.sort(list, function(a, b) return (a.r.name or "") < (b.r.name or "") end)
+    return list
+end
+
+-- One titled list of reminder rows and its add button; returns the pane offset below it.
+local function Section(pane, key, py, heading, list, fill, addText, onAdd)
+    local title = UI.KeepFont(pane, key .. "Heading", 14)
+    title:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, py)
+    title:SetText(heading)
+    py = py - 24
+    for _, entry in ipairs(list) do
+        local row = UI.Keep(pane, key, NewReminderRow)
+        row:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, py)
+        row:SetPoint("RIGHT")
+        row.reminder = entry.r
+        fill(row, entry.uid, entry.r)
+        row.toggle._refreshValue()
+        row.title:SetText(entry.r.name or ns.L("Reminder"))
+        py = py - ROW_H
+    end
+    local none = UI.KeepFont(pane, key .. "None", 12, nil, T.muted)
+    none:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, py)
+    none:SetShown(#list == 0)
+    none:SetText(ns.L("No reminders for this boss yet."))
+    if #list == 0 then py = py - 24 end
+    py = py - 8
+    local add = UI.KeepButton(pane, key .. "Add", addText, 200, 26, onAdd)
+    add:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, py)
+    return py - 46
+end
+
 function ns.BuildCustomRemindersPage(parent, y)
     local W = UI.Widgets
-    local _, h = W:Note(parent, "Reminders you write for a boss. When BigWigs or DBM sends the message for the "
-        .. "ability you pick, the reminder calls the best defensive on its preset that is still ready.", y)
+    local _, h = W:Note(parent, "Reminders you write for a boss. Raid reminders show your text, timer or glow to "
+        .. "the players you pick when a BigWigs message, bar, the pull or a new phase triggers them. Defensive "
+        .. "reminders call the best defensive on their preset that is still ready when BigWigs or DBM sends the "
+        .. "message for the ability you pick.", y)
     y = y - h
     local data = Bosses.Journal()
     if not data then
@@ -317,27 +305,25 @@ function ns.BuildCustomRemindersPage(parent, y)
     pane:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
     pane:SetPoint("RIGHT", parent, "RIGHT", -UI.CONTENT_PAD, 0)
     pane:SetHeight(1)
-    local sorted = {}
-    for uid, r in pairs(Custom.Set(boss.encounterID) or {}) do sorted[#sorted + 1] = { uid = uid, r = r } end
-    table.sort(sorted, function(a, b) return (a.r.name or "") < (b.r.name or "") end)
-    local py = 0
-    for _, entry in ipairs(sorted) do
-        local row = UI.Keep(pane, "reminder", NewReminderRow)
-        row:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, py)
-        row:SetPoint("RIGHT")
-        row.inst, row.boss, row.uid, row.reminder = inst, boss, entry.uid, entry.r
-        row.toggle._refreshValue()
-        row.title:SetText(entry.r.name or ns.L("Reminder"))
-        row.desc:SetText(Describe(entry.r))
-        py = py - ROW_H
-    end
-    local none = UI.KeepFont(pane, "none", 12, nil, T.muted)
-    none:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, py)
-    none:SetShown(#sorted == 0)
-    none:SetText(ns.L("No reminders for this boss yet."))
-    if #sorted == 0 then py = py - 24 end
-    py = py - 8
-    local add = UI.KeepButton(pane, "add", "+ Add Reminder", 150, 26, function() ShowEditor(inst, boss, nil) end)
-    add:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, py)
-    return y + py - 34
+    local enc = boss.encounterID
+    local RaidEditor, RaidDisplay = Reminders.RaidEditor, Reminders.RaidDisplay
+    local py = Section(pane, "raidReminder", 0,
+        inst.isRaid and ns.L("Raid Reminders") or ns.L("Dungeon Reminders"), Sorted(Raid.Set(enc)),
+        function(row, uid, entry)
+            row.desc:SetText(RaidEditor.Describe(entry))
+            row.onEdit = function() RaidEditor.Show(inst, boss, uid) end
+            row.onTest = function() RaidDisplay.Show(entry, true) end
+            row.onDelete = function() Raid.Set(enc)[uid] = nil end
+        end,
+        inst.isRaid and ns.L("+ Add a Raid Reminder") or ns.L("+ Add a Dungeon Reminder"),
+        function() RaidEditor.Show(inst, boss, nil) end)
+    py = Section(pane, "reminder", py, ns.L("Defensive Reminders"), Sorted(Custom.Set(enc)),
+        function(row, uid, r)
+            row.desc:SetText(Describe(r))
+            row.onEdit = function() ShowEditor(inst, boss, uid) end
+            row.onTest = function() Test(uid, r) end
+            row.onDelete = function() Custom.Set(enc)[uid] = nil end
+        end,
+        ns.L("+ Add a Defensive Reminder"), function() ShowEditor(inst, boss, nil) end)
+    return y + py + 12
 end

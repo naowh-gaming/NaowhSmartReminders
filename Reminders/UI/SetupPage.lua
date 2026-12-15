@@ -111,3 +111,29 @@ page:Card({
               .. "reminders only." },
     },
 })
+
+local TEXT_SIZES = { 8, 48, 1 }
+
+page:Card({
+    id = "raidDisplays", name = "Raid Reminder Displays", order = 40,
+    help = "How big each raid and dungeon reminder display is. Move them in the HUD Editor.",
+    rows = {
+        Settings.Group("Message"),
+        { key = "raidReminderTextWidth", label = "Width", slider = { 60, 800, 10 } },
+        { key = "raidReminderTextFontSize", label = "Text Size", slider = TEXT_SIZES },
+        Settings.Group("Timer"),
+        { key = "raidReminderTimerTextSize", label = "Caption Size", slider = TEXT_SIZES },
+        { key = "raidReminderTimerNumberSize", label = "Number Size", slider = { 12, 96, 1 } },
+        Settings.Group("Icon"),
+        { key = "raidReminderIconSize", label = "Size", slider = { 16, 200, 1 } },
+        { key = "raidReminderIconTextSize", label = "Text Size", slider = TEXT_SIZES },
+        Settings.Group("Bar"),
+        { key = "raidReminderBarWidth", label = "Width", slider = { 60, 600, 10 } },
+        { key = "raidReminderBarHeight", label = "Height", slider = { 6, 60, 1 } },
+        { key = "raidReminderBarTextSize", label = "Text Size", slider = TEXT_SIZES },
+        Settings.Group("Circle"),
+        { key = "raidReminderCircleSize", label = "Size", slider = { 20, 200, 1 } },
+        { key = "raidReminderCircleThickness", label = "Thickness", slider = { 2, 40, 1 } },
+        { key = "raidReminderCircleTextSize", label = "Text Size", slider = TEXT_SIZES },
+    },
+})
