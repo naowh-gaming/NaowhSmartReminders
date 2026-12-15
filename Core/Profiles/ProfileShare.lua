@@ -35,6 +35,12 @@ local TEXT_NEWER = ns.L("This string is from a newer Naowh Smart Reminders: upda
 local TEXT_SETTINGS = ns.L("%d areas")
 local TEXT_NOTHING_TO_READ = ns.L("Nothing to read.")
 local TEXT_IMPORT_FAILED = ns.L("Naowh Smart Reminders import failed: ")
+local TEXT_NO_REMINDERS = ns.L("That string carries no reminders to merge.")
+local TEXT_NO_TARGET = ns.L("That profile no longer exists.")
+local TEXT_PICK_SPEC = ns.L("Tick at least one spec.")
+local WHOLE_SPEC = { "presets", "activePreset", "abilityBindings", "integrationRules" }
+local NO_SPEC = { "callouts", "audioOff" }
+local PER_BOSS = { "bossPreset", "bossLists" }
 local TEXT_SPEC_SWITCH_OFF = ns.L("Per-spec profile switching is off while every character shares '%s'; your spec "
     .. "choices are kept if you switch it back on.")
 
@@ -231,6 +237,102 @@ function ns.ImportProfile(payload, wanted, name, overwrite)
     ns.SwitchProfile(name)
     if ns.RefreshRuntime then ns.RefreshRuntime() end
     return name, {}
+end
+
+local function Copy(v)
+    if type(v) ~= "table" then return v end
+    local out = {}
+    for k, val in pairs(v) do out[k] = Copy(val) end
+    return out
+end
+
+local function Into(tr, field)
+    if type(tr[field]) ~= "table" then tr[field] = {} end
+    return tr[field]
+end
+
+function Profiles.Reminders(payload)
+    local settings = payload.parts.settings
+    return type(settings) == "table" and type(settings[SR_KEY]) == "table" and settings[SR_KEY] or nil
+end
+
+-- The specs a string's reminders cover, as spec ID strings.
+function Profiles.Specs(src)
+    local seen, out = {}, {}
+    for _, field in ipairs(WHOLE_SPEC) do
+        for spec in pairs(type(src[field]) == "table" and src[field] or {}) do seen[tostring(spec)] = true end
+    end
+    for _, field in ipairs(PER_BOSS) do
+        for key in pairs(type(src[field]) == "table" and src[field] or {}) do
+            local spec = tostring(key):match("^(%d+):")
+            if spec then seen[spec] = true end
+        end
+    end
+    for spec in pairs(seen) do out[#out + 1] = spec end
+    table.sort(out)
+    return out
+end
+
+-- Takes the ticked specs of someone else's reminders into one of yours, for a setup several people look after.
+-- A spec comes across whole, per-boss preset picks included, since they name presets by key; custom reminders
+-- by the spec each records.
+-- Raid reminders and callout lines record no spec, so they only come with opts.extras, and settings only with
+-- opts.settings. Returns the spec sections and reminders taken.
+function ns.MergeProfile(payload, target, opts)
+    local src = Profiles.Reminders(payload)
+    if not src then return nil, TEXT_NO_REMINDERS end
+    if not ns.ProfileExists(target) then return nil, TEXT_NO_TARGET end
+    local want = opts.specs
+    if not next(want) and not (opts.extras or opts.settings) then return nil, TEXT_PICK_SPEC end
+    local tr = ns.EnsureProfile(target)
+    local specs, entries = 0, 0
+    for _, field in ipairs(WHOLE_SPEC) do
+        for spec, v in pairs(type(src[field]) == "table" and src[field] or {}) do
+            if want[tostring(spec)] then
+                Into(tr, field)[spec] = Copy(v)
+                specs = specs + 1
+            end
+        end
+    end
+    for key in pairs(type(tr.bossPreset) == "table" and tr.bossPreset or {}) do
+        if want[tostring(key):match("^(%d+):") or ""] then tr.bossPreset[key] = nil end
+    end
+    for _, field in ipairs(PER_BOSS) do
+        for key, v in pairs(type(src[field]) == "table" and src[field] or {}) do
+            if want[tostring(key):match("^(%d+):") or ""] then
+                Into(tr, field)[key] = Copy(v)
+                specs = specs + 1
+            end
+        end
+    end
+    for enc, set in pairs(type(src.customReminders) == "table" and src.customReminders or {}) do
+        for uid, r in pairs(type(set) == "table" and set or {}) do
+            if type(r) == "table" and r.specID and want[tostring(r.specID)] then
+                Into(Into(tr, "customReminders"), enc)[uid] = Copy(r)
+                entries = entries + 1
+            end
+        end
+    end
+    if opts.extras then
+        for enc, set in pairs(type(src.raidReminders) == "table" and src.raidReminders or {}) do
+            for uid, r in pairs(type(set) == "table" and set or {}) do
+                Into(Into(tr, "raidReminders"), enc)[uid] = Copy(r)
+                entries = entries + 1
+            end
+        end
+        for _, field in ipairs(NO_SPEC) do
+            for k, v in pairs(type(src[field]) == "table" and src[field] or {}) do Into(tr, field)[k] = Copy(v) end
+        end
+    end
+    if opts.settings then
+        for k, default in pairs(ns.Reminders.DEFAULTS) do
+            if type(src[k]) == type(default) then tr[k] = Copy(src[k]) end
+        end
+        if type(src.pos) == "table" then tr.pos = Copy(src.pos) end
+    end
+    if type(src.importedPack) == "table" then tr.importedPack = Copy(src.importedPack) end
+    ns.QueueReapply()
+    return specs, entries
 end
 
 local function CurrentSpecEntry()

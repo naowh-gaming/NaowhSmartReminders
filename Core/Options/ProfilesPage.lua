@@ -58,6 +58,10 @@ local TEXT_PARTS_GO = ns.L("%d of %d parts of %s go in the string.")
 local TEXT_PICK_PART = ns.L("Pick a part to share.")
 local TEXT_PASTE_HERE = ns.L("Paste a profile, macro, talent build or BiS list string here.")
 local TEXT_IMPORT = "Import"
+local TEXT_MERGE = ns.L("Merge")
+local TEXT_MERGE_TIP = ns.L("Takes a profile string somebody else maintains and merges it into one of yours. A spec "
+    .. "they look after replaces yours for that spec; specs they do not cover are left exactly as they are, and "
+    .. "per-boss reminders are added rather than swapped.")
 local TEXT_IMPORT_NOTE = ns.L("You see what it holds and pick the parts before anything changes.")
 local TEXT_PROFILES = ns.L("Profiles")
 local TEXT_ONE_PROFILE, TEXT_N_PROFILES = ns.L("1 profile on this account"), ns.L(" profiles on this account")
@@ -502,6 +506,7 @@ local function Typed(box)
     local has = box:GetText():find("%S") ~= nil
     box.hint:SetShown(not has)
     SetUsable(box.go, has)
+    SetUsable(box.merge, has)
 end
 
 local function TakeIn(box)
@@ -510,6 +515,14 @@ local function TakeIn(box)
     box:ClearFocus()
     Typed(box)
     ns.ShowProfileImport(text)
+end
+
+local function MergeIn(box)
+    local text = box:GetText()
+    box:SetText("")
+    box:ClearFocus()
+    Typed(box)
+    ns.ShowProfileMerge(text)
 end
 
 local function PasteField(row)
@@ -554,9 +567,12 @@ local function NewPaste(view)
     local box = PasteBox(field)
     box.go = ns.AccentBorder(ns.Button(row, TEXT_IMPORT, BUTTON_W, BUTTON_H, function() TakeIn(box) end))
     box.go:SetPoint("TOPRIGHT", field, "BOTTOMRIGHT", 0, -IMPORT_GAP)
+    box.merge = ns.Button(row, TEXT_MERGE, BUTTON_W, BUTTON_H, function() MergeIn(box) end)
+    box.merge:SetPoint("RIGHT", box.go, "LEFT", -GAP, 0)
+    ns.Tooltip(box.merge, TEXT_MERGE, TEXT_MERGE_TIP)
     local note = ns.Font(row, SMALL_SIZE, nil, ns.THEME.muted)
     note:SetPoint("LEFT", field, "BOTTOMLEFT", 0, -(IMPORT_GAP + BUTTON_H / 2))
-    note:SetPoint("RIGHT", box.go, "LEFT", -INSET, 0)
+    note:SetPoint("RIGHT", box.merge, "LEFT", -INSET, 0)
     note:SetJustifyH("LEFT")
     note:SetText(TEXT_IMPORT_NOTE)
     row.box = box

@@ -1,4 +1,4 @@
--- ProfileDialogs.lua: the Export and Import dialogs of the Profiles page.
+-- ProfileDialogs.lua: the Export, Import and Merge dialogs of the Profiles page.
 local ns = _G.NaowhSmartReminders
 local UI = ns.UI
 local Profiles = ns.Profiles
@@ -14,6 +14,11 @@ local TOGGLE_W, TOGGLE_H, ROW_TEXT_GAP = 32, 16, 10
 local NAME_ROW_GAP, NAME_W, NAME_H, NAME_MAX, NAME_GAP = 10, 220, 22, 40, 12
 local BUTTON_GAP = 4
 local UNKNOWN = "?"
+local MERGE_W, MERGE_H = 640, 520
+local BODY_Y, INTO_DROP, INTO_H, DROPDOWN_W = 200, 18, 54, 260
+local SPEC_COLUMNS, SPEC_W, SPECS_GAP = 3, 200, 8
+local SELECT_W, SELECT_H = 96, 20
+local MERGE_FOOT = 60
 
 local TEXT_EXPORT_TITLE, TEXT_IMPORT_TITLE = ns.L("Export Profile"), ns.L("Import")
 local TEXT_PROFILE = ns.L("Profile: %s. %s.")
@@ -26,7 +31,20 @@ local TEXT_A_PROFILE, TEXT_SOMEONE = ns.L("A profile"), ns.L("someone")
 local TEXT_NEW_NAME = ns.L("New profile's name")
 local TEXT_IMPORTED = ns.L("Imported as %s and switched to it. Reload so every reminder picks it up?")
 
-local export, import
+local TEXT_MERGE_TITLE, TEXT_MERGE = ns.L("Merge a Profile Into Yours"), ns.L("Merge")
+local TEXT_INTO = ns.L("Merge it into")
+local TEXT_WHICH_SPECS, TEXT_NO_SPECS = ns.L("Take which specs"), ns.L("Their string names no specs")
+local TEXT_SELECT_ALL, TEXT_DESELECT_ALL = ns.L("Select All"), ns.L("Deselect All")
+local TEXT_TAKE_SETTINGS = ns.L("Also take their display, sound and behaviour settings")
+local TEXT_TAKE_EXTRAS = ns.L("Also take their raid reminders and callout lines")
+local TEXT_EXTRAS_TIP = ns.L("Neither records a spec, so a spec handover leaves them alone. Tick this only when you "
+    .. "want theirs in place of yours.")
+local TEXT_NO_REMINDERS = ns.L("That string carries no reminders to merge.")
+local TEXT_MERGED = ns.L("merged into |cff0091ed%s|r: %d spec sections and %d reminders. Specs you did not tick are "
+    .. "exactly as they were.")
+local TEXT_FAILED = "|cffff6060%s|r"
+
+local export, import, merge
 
 local function ClearFocus(self) self:ClearFocus() end
 local function HighlightText(self) self:HighlightText() end
@@ -209,4 +227,151 @@ function ns.ShowProfileImport(text)
     PaintImport()
     import.dimmer:Show()
     import.box:SetFocus()
+end
+
+local function ToggleRow(parent, get, set)
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetHeight(ROW_H)
+    row.toggle = UI.BuildToggleControl(row, nil, get, set, TOGGLE_W, TOGGLE_H)
+    row.toggle:SetPoint("LEFT", 0, 0)
+    row.label = UI.KeepFont(row, "label", TEXT_SIZE, nil, ns.THEME.fg)
+    row.label:SetPoint("LEFT", row.toggle, "RIGHT", ROW_TEXT_GAP, 0)
+    return row
+end
+
+local function SpecRow(i)
+    local row = ToggleRow(merge.panel, function() return merge.specs[merge.specKeys[i]] == true end,
+        function(on) merge.specs[merge.specKeys[i]] = on or nil end)
+    row:SetWidth(SPEC_W)
+    merge.specRows[i] = row
+    return row
+end
+
+local function SpecLabel(spec)
+    local _, name, _, _, _, _, className = GetSpecializationInfoByID(tonumber(spec))
+    if not name then return spec end
+    return className and name .. " " .. className or name
+end
+
+local function SetAllSpecs(on)
+    for i, row in ipairs(merge.specRows) do
+        if row:IsShown() then
+            merge.specs[merge.specKeys[i]] = on or nil
+            row.toggle._refreshValue()
+        end
+    end
+end
+
+local function Place(frame, y)
+    frame:ClearAllPoints()
+    frame:SetPoint("TOPLEFT", PAD, y)
+    frame:Show()
+end
+
+local function PaintMerge()
+    local text = merge.box:GetText()
+    local payload, err = ns.DecodeProfile(text)
+    local src = payload and Profiles.Reminders(payload)
+    if payload and not src then err = TEXT_NO_REMINDERS end
+    merge.payload = src and payload
+    for _, row in ipairs(merge.specRows) do row:Hide() end
+    for _, f in ipairs(merge.body) do f:Hide() end
+    merge.go:SetShown(src ~= nil)
+    if not src then
+        merge.preview:SetText(err or TEXT_PASTE)
+        merge.panel:SetHeight(MERGE_H)
+        return
+    end
+    merge.preview:SetText(TEXT_SHARED_BY:format(tostring(payload.name or TEXT_A_PROFILE),
+        tostring(payload.author or TEXT_SOMEONE), tostring(payload.made or UNKNOWN)))
+
+    if not ns.ProfileExists(merge.target) then merge.target = ns.ActiveProfileName() end
+    local names, values = ns.ListProfiles(), {}
+    for _, name in ipairs(names) do values[name] = name end
+    merge.into._values, merge.into._order = values, names
+    merge.into._refreshLabel()
+    local y = -BODY_Y
+    Place(merge.intoLabel, y)
+    Place(merge.into, y - INTO_DROP)
+    y = y - INTO_H
+
+    local specs = Profiles.Specs(src)
+    if merge.seeded ~= text then
+        wipe(merge.specs)
+        for _, spec in ipairs(specs) do merge.specs[spec] = true end
+        merge.seeded = text
+    end
+    Place(merge.specsLabel, y)
+    merge.specsLabel:SetText(#specs > 0 and TEXT_WHICH_SPECS or TEXT_NO_SPECS)
+    merge.deselectAll:ClearAllPoints()
+    merge.deselectAll:SetPoint("TOPRIGHT", -PAD, y + 2)
+    merge.deselectAll:SetShown(#specs > 0)
+    merge.selectAll:SetShown(#specs > 0)
+    y = y - ROW_H
+    for i, spec in ipairs(specs) do
+        merge.specKeys[i] = spec
+        local row = merge.specRows[i] or SpecRow(i)
+        row.label:SetText(SpecLabel(spec))
+        row.toggle._refreshValue()
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", PAD + (i - 1) % SPEC_COLUMNS * SPEC_W, y - math.floor((i - 1) / SPEC_COLUMNS) * ROW_H)
+        row:Show()
+    end
+    y = y - math.max(1, math.ceil(#specs / SPEC_COLUMNS)) * ROW_H - SPECS_GAP
+    Place(merge.settingsRow, y)
+    merge.settingsRow:SetPoint("RIGHT", -PAD, 0)
+    Place(merge.extrasRow, y - ROW_H)
+    merge.extrasRow:SetPoint("RIGHT", -PAD, 0)
+    merge.panel:SetHeight(math.max(MERGE_H, -(y - ROW_H * 2) + MERGE_FOOT))
+end
+
+local function Merge()
+    local specs, entries = ns.MergeProfile(merge.payload, merge.target,
+        { specs = merge.specs, settings = merge.settings, extras = merge.extras })
+    if not specs then return merge.preview:SetText(TEXT_FAILED:format(entries)) end
+    ns.Print(TEXT_MERGED:format(merge.target, specs, entries))
+    merge.dimmer:Hide()
+    if UI.RefreshPage then UI:RefreshPage(true) end
+end
+
+local function BuildMerge()
+    local dimmer, panel = ns.MakeModal(MERGE_W, MERGE_H, "profileMerge")
+    merge = { dimmer = dimmer, panel = panel, specs = {}, specRows = {}, specKeys = {} }
+    Title(panel, TEXT_MERGE_TITLE)
+    merge.box = MultilineBox(panel, -PASTE_Y, PASTE_H)
+    merge.box:SetScript("OnTextChanged", function(_, user) if user then PaintMerge() end end)
+    merge.preview = UI.KeepFont(panel, "preview", TEXT_SIZE, nil, ns.THEME.fg)
+    merge.preview:SetPoint("TOPLEFT", PAD, -(PASTE_Y + PASTE_H + PREVIEW_TOP_GAP))
+    merge.preview:SetPoint("RIGHT", -PAD, 0)
+    merge.preview:SetJustifyH("LEFT")
+
+    merge.intoLabel = UI.KeepFont(panel, "intoLabel", TEXT_SIZE, nil, ns.THEME.muted)
+    merge.intoLabel:SetText(TEXT_INTO)
+    merge.into = UI.BuildDropdownControl(panel, DROPDOWN_W, panel:GetFrameLevel() + 10, {}, {},
+        function() return merge.target end, function(v) merge.target = v end)
+    merge.specsLabel = UI.KeepFont(panel, "specsLabel", TEXT_SIZE, nil, ns.THEME.muted)
+    merge.deselectAll = ns.Button(panel, TEXT_DESELECT_ALL, SELECT_W, SELECT_H, function() SetAllSpecs(false) end)
+    merge.selectAll = ns.Button(panel, TEXT_SELECT_ALL, SELECT_W, SELECT_H, function() SetAllSpecs(true) end)
+    merge.selectAll:SetPoint("TOPRIGHT", merge.deselectAll, "TOPLEFT", -BUTTON_GAP, 0)
+    merge.settingsRow = ToggleRow(panel, function() return merge.settings end, function(on) merge.settings = on end)
+    merge.settingsRow.label:SetText(TEXT_TAKE_SETTINGS)
+    merge.extrasRow = ToggleRow(panel, function() return merge.extras end, function(on) merge.extras = on end)
+    merge.extrasRow.label:SetText(TEXT_TAKE_EXTRAS)
+    ns.Tooltip(merge.extrasRow, TEXT_TAKE_EXTRAS, TEXT_EXTRAS_TIP)
+    merge.body = { merge.intoLabel, merge.into, merge.specsLabel, merge.deselectAll, merge.selectAll,
+        merge.settingsRow, merge.extrasRow }
+
+    merge.go = ns.AccentBorder(ns.Button(panel, TEXT_MERGE, BUTTON_W, BUTTON_H, Merge))
+    merge.go:SetPoint("BOTTOMRIGHT", panel, "BOTTOM", -BUTTON_GAP, PAD)
+    ns.Button(panel, TEXT_CANCEL, BUTTON_W, BUTTON_H, function() dimmer:Hide() end)
+        :SetPoint("BOTTOMLEFT", panel, "BOTTOM", BUTTON_GAP, PAD)
+end
+
+function ns.ShowProfileMerge(text)
+    if not merge then BuildMerge() end
+    merge.box:SetText(text or "")
+    merge.settings, merge.extras, merge.seeded = false, false, nil
+    PaintMerge()
+    merge.dimmer:Show()
+    merge.box:SetFocus()
 end

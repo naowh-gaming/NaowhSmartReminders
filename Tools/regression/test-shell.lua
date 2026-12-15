@@ -482,6 +482,46 @@ bad, why = env.NaowhSmartReminders_API:ImportProfile(PackString(pack) .. ":LIC1:
     "Bad")
 Check(bad == false and why:find("license"), "a pack with a broken licence is refused")
 
+local mine = ns.EnsureProfile("Mine")
+mine.presets = { ["73"] = { p1 = { name = "Old", list = { 1 } } }, ["250"] = { p1 = { name = "Keep", list = { 2 } } } }
+mine.customReminders = { ["3001"] = { own = { name = "Own", specID = 250, trigger = { type = "bwmsg", spellID = 1 } } } }
+mine.callouts, mine.enabled = { [871] = "Mine" }, false
+mine.bossPreset = { ["73:3001"] = "p2", ["250:3001"] = "p1" }
+local theirs = { format = 1, name = "Shared", author = "Tank Lead", made = "2026-12-14", data = {
+    presets = { ["73"] = { p1 = { name = "New", list = { 871 } } }, ["66"] = { p1 = { name = "Prot", list = { 642 } } } },
+    bossLists = { ["66:3001"] = { 642 } }, callouts = { [871] = "Theirs" },
+    customReminders = { ["3001"] = { tank = { name = "Tank", specID = 73, trigger = { type = "bwmsg", spellID = 5 } },
+        holy = { name = "Holy", specID = 66, trigger = { type = "bwmsg", spellID = 6 } } } },
+    settings = { enabled = true },
+} }
+local merging = ns.DecodeProfile(PackString(theirs))
+merging.parts.settings.tankReminder.bossPreset = { ["66:3002"] = "p1" }
+Check(table.concat(ns.Profiles.Specs(ns.Profiles.Reminders(merging)), ",") == "66,73",
+    "a merge offers every spec the string covers")
+local specs, entries = ns.MergeProfile(merging, "Mine", { specs = { ["73"] = true } })
+Check(specs == 1 and entries == 1 and mine.presets["73"].p1.name == "New" and mine.presets["250"].p1.name == "Keep"
+    and not mine.presets["66"] and not mine.bossLists, "a merge takes a ticked spec whole and leaves the others alone")
+Check(mine.bossPreset["73:3001"] == nil and mine.bossPreset["250:3001"] == "p1",
+    "a merged spec's old per-boss preset picks go with its old presets")
+Check(mine.customReminders["3001"].tank and mine.customReminders["3001"].own and not mine.customReminders["3001"].holy,
+    "and adds that spec's reminders beside yours")
+Check(mine.callouts[871] == "Mine" and mine.enabled == false, "callout lines and settings stay yours unless ticked")
+ns.MergeProfile(merging, "Mine", { specs = { ["66"] = true }, extras = true, settings = true })
+Check(mine.bossLists["66:3001"] and mine.bossPreset["66:3002"] == "p1" and mine.callouts[871] == "Theirs"
+    and mine.enabled == true, "ticking them takes those too, with the spec's per-boss preset picks")
+Check(mine.importedPack and mine.importedPack.name == "Shared", "merging a pack marks the profile as from one")
+mine.callouts[871] = "Mine"
+Check(ns.MergeProfile(merging, "Mine", { specs = {}, extras = true }) == 0 and mine.callouts[871] == "Theirs",
+    "a string's callout lines merge with no spec ticked")
+Check(select(2, ns.MergeProfile(merging, "Mine", { specs = {} }))
+    and select(2, ns.MergeProfile(merging, "Gone", { specs = { ["73"] = true } })),
+    "a merge with no spec ticked, or into a profile that is gone, is refused")
+ns.ShowProfileMerge(PackString(theirs))
+Flush()
+Check(Text("Merge a Profile Into Yours") and Text("Take which specs") and Text("Protection"),
+    "the Merge dialog lists the string's specs to tick")
+Text("Cancel"):GetParent()._onClick()
+
 ns.Reminders.Settings.Set("showText", true)
 ns.ShowUnlockMode()
 local preview = Text("Use Your Defensive")
