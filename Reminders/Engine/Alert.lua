@@ -89,6 +89,7 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak)
         local text, said = Lines(members)
         shown = members
         Callout.Show(textures, text, hitIn, linger)
+        if S.Get("cdmGlow") then Callout.Glow(members) end
         Announce(trigger, sid, said, speak)
         return true
     end

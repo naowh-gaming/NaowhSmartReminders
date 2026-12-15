@@ -20,6 +20,8 @@ local BAR_HEIGHT, BAR_GAP, BAR_MIN_WIDTH = 8, 4, 120
 local ICON_GAP = 4
 local EDIT_HEIGHT, EDIT_PANEL_GAP = 420, 8
 local WHITE = { r = 1, g = 1, b = 1, a = 1 }
+local GLOW_COLOR = { 1, 0.82, 0, 1 }
+local VIEWERS = { "EssentialCooldownViewer", "UtilityCooldownViewer" }
 
 local Callout = {}
 ns.Reminders.Callout = Callout
@@ -27,6 +29,7 @@ ns.Reminders.Callout = Callout
 local frame, editPanel, previewTimer
 local unlocked = false
 local shown = 0
+local glows = {}
 
 local function Place()
     local pos = S.Get("pos") or DEFAULT_POS
@@ -118,6 +121,46 @@ local function ShowExtra(textures)
     for i = math.max(#textures, 1), #frame.extra do frame.extra[i]:Hide() end
 end
 
+local function ManagerButton(sid)
+    for _, name in ipairs(VIEWERS) do
+        local viewer = _G[name]
+        if viewer then
+            for _, item in ipairs(viewer:GetItemFrames()) do
+                local info = item:GetCooldownInfo()
+                if info and (info.spellID == sid or info.overrideSpellID == sid) then return item end
+            end
+        end
+    end
+end
+
+local function StopGlow()
+    for _, w in ipairs(glows) do
+        LibStub("LibCustomGlow-1.0").PixelGlow_Stop(w)
+        w:Hide()
+    end
+end
+
+-- The glow sits on an overlay of our own over the Cooldown Manager button; Blizzard's frame is only anchored to.
+function Callout.Glow(spellIDs)
+    local n = 0
+    for _, sid in ipairs(spellIDs) do
+        local button = ManagerButton(sid)
+        if button then
+            n = n + 1
+            local w = glows[n]
+            if not w then
+                w = CreateFrame("Frame", nil, UIParent)
+                w:SetFrameStrata("HIGH")
+                glows[n] = w
+            end
+            w:ClearAllPoints()
+            w:SetAllPoints(button)
+            w:Show()
+            LibStub("LibCustomGlow-1.0").PixelGlow_Start(w, GLOW_COLOR)
+        end
+    end
+end
+
 -- texture: one texture, or a list for a Called Together set. hitIn: seconds until the boss hit lands, when the
 -- trigger knows it.
 function Callout.Show(texture, text, hitIn, linger)
@@ -131,6 +174,7 @@ function Callout.Show(texture, text, hitIn, linger)
     frame.text:SetText(text or "")
     frame.text:SetShown(S.Get("showText") and text ~= nil)
     frame.target:Hide()
+    StopGlow()
     if hitIn and hitIn > 0 and S.Get("hitBar") then
         frame.bar:Run(GetTime(), hitIn)
         frame.bar:Show()
@@ -153,6 +197,7 @@ function Callout.Hide()
     frame.text:Hide()
     frame.target:Hide()
     StopBar()
+    StopGlow()
 end
 
 -- The name and class are secret, so they go straight into the font string and the colour

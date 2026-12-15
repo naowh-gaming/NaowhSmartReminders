@@ -578,6 +578,29 @@ ns.DB().audioOff = { ["12975"] = true }
 clock = 125
 Alert.Fire("together")
 Check(Text("Wall and Spell 12975") and said[#said] == "Wall", "a muted member is shown but not spoken")
+local lit, LCG = {}, LibStub("LibCustomGlow-1.0")
+LCG.PixelGlow_Start = function(w) lit[w] = true end
+LCG.PixelGlow_Stop = function(w) lit[w] = nil end
+local function Item(spellID, override)
+    return { GetCooldownInfo = function() return { spellID = spellID, overrideSpellID = override } end }
+end
+local wallButton, reckButton = Item(871), Item(1719, 12975)
+env.EssentialCooldownViewer = { GetItemFrames = function() return { Item(5), wallButton } end }
+env.UtilityCooldownViewer = { GetItemFrames = function() return { reckButton } end }
+local function Lit(button)
+    for w in pairs(lit) do if w.all == button and w:IsShown() then return true end end
+end
+clock = 140
+Alert.Fire("together")
+Check(not next(lit), "the Cooldown Manager glow is off by default")
+RS.Set("cdmGlow", true)
+clock = 155
+Alert.Fire("together")
+Check(Lit(wallButton) and Lit(reckButton), "with it on, every member of the call glows on the Cooldown Manager, muted ones too")
+ns.Reminders.Callout.Hide()
+Check(not next(lit), "the glow ends with the callout")
+RS.Set("cdmGlow", false)
+env.EssentialCooldownViewer, env.UtilityCooldownViewer = nil, nil
 ns.DB().presets["73"].p1.together, ns.DB().audioOff = nil, nil
 
 clock = 100
