@@ -1057,4 +1057,32 @@ Starting("Bar: Spell 1111"):GetParent().remove._onClick()
 Text("Delete"):GetParent()._onClick()
 Check(set[raidUid] == nil, "deleting a raid reminder removes it")
 
+local eventSounds = {}
+env.Enum.EncounterEventIconmask = { TankRole = 4 }
+env.Enum.EncounterEventSoundTrigger = { OnTimelineEventHighlight = 1 }
+env.bit.band = function(a, b) return a % (2 * b) >= b and b or 0 end
+local catalogue = { [1] = { spellID = 500, icons = 4 }, [2] = { spellID = 265910, icons = 0 },
+    [3] = { spellID = 600, icons = 1 } }
+env.C_EncounterEvents = { GetEventList = function() return { 1, 2, 3 } end,
+    GetEventInfo = function(id) return catalogue[id] end,
+    SetEventSound = function(id, _, sound) eventSounds[id] = sound and sound.file end }
+RS.Set("enabled", true)
+RS.Set("bossSource", "timeline")
+RS.Set("soundKey", "voice:move-out")
+RS.Set("tankHitSound", true)
+Check(eventSounds[1] and eventSounds[1]:find("move%-out") and eventSounds[2] and not eventSounds[3],
+    "tank hit sounds go on events the game flags as tank hits and on the listed ones")
+RS.Set("bossSource", "bigwigs")
+Check(not next(eventSounds), "and come off while a boss mod is the source")
+RS.Set("bossSource", "timeline")
+ns.Reminders.SetHealerRemindersEnabled(false)
+presetsDB.abilityBindings["73"]["3001"] = { [500] = { enabled = true, healerReminder = true } }
+Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+Check(not eventSounds[1] and eventSounds[2], "a healer reminder's ability stays silent while healer reminders are off")
+Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
+Check(eventSounds[1], "and sounds again away from that boss")
+ns.Reminders.SetHealerRemindersEnabled(true)
+RS.Set("tankHitSound", false)
+Check(not next(eventSounds), "switching tank hit sounds off takes every one off")
+
 print(("test-shell: %d checks passed"):format(cases))

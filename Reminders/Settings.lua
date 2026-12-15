@@ -7,6 +7,7 @@ local DEFAULTS = {
     showText = false,
     soundOn = false,
     soundKey = "none",
+    tankHitSound = false,
     fallbackOn = false,
     coveredSkip = true,
     coveredCastWindow = 6,

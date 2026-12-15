@@ -30,7 +30,7 @@ local function DisplaySummary(store)
 end
 
 local function SoundSummary(store)
-    local sound, voice = store.Get("soundOn"), store.Get("voiceOn")
+    local sound, voice = store.Get("soundOn") or store.Get("tankHitSound"), store.Get("voiceOn")
     if sound and voice then return TEXT_SHOWN:format(TEXT_SOUND, TEXT_VOICE) end
     if sound then return TEXT_SOUND end
     if voice then return TEXT_VOICE end
@@ -102,7 +102,15 @@ page:Card({
     rows = {
         { key = "soundOn", label = "Play a Sound", toggle = true,
           help = "Plays a sound when a boss ability is coming." },
-        { key = "soundKey", label = "Alert Sound", sound = true, needs = "soundOn" },
+        { key = "tankHitSound", label = "Play a Sound on Every Tank Hit", toggle = true,
+          help = "The game plays the Alert Sound as any tank hit comes up on its boss timeline, including "
+              .. "abilities you have not added. It plays at most once per boss fight, and sound files only: "
+              .. "built-in game sounds cannot be used.",
+          needs = function() return Reminders.BossModSource() == nil end,
+          why = "Tank hit sounds follow the game's own boss timeline, and Boss Timers From is set to a boss mod." },
+        { key = "soundKey", label = "Alert Sound", sound = true,
+          needs = function() return S.Get("soundOn") or S.Get("tankHitSound") end,
+          why = "Turn on Play a Sound or Play a Sound on Every Tank Hit first." },
         { key = "voiceOn", label = "Speak Which Defensive to Use", toggle = true,
           help = "Says the defensive it picked, or your fallback line when nothing is up." },
         { key = "voiceVol", label = "Voice Volume", slider = { 0, 100, 5 }, unit = PERCENT, needs = "voiceOn" },
