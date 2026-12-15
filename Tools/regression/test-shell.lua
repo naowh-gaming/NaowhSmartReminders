@@ -636,6 +636,20 @@ Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 Run(4)
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 8, source = 0, duration = 30 })
 Check(#fired == 1 and #delays == 4, "the end of the encounter drops what is pending and stops matching")
+local Match = ns.Reminders.Timeline.Match
+local rounded = { { spellID = 9, durations = { 16 }, round = 0 } }
+Check(Match(rounded, 15.6) == 9 and Match(rounded, 16.4) == 9 and Match(rounded, 16.6) == nil,
+    "a rounded length matches every bar that rounds to it")
+ns.Reminders.TIMELINE[3002] = { [0] = { { spellID = 5555, durations = { 20 }, round = 0, listed = false },
+    { spellID = 6666, durations = { 25 }, round = 0, listed = false } } }
+ns.DB().abilityBindings["73"]["3002"] = { [6666] = { enabled = true } }
+Fire("ENCOUNTER_START", 3002, "Seeded", 16, 20)
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 20, source = 0, duration = 19.7 })
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 21, source = 0, duration = 25.3 })
+Check(#delays == 5 and math.abs(delays[5].delay - 22.3) < 0.001,
+    "an unlisted ability only fires once switched on")
+Fire("ENCOUNTER_END", 3002, "Seeded", 16, 20, 1)
+ns.DB().abilityBindings["73"]["3002"], ns.Reminders.TIMELINE[3002] = nil, nil
 
 local function BW(message, ...) bwHandlers[message](message, ...) end
 local function DBMEvent(event, ...) dbmHandlers[event](event, ...) end

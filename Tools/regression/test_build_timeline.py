@@ -101,4 +101,79 @@ with tempfile.TemporaryDirectory() as tmp:
         refused = "not a number" in str(e)
     check(refused, "a spellID typed as text is refused")
 
+MODULE = """local mod, CL = BigWigs:NewBoss("Vexie", 2769, 2639)
+mod:SetEncounterID(3009)
+function mod:GetOptions()
+	return {
+		459627, -- Tank Buster
+		459700, -- Oil Slick
+		459800, -- Spin Out
+	}
+end
+function mod:OnBossEnable()
+	if self:ShouldShowBars() then
+		self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
+	end
+end
+function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
+	if eventInfo.source ~= 0 then return end
+	local durationRounded = self:RoundNumber(eventInfo.duration, 0)
+	local barInfo
+	if durationRounded == 30 or durationRounded == 46 then
+		barInfo = self:TankBuster(eventInfo)
+	elseif durationRounded == (self:Mythic() and 20 or 25) then
+		barInfo = self:OilSlick(eventInfo)
+	elseif durationRounded == 12 then
+		count = count + 1
+		if count % 2 == 1 then
+			barInfo = self:OilSlick(eventInfo)
+		else
+			barInfo = self:SpinOut(eventInfo)
+		end
+	elseif durationRounded == 61 then
+		barInfo = self:SpinOut(eventInfo)
+	end
+end
+function mod:TankBuster(eventInfo)
+	return { key = 459627 }
+end
+function mod:OilSlick(eventInfo)
+	self:Bar(459700, eventInfo.duration)
+end
+function mod:SpinOut(eventInfo)
+	return { key = 459800 }
+end
+"""
+
+with tempfile.TemporaryDirectory() as tmp:
+    addons, names, out = (os.path.join(tmp, n) for n in ("AddOns", "names.json", "Timeline.lua"))
+    os.makedirs(os.path.join(addons, "BigWigs_Test"))
+    with open(os.path.join(addons, "BigWigs_Test", "Vexie.lua"), "w", encoding="utf-8") as f:
+        f.write(MODULE)
+    with open(names, "w", encoding="utf-8") as f:
+        json.dump({"bosses": [{"encounterID": 3009, "difficultyID": 16, "boss": "Vexie", "difficulty": "Mythic",
+                               "guide": [], "bars": [{"duration": 60.5, "spellID": 459999, "name": "Recorded"}]}]}, f)
+    build_timeline.main(["seed", addons, "--names", names])
+    seeded = {(b["difficultyID"], bar["duration"]): bar for b in load(names)["bosses"] for bar in b["bars"]}
+    check(seeded[(0, 30.0)]["spellID"] == 459627 and seeded[(0, 46.0)]["name"] == "Tank Buster"
+          and seeded[(0, 30.0)]["round"] == 0, "each length a module names an ability by is seeded, for every difficulty")
+    check(seeded[(16, 20.0)]["spellID"] == 459700 and seeded[(14, 25.0)]["spellID"] == 459700
+          and (0, 20.0) not in seeded and (16, 25.0) not in seeded,
+          "a length that differs by difficulty is seeded on the difficulties it holds on")
+    check((0, 12.0) not in seeded, "a length the module tells apart by counting casts is left out")
+    check(seeded[(16, 60.5)]["spellID"] == 459999, "seeding keeps recorded names")
+    build_timeline.main(["seed", addons, "--names", names])
+    check(len(load(names)["bosses"][0]["bars"]) == len([k for k in seeded if k[0] == 0]), "seeding again replaces the seeds")
+
+    build_timeline.main(["build", names, "--out", out])
+    script = ("_G.NaowhSmartReminders = { Reminders = {} }; dofile([[%s]]); "
+              "for _, a in ipairs(NaowhSmartReminders.Reminders.TIMELINE[3009][16]) do "
+              "io.write(a.spellID, ':', table.concat(a.durations, ','), ':', tostring(a.round), ':', "
+              "tostring(a.listed), ';') end") % out
+    mythic = subprocess.run([shutil.which("lua5.1"), "-e", script], capture_output=True, text=True,
+                            check=True).stdout
+    check(mythic == "459700:20:0:false;459627:30,46:0:false;459999:60.5:nil:nil;",
+          "a named difficulty gets the seeds for every difficulty, rounded and not listed, besides its own,"
+          " and a seed clashing with a recorded name is dropped")
+
 print("test_build_timeline: %d checks passed" % cases)

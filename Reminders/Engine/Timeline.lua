@@ -20,8 +20,13 @@ local pending = {}
 function Timeline.Match(list, duration)
     local found
     for _, ability in ipairs(list) do
+        local length, within = duration, MATCH
+        if ability.round then
+            local unit = 10 ^ ability.round
+            length, within = math.floor(duration * unit + 0.5) / unit, 0.001
+        end
         for _, d in ipairs(ability.durations) do
-            if math.abs(d - duration) <= MATCH then
+            if math.abs(d - length) <= within then
                 if found and found ~= ability.spellID then return nil end
                 found = ability.spellID
             end
@@ -39,7 +44,7 @@ end
 
 local function Listed(sid)
     for _, ability in ipairs(abilities or {}) do
-        if ability.spellID == sid then return true end
+        if ability.spellID == sid and ability.listed ~= false then return true end
     end
     return false
 end

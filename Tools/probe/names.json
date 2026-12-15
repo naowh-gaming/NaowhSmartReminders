@@ -1,0 +1,9242 @@
+{
+ "bosses": [
+  {
+   "encounterID": 1699,
+   "difficultyID": 0,
+   "boss": "Araknath",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 154110,
+     "name": "Smash",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 154162,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 154110,
+     "name": "Smash",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 154110,
+     "name": "Smash",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 0,
+     "spellID": 154162,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 154135,
+     "name": "Burst",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3071,
+   "difficultyID": 0,
+   "boss": "Arcanotron Custos",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 1,
+     "spellID": 474496,
+     "name": "Repulsing Slam",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 1,
+     "spellID": 1214081,
+     "name": "Arcane Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 1,
+     "spellID": 1214032,
+     "name": "Ethereal Shackles",
+     "source": "seed"
+    },
+    {
+     "duration": 22.5,
+     "round": 1,
+     "spellID": 474496,
+     "name": "Repulsing Slam",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 1,
+     "spellID": 1214081,
+     "name": "Arcane Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 45.0,
+     "round": 1,
+     "spellID": 474345,
+     "name": "Refueling Protocol",
+     "source": "seed"
+    },
+    {
+     "duration": 48.0,
+     "round": 1,
+     "spellID": 474345,
+     "name": "Refueling Protocol",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3286,
+   "difficultyID": 0,
+   "boss": "Atroxus",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1262497,
+     "name": "Monstrous Roar",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2127,
+   "difficultyID": 0,
+   "boss": "Avatar of Sethraliss",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 15.0,
+     "round": 1,
+     "spellID": 1301202,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 32.5,
+     "round": 1,
+     "spellID": 1273408,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3508,
+   "difficultyID": 0,
+   "boss": "Azta'rec",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 10.0,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 21.25,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 21.375,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 21.5,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 21.65,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 21.815,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 28.5,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 28.65,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 28.815,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 31.5,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 31.65,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3525,
+   "difficultyID": 0,
+   "boss": "Azta'rec",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 10.0,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 21.25,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 21.375,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 21.5,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 21.65,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 21.815,
+     "round": 3,
+     "spellID": 1293824,
+     "name": "Void Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 28.5,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 28.65,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 28.815,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 31.5,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 31.65,
+     "round": 3,
+     "spellID": 1309418,
+     "name": "Venom Storm",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3182,
+   "difficultyID": 14,
+   "boss": "Belo'ren, Child of Al'ar",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1260763,
+     "name": "Guardian's Edict",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1260763,
+     "name": "Guardian's Edict",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 0,
+     "spellID": 1242260,
+     "name": "Infused Quills",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 1244344,
+     "name": "Eternal Burns",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1242515,
+     "name": "Voidlight Convergence",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3182,
+   "difficultyID": 15,
+   "boss": "Belo'ren, Child of Al'ar",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1260763,
+     "name": "Guardian's Edict",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1260763,
+     "name": "Guardian's Edict",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 0,
+     "spellID": 1242260,
+     "name": "Infused Quills",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 1244344,
+     "name": "Eternal Burns",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1242515,
+     "name": "Voidlight Convergence",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3182,
+   "difficultyID": 16,
+   "boss": "Belo'ren, Child of Al'ar",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1241292,
+     "name": "Light/Void Dive",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1242260,
+     "name": "Infused Quills",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1260763,
+     "name": "Guardian's Edict",
+     "source": "seed"
+    },
+    {
+     "duration": 19.0,
+     "round": 0,
+     "spellID": 1242260,
+     "name": "Infused Quills",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1260763,
+     "name": "Guardian's Edict",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1244344,
+     "name": "Eternal Burns",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1242515,
+     "name": "Voidlight Convergence",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3182,
+   "difficultyID": 17,
+   "boss": "Belo'ren, Child of Al'ar",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1260763,
+     "name": "Guardian's Edict",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1260763,
+     "name": "Guardian's Edict",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 0,
+     "spellID": 1242260,
+     "name": "Infused Quills",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 1244344,
+     "name": "Eternal Burns",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1242515,
+     "name": "Voidlight Convergence",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2556,
+   "difficultyID": 0,
+   "boss": "Bromach",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 9.0,
+     "round": 0,
+     "spellID": 369703,
+     "name": "Thundering Slam",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 369703,
+     "name": "Thundering Slam",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3287,
+   "difficultyID": 0,
+   "boss": "Charonus",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1282770,
+     "name": "Unstable Singularity",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 0,
+     "spellID": 1227264,
+     "name": "Cosmic Crash",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 0,
+     "spellID": 1263982,
+     "name": "Gravitic Orbs",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 1311923,
+     "name": "Dark Waves",
+     "source": "seed"
+    },
+    {
+     "duration": 43.0,
+     "round": 0,
+     "spellID": 1222755,
+     "name": "Void Cascade (Mythic)",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3328,
+   "difficultyID": 0,
+   "boss": "Chief Corewright Kasreth",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 1.0,
+     "round": 0,
+     "spellID": 1251579,
+     "name": "Leyline Array",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1251772,
+     "name": "Reflux Charge",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1264048,
+     "name": "Flux Collapse",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 0,
+     "spellID": 1251579,
+     "name": "Leyline Array",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1251772,
+     "name": "Reflux Charge",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1264048,
+     "name": "Flux Collapse",
+     "source": "seed"
+    },
+    {
+     "duration": 38.0,
+     "round": 0,
+     "spellID": 1257509,
+     "name": "Corespark Detonation",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3306,
+   "difficultyID": 14,
+   "boss": "Chimaerus the Undreamt God",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 1.0,
+     "round": 0,
+     "spellID": 1245406,
+     "name": "Ravenous Dive",
+     "source": "seed"
+    },
+    {
+     "duration": 2.0,
+     "round": 0,
+     "spellID": 1245486,
+     "name": "Corrupted Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 3.0,
+     "round": 0,
+     "spellID": 1246621,
+     "name": "Caustic Phlegm",
+     "source": "seed"
+    },
+    {
+     "duration": 7.0,
+     "round": 0,
+     "spellID": 1258610,
+     "name": "Rift Emergence",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1245486,
+     "name": "Corrupted Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1262289,
+     "name": "Alndust Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1246621,
+     "name": "Caustic Phlegm",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1257085,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 0,
+     "spellID": 1257085,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1245406,
+     "name": "Ravenous Dive",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1272726,
+     "name": "Rending Tear",
+     "source": "seed"
+    },
+    {
+     "duration": 72.0,
+     "round": 0,
+     "spellID": 1245396,
+     "name": "Consume",
+     "source": "seed"
+    },
+    {
+     "duration": 81.0,
+     "round": 0,
+     "spellID": 1262289,
+     "name": "Alndust Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 82.0,
+     "round": 0,
+     "spellID": 1258610,
+     "name": "Rift Emergence",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3306,
+   "difficultyID": 15,
+   "boss": "Chimaerus the Undreamt God",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 1.0,
+     "round": 0,
+     "spellID": 1245406,
+     "name": "Ravenous Dive",
+     "source": "seed"
+    },
+    {
+     "duration": 2.0,
+     "round": 0,
+     "spellID": 1245486,
+     "name": "Corrupted Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 3.0,
+     "round": 0,
+     "spellID": 1246621,
+     "name": "Caustic Phlegm",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1258610,
+     "name": "Rift Emergence",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1245486,
+     "name": "Corrupted Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1262289,
+     "name": "Alndust Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1246621,
+     "name": "Caustic Phlegm",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1257085,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 0,
+     "spellID": 1257085,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1245406,
+     "name": "Ravenous Dive",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1257087,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1257087,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1272726,
+     "name": "Rending Tear",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1257087,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 65.0,
+     "round": 0,
+     "spellID": 1245396,
+     "name": "Consume",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3306,
+   "difficultyID": 16,
+   "boss": "Chimaerus the Undreamt God",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 1.0,
+     "round": 0,
+     "spellID": 1245406,
+     "name": "Ravenous Dive",
+     "source": "seed"
+    },
+    {
+     "duration": 2.0,
+     "round": 0,
+     "spellID": 1245486,
+     "name": "Corrupted Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1258610,
+     "name": "Rift Emergence",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1245486,
+     "name": "Corrupted Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 9.0,
+     "round": 0,
+     "spellID": 1246621,
+     "name": "Caustic Phlegm",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1262289,
+     "name": "Alndust Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1245486,
+     "name": "Corrupted Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1246621,
+     "name": "Caustic Phlegm",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1245406,
+     "name": "Ravenous Dive",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1257085,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 0,
+     "spellID": 1246653,
+     "name": "Caustic Phlegm",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1246653,
+     "name": "Caustic Phlegm",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 0,
+     "spellID": 1257085,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1257087,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1272726,
+     "name": "Rending Tear",
+     "source": "seed"
+    },
+    {
+     "duration": 37.0,
+     "round": 0,
+     "spellID": 1257087,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 0,
+     "spellID": 1264756,
+     "name": "Rift Madness",
+     "source": "seed"
+    },
+    {
+     "duration": 48.0,
+     "round": 0,
+     "spellID": 1246653,
+     "name": "Caustic Phlegm",
+     "source": "seed"
+    },
+    {
+     "duration": 51.0,
+     "round": 0,
+     "spellID": 1257087,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 65.0,
+     "round": 0,
+     "spellID": 1245396,
+     "name": "Consume",
+     "source": "seed"
+    },
+    {
+     "duration": 72.0,
+     "round": 0,
+     "spellID": 1245396,
+     "name": "Consume",
+     "source": "seed"
+    },
+    {
+     "duration": 75.0,
+     "round": 0,
+     "spellID": 1258610,
+     "name": "Rift Emergence",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3306,
+   "difficultyID": 17,
+   "boss": "Chimaerus the Undreamt God",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 1.0,
+     "round": 0,
+     "spellID": 1245406,
+     "name": "Ravenous Dive",
+     "source": "seed"
+    },
+    {
+     "duration": 2.0,
+     "round": 0,
+     "spellID": 1245486,
+     "name": "Corrupted Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 3.0,
+     "round": 0,
+     "spellID": 1246621,
+     "name": "Caustic Phlegm",
+     "source": "seed"
+    },
+    {
+     "duration": 7.0,
+     "round": 0,
+     "spellID": 1258610,
+     "name": "Rift Emergence",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1245486,
+     "name": "Corrupted Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1262289,
+     "name": "Alndust Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1246621,
+     "name": "Caustic Phlegm",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1257085,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 0,
+     "spellID": 1257085,
+     "name": "Consuming Miasma",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1245406,
+     "name": "Ravenous Dive",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1272726,
+     "name": "Rending Tear",
+     "source": "seed"
+    },
+    {
+     "duration": 72.0,
+     "round": 0,
+     "spellID": 1245396,
+     "name": "Consume",
+     "source": "seed"
+    },
+    {
+     "duration": 81.0,
+     "round": 0,
+     "spellID": 1262289,
+     "name": "Alndust Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 82.0,
+     "round": 0,
+     "spellID": 1258610,
+     "name": "Rift Emergence",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2559,
+   "difficultyID": 0,
+   "boss": "Chrono-Lord Deios",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 376292,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 7.0,
+     "round": 0,
+     "spellID": 376292,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 377405,
+     "name": "Time Sink",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 376049,
+     "name": "Wing Buffet",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1330606,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 377405,
+     "name": "Time Sink",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 376208,
+     "name": "Rewind Timeflow",
+     "source": "seed"
+    },
+    {
+     "duration": 46.0,
+     "round": 0,
+     "spellID": 376292,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 60.0,
+     "round": 0,
+     "spellID": 1330606,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 70.0,
+     "round": 0,
+     "spellID": 376208,
+     "name": "Rewind Timeflow",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1056,
+   "difficultyID": 0,
+   "boss": "Corborus",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1228449,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1326174,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1326174,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1229316,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 38.0,
+     "round": 0,
+     "spellID": 1228449,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 58.0,
+     "round": 0,
+     "spellID": 1229342,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2118,
+   "difficultyID": 0,
+   "boss": "Cragmaw the Infested",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 260290,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 260793,
+     "name": "Indigestion",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 260290,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 46.0,
+     "round": 0,
+     "spellID": 260333,
+     "name": "Tantrum",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2564,
+   "difficultyID": 0,
+   "boss": "Crawth",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 376997,
+     "name": "Savage Peck",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 377004,
+     "name": "Deafening Screech",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 377034,
+     "name": "Overpowering Gust",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3181,
+   "difficultyID": 14,
+   "boss": "Crown of the Cosmos",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 1.5,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 2.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 3.0,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 7.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 9.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 9.5,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 1,
+     "spellID": 1246461,
+     "name": "Rift Slash",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 1,
+     "spellID": 1233787,
+     "name": "Dark Hand [Morium]",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 19.0,
+     "round": 1,
+     "spellID": 1237614,
+     "name": "Ranger Captain's Mark",
+     "source": "seed"
+    },
+    {
+     "duration": 19.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 19.5,
+     "round": 1,
+     "spellID": 1243753,
+     "name": "Ravenous Abyss [Vorelus]",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 1,
+     "spellID": 1243743,
+     "name": "Interrupting Tremor [Demiar]",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 1237614,
+     "name": "Ranger Captain's Mark",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 1,
+     "spellID": 1246918,
+     "name": "Cosmic Barrier",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 23.5,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 1,
+     "spellID": 1246918,
+     "name": "Cosmic Barrier",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 31.5,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 46.5,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 59.0,
+     "round": 1,
+     "spellID": 1238843,
+     "name": "Devouring Cosmos",
+     "source": "seed"
+    },
+    {
+     "duration": 59.5,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 60.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 60.0,
+     "round": 1,
+     "spellID": 1238843,
+     "name": "Devouring Cosmos",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3181,
+   "difficultyID": 15,
+   "boss": "Crown of the Cosmos",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 1.5,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 2.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 3.0,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 7.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 9.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 9.5,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 11.5,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 1,
+     "spellID": 1246461,
+     "name": "Rift Slash",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 19.0,
+     "round": 1,
+     "spellID": 1237614,
+     "name": "Ranger Captain's Mark",
+     "source": "seed"
+    },
+    {
+     "duration": 19.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 19.5,
+     "round": 1,
+     "spellID": 1243753,
+     "name": "Ravenous Abyss [Vorelus]",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 1,
+     "spellID": 1243743,
+     "name": "Interrupting Tremor [Demiar]",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 1237614,
+     "name": "Ranger Captain's Mark",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 1,
+     "spellID": 1246918,
+     "name": "Cosmic Barrier",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 23.5,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 1,
+     "spellID": 1246918,
+     "name": "Cosmic Barrier",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 1,
+     "spellID": 1233787,
+     "name": "Dark Hand [Morium]",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 31.5,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 46.5,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 59.0,
+     "round": 1,
+     "spellID": 1238843,
+     "name": "Devouring Cosmos",
+     "source": "seed"
+    },
+    {
+     "duration": 60.0,
+     "round": 1,
+     "spellID": 1238843,
+     "name": "Devouring Cosmos",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3181,
+   "difficultyID": 16,
+   "boss": "Crown of the Cosmos",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 1.2,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 1.3,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 1.5,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 1.5,
+     "round": 1,
+     "spellID": 1261016,
+     "name": "Rift Simulacrum",
+     "source": "seed"
+    },
+    {
+     "duration": 1.7,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 3.8,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 4.2,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 9.6,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 15.5,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 17.5,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 19.2,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 19.5,
+     "round": 1,
+     "spellID": 1243753,
+     "name": "Ravenous Abyss [Vorelus]",
+     "source": "seed"
+    },
+    {
+     "duration": 19.6,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 22.5,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 23.3,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 1,
+     "spellID": 1233787,
+     "name": "Dark Hand [Morium]",
+     "source": "seed"
+    },
+    {
+     "duration": 26.2,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 26.3,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 26.7,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 32.5,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 37.1,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 103.3,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 103.8,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3181,
+   "difficultyID": 17,
+   "boss": "Crown of the Cosmos",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 1.5,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 2.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 3.0,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 7.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 9.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 9.5,
+     "round": 1,
+     "spellID": 1243982,
+     "name": "Silverstrike Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 1,
+     "spellID": 1246461,
+     "name": "Rift Slash",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 1,
+     "spellID": 1237038,
+     "name": "Voidstalker's Sting",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 1,
+     "spellID": 1233787,
+     "name": "Dark Hand [Morium]",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 19.0,
+     "round": 1,
+     "spellID": 1237614,
+     "name": "Ranger Captain's Mark",
+     "source": "seed"
+    },
+    {
+     "duration": 19.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 19.5,
+     "round": 1,
+     "spellID": 1243753,
+     "name": "Ravenous Abyss [Vorelus]",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 1,
+     "spellID": 1243743,
+     "name": "Interrupting Tremor [Demiar]",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 1237614,
+     "name": "Ranger Captain's Mark",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 1,
+     "spellID": 1246918,
+     "name": "Cosmic Barrier",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 23.5,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 1,
+     "spellID": 1233602,
+     "name": "Silverstrike Arrow",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 1,
+     "spellID": 1246918,
+     "name": "Cosmic Barrier",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 31.5,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 1,
+     "spellID": 1232467,
+     "name": "Grasp of Emptiness",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 1,
+     "spellID": 1239080,
+     "name": "Aspect of the End",
+     "source": "seed"
+    },
+    {
+     "duration": 46.5,
+     "round": 1,
+     "spellID": 1233865,
+     "name": "Null Corona",
+     "source": "seed"
+    },
+    {
+     "duration": 59.0,
+     "round": 1,
+     "spellID": 1238843,
+     "name": "Devouring Cosmos",
+     "source": "seed"
+    },
+    {
+     "duration": 59.5,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 60.0,
+     "round": 1,
+     "spellID": 1255368,
+     "name": "Void Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 60.0,
+     "round": 1,
+     "spellID": 1238843,
+     "name": "Devouring Cosmos",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2143,
+   "difficultyID": 0,
+   "boss": "Dazar, The First King",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 9.0,
+     "round": 0,
+     "spellID": 1303327,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1303115,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 268586,
+     "name": "Blade Combo",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1303488,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 38.0,
+     "round": 0,
+     "spellID": 268586,
+     "name": "Blade Combo",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3074,
+   "difficultyID": 0,
+   "boss": "Degentrius",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 3.0,
+     "round": 0,
+     "spellID": 1215067,
+     "name": "Unstable Void Essence",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1332555,
+     "name": "Void Ray",
+     "source": "seed"
+    },
+    {
+     "duration": 7.0,
+     "round": 0,
+     "spellID": 1280106,
+     "name": "Hulking Fragment",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1215893,
+     "name": "Devouring Entropy",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1280106,
+     "name": "Hulking Fragment",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1332555,
+     "name": "Void Ray",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1280106,
+     "name": "Hulking Fragment",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1215067,
+     "name": "Unstable Void Essence",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1280106,
+     "name": "Hulking Fragment",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1215893,
+     "name": "Devouring Entropy",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1280106,
+     "name": "Hulking Fragment",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 0,
+     "spellID": 1215067,
+     "name": "Unstable Void Essence",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 0,
+     "spellID": 1332555,
+     "name": "Void Ray",
+     "source": "seed"
+    },
+    {
+     "duration": 31.0,
+     "round": 0,
+     "spellID": 1215067,
+     "name": "Unstable Void Essence",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3057,
+   "difficultyID": 0,
+   "boss": "Derelict Duo",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 8.0,
+     "round": 2,
+     "spellID": 472745,
+     "name": "Splattering Spew",
+     "source": "seed"
+    },
+    {
+     "duration": 17.33,
+     "round": 2,
+     "spellID": 472888,
+     "name": "Bone Hack",
+     "source": "seed"
+    },
+    {
+     "duration": 22.67,
+     "round": 2,
+     "spellID": 474105,
+     "name": "Curse of Darkness",
+     "source": "seed"
+    },
+    {
+     "duration": 27.33,
+     "round": 2,
+     "spellID": 472745,
+     "name": "Splattering Spew",
+     "source": "seed"
+    },
+    {
+     "duration": 48.0,
+     "round": 2,
+     "spellID": 472736,
+     "name": "Debilitating Shriek",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2565,
+   "difficultyID": 0,
+   "boss": "Echo of Doragosa",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.5,
+     "round": 1,
+     "spellID": 1282251,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 7.0,
+     "round": 1,
+     "spellID": 373326,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 9.0,
+     "round": 1,
+     "spellID": 1282251,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 1,
+     "spellID": 373326,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 1,
+     "spellID": 1282251,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 1,
+     "spellID": 374343,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 1,
+     "spellID": 388822,
+     "name": "Power Vacuum",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2111,
+   "difficultyID": 0,
+   "boss": "Elder Leaxa",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1328533,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 264747,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 264747,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1328533,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2558,
+   "difficultyID": 0,
+   "boss": "Emberon",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 369061,
+     "name": "Searing Clap",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 369061,
+     "name": "Searing Clap",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1330252,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1330252,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3179,
+   "difficultyID": 14,
+   "boss": "Fallen-King Salhadaar",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 11.0,
+     "round": 0,
+     "spellID": 1247738,
+     "name": "Void Convergence",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1250686,
+     "name": "Twisting Obscurity",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1254081,
+     "name": "Fractured Projection",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 1248697,
+     "name": "Despotic Command",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 42.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 46.0,
+     "round": 0,
+     "spellID": 1248697,
+     "name": "Despotic Command",
+     "source": "seed"
+    },
+    {
+     "duration": 46.5,
+     "round": 0,
+     "spellID": 1247738,
+     "name": "Void Convergence",
+     "source": "seed"
+    },
+    {
+     "duration": 100.0,
+     "round": 0,
+     "spellID": 1246175,
+     "name": "Entropic Unraveling",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3179,
+   "difficultyID": 15,
+   "boss": "Fallen-King Salhadaar",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 11.0,
+     "round": 0,
+     "spellID": 1247738,
+     "name": "Void Convergence",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1250686,
+     "name": "Twisting Obscurity",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1254081,
+     "name": "Fractured Projection",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 1248697,
+     "name": "Despotic Command",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 42.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 46.0,
+     "round": 0,
+     "spellID": 1248697,
+     "name": "Despotic Command",
+     "source": "seed"
+    },
+    {
+     "duration": 46.5,
+     "round": 0,
+     "spellID": 1247738,
+     "name": "Void Convergence",
+     "source": "seed"
+    },
+    {
+     "duration": 100.0,
+     "round": 0,
+     "spellID": 1246175,
+     "name": "Entropic Unraveling",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3179,
+   "difficultyID": 16,
+   "boss": "Fallen-King Salhadaar",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 11.0,
+     "round": 0,
+     "spellID": 1247738,
+     "name": "Void Convergence",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1250686,
+     "name": "Twisting Obscurity",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 1248697,
+     "name": "Despotic Command",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 1254081,
+     "name": "Fractured Projection",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 44.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 46.0,
+     "round": 0,
+     "spellID": 1248697,
+     "name": "Despotic Command",
+     "source": "seed"
+    },
+    {
+     "duration": 46.5,
+     "round": 0,
+     "spellID": 1247738,
+     "name": "Void Convergence",
+     "source": "seed"
+    },
+    {
+     "duration": 100.0,
+     "round": 0,
+     "spellID": 1246175,
+     "name": "Entropic Unraveling",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3179,
+   "difficultyID": 17,
+   "boss": "Fallen-King Salhadaar",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 11.0,
+     "round": 0,
+     "spellID": 1247738,
+     "name": "Void Convergence",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1250686,
+     "name": "Twisting Obscurity",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1254081,
+     "name": "Fractured Projection",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 1248697,
+     "name": "Despotic Command",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 42.0,
+     "round": 0,
+     "spellID": 1250803,
+     "name": "Shattering Twilight",
+     "source": "seed"
+    },
+    {
+     "duration": 46.0,
+     "round": 0,
+     "spellID": 1248697,
+     "name": "Despotic Command",
+     "source": "seed"
+    },
+    {
+     "duration": 46.5,
+     "round": 0,
+     "spellID": 1247738,
+     "name": "Void Convergence",
+     "source": "seed"
+    },
+    {
+     "duration": 100.0,
+     "round": 0,
+     "spellID": 1246175,
+     "name": "Entropic Unraveling",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1749,
+   "difficultyID": 0,
+   "boss": "Fleshrender Nok'gar",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 164635,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1321898,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1321891,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1321893,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3073,
+   "difficultyID": 0,
+   "boss": "Gemellus",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 16.0,
+     "round": 1,
+     "spellID": 1253709,
+     "name": "Neural Link",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 1,
+     "spellID": 1224299,
+     "name": "Astral Grasp",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2363,
+   "difficultyID": 0,
+   "boss": "General Kaal",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 7.0,
+     "round": 0,
+     "spellID": 1321573,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1321573,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 0,
+     "spellID": 323821,
+     "name": "Piercing Blur",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 323821,
+     "name": "Piercing Blur",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 322895,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 42.0,
+     "round": 0,
+     "spellID": 322895,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2362,
+   "difficultyID": 0,
+   "boss": "Grand Proctor Beryllia",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 328593,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 0,
+     "spellID": 328593,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 328593,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 0,
+     "spellID": 325791,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 64.0,
+     "round": 0,
+     "spellID": 325791,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1748,
+   "difficultyID": 0,
+   "boss": "Grimrail Enforcers",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1321957,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1322002,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1321947,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1322002,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1327301,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1327301,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1321947,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 0,
+     "spellID": 1322002,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 1327301,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1057,
+   "difficultyID": 0,
+   "boss": "High Priestess Azil",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1323532,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1323323,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 60.0,
+     "round": 0,
+     "spellID": 1323704,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1701,
+   "difficultyID": 0,
+   "boss": "High Sage Viryx",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1253538,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1253538,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1253840,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3200,
+   "difficultyID": 0,
+   "boss": "Ikuzz the Light Hunter",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1236746,
+     "name": "Verdant Stomp",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1236709,
+     "name": "Thorncaller Roar",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 1236709,
+     "name": "Thorncaller Roar",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 0,
+     "spellID": 1236746,
+     "name": "Verdant Stomp",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1237090,
+     "name": "Bloodthirsty Gaze",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1237090,
+     "name": "Bloodthirsty Gaze",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3176,
+   "difficultyID": 14,
+   "boss": "Imperator Averzian",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 4.0,
+     "round": 0,
+     "spellID": 1249251,
+     "name": "Dark Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1251361,
+     "name": "Shadow's Advance",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1260712,
+     "name": "Oblivion's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1249262,
+     "name": "Umbral Collapse",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1249251,
+     "name": "Dark Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 48.0,
+     "round": 0,
+     "spellID": 1260712,
+     "name": "Oblivion's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 84.0,
+     "round": 0,
+     "spellID": 1251361,
+     "name": "Shadow's Advance",
+     "source": "seed"
+    },
+    {
+     "duration": 125.0,
+     "round": 0,
+     "spellID": 1258883,
+     "name": "Void Fall",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3176,
+   "difficultyID": 15,
+   "boss": "Imperator Averzian",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 4.0,
+     "round": 0,
+     "spellID": 1249251,
+     "name": "Dark Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1251361,
+     "name": "Shadow's Advance",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1260712,
+     "name": "Oblivion's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1249262,
+     "name": "Umbral Collapse",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1249251,
+     "name": "Dark Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 48.0,
+     "round": 0,
+     "spellID": 1260712,
+     "name": "Oblivion's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 84.0,
+     "round": 0,
+     "spellID": 1251361,
+     "name": "Shadow's Advance",
+     "source": "seed"
+    },
+    {
+     "duration": 125.0,
+     "round": 0,
+     "spellID": 1258883,
+     "name": "Void Fall",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3176,
+   "difficultyID": 16,
+   "boss": "Imperator Averzian",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 4.0,
+     "round": 0,
+     "spellID": 1249251,
+     "name": "Dark Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1251361,
+     "name": "Shadow's Advance",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1260712,
+     "name": "Oblivion's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1280015,
+     "name": "Void Marked",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1249262,
+     "name": "Umbral Collapse",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1249251,
+     "name": "Dark Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 48.0,
+     "round": 0,
+     "spellID": 1249251,
+     "name": "Dark Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 60.0,
+     "round": 0,
+     "spellID": 1260712,
+     "name": "Oblivion's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 94.0,
+     "round": 0,
+     "spellID": 1251361,
+     "name": "Shadow's Advance",
+     "source": "seed"
+    },
+    {
+     "duration": 160.0,
+     "round": 0,
+     "spellID": 1258883,
+     "name": "Void Fall",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3176,
+   "difficultyID": 17,
+   "boss": "Imperator Averzian",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 4.0,
+     "round": 0,
+     "spellID": 1249251,
+     "name": "Dark Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1251361,
+     "name": "Shadow's Advance",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1260712,
+     "name": "Oblivion's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1249262,
+     "name": "Umbral Collapse",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1249251,
+     "name": "Dark Upheaval",
+     "source": "seed"
+    },
+    {
+     "duration": 48.0,
+     "round": 0,
+     "spellID": 1260712,
+     "name": "Oblivion's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 84.0,
+     "round": 0,
+     "spellID": 1251361,
+     "name": "Shadow's Advance",
+     "source": "seed"
+    },
+    {
+     "duration": 125.0,
+     "round": 0,
+     "spellID": 1258883,
+     "name": "Void Fall",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3513,
+   "difficultyID": 14,
+   "boss": "Kith'ix",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 3.0,
+     "round": 0,
+     "spellID": 1308873,
+     "name": "Null Gate",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1301511,
+     "name": "Voidswarm",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1318467,
+     "name": "Negation",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1303406,
+     "name": "Abyssal Grasp",
+     "source": "seed"
+    },
+    {
+     "duration": 31.0,
+     "round": 0,
+     "spellID": 1304424,
+     "name": "Extinguish",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 37.0,
+     "round": 0,
+     "spellID": 1304045,
+     "name": "Unspeakable Horrors",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1304045,
+     "name": "Unspeakable Horrors",
+     "source": "seed"
+    },
+    {
+     "duration": 61.0,
+     "round": 0,
+     "spellID": 1301479,
+     "name": "Eightfold Eclipse",
+     "source": "seed"
+    },
+    {
+     "duration": 62.0,
+     "round": 0,
+     "spellID": 1304424,
+     "name": "Extinguish",
+     "source": "seed"
+    },
+    {
+     "duration": 67.0,
+     "round": 0,
+     "spellID": 1303406,
+     "name": "Abyssal Grasp",
+     "source": "seed"
+    },
+    {
+     "duration": 77.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 82.0,
+     "round": 0,
+     "spellID": 1304045,
+     "name": "Unspeakable Horrors",
+     "source": "seed"
+    },
+    {
+     "duration": 89.0,
+     "round": 0,
+     "spellID": 1303406,
+     "name": "Abyssal Grasp",
+     "source": "seed"
+    },
+    {
+     "duration": 121.0,
+     "round": 0,
+     "spellID": 1301479,
+     "name": "Eightfold Eclipse",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3513,
+   "difficultyID": 15,
+   "boss": "Kith'ix",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 3.0,
+     "round": 0,
+     "spellID": 1308873,
+     "name": "Null Gate",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1301511,
+     "name": "Voidswarm",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1318467,
+     "name": "Negation",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 1303406,
+     "name": "Abyssal Grasp",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1304045,
+     "name": "Unspeakable Horrors",
+     "source": "seed"
+    },
+    {
+     "duration": 37.0,
+     "round": 0,
+     "spellID": 1304045,
+     "name": "Unspeakable Horrors",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1303169,
+     "name": "Divine Radiance",
+     "source": "seed"
+    },
+    {
+     "duration": 57.0,
+     "round": 0,
+     "spellID": 1304424,
+     "name": "Extinguish",
+     "source": "seed"
+    },
+    {
+     "duration": 61.0,
+     "round": 0,
+     "spellID": 1301479,
+     "name": "Eightfold Eclipse",
+     "source": "seed"
+    },
+    {
+     "duration": 62.0,
+     "round": 0,
+     "spellID": 1303406,
+     "name": "Abyssal Grasp",
+     "source": "seed"
+    },
+    {
+     "duration": 69.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 76.0,
+     "round": 0,
+     "spellID": 1304045,
+     "name": "Unspeakable Horrors",
+     "source": "seed"
+    },
+    {
+     "duration": 82.0,
+     "round": 0,
+     "spellID": 1303406,
+     "name": "Abyssal Grasp",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3513,
+   "difficultyID": 16,
+   "boss": "Kith'ix",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 1.0,
+     "round": 0,
+     "spellID": 1308873,
+     "name": "Null Gate",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1301511,
+     "name": "Voidswarm",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1318467,
+     "name": "Negation",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 19.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 1303406,
+     "name": "Abyssal Grasp",
+     "source": "seed"
+    },
+    {
+     "duration": 37.0,
+     "round": 0,
+     "spellID": 1304045,
+     "name": "Unspeakable Horrors",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1303169,
+     "name": "Divine Radiance",
+     "source": "seed"
+    },
+    {
+     "duration": 42.0,
+     "round": 0,
+     "spellID": 1304424,
+     "name": "Extinguish",
+     "source": "seed"
+    },
+    {
+     "duration": 47.0,
+     "round": 0,
+     "spellID": 1304045,
+     "name": "Unspeakable Horrors",
+     "source": "seed"
+    },
+    {
+     "duration": 52.0,
+     "round": 0,
+     "spellID": 1302951,
+     "name": "Intermission",
+     "source": "seed"
+    },
+    {
+     "duration": 61.0,
+     "round": 0,
+     "spellID": 1301479,
+     "name": "Eightfold Eclipse",
+     "source": "seed"
+    },
+    {
+     "duration": 66.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 67.0,
+     "round": 0,
+     "spellID": 1304424,
+     "name": "Extinguish",
+     "source": "seed"
+    },
+    {
+     "duration": 82.0,
+     "round": 0,
+     "spellID": 1303406,
+     "name": "Abyssal Grasp",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3513,
+   "difficultyID": 17,
+   "boss": "Kith'ix",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 3.0,
+     "round": 0,
+     "spellID": 1308873,
+     "name": "Null Gate",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1301511,
+     "name": "Voidswarm",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1318467,
+     "name": "Negation",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1303406,
+     "name": "Abyssal Grasp",
+     "source": "seed"
+    },
+    {
+     "duration": 31.0,
+     "round": 0,
+     "spellID": 1304424,
+     "name": "Extinguish",
+     "source": "seed"
+    },
+    {
+     "duration": 34.0,
+     "round": 0,
+     "spellID": 1303681,
+     "name": "Twisted Appendage",
+     "source": "seed"
+    },
+    {
+     "duration": 37.0,
+     "round": 0,
+     "spellID": 1304045,
+     "name": "Unspeakable Horrors",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1304045,
+     "name": "Unspeakable Horrors",
+     "source": "seed"
+    },
+    {
+     "duration": 61.0,
+     "round": 0,
+     "spellID": 1301479,
+     "name": "Eightfold Eclipse",
+     "source": "seed"
+    },
+    {
+     "duration": 62.0,
+     "round": 0,
+     "spellID": 1304424,
+     "name": "Extinguish",
+     "source": "seed"
+    },
+    {
+     "duration": 67.0,
+     "round": 0,
+     "spellID": 1303406,
+     "name": "Abyssal Grasp",
+     "source": "seed"
+    },
+    {
+     "duration": 77.0,
+     "round": 0,
+     "spellID": 1304930,
+     "name": "Dark Devastation",
+     "source": "seed"
+    },
+    {
+     "duration": 82.0,
+     "round": 0,
+     "spellID": 1304045,
+     "name": "Unspeakable Horrors",
+     "source": "seed"
+    },
+    {
+     "duration": 89.0,
+     "round": 0,
+     "spellID": 1303406,
+     "name": "Abyssal Grasp",
+     "source": "seed"
+    },
+    {
+     "duration": 121.0,
+     "round": 0,
+     "spellID": 1301479,
+     "name": "Eightfold Eclipse",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2606,
+   "difficultyID": 0,
+   "boss": "Kokia Blazehoof",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 19.0,
+     "round": 0,
+     "spellID": 372110,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 372110,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2360,
+   "difficultyID": 0,
+   "boss": "Kryxis the Voracious",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 8.0,
+     "round": 1,
+     "spellID": 319685,
+     "name": "Severing Smash",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 1,
+     "spellID": 319650,
+     "name": "Vicious Headbutt",
+     "source": "seed"
+    },
+    {
+     "duration": 18.5,
+     "round": 1,
+     "spellID": 319650,
+     "name": "Vicious Headbutt",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 1,
+     "spellID": 1320573,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 1,
+     "spellID": 1320391,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 24.5,
+     "round": 1,
+     "spellID": 319650,
+     "name": "Vicious Headbutt",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 1,
+     "spellID": 319685,
+     "name": "Severing Smash",
+     "source": "seed"
+    },
+    {
+     "duration": 51.0,
+     "round": 1,
+     "spellID": 1320573,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2623,
+   "difficultyID": 0,
+   "boss": "Kyrakka and Erkhart Stormvein",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 10.0,
+     "round": 1,
+     "spellID": 381517,
+     "name": "Winds of Change (Winds)",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 381516,
+     "name": "Interrupting Cloudburst",
+     "source": "seed"
+    },
+    {
+     "duration": 21.5,
+     "round": 1,
+     "spellID": 381517,
+     "name": "Winds of Change (Winds)",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 1,
+     "spellID": 381516,
+     "name": "Interrupting Cloudburst",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2068,
+   "difficultyID": 0,
+   "boss": "L'ura",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 1,
+     "spellID": 1264196,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 1,
+     "spellID": 1264196,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 1,
+     "spellID": 1265463,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 1,
+     "spellID": 1265999,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 1,
+     "spellID": 1265463,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 1,
+     "spellID": 1265689,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 1,
+     "spellID": 1265689,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3180,
+   "difficultyID": 14,
+   "boss": "Lightblinded Vanguard",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1246485,
+     "name": "Avenger's Shield",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 0,
+     "spellID": 1248674,
+     "name": "Sacred Shield",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1246749,
+     "name": "Sacred Toll",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1251857,
+     "name": "Judgement (Blue)",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1246162,
+     "name": "Aura of Devotion",
+     "source": "seed"
+    },
+    {
+     "duration": 38.0,
+     "round": 0,
+     "spellID": 1248644,
+     "name": "Divine Toll",
+     "source": "seed"
+    },
+    {
+     "duration": 83.0,
+     "round": 0,
+     "spellID": 1248449,
+     "name": "Aura of Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 86.0,
+     "round": 0,
+     "spellID": 1248983,
+     "name": "Execution Sentence",
+     "source": "seed"
+    },
+    {
+     "duration": 131.0,
+     "round": 0,
+     "spellID": 1248451,
+     "name": "Aura of Peace",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3180,
+   "difficultyID": 15,
+   "boss": "Lightblinded Vanguard",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1246749,
+     "name": "Sacred Toll",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1246485,
+     "name": "Avenger's Shield",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 0,
+     "spellID": 1248674,
+     "name": "Sacred Shield",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1246765,
+     "name": "Divine Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1251857,
+     "name": "Judgement (Blue)",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1246162,
+     "name": "Aura of Devotion",
+     "source": "seed"
+    },
+    {
+     "duration": 38.0,
+     "round": 0,
+     "spellID": 1248644,
+     "name": "Divine Toll",
+     "source": "seed"
+    },
+    {
+     "duration": 47.0,
+     "round": 0,
+     "spellID": 1255738,
+     "name": "Searing Radiance",
+     "source": "seed"
+    },
+    {
+     "duration": 83.0,
+     "round": 0,
+     "spellID": 1248449,
+     "name": "Aura of Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 86.0,
+     "round": 0,
+     "spellID": 1248983,
+     "name": "Execution Sentence",
+     "source": "seed"
+    },
+    {
+     "duration": 131.0,
+     "round": 0,
+     "spellID": 1248451,
+     "name": "Aura of Peace",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3180,
+   "difficultyID": 16,
+   "boss": "Lightblinded Vanguard",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 4.0,
+     "round": 2,
+     "spellID": 1276243,
+     "name": "Zealous Spirit",
+     "source": "seed"
+    },
+    {
+     "duration": 7.0,
+     "round": 2,
+     "spellID": 1255738,
+     "name": "Searing Radiance",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 2,
+     "spellID": 1246485,
+     "name": "Avenger's Shield",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 2,
+     "spellID": 1246765,
+     "name": "Divine Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 2,
+     "spellID": 1246749,
+     "name": "Sacred Toll",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 2,
+     "spellID": 1246749,
+     "name": "Sacred Toll",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 2,
+     "spellID": 1246162,
+     "name": "Aura of Devotion",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 2,
+     "spellID": 1248644,
+     "name": "Divine Toll",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 2,
+     "spellID": 1248674,
+     "name": "Sacred Shield",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 2,
+     "spellID": 1251857,
+     "name": "Judgement (Blue)",
+     "source": "seed"
+    },
+    {
+     "duration": 57.0,
+     "round": 2,
+     "spellID": 1276243,
+     "name": "Zealous Spirit",
+     "source": "seed"
+    },
+    {
+     "duration": 58.0,
+     "round": 2,
+     "spellID": 1251857,
+     "name": "Judgement (Blue)",
+     "source": "seed"
+    },
+    {
+     "duration": 59.0,
+     "round": 2,
+     "spellID": 1255738,
+     "name": "Searing Radiance",
+     "source": "seed"
+    },
+    {
+     "duration": 62.0,
+     "round": 2,
+     "spellID": 1246736,
+     "name": "Judgement (Red)",
+     "source": "seed"
+    },
+    {
+     "duration": 66.0,
+     "round": 2,
+     "spellID": 1246485,
+     "name": "Avenger's Shield",
+     "source": "seed"
+    },
+    {
+     "duration": 79.0,
+     "round": 2,
+     "spellID": 1248449,
+     "name": "Aura of Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 82.0,
+     "round": 2,
+     "spellID": 1248983,
+     "name": "Execution Sentence",
+     "source": "seed"
+    },
+    {
+     "duration": 110.0,
+     "round": 2,
+     "spellID": 1276243,
+     "name": "Zealous Spirit",
+     "source": "seed"
+    },
+    {
+     "duration": 123.0,
+     "round": 2,
+     "spellID": 1246765,
+     "name": "Divine Storm",
+     "source": "seed"
+    },
+    {
+     "duration": 132.0,
+     "round": 2,
+     "spellID": 1248451,
+     "name": "Aura of Peace",
+     "source": "seed"
+    },
+    {
+     "duration": 135.0,
+     "round": 2,
+     "spellID": 1248710,
+     "name": "Tyr's Wrath",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3180,
+   "difficultyID": 17,
+   "boss": "Lightblinded Vanguard",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1246485,
+     "name": "Avenger's Shield",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 0,
+     "spellID": 1248674,
+     "name": "Sacred Shield",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1246749,
+     "name": "Sacred Toll",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1251857,
+     "name": "Judgement (Blue)",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1246162,
+     "name": "Aura of Devotion",
+     "source": "seed"
+    },
+    {
+     "duration": 38.0,
+     "round": 0,
+     "spellID": 1248644,
+     "name": "Divine Toll",
+     "source": "seed"
+    },
+    {
+     "duration": 83.0,
+     "round": 0,
+     "spellID": 1248449,
+     "name": "Aura of Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 86.0,
+     "round": 0,
+     "spellID": 1248983,
+     "name": "Execution Sentence",
+     "source": "seed"
+    },
+    {
+     "duration": 131.0,
+     "round": 0,
+     "spellID": 1248451,
+     "name": "Aura of Peace",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3199,
+   "difficultyID": 0,
+   "boss": "Lightblossom Trinity",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 4.0,
+     "round": 0,
+     "spellID": 1235640,
+     "name": "Thornblade",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1235640,
+     "name": "Thornblade",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3201,
+   "difficultyID": 0,
+   "boss": "Lightwarden Ruia",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 0.5,
+     "round": 1,
+     "spellID": 1239882,
+     "name": "Shapeshift: Moonkin",
+     "source": "seed"
+    },
+    {
+     "duration": 2.5,
+     "round": 1,
+     "spellID": 1239883,
+     "name": "Shapeshift: Haranir",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3105,
+   "difficultyID": 0,
+   "boss": "Lithiel Cinderfury",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 474408,
+     "name": "Summon Vilefiend",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1218203,
+     "name": "Fingers of Gul'dan",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 0,
+     "spellID": 1224478,
+     "name": "Malefic Wave",
+     "source": "seed"
+    },
+    {
+     "duration": 55.0,
+     "round": 0,
+     "spellID": 1218203,
+     "name": "Fingers of Gul'dan",
+     "source": "seed"
+    },
+    {
+     "duration": 57.0,
+     "round": 0,
+     "spellID": 474408,
+     "name": "Summon Vilefiend",
+     "source": "seed"
+    },
+    {
+     "duration": 59.0,
+     "round": 0,
+     "spellID": 1224478,
+     "name": "Malefic Wave",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3333,
+   "difficultyID": 0,
+   "boss": "Lothraxion",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 2.0,
+     "round": 0,
+     "spellID": 1253950,
+     "name": "Searing Rend",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1255531,
+     "name": "Flicker",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 0,
+     "spellID": 1253855,
+     "name": "Brilliant Dispersion",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 0,
+     "spellID": 1255531,
+     "name": "Flicker",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1253855,
+     "name": "Brilliant Dispersion",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1253950,
+     "name": "Searing Rend",
+     "source": "seed"
+    },
+    {
+     "duration": 52.0,
+     "round": 0,
+     "spellID": 1257595,
+     "name": "Divine Guile",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2142,
+   "difficultyID": 0,
+   "boss": "Mchimba the Embalmer",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 60.0,
+     "round": 0,
+     "spellID": 267702,
+     "name": "Entomb",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2609,
+   "difficultyID": 0,
+   "boss": "Melidrussa Chillworn",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 373686,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2125,
+   "difficultyID": 0,
+   "boss": "Merektha",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1290797,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2125,
+   "difficultyID": 8,
+   "boss": "Merektha",
+   "difficulty": "Mythic+",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1290029,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2125,
+   "difficultyID": 23,
+   "boss": "Merektha",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1290029,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3183,
+   "difficultyID": 14,
+   "boss": "Midnight Falls",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1266388,
+     "name": "Dark Constellation",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1249620,
+     "name": "Death's Dirge",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1250898,
+     "name": "The Dark Archangel",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1267049,
+     "name": "Heaven's Lance",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1267049,
+     "name": "Heaven's Lance",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1266388,
+     "name": "Dark Constellation",
+     "source": "seed"
+    },
+    {
+     "duration": 31.0,
+     "round": 0,
+     "spellID": 1266897,
+     "name": "Light Siphon",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1282412,
+     "name": "Core Harvest",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1266388,
+     "name": "Dark Constellation",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1253915,
+     "name": "Heaven's Glaives",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1279420,
+     "name": "Dark Quasar [Stage 1 Only]",
+     "source": "seed"
+    },
+    {
+     "duration": 45.0,
+     "round": 0,
+     "spellID": 1282469,
+     "name": "Dark Quasar [Intermission Only]",
+     "source": "seed"
+    },
+    {
+     "duration": 55.0,
+     "round": 0,
+     "spellID": 1251386,
+     "name": "Safeguard Prism",
+     "source": "seed"
+    },
+    {
+     "duration": 97.0,
+     "round": 0,
+     "spellID": 1281194,
+     "name": "Dark Meltdown",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3183,
+   "difficultyID": 15,
+   "boss": "Midnight Falls",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1266388,
+     "name": "Dark Constellation",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1249620,
+     "name": "Death's Dirge",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1250898,
+     "name": "The Dark Archangel",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1267049,
+     "name": "Heaven's Lance",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1267049,
+     "name": "Heaven's Lance",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1266388,
+     "name": "Dark Constellation",
+     "source": "seed"
+    },
+    {
+     "duration": 31.0,
+     "round": 0,
+     "spellID": 1266897,
+     "name": "Light Siphon",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1282412,
+     "name": "Core Harvest",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1266388,
+     "name": "Dark Constellation",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1253915,
+     "name": "Heaven's Glaives",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1279420,
+     "name": "Dark Quasar [Stage 1 Only]",
+     "source": "seed"
+    },
+    {
+     "duration": 45.0,
+     "round": 0,
+     "spellID": 1282469,
+     "name": "Dark Quasar [Intermission Only]",
+     "source": "seed"
+    },
+    {
+     "duration": 55.0,
+     "round": 0,
+     "spellID": 1251386,
+     "name": "Safeguard Prism",
+     "source": "seed"
+    },
+    {
+     "duration": 97.0,
+     "round": 0,
+     "spellID": 1281194,
+     "name": "Dark Meltdown",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3183,
+   "difficultyID": 16,
+   "boss": "Midnight Falls",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 3.0,
+     "round": 0,
+     "spellID": 1284931,
+     "name": "Termination Prism",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1267049,
+     "name": "Heaven's Lance",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1253915,
+     "name": "Heaven's Glaives",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1267049,
+     "name": "Heaven's Lance",
+     "source": "seed"
+    },
+    {
+     "duration": 31.0,
+     "round": 0,
+     "spellID": 1284980,
+     "name": "Grim Symphony",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1282412,
+     "name": "Core Harvest",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1267049,
+     "name": "Heaven's Lance",
+     "source": "seed"
+    },
+    {
+     "duration": 45.0,
+     "round": 0,
+     "spellID": 1282469,
+     "name": "Dark Quasar [Intermission Only]",
+     "source": "seed"
+    },
+    {
+     "duration": 55.0,
+     "round": 0,
+     "spellID": 1250898,
+     "name": "The Dark Archangel",
+     "source": "seed"
+    },
+    {
+     "duration": 57.0,
+     "round": 0,
+     "spellID": 1279420,
+     "name": "Dark Quasar [Stage 1 Only]",
+     "source": "seed"
+    },
+    {
+     "duration": 57.0,
+     "round": 0,
+     "spellID": 1250898,
+     "name": "The Dark Archangel",
+     "source": "seed"
+    },
+    {
+     "duration": 97.0,
+     "round": 0,
+     "spellID": 1281194,
+     "name": "Dark Meltdown",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3183,
+   "difficultyID": 17,
+   "boss": "Midnight Falls",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1266388,
+     "name": "Dark Constellation",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1249620,
+     "name": "Death's Dirge",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1250898,
+     "name": "The Dark Archangel",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1267049,
+     "name": "Heaven's Lance",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1267049,
+     "name": "Heaven's Lance",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1266388,
+     "name": "Dark Constellation",
+     "source": "seed"
+    },
+    {
+     "duration": 31.0,
+     "round": 0,
+     "spellID": 1266897,
+     "name": "Light Siphon",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1282412,
+     "name": "Core Harvest",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1266388,
+     "name": "Dark Constellation",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1253915,
+     "name": "Heaven's Glaives",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1279420,
+     "name": "Dark Quasar [Stage 1 Only]",
+     "source": "seed"
+    },
+    {
+     "duration": 45.0,
+     "round": 0,
+     "spellID": 1282469,
+     "name": "Dark Quasar [Intermission Only]",
+     "source": "seed"
+    },
+    {
+     "duration": 55.0,
+     "round": 0,
+     "spellID": 1251386,
+     "name": "Safeguard Prism",
+     "source": "seed"
+    },
+    {
+     "duration": 97.0,
+     "round": 0,
+     "spellID": 1281194,
+     "name": "Dark Meltdown",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3209,
+   "difficultyID": 0,
+   "boss": "Nalorakk Den",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1242860,
+     "name": "Echoing Maul",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1242860,
+     "name": "Echoing Maul",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1243569,
+     "name": "Overwhelming Onslaught",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1243569,
+     "name": "Overwhelming Onslaught",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1243011,
+     "name": "Fury of the War God",
+     "source": "seed"
+    },
+    {
+     "duration": 54.0,
+     "round": 0,
+     "spellID": 1243011,
+     "name": "Fury of the War God",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3470,
+   "difficultyID": 0,
+   "boss": "Nek'zali the Soulcoiler",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1299673,
+     "name": "Invoke",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 0,
+     "spellID": 1305421,
+     "name": "Hungering Pyre",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1287426,
+     "name": "Essence Rend",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1295397,
+     "name": "Restless Amani",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 0,
+     "spellID": 1292036,
+     "name": "Possession Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1292036,
+     "name": "Possession Barrage",
+     "source": "seed"
+    },
+    {
+     "duration": 48.0,
+     "round": 0,
+     "spellID": 1299673,
+     "name": "Invoke",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1287426,
+     "name": "Essence Rend",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3470,
+   "difficultyID": 14,
+   "boss": "Nek'zali the Soulcoiler",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1295397,
+     "name": "Restless Amani",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3470,
+   "difficultyID": 15,
+   "boss": "Nek'zali the Soulcoiler",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1295397,
+     "name": "Restless Amani",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3470,
+   "difficultyID": 16,
+   "boss": "Nek'zali the Soulcoiler",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1295397,
+     "name": "Restless Amani",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3470,
+   "difficultyID": 17,
+   "boss": "Nek'zali the Soulcoiler",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1295397,
+     "name": "Restless Amani",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3372,
+   "difficultyID": 0,
+   "boss": "Nullaeus",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 7.0,
+     "round": 1,
+     "spellID": 1280086,
+     "name": "Emptiness of the Void",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 1,
+     "spellID": 1280087,
+     "name": "Imploding Strike",
+     "source": "seed"
+    },
+    {
+     "duration": 15.5,
+     "round": 1,
+     "spellID": 1280087,
+     "name": "Imploding Strike",
+     "source": "seed"
+    },
+    {
+     "duration": 15.8,
+     "round": 1,
+     "spellID": 1280087,
+     "name": "Imploding Strike",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 1,
+     "spellID": 1280088,
+     "name": "Devouring Essence",
+     "source": "seed"
+    },
+    {
+     "duration": 16.1,
+     "round": 1,
+     "spellID": 1280087,
+     "name": "Imploding Strike",
+     "source": "seed"
+    },
+    {
+     "duration": 18.5,
+     "round": 1,
+     "spellID": 1280088,
+     "name": "Devouring Essence",
+     "source": "seed"
+    },
+    {
+     "duration": 18.8,
+     "round": 1,
+     "spellID": 1280088,
+     "name": "Devouring Essence",
+     "source": "seed"
+    },
+    {
+     "duration": 19.1,
+     "round": 1,
+     "spellID": 1280088,
+     "name": "Devouring Essence",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 1280086,
+     "name": "Emptiness of the Void",
+     "source": "seed"
+    },
+    {
+     "duration": 21.3,
+     "round": 1,
+     "spellID": 1280086,
+     "name": "Emptiness of the Void",
+     "source": "seed"
+    },
+    {
+     "duration": 21.8,
+     "round": 1,
+     "spellID": 1280086,
+     "name": "Emptiness of the Void",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 1,
+     "spellID": 1280086,
+     "name": "Emptiness of the Void",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3430,
+   "difficultyID": 0,
+   "boss": "Nullaeus",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 7.0,
+     "round": 1,
+     "spellID": 1280086,
+     "name": "Emptiness of the Void",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 1,
+     "spellID": 1280087,
+     "name": "Imploding Strike",
+     "source": "seed"
+    },
+    {
+     "duration": 15.5,
+     "round": 1,
+     "spellID": 1280087,
+     "name": "Imploding Strike",
+     "source": "seed"
+    },
+    {
+     "duration": 15.8,
+     "round": 1,
+     "spellID": 1280087,
+     "name": "Imploding Strike",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 1,
+     "spellID": 1280088,
+     "name": "Devouring Essence",
+     "source": "seed"
+    },
+    {
+     "duration": 16.1,
+     "round": 1,
+     "spellID": 1280087,
+     "name": "Imploding Strike",
+     "source": "seed"
+    },
+    {
+     "duration": 18.5,
+     "round": 1,
+     "spellID": 1280088,
+     "name": "Devouring Essence",
+     "source": "seed"
+    },
+    {
+     "duration": 18.8,
+     "round": 1,
+     "spellID": 1280088,
+     "name": "Devouring Essence",
+     "source": "seed"
+    },
+    {
+     "duration": 19.1,
+     "round": 1,
+     "spellID": 1280088,
+     "name": "Devouring Essence",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 1280086,
+     "name": "Emptiness of the Void",
+     "source": "seed"
+    },
+    {
+     "duration": 21.3,
+     "round": 1,
+     "spellID": 1280086,
+     "name": "Emptiness of the Void",
+     "source": "seed"
+    },
+    {
+     "duration": 21.8,
+     "round": 1,
+     "spellID": 1280086,
+     "name": "Emptiness of the Void",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 1,
+     "spellID": 1280086,
+     "name": "Emptiness of the Void",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3379,
+   "difficultyID": 0,
+   "boss": "Nymrissa Wavecaller",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 7.0,
+     "round": 0,
+     "spellID": 1276710,
+     "name": "Alluring Bubble",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1260837,
+     "name": "Abyssal Rain",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 0,
+     "spellID": 1313393,
+     "name": "Chilling Frost",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1257717,
+     "name": "Alluring Bubble",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1260837,
+     "name": "Abyssal Rain",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1276710,
+     "name": "Alluring Bubble",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1260837,
+     "name": "Abyssal Rain",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1313393,
+     "name": "Chilling Frost",
+     "source": "seed"
+    },
+    {
+     "duration": 89.0,
+     "round": 0,
+     "spellID": 1258668,
+     "name": "Swirling Whirlpools",
+     "source": "seed"
+    },
+    {
+     "duration": 107.0,
+     "round": 0,
+     "spellID": 1258668,
+     "name": "Swirling Whirlpools",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1750,
+   "difficultyID": 0,
+   "boss": "Oshir",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 24.0,
+     "round": 0,
+     "spellID": 1322330,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 53.0,
+     "round": 0,
+     "spellID": 1322377,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2563,
+   "difficultyID": 0,
+   "boss": "Overgrown Ancient",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 9.0,
+     "round": 0,
+     "spellID": 388544,
+     "name": "Barkbreaker",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 388796,
+     "name": "Germinate",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 0,
+     "spellID": 388544,
+     "name": "Barkbreaker",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 0,
+     "spellID": 388544,
+     "name": "Barkbreaker",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 388796,
+     "name": "Germinate",
+     "source": "seed"
+    },
+    {
+     "duration": 54.0,
+     "round": 0,
+     "spellID": 388923,
+     "name": "Burst Forth",
+     "source": "seed"
+    },
+    {
+     "duration": 55.0,
+     "round": 0,
+     "spellID": 388923,
+     "name": "Burst Forth",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1058,
+   "difficultyID": 0,
+   "boss": "Ozruk",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1230565,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1323957,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1323957,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1324942,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1323840,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3214,
+   "difficultyID": 0,
+   "boss": "Rak'tul, Vessel of Souls",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 70.0,
+     "round": 1,
+     "spellID": 1253788,
+     "name": "Soulrending Roar",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1698,
+   "difficultyID": 0,
+   "boss": "Ranjit",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1252690,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1258152,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 153757,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1258152,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 153757,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 156793,
+     "name": "Four Winds",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3456,
+   "difficultyID": 0,
+   "boss": "Rav'i",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1296220,
+     "name": "Triple Shot",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1296050,
+     "name": "Regurgitate",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1307894,
+     "name": "Ravenous Stomp",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 0,
+     "spellID": 1296220,
+     "name": "Triple Shot",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1296216,
+     "name": "Ssscavenging",
+     "source": "seed"
+    },
+    {
+     "duration": 45.0,
+     "round": 0,
+     "spellID": 1296216,
+     "name": "Ssscavenging",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3059,
+   "difficultyID": 0,
+   "boss": "Restless Heart",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 9.0,
+     "round": 1,
+     "spellID": 472556,
+     "name": "Arrow Rain",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 1,
+     "spellID": 472556,
+     "name": "Arrow Rain",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 1,
+     "spellID": 472662,
+     "name": "Tempest Slash",
+     "source": "seed"
+    },
+    {
+     "duration": 23.5,
+     "round": 1,
+     "spellID": 1253986,
+     "name": "Gust Shot",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 1,
+     "spellID": 468429,
+     "name": "Bullseye Windblast",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 1,
+     "spellID": 474528,
+     "name": "Bolt Gale",
+     "source": "seed"
+    },
+    {
+     "duration": 53.0,
+     "round": 1,
+     "spellID": 468429,
+     "name": "Bullseye Windblast",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3159,
+   "difficultyID": 0,
+   "boss": "Rotmire",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1221787,
+     "name": "Bursting Pustules",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1221781,
+     "name": "Putrid Fist",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 0,
+     "spellID": 1221787,
+     "name": "Bursting Pustules",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 0,
+     "spellID": 1221781,
+     "name": "Putrid Fist",
+     "source": "seed"
+    },
+    {
+     "duration": 41.0,
+     "round": 0,
+     "spellID": 1222088,
+     "name": "Festering Vines",
+     "source": "seed"
+    },
+    {
+     "duration": 114.0,
+     "round": 0,
+     "spellID": 1221637,
+     "name": "Fungal Bloom",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1700,
+   "difficultyID": 0,
+   "boss": "Rukhran",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 38.0,
+     "round": 0,
+     "spellID": 159382,
+     "name": "Quills",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2066,
+   "difficultyID": 0,
+   "boss": "Saprish",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 4.0,
+     "round": 0,
+     "spellID": 245742,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1248219,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1248219,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 245742,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1280065,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1263523,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2557,
+   "difficultyID": 0,
+   "boss": "Sentinel Talondras",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1329833,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 372701,
+     "name": "Crushing Stomp",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1329758,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 372701,
+     "name": "Crushing Stomp",
+     "source": "seed"
+    },
+    {
+     "duration": 37.0,
+     "round": 0,
+     "spellID": 1329833,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 57.0,
+     "round": 0,
+     "spellID": 1329758,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3072,
+   "difficultyID": 0,
+   "boss": "Seranel Sunlash",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 17.0,
+     "round": 0,
+     "spellID": 1224903,
+     "name": "Suppression Zone",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1248689,
+     "name": "Hastening Ward",
+     "source": "seed"
+    },
+    {
+     "duration": 51.0,
+     "round": 0,
+     "spellID": 1225193,
+     "name": "Wave of Silence",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1754,
+   "difficultyID": 0,
+   "boss": "Skulloc",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 4.0,
+     "round": 0,
+     "spellID": 1322566,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1327396,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1327396,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1322566,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 44.0,
+     "round": 0,
+     "spellID": 1327396,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 68.0,
+     "round": 0,
+     "spellID": 168927,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1059,
+   "difficultyID": 0,
+   "boss": "Slabhide",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1323140,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1324993,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1329822,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1326268,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3420,
+   "difficultyID": 0,
+   "boss": "Sszorak",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1277025,
+     "name": "Apex Predator",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1277025,
+     "name": "Apex Predator",
+     "source": "seed"
+    },
+    {
+     "duration": 29.0,
+     "round": 0,
+     "spellID": 1305959,
+     "name": "Venomous Surge",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1305959,
+     "name": "Venomous Surge",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1305959,
+     "name": "Venomous Surge",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 0,
+     "spellID": 1285425,
+     "name": "Raging Crosswinds",
+     "source": "seed"
+    },
+    {
+     "duration": 43.0,
+     "round": 0,
+     "spellID": 1285425,
+     "name": "Raging Crosswinds",
+     "source": "seed"
+    },
+    {
+     "duration": 49.0,
+     "round": 0,
+     "spellID": 1285425,
+     "name": "Raging Crosswinds",
+     "source": "seed"
+    },
+    {
+     "duration": 100.0,
+     "round": 0,
+     "spellID": 1285732,
+     "name": "Howling Maelstrom",
+     "source": "seed"
+    },
+    {
+     "duration": 111.0,
+     "round": 0,
+     "spellID": 1285732,
+     "name": "Howling Maelstrom",
+     "source": "seed"
+    },
+    {
+     "duration": 125.0,
+     "round": 0,
+     "spellID": 1285732,
+     "name": "Howling Maelstrom",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3285,
+   "difficultyID": 0,
+   "boss": "Taz'Rah",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1222098,
+     "name": "Nether Dash",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1296963,
+     "name": "Umbral Rupture",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1297017,
+     "name": "Void Blast",
+     "source": "seed"
+    },
+    {
+     "duration": 31.0,
+     "round": 0,
+     "spellID": 1300259,
+     "name": "Dark Bloom",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3429,
+   "difficultyID": 16,
+   "boss": "The Coiled Altar",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 2.0,
+     "round": 0,
+     "spellID": 1299960,
+     "name": "Toxic Deluge",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1289900,
+     "name": "Dreadmarch",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1283832,
+     "name": "Axegrinder",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1286441,
+     "name": "Spiritcackle",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 0,
+     "spellID": 1299680,
+     "name": "Sever",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 0,
+     "spellID": 1299266,
+     "name": "Grim Guillotine",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1286895,
+     "name": "Gloombomb",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1299680,
+     "name": "Sever",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 0,
+     "spellID": 1286895,
+     "name": "Gloombomb",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 0,
+     "spellID": 1282281,
+     "name": "Venomfang",
+     "source": "seed"
+    },
+    {
+     "duration": 31.0,
+     "round": 0,
+     "spellID": 1286573,
+     "name": "Soul Sever",
+     "source": "seed"
+    },
+    {
+     "duration": 31.0,
+     "round": 0,
+     "spellID": 1307279,
+     "name": "Blighted Sever",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1307279,
+     "name": "Blighted Sever",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1286441,
+     "name": "Spiritcackle",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1307279,
+     "name": "Blighted Sever",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1282281,
+     "name": "Venomfang",
+     "source": "seed"
+    },
+    {
+     "duration": 37.0,
+     "round": 0,
+     "spellID": 1286895,
+     "name": "Gloombomb",
+     "source": "seed"
+    },
+    {
+     "duration": 37.0,
+     "round": 0,
+     "spellID": 1307279,
+     "name": "Blighted Sever",
+     "source": "seed"
+    },
+    {
+     "duration": 41.0,
+     "round": 0,
+     "spellID": 1299960,
+     "name": "Toxic Deluge",
+     "source": "seed"
+    },
+    {
+     "duration": 44.0,
+     "round": 0,
+     "spellID": 1286895,
+     "name": "Gloombomb",
+     "source": "seed"
+    },
+    {
+     "duration": 48.0,
+     "round": 0,
+     "spellID": 1289900,
+     "name": "Dreadmarch",
+     "source": "seed"
+    },
+    {
+     "duration": 55.0,
+     "round": 0,
+     "spellID": 1289900,
+     "name": "Dreadmarch",
+     "source": "seed"
+    },
+    {
+     "duration": 56.0,
+     "round": 0,
+     "spellID": 1299266,
+     "name": "Grim Guillotine",
+     "source": "seed"
+    },
+    {
+     "duration": 60.0,
+     "round": 0,
+     "spellID": 1299960,
+     "name": "Toxic Deluge",
+     "source": "seed"
+    },
+    {
+     "duration": 62.0,
+     "round": 0,
+     "spellID": 1286441,
+     "name": "Spiritcackle",
+     "source": "seed"
+    },
+    {
+     "duration": 63.0,
+     "round": 0,
+     "spellID": 1286895,
+     "name": "Gloombomb",
+     "source": "seed"
+    },
+    {
+     "duration": 64.0,
+     "round": 0,
+     "spellID": 1299266,
+     "name": "Grim Guillotine",
+     "source": "seed"
+    },
+    {
+     "duration": 70.0,
+     "round": 0,
+     "spellID": 1286918,
+     "name": "Eternal Nightfall",
+     "source": "seed"
+    },
+    {
+     "duration": 85.0,
+     "round": 0,
+     "spellID": 1282487,
+     "name": "Fangs of the Coiled Altar",
+     "source": "seed"
+    },
+    {
+     "duration": 90.0,
+     "round": 0,
+     "spellID": 1286441,
+     "name": "Spiritcackle",
+     "source": "seed"
+    },
+    {
+     "duration": 100.0,
+     "round": 0,
+     "spellID": 1299266,
+     "name": "Grim Guillotine",
+     "source": "seed"
+    },
+    {
+     "duration": 101.0,
+     "round": 0,
+     "spellID": 1298381,
+     "name": "Defilement of the Coiled Altar",
+     "source": "seed"
+    },
+    {
+     "duration": 102.0,
+     "round": 0,
+     "spellID": 1298381,
+     "name": "Defilement of the Coiled Altar",
+     "source": "seed"
+    },
+    {
+     "duration": 104.0,
+     "round": 0,
+     "spellID": 1289900,
+     "name": "Dreadmarch",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2140,
+   "difficultyID": 0,
+   "boss": "The Council of Tribes",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 2.0,
+     "round": 1,
+     "spellID": 1305810,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 7.0,
+     "round": 1,
+     "spellID": 1305810,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 1,
+     "spellID": 266206,
+     "name": "Whirling Axes",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 1,
+     "spellID": 267273,
+     "name": "Poison Nova",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 1,
+     "spellID": 266237,
+     "name": "Debilitating Backhand",
+     "source": "seed"
+    },
+    {
+     "duration": 14.8,
+     "round": 1,
+     "spellID": 266206,
+     "name": "Whirling Axes",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 1,
+     "spellID": 266231,
+     "name": "Severing Axe",
+     "source": "seed"
+    },
+    {
+     "duration": 16.5,
+     "round": 1,
+     "spellID": 266231,
+     "name": "Severing Axe",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 1,
+     "spellID": 267060,
+     "name": "Call of the Elements",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 1,
+     "spellID": 266237,
+     "name": "Debilitating Backhand",
+     "source": "seed"
+    },
+    {
+     "duration": 24.0,
+     "round": 1,
+     "spellID": 267273,
+     "name": "Poison Nova",
+     "source": "seed"
+    },
+    {
+     "duration": 24.4,
+     "round": 1,
+     "spellID": 267273,
+     "name": "Poison Nova",
+     "source": "seed"
+    },
+    {
+     "duration": 24.7,
+     "round": 1,
+     "spellID": 267273,
+     "name": "Poison Nova",
+     "source": "seed"
+    },
+    {
+     "duration": 25.2,
+     "round": 1,
+     "spellID": 267273,
+     "name": "Poison Nova",
+     "source": "seed"
+    },
+    {
+     "duration": 52.5,
+     "round": 1,
+     "spellID": 267060,
+     "name": "Call of the Elements",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2139,
+   "difficultyID": 0,
+   "boss": "The Golden Serpent",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 265781,
+     "name": "Serpentine Gust",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 0,
+     "spellID": 265781,
+     "name": "Serpentine Gust",
+     "source": "seed"
+    },
+    {
+     "duration": 54.0,
+     "round": 0,
+     "spellID": 265923,
+     "name": "Lucre's Call",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3207,
+   "difficultyID": 0,
+   "boss": "The Hoardmonger",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1235118,
+     "name": "Ravenous Bellow",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1253268,
+     "name": "Earthshatter Slam",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3421,
+   "difficultyID": 14,
+   "boss": "The Twin Fangs",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1289192,
+     "name": "Caustic Deluge",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 1288538,
+     "name": "Stone Breaker",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1288538,
+     "name": "Stone Breaker",
+     "source": "seed"
+    },
+    {
+     "duration": 41.0,
+     "round": 0,
+     "spellID": 1291404,
+     "name": "Venomous Emergence",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1290809,
+     "name": "Coiling Ichor",
+     "source": "seed"
+    },
+    {
+     "duration": 59.0,
+     "round": 0,
+     "spellID": 1290956,
+     "name": "Stir the Depths",
+     "source": "seed"
+    },
+    {
+     "duration": 71.0,
+     "round": 0,
+     "spellID": 1290516,
+     "name": "Ravenous Feast",
+     "source": "seed"
+    },
+    {
+     "duration": 163.0,
+     "round": 0,
+     "spellID": 1308556,
+     "name": "Submerge",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3421,
+   "difficultyID": 15,
+   "boss": "The Twin Fangs",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 9.0,
+     "round": 0,
+     "spellID": 1289192,
+     "name": "Caustic Deluge",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1288538,
+     "name": "Stone Breaker",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 1288538,
+     "name": "Stone Breaker",
+     "source": "seed"
+    },
+    {
+     "duration": 37.0,
+     "round": 0,
+     "spellID": 1291404,
+     "name": "Venomous Emergence",
+     "source": "seed"
+    },
+    {
+     "duration": 44.0,
+     "round": 0,
+     "spellID": 1290809,
+     "name": "Coiling Ichor",
+     "source": "seed"
+    },
+    {
+     "duration": 52.0,
+     "round": 0,
+     "spellID": 1290956,
+     "name": "Stir the Depths",
+     "source": "seed"
+    },
+    {
+     "duration": 63.0,
+     "round": 0,
+     "spellID": 1290516,
+     "name": "Ravenous Feast",
+     "source": "seed"
+    },
+    {
+     "duration": 144.0,
+     "round": 0,
+     "spellID": 1308556,
+     "name": "Submerge",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3421,
+   "difficultyID": 16,
+   "boss": "The Twin Fangs",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1288538,
+     "name": "Stone Breaker",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1290809,
+     "name": "Coiling Ichor",
+     "source": "seed"
+    },
+    {
+     "duration": 47.0,
+     "round": 0,
+     "spellID": 1290956,
+     "name": "Stir the Depths",
+     "source": "seed"
+    },
+    {
+     "duration": 57.0,
+     "round": 0,
+     "spellID": 1290516,
+     "name": "Ravenous Feast",
+     "source": "seed"
+    },
+    {
+     "duration": 130.0,
+     "round": 0,
+     "spellID": 1308556,
+     "name": "Submerge",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3421,
+   "difficultyID": 17,
+   "boss": "The Twin Fangs",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1289192,
+     "name": "Caustic Deluge",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 1288538,
+     "name": "Stone Breaker",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1288538,
+     "name": "Stone Breaker",
+     "source": "seed"
+    },
+    {
+     "duration": 41.0,
+     "round": 0,
+     "spellID": 1291404,
+     "name": "Venomous Emergence",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1290809,
+     "name": "Coiling Ichor",
+     "source": "seed"
+    },
+    {
+     "duration": 59.0,
+     "round": 0,
+     "spellID": 1290956,
+     "name": "Stir the Depths",
+     "source": "seed"
+    },
+    {
+     "duration": 71.0,
+     "round": 0,
+     "spellID": 1290516,
+     "name": "Ravenous Feast",
+     "source": "seed"
+    },
+    {
+     "duration": 163.0,
+     "round": 0,
+     "spellID": 1308556,
+     "name": "Submerge",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3457,
+   "difficultyID": 0,
+   "boss": "The Writhing Coil",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 7.0,
+     "round": 0,
+     "spellID": 1298949,
+     "name": "Tail Scythe",
+     "source": "seed"
+    },
+    {
+     "duration": 14.0,
+     "round": 0,
+     "spellID": 1310357,
+     "name": "Preparing Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1298949,
+     "name": "Tail Scythe",
+     "source": "seed"
+    },
+    {
+     "duration": 23.0,
+     "round": 0,
+     "spellID": 1310357,
+     "name": "Preparing Toxin",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1300686,
+     "name": "Assimilation",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1299940,
+     "name": "Vindictive Onslaught",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 0,
+     "spellID": 1299940,
+     "name": "Vindictive Onslaught",
+     "source": "seed"
+    },
+    {
+     "duration": 44.0,
+     "round": 0,
+     "spellID": 1299053,
+     "name": "Death Rattle",
+     "source": "seed"
+    },
+    {
+     "duration": 53.0,
+     "round": 0,
+     "spellID": 1299053,
+     "name": "Death Rattle",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3492,
+   "difficultyID": 14,
+   "boss": "Ula'tek",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1298559,
+     "name": "Gore Rattle",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1300751,
+     "name": "Call of the Serpent",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1295905,
+     "name": "Serpent's Bite",
+     "source": "seed"
+    },
+    {
+     "duration": 42.0,
+     "round": 0,
+     "spellID": 1292188,
+     "name": "Caustic Waves",
+     "source": "seed"
+    },
+    {
+     "duration": 47.0,
+     "round": 0,
+     "spellID": 1301510,
+     "name": "Circling Prey",
+     "source": "seed"
+    },
+    {
+     "duration": 61.0,
+     "round": 0,
+     "spellID": 1295905,
+     "name": "Serpent's Bite",
+     "source": "seed"
+    },
+    {
+     "duration": 62.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 63.0,
+     "round": 0,
+     "spellID": 1300751,
+     "name": "Call of the Serpent",
+     "source": "seed"
+    },
+    {
+     "duration": 84.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 86.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 118.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 130.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 200.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 230.0,
+     "round": 0,
+     "spellID": 1286905,
+     "name": "Fury Unleashed",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3492,
+   "difficultyID": 15,
+   "boss": "Ula'tek",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1298559,
+     "name": "Gore Rattle",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1300751,
+     "name": "Call of the Serpent",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1295905,
+     "name": "Serpent's Bite",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1302982,
+     "name": "[[,1301117, 1290779, 1301213 ]] },",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1300751,
+     "name": "Call of the Serpent",
+     "source": "seed"
+    },
+    {
+     "duration": 37.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 37.0,
+     "round": 0,
+     "spellID": 1295905,
+     "name": "Serpent's Bite",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1302982,
+     "name": "[[,1301117, 1290779, 1301213 ]] },",
+     "source": "seed"
+    },
+    {
+     "duration": 42.0,
+     "round": 0,
+     "spellID": 1292188,
+     "name": "Caustic Waves",
+     "source": "seed"
+    },
+    {
+     "duration": 45.0,
+     "round": 0,
+     "spellID": 1300751,
+     "name": "Call of the Serpent",
+     "source": "seed"
+    },
+    {
+     "duration": 62.0,
+     "round": 0,
+     "spellID": 1292999,
+     "name": "Submerge (P1)",
+     "source": "seed"
+    },
+    {
+     "duration": 67.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 70.0,
+     "round": 0,
+     "spellID": 1298559,
+     "name": "Gore Rattle",
+     "source": "seed"
+    },
+    {
+     "duration": 71.0,
+     "round": 0,
+     "spellID": 1295905,
+     "name": "Serpent's Bite",
+     "source": "seed"
+    },
+    {
+     "duration": 75.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 76.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 94.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 95.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 118.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 129.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 205.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 235.0,
+     "round": 0,
+     "spellID": 1286905,
+     "name": "Fury Unleashed",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3492,
+   "difficultyID": 16,
+   "boss": "Ula'tek",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1298559,
+     "name": "Gore Rattle",
+     "source": "seed"
+    },
+    {
+     "duration": 22.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1295905,
+     "name": "Serpent's Bite",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1302982,
+     "name": "[[,1301117, 1290779, 1301213 ]] },",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1302982,
+     "name": "[[,1301117, 1290779, 1301213 ]] },",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1292188,
+     "name": "Caustic Waves",
+     "source": "seed"
+    },
+    {
+     "duration": 64.0,
+     "round": 0,
+     "spellID": 1295905,
+     "name": "Serpent's Bite",
+     "source": "seed"
+    },
+    {
+     "duration": 68.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 77.0,
+     "round": 0,
+     "spellID": 1292999,
+     "name": "Submerge (P1)",
+     "source": "seed"
+    },
+    {
+     "duration": 85.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 90.0,
+     "round": 0,
+     "spellID": 1298559,
+     "name": "Gore Rattle",
+     "source": "seed"
+    },
+    {
+     "duration": 94.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 104.0,
+     "round": 0,
+     "spellID": 1295905,
+     "name": "Serpent's Bite",
+     "source": "seed"
+    },
+    {
+     "duration": 118.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 139.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 205.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 235.0,
+     "round": 0,
+     "spellID": 1286905,
+     "name": "Fury Unleashed",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3492,
+   "difficultyID": 17,
+   "boss": "Ula'tek",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1298559,
+     "name": "Gore Rattle",
+     "source": "seed"
+    },
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1300751,
+     "name": "Call of the Serpent",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1295905,
+     "name": "Serpent's Bite",
+     "source": "seed"
+    },
+    {
+     "duration": 42.0,
+     "round": 0,
+     "spellID": 1292188,
+     "name": "Caustic Waves",
+     "source": "seed"
+    },
+    {
+     "duration": 47.0,
+     "round": 0,
+     "spellID": 1301510,
+     "name": "Circling Prey",
+     "source": "seed"
+    },
+    {
+     "duration": 61.0,
+     "round": 0,
+     "spellID": 1295905,
+     "name": "Serpent's Bite",
+     "source": "seed"
+    },
+    {
+     "duration": 62.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 63.0,
+     "round": 0,
+     "spellID": 1300751,
+     "name": "Call of the Serpent",
+     "source": "seed"
+    },
+    {
+     "duration": 84.0,
+     "round": 0,
+     "spellID": 1300530,
+     "name": "Spectral Coils (1287265)",
+     "source": "seed"
+    },
+    {
+     "duration": 86.0,
+     "round": 0,
+     "spellID": 1298367,
+     "name": "Mother's Wrath",
+     "source": "seed"
+    },
+    {
+     "duration": 118.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 130.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 200.0,
+     "round": 0,
+     "spellID": 1286860,
+     "name": "Rage of the Shackled,",
+     "source": "seed"
+    },
+    {
+     "duration": 230.0,
+     "round": 0,
+     "spellID": 1286905,
+     "name": "Fury Unleashed",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3178,
+   "difficultyID": 14,
+   "boss": "Vaelgor & Ezzorak",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1245645,
+     "name": "Rakfang",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1249748,
+     "name": "Midnight Flames",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 0,
+     "spellID": 1245391,
+     "name": "Gloom",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1245645,
+     "name": "Rakfang",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1245645,
+     "name": "Rakfang",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 19.0,
+     "round": 0,
+     "spellID": 1280458,
+     "name": "Grappling Maw",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 0,
+     "spellID": 1244221,
+     "name": "Dread Breath",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 47.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1245391,
+     "name": "Gloom",
+     "source": "seed"
+    },
+    {
+     "duration": 53.0,
+     "round": 0,
+     "spellID": 1245391,
+     "name": "Gloom",
+     "source": "seed"
+    },
+    {
+     "duration": 65.0,
+     "round": 0,
+     "spellID": 1244221,
+     "name": "Dread Breath",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3178,
+   "difficultyID": 15,
+   "boss": "Vaelgor & Ezzorak",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1245645,
+     "name": "Rakfang",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1249748,
+     "name": "Midnight Flames",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1245391,
+     "name": "Gloom",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1245645,
+     "name": "Rakfang",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1245645,
+     "name": "Rakfang",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1280458,
+     "name": "Grappling Maw",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 1244221,
+     "name": "Dread Breath",
+     "source": "seed"
+    },
+    {
+     "duration": 45.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1245391,
+     "name": "Gloom",
+     "source": "seed"
+    },
+    {
+     "duration": 65.0,
+     "round": 0,
+     "spellID": 1244221,
+     "name": "Dread Breath",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3178,
+   "difficultyID": 16,
+   "boss": "Vaelgor & Ezzorak",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 7.0,
+     "round": 0,
+     "spellID": 1244221,
+     "name": "Dread Breath",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1245391,
+     "name": "Gloom",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1245645,
+     "name": "Rakfang",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 19.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 21.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1245391,
+     "name": "Gloom",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 1245645,
+     "name": "Rakfang",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1244221,
+     "name": "Dread Breath",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 43.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 45.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 48.0,
+     "round": 0,
+     "spellID": 1245391,
+     "name": "Gloom",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3178,
+   "difficultyID": 17,
+   "boss": "Vaelgor & Ezzorak",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1245645,
+     "name": "Rakfang",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1249748,
+     "name": "Midnight Flames",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 11.0,
+     "round": 0,
+     "spellID": 1245391,
+     "name": "Gloom",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1245645,
+     "name": "Rakfang",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1265131,
+     "name": "Vaelwing",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1245645,
+     "name": "Rakfang",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 19.0,
+     "round": 0,
+     "spellID": 1280458,
+     "name": "Grappling Maw",
+     "source": "seed"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 0,
+     "spellID": 1244221,
+     "name": "Dread Breath",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1244917,
+     "name": "Void Howl",
+     "source": "seed"
+    },
+    {
+     "duration": 47.0,
+     "round": 0,
+     "spellID": 1262623,
+     "name": "Nullbeam",
+     "source": "seed"
+    },
+    {
+     "duration": 50.0,
+     "round": 0,
+     "spellID": 1245391,
+     "name": "Gloom",
+     "source": "seed"
+    },
+    {
+     "duration": 53.0,
+     "round": 0,
+     "spellID": 1245391,
+     "name": "Gloom",
+     "source": "seed"
+    },
+    {
+     "duration": 65.0,
+     "round": 0,
+     "spellID": 1244221,
+     "name": "Dread Breath",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3455,
+   "difficultyID": 14,
+   "boss": "Vashnik the Malignant",
+   "difficulty": "Normal",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 2.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1282525,
+     "name": "Malignant Catalyst",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1283164,
+     "name": "Imbibe ,\"CASTBAR\", \"CASTBAR_COUNTDOWN\"}",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1282117,
+     "name": "Adaptive Infection",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 0,
+     "spellID": 1282525,
+     "name": "Malignant Catalyst",
+     "source": "seed"
+    },
+    {
+     "duration": 80.0,
+     "round": 0,
+     "spellID": 1283164,
+     "name": "Imbibe ,\"CASTBAR\", \"CASTBAR_COUNTDOWN\"}",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3455,
+   "difficultyID": 15,
+   "boss": "Vashnik the Malignant",
+   "difficulty": "Heroic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1282525,
+     "name": "Malignant Catalyst",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1282117,
+     "name": "Adaptive Infection",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1283164,
+     "name": "Imbibe ,\"CASTBAR\", \"CASTBAR_COUNTDOWN\"}",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 0,
+     "spellID": 1282525,
+     "name": "Malignant Catalyst",
+     "source": "seed"
+    },
+    {
+     "duration": 52.0,
+     "round": 0,
+     "spellID": 1282117,
+     "name": "Adaptive Infection",
+     "source": "seed"
+    },
+    {
+     "duration": 80.0,
+     "round": 0,
+     "spellID": 1283164,
+     "name": "Imbibe ,\"CASTBAR\", \"CASTBAR_COUNTDOWN\"}",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3455,
+   "difficultyID": 16,
+   "boss": "Vashnik the Malignant",
+   "difficulty": "Mythic",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1282525,
+     "name": "Malignant Catalyst",
+     "source": "seed"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1282117,
+     "name": "Adaptive Infection",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1283164,
+     "name": "Imbibe ,\"CASTBAR\", \"CASTBAR_COUNTDOWN\"}",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 28.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 0,
+     "spellID": 1282525,
+     "name": "Malignant Catalyst",
+     "source": "seed"
+    },
+    {
+     "duration": 52.0,
+     "round": 0,
+     "spellID": 1282117,
+     "name": "Adaptive Infection",
+     "source": "seed"
+    },
+    {
+     "duration": 80.0,
+     "round": 0,
+     "spellID": 1283164,
+     "name": "Imbibe ,\"CASTBAR\", \"CASTBAR_COUNTDOWN\"}",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3455,
+   "difficultyID": 17,
+   "boss": "Vashnik the Malignant",
+   "difficulty": "LFR",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 2.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1282525,
+     "name": "Malignant Catalyst",
+     "source": "seed"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 13.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 17.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1283164,
+     "name": "Imbibe ,\"CASTBAR\", \"CASTBAR_COUNTDOWN\"}",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 32.0,
+     "round": 0,
+     "spellID": 1282117,
+     "name": "Adaptive Infection",
+     "source": "seed"
+    },
+    {
+     "duration": 33.0,
+     "round": 0,
+     "spellID": 1280935,
+     "name": "Dripping Fangs",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1281907,
+     "name": "Plague Froth",
+     "source": "seed"
+    },
+    {
+     "duration": 39.0,
+     "round": 0,
+     "spellID": 1282525,
+     "name": "Malignant Catalyst",
+     "source": "seed"
+    },
+    {
+     "duration": 80.0,
+     "round": 0,
+     "spellID": 1283164,
+     "name": "Imbibe ,\"CASTBAR\", \"CASTBAR_COUNTDOWN\"}",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2562,
+   "difficultyID": 0,
+   "boss": "Vexamus",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 388537,
+     "name": "Arcane Fissure",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2067,
+   "difficultyID": 0,
+   "boss": "Viceroy Nezhar",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1263538,
+     "name": "",
+     "source": "seed"
+    },
+    {
+     "duration": 45.0,
+     "round": 0,
+     "spellID": 1263528,
+     "name": "",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3177,
+   "difficultyID": 0,
+   "boss": "Vorasius",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 1260052,
+     "name": "Primordial Roar",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1241692,
+     "name": "Shadowclaw Slam",
+     "source": "seed"
+    },
+    {
+     "duration": 57.0,
+     "round": 0,
+     "spellID": 1254199,
+     "name": "Parasite Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 120.0,
+     "round": 0,
+     "spellID": 1260052,
+     "name": "Primordial Roar",
+     "source": "seed"
+    },
+    {
+     "duration": 123.0,
+     "round": 0,
+     "spellID": 1254199,
+     "name": "Parasite Expulsion",
+     "source": "seed"
+    },
+    {
+     "duration": 136.0,
+     "round": 0,
+     "spellID": 1241692,
+     "name": "Shadowclaw Slam",
+     "source": "seed"
+    },
+    {
+     "duration": 240.0,
+     "round": 0,
+     "spellID": 1241692,
+     "name": "Shadowclaw Slam",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3213,
+   "difficultyID": 0,
+   "boss": "Vordaza",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 70.0,
+     "round": 2,
+     "spellID": 1250708,
+     "name": "Necrotic Convergence",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3103,
+   "difficultyID": 0,
+   "boss": "Xathuux the Annihilator",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 6.0,
+     "round": 0,
+     "spellID": 473898,
+     "name": "Legion Strike",
+     "source": "seed"
+    },
+    {
+     "duration": 15.0,
+     "round": 0,
+     "spellID": 1214637,
+     "name": "Axe Toss",
+     "source": "seed"
+    },
+    {
+     "duration": 27.0,
+     "round": 0,
+     "spellID": 473898,
+     "name": "Legion Strike",
+     "source": "seed"
+    },
+    {
+     "duration": 35.0,
+     "round": 0,
+     "spellID": 474197,
+     "name": "Demonic Rage",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3102,
+   "difficultyID": 0,
+   "boss": "Zaen Bladesorrow",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 474478,
+     "name": "Killing Spree",
+     "source": "seed"
+    },
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 474765,
+     "name": "Same-Day Delivery",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 474765,
+     "name": "Same-Day Delivery",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1214357,
+     "name": "Fire Bomb",
+     "source": "seed"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1222795,
+     "name": "Envenom",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1218347,
+     "name": "Murder in a Row",
+     "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3458,
+   "difficultyID": 0,
+   "boss": "Zul'jan",
+   "difficulty": "Any",
+   "guide": [],
+   "bars": [
+    {
+     "duration": 3.0,
+     "round": 0,
+     "spellID": 1300876,
+     "name": "Ritual of the Fang",
+     "source": "seed"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1301413,
+     "name": "Boneslicer",
+     "source": "seed"
+    },
+    {
+     "duration": 18.0,
+     "round": 0,
+     "spellID": 1301111,
+     "name": "Axegrinder",
+     "source": "seed"
+    },
+    {
+     "duration": 36.0,
+     "round": 0,
+     "spellID": 1301413,
+     "name": "Boneslicer",
+     "source": "seed"
+    },
+    {
+     "duration": 65.0,
+     "round": 0,
+     "spellID": 1300876,
+     "name": "Ritual of the Fang",
+     "source": "seed"
+    }
+   ]
+  }
+ ]
+}
