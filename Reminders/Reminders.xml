@@ -10,5 +10,7 @@
     <Script file="Engine\Pick.lua"/>
     <Script file="Engine\Alert.lua"/>
     <Script file="Engine\Timeline.lua"/>
+    <Script file="Engine\Custom.lua"/>
     <Script file="Engine\BossMods.lua"/>
+    <Script file="UI\CustomPage.lua"/>
 </Ui>

@@ -69,6 +69,10 @@ function Timeline.InEncounter()
     return encounterID ~= nil
 end
 
+function Timeline.Encounter()
+    return encounterID
+end
+
 local function Schedule(id, entry, delay)
     entry.fireAt = GetTime() + delay
     entry.timer = C_Timer.NewTimer(math.max(0, delay), function()

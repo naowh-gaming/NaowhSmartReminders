@@ -881,4 +881,71 @@ Text("Close"):GetParent()._onClick()
 Check(Starting("Spell 9999") and Text("Big slam.") and Text("Stage Two"),
     "a module ability missing from the journal takes the spell's own description")
 
+local Custom = ns.Reminders.Custom
+Check(Custom.Counted(">3,+<7", 5) and not Custom.Counted(">3,+<7", 7) and not Custom.Counted(">3,+<7", 3)
+    and Custom.Counted("2,!1", 2) and not Custom.Counted("1", 2), "counters OR on commas and AND on a leading +")
+local parsed = Custom.Delays("1:30.5, 2")
+Check(parsed and parsed[1] == 90.5 and parsed[2] == 2 and not Custom.Delays("soon"),
+    "delays take seconds, M:SS and comma lists")
+
+presetsDB.customReminders = { ["9999"] = { old = { name = "Old Cast", trigger = { type = "caststart", spellID = 5 } } } }
+ns.OpenOptionsWindow("Bosses > Custom Reminders")
+Flush()
+local instanceRow = Text("Instance"):GetParent()
+Check(instanceRow._cfg.values[1] == "Test Dungeon" and instanceRow._cfg.values[3] == "Saved (not in the journal)"
+    and Starting("No reminders for this boss yet"), "Custom Reminders lists the journal, then bosses only saved data has")
+instanceRow._cfg.setValue(3)
+Flush()
+Check(Text("Old Cast") and Starting("|cffff6060Boss Cast Starts, which this version does not fire"),
+    "a saved reminder with a trigger this version cannot fire still shows, marked as such")
+Text("Instance"):GetParent()._cfg.setValue(1)
+Flush()
+Text("+ Add Reminder"):GetParent()._onClick()
+Flush()
+local editor = Text("New Reminder"):GetParent()
+local boxes = {}
+for _, f in ipairs(frames) do
+    if f.kind == "EditBox" and f.parent == editor and f:IsShown() then boxes[#boxes + 1] = f end
+end
+for _, f in ipairs(frames) do
+    if f.text == "Crushing Blow" and f.parent.onPick and f:IsShown() then f.parent.onPick() end
+end
+Check(boxes[1]:GetText() == "Crushing Blow" and boxes[2]:GetText() == "1111",
+    "picking an ability fills its key, and the name when it is blank")
+boxes[3]:SetText(">1")
+boxes[4]:SetText("2")
+Text("Save"):GetParent()._onClick()
+Flush()
+local uid, written = next(presetsDB.customReminders["3001"])
+Check(written and written.trigger.type == "bwmsg" and written.trigger.spellID == 1111 and written.trigger.counter == ">1"
+    and written.trigger.delay == "2" and written.specID == 73 and written.dur == RS.Get("lingerSec"),
+    "saving writes a message reminder for this spec, in the 1.x shape")
+Check(Text("Crushing Blow") and Text("Message: Spell 1111"), "the boss lists the new reminder")
+
+fired, delays = {}, {}
+Alert.Fire = function(...) fired[#fired + 1] = { ... } end
+RS.Set("bossSource", "bigwigs")
+Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+BW("BigWigs_Message", {}, 9999, "Big slam")
+Check(#fired == 1 and fired[1][1] == "bossmod:9999", "a message nobody wrote a reminder for still calls the ability")
+BW("BigWigs_Message", {}, 1111, "Crushing Blow")
+Check(#fired == 1 and #delays == 0, "a reminder's message silences the ability's callout, and waits for its counter")
+DBMEvent("DBM_Announce", nil, nil, nil, 1111)
+BW("BigWigs_Message", {}, 1111, "Crushing Blow")
+Check(#fired == 1 and #delays == 1 and delays[1].delay == 2, "the counted message waits the reminder's delay")
+Run(1)
+Check(fired[2] and fired[2][1] == "custom:" .. uid and fired[2][2] == written.preset and fired[2][5] == written.dur,
+    "then fires the reminder's preset for its linger")
+BW("BigWigs_Message", {}, 1111, "Crushing Blow")
+Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
+Check(delays[2].timer.cancelled, "the end of the pull drops a delayed reminder")
+Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+DBMEvent("DBM_Announce", nil, nil, nil, 1111)
+DBMEvent("DBM_Announce", nil, nil, nil, 1111)
+Check(#delays == 3, "a new pull counts again, and DBM's messages fire it too")
+Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
+Text("Crushing Blow"):GetParent().test._onClick()
+Check(#fired == 3 and fired[3][1] == "custom:" .. uid, "Test fires the reminder")
+Alert.Fire = realFire
+
 print(("test-shell: %d checks passed"):format(cases))

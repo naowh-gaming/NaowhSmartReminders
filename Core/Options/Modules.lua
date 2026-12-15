@@ -19,6 +19,7 @@ local MODULES = {
           { name = "Cooldown Presets", build = "BuildPresetsPage", reuse = true },
           { name = "Dungeon Bosses", build = "BuildBossesPage", arg = false, reuse = true },
           { name = "Raid Bosses", build = "BuildBossesPage", arg = true, reuse = true },
+          { name = "Custom Reminders", build = "BuildCustomRemindersPage", reuse = true },
           { name = "Trash", reuse = true },
           { name = "Debuffs", reuse = true },
       } },

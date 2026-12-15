@@ -54,13 +54,24 @@ local function Start(identity, sid, duration, retried)
     end)
 end
 
+-- Custom reminders listen to either boss mod; the ability callouts only to the chosen source.
+local function Message(mod, key, retried)
+    if not Timeline.InEncounter() then
+        if not retried then C_Timer.After(0, function() Message(mod, key, true) end) end
+        return
+    end
+    if Reminders.Custom.Message(mod, key) or Reminders.BossModSource() ~= mod then return end
+    Start("message", key)
+end
+
 local function OnBigWigs(event, ...)
-    if Reminders.BossModSource() ~= "bigwigs" then return end
     if event == "BigWigs_Message" then
         local _, key = ...
-        if key == nil or Secret(key) then return end
-        Start("message", key)
-    elseif event == "BigWigs_Timer" then
+        if key ~= nil and not Secret(key) then Message("bigwigs", key) end
+        return
+    end
+    if Reminders.BossModSource() ~= "bigwigs" then return end
+    if event == "BigWigs_Timer" then
         local _, key, duration, _, text = ...
         if key == nil or Secret(key, duration, text) then return end
         Start(text, key, duration)
@@ -73,12 +84,13 @@ local function OnBigWigs(event, ...)
 end
 
 local function OnDBM(event, ...)
-    if Reminders.BossModSource() ~= "dbm" then return end
     if event == "DBM_Announce" then
         local spellID = select(4, ...)
-        if spellID == nil or Secret(spellID) then return end
-        Start("message", spellID)
-    elseif event == "DBM_TimerBegin" then
+        if spellID ~= nil and not Secret(spellID) then Message("dbm", spellID) end
+        return
+    end
+    if Reminders.BossModSource() ~= "dbm" then return end
+    if event == "DBM_TimerBegin" then
         local id, _, duration, _, _, spellID = ...
         if spellID == nil or Secret(id, duration, spellID) then return end
         Start(id, spellID, duration)

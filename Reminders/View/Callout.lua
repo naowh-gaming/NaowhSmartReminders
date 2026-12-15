@@ -98,7 +98,7 @@ local function StopBar()
 end
 
 -- hitIn: seconds until the boss hit lands, when the trigger knows it.
-function Callout.Show(texture, text, hitIn)
+function Callout.Show(texture, text, hitIn, linger)
     Build()
     shown = shown + 1
     local token = shown
@@ -116,7 +116,7 @@ function Callout.Show(texture, text, hitIn)
     else
         StopBar()
     end
-    C_Timer.After(S.Get("lingerSec"), function()
+    C_Timer.After(linger or S.Get("lingerSec"), function()
         if token == shown then Callout.Hide() end
     end)
 end

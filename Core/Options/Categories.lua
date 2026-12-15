@@ -28,6 +28,7 @@ local CATEGORIES = {
       pages = {
           { name = "Dungeon Bosses", tab = "Smart Reminders/Dungeon Bosses" },
           { name = "Raid Bosses", tab = "Smart Reminders/Raid Bosses" },
+          { name = "Custom Reminders", tab = "Smart Reminders/Custom Reminders" },
       } },
     { name = "Trash & Debuffs", navIcon = "shield", noOverview = true,
       subtitle = "Reminders for dangerous trash casts and the debuffs that land on you.",

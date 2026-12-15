@@ -713,6 +713,11 @@ local function RefreshButton(parent, y)
     return y - h
 end
 
+Reminders.Bosses = {
+    Journal = function() return Scrape(false) end,
+    Abilities = Abilities, PresetChoices = PresetChoices, ActivePreset = ActivePreset,
+}
+
 function ns.BuildBossesPage(parent, y, isRaid)
     local W = UI.Widgets
     local data = Scrape(false)
