@@ -831,6 +831,12 @@ Check(Text("Default") and Text("+ Add Preset"), "the Cooldown Presets page lists
 Check(Text("      1.  Spell 871") and Text(Spare("Spell 12975")) and Text(Spare("Trinket")),
     "it lists the active preset in order, then the spare defensives and worn trinkets")
 Check(not Text(Spare("Spell 3411")) and not Text(Spare("Spell 6673")), "externals and non-defensives are left out")
+Tick("      Show All Cooldowns", true)
+Flush()
+Check(Text(Spare("Spell 6673")) and Text(Spare("Spell 3411")), "Show All Cooldowns offers everything on the Cooldown Manager")
+Tick("      Show All Cooldowns", false)
+Flush()
+Check(not Text(Spare("Spell 6673")), "and switching it off narrows the choices again")
 Tick(Spare("Spell 12975"), true)
 Flush()
 Check(presetsDB.presets["73"].p1.list[2] == 12975 and Text("      2.  Spell 12975"), "ticking a spare adds it to the list")

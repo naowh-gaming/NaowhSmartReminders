@@ -32,6 +32,7 @@ local TEXT_FULL = ns.L("your list is full (%d maximum), remove one first.")
 local TEXT_AND = ns.L(" and ")
 
 local dragRows, dragging = {}, nil
+local showAll = false
 
 local function DB()
     return ns.DB()
@@ -259,7 +260,8 @@ local function Defensive(info)
     return false
 end
 
--- Every defensive the player could put on the list: worn on-use trinkets, then the Cooldown Manager's defensives.
+-- Every defensive the player could put on the list: worn on-use trinkets, then the Cooldown Manager's defensives,
+-- or everything on it with Show All Cooldowns.
 local function Candidates()
     local out, seen = {}, {}
     local function Add(sid, name)
@@ -278,7 +280,7 @@ local function Candidates()
     for _, category in ipairs({ Enum.CooldownViewerCategory.Essential, Enum.CooldownViewerCategory.Utility }) do
         for _, id in ipairs(CV.GetCooldownViewerCategorySet(category, false) or {}) do
             local info = CV.GetCooldownViewerCooldownInfo(id)
-            if info and info.isKnown and Defensive(info) then
+            if info and info.isKnown and (showAll or Defensive(info)) then
                 local sid = info.overrideSpellID
                 if not sid or sid == 0 then sid = info.spellID end
                 if sid then
@@ -838,6 +840,17 @@ local function ListColumn(pane)
             { type = "label", text = INDENT .. ns.L("No major defensives found for this specialization.") })
         y = y - h
     end
+
+    _, h = W:DualRow(pane, y,
+        { type = "toggle", text = INDENT .. ns.L("Show All Cooldowns"),
+          tooltip = ns.L("The choices are what the game marks as a major defensive. Switch this on to see every "
+              .. "cooldown on your Cooldown Manager, in case one you want is not marked."),
+          getValue = function() return showAll end,
+          setValue = function(v)
+              showAll = v
+              Refresh()
+          end })
+    y = y - h
 
     if hidden and next(hidden) then
         _, h = W:DualRow(pane, y,
