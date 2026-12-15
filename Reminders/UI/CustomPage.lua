@@ -19,7 +19,7 @@ local REMOVE_RED = { r = 1, g = 0.38, b = 0.38 }
 local DEAD_TRIGGER = "|cffff6060%s|r"
 
 local TRIGGER_NAMES = {
-    pull = "Pull", combat = "In Combat", bwtimer = "Timer", aura = "Aura", spell = "Spell",
+    combat = "In Combat", aura = "Aura", spell = "Spell",
     caststart = "Boss Cast Starts", castend = "Boss Cast Finishes",
 }
 
@@ -48,6 +48,10 @@ local function Describe(r)
     local text
     if trigger.type == "bwmsg" then
         text = ns.L("Message: %s"):format(SpellName(trigger.spellID))
+    elseif trigger.type == "bwtimer" then
+        text = ns.L("Timer: %s, %ss before it ends"):format(SpellName(trigger.spellID), tostring(trigger.timeleft))
+    elseif trigger.type == "pull" then
+        text = ns.L("Pull")
     else
         text = DEAD_TRIGGER:format(ns.L("%s, which this version does not fire"):format(
             ns.L(TRIGGER_NAMES[trigger.type] or tostring(trigger.type))))

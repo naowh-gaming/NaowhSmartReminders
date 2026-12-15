@@ -1074,6 +1074,51 @@ Check(#delays == 4, "DBM's message under its own ID matches a reminder written f
 Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 Text("Crushing Blow"):GetParent().test._onClick()
 Check(#fired == 3 and fired[3][1] == "custom:" .. uid, "Test fires the reminder")
+local saved = presetsDB.customReminders["3001"]
+saved.bar = { name = "Bar Reminder", preset = written.preset, dur = 3,
+    trigger = { type = "bwtimer", spellID = 2222, timeleft = 5, counter = "2" } }
+saved.pull = { name = "Pull Reminder", preset = written.preset, dur = 3, trigger = { type = "pull", delay = "10" } }
+ns.UI:RefreshPage(true)
+Flush()
+Check(Text("Timer: Spell 2222, 5s before it ends") and Text("Pull"), "saved 1.x bar and pull reminders say what fires them")
+fired, delays = {}, {}
+local function Waiting(delay)
+    local n, last = 0, nil
+    for i, d in ipairs(delays) do
+        if d.delay == delay and not d.timer.cancelled then n, last = n + 1, i end
+    end
+    return n, last
+end
+RS.Set("bossSource", "dbm")
+Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+local _, pullAt = Waiting(10)
+Check(pullAt, "a pull reminder waits its delay from the pull")
+Run(pullAt)
+Check(fired[1] and fired[1][1] == "custom:pull", "then fires")
+BW("BigWigs_Timer", {}, 2222, 30, nil, "Slam (1)")
+Check(Waiting(25) == 0, "a bar reminder waits for its counter, read from the bar's text")
+BW("BigWigs_Timer", {}, 2222, 30, nil, "Slam (2)")
+Check(Waiting(25) == 1, "then is timed to its seconds before the bar ends, whichever boss mod is the source")
+BW("BigWigs_StopBar", {}, "Slam (2)")
+Check(Waiting(25) == 0, "a stopped bar drops its reminder")
+BW("BigWigs_Timer", {}, 2222, 4, nil, "Slam (2)")
+DBMEvent("DBM_TimerBegin", "Timer2222", "Slam", 30, nil, nil, 2222)
+Check(Waiting(25) == 0 and Waiting(1) == 0, "a bar shorter than the warning is skipped, and the other boss mod's bars too")
+BW("BigWigs_Timer", {}, 2222, 30, nil, "Slam (2)")
+local _, barAt = Waiting(25)
+Run(barAt)
+Check(fired[2] and fired[2][1] == "custom:bar" and fired[2][5] == 3, "the bar reminder fires its preset")
+Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
+delays = {}
+Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+DBMEvent("DBM_TimerBegin", "Timer2222", "Slam", 30, nil, nil, 2222)
+Check(Waiting(25) == 0, "DBM's bars count without a number in their text")
+DBMEvent("DBM_TimerBegin", "Timer2222b", "Slam", 30, nil, nil, 2222)
+Check(Waiting(25) == 1, "and fire on the counted one")
+Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
+Check(Waiting(25) == 0, "the end of the pull drops a waiting bar reminder")
+saved.bar, saved.pull = nil, nil
+RS.Set("bossSource", "bigwigs")
 Alert.Fire = realFire
 
 env.UnitGroupRolesAssigned = function() return "TANK" end

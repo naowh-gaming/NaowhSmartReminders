@@ -79,21 +79,27 @@ local function OnBigWigs(event, ...)
         if Reminders.BossModSource() == "bigwigs" then Raid.Message(key) end
         return
     end
-    if Reminders.BossModSource() ~= "bigwigs" then return end
+    local source = Reminders.BossModSource() == "bigwigs"
     if event == "BigWigs_Timer" then
         local _, key, duration, _, text = ...
         if key == nil or Secret(key, duration, text) then return end
+        Reminders.Custom.Bar("bigwigs", key, duration, text, text)
+        if not source then return end
         Start(text, key, duration)
         Raid.Bar(key, duration, text)
     elseif event == "BigWigs_StopBar" or event == "BigWigs_PauseBar" then
         local _, text = ...
         if Secret(text) then return end
+        Reminders.Custom.Stop("bigwigs", text)
+        if not source then return end
         Cancel(text)
         Raid.Stop(text)
     elseif event == "BigWigs_SetStage" then
         local _, stage = ...
-        if type(stage) == "number" and not Secret(stage) then Raid.Stage(stage) end
+        if source and type(stage) == "number" and not Secret(stage) then Raid.Stage(stage) end
     else
+        Reminders.Custom.Stop("bigwigs")
+        if not source then return end
         CancelAll()
         Raid.StopAll()
     end
@@ -105,16 +111,18 @@ local function OnDBM(event, ...)
         if spellID ~= nil and not Secret(spellID) then Message("dbm", spellID) end
         return
     end
-    if Reminders.BossModSource() ~= "dbm" then return end
+    local source = Reminders.BossModSource() == "dbm"
     if event == "DBM_TimerBegin" then
-        local id, _, duration, _, _, spellID = ...
-        if spellID == nil or Secret(id, duration, spellID) then return end
-        Start(id, spellID, duration)
+        local id, text, duration, _, _, spellID = ...
+        if spellID == nil or Secret(id, text, duration, spellID) then return end
+        Reminders.Custom.Bar("dbm", spellID, duration, id, text)
+        if source then Start(id, spellID, duration) end
     elseif event == "DBM_SetStage" then
         local _, _, stage = ...
-        if type(stage) == "number" and not Secret(stage) then Raid.Stage(stage) end
+        if source and type(stage) == "number" and not Secret(stage) then Raid.Stage(stage) end
     elseif not Secret(...) then
-        Cancel((...))
+        Reminders.Custom.Stop("dbm", (...))
+        if source then Cancel((...)) end
     end
 end
 
