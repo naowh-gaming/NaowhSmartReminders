@@ -45,6 +45,12 @@ local function Start(identity, sid, duration, retried)
         return
     end
     local wanted, binding = Timeline.Wanted(sid)
+    -- A binding made from the BigWigs list is under BigWigs' ID; one from the journal list may be under DBM's.
+    local bigwigs = Reminders.DBM_TO_BIGWIGS[sid]
+    if not wanted and not binding and bigwigs then
+        sid = bigwigs
+        wanted, binding = Timeline.Wanted(sid)
+    end
     if not wanted then return end
     Cancel(identity)
     if not duration then return FireAbility(sid, binding) end

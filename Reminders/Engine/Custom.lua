@@ -117,10 +117,13 @@ function Custom.Message(mod, key)
     if not enc or (latched and latched ~= mod) then return false end
     local off = ns.DB().bossOff
     if off and off[tostring(enc)] then return false end
+    local aliases = Reminders.DBM_TO_BIGWIGS
+    local want = aliases[key] or key
     local matched = false
     for uid, r in pairs(Custom.Set(enc) or {}) do
         local trigger = r.trigger
-        if trigger and trigger.type == "bwmsg" and trigger.spellID == key and Custom.On(r) then
+        if trigger and trigger.type == "bwmsg" and (aliases[trigger.spellID] or trigger.spellID) == want
+            and Custom.On(r) then
             matched = true
             counts[uid] = (counts[uid] or 0) + 1
             if not trigger.counter or Custom.Counted(trigger.counter, counts[uid]) then Activate(uid, r) end

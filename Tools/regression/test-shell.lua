@@ -665,6 +665,15 @@ DBMEvent("DBM_TimerStop", "Timer1111")
 Run(3)
 DBMEvent("DBM_Announce", nil, nil, nil, 1111)
 Check(#fired == 3 and delays[3].timer.cancelled, "only the chosen boss mod is followed, with DBM's timers and stops")
+ns.Reminders.DBM_TO_BIGWIGS[7777] = 1111
+ns.Reminders.DBM_TO_BIGWIGS[8888] = 3333
+DBMEvent("DBM_TimerBegin", "Timer7777", "Big Hit", 30, nil, nil, 7777)
+Run(4)
+Check(fired[4] and fired[4][1] == "bossmod:1111", "DBM's ID for an ability is read as BigWigs' ID for it")
+ns.DB().abilityBindings["73"]["3001"][8888] = { enabled = false }
+DBMEvent("DBM_TimerBegin", "Timer8888", "Slam", 60, nil, nil, 8888)
+Check(#delays == 4, "a binding under DBM's own ID is kept, though BigWigs has another ID for it")
+ns.DB().abilityBindings["73"]["3001"][8888] = nil
 Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 Alert.Fire = realFire
 
@@ -956,6 +965,9 @@ Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
 DBMEvent("DBM_Announce", nil, nil, nil, 1111)
 DBMEvent("DBM_Announce", nil, nil, nil, 1111)
 Check(#delays == 3, "a new pull counts again, and DBM's messages fire it too")
+ns.Reminders.DBM_TO_BIGWIGS[6666] = 1111
+DBMEvent("DBM_Announce", nil, nil, nil, 6666)
+Check(#delays == 4, "DBM's message under its own ID matches a reminder written for BigWigs' ID")
 Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 Text("Crushing Blow"):GetParent().test._onClick()
 Check(#fired == 3 and fired[3][1] == "custom:" .. uid, "Test fires the reminder")
