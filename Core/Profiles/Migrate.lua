@@ -65,6 +65,8 @@ local function Convert(old)
     CleanCallouts(t)
     CleanTrashRules(t)
     DropChains(t)
+    -- 1.x's Play a Sound was the game-played tank hit sound, which is its own switch here.
+    if t.soundOn == true then t.tankHitSound = true end
     if not t.coveredSkipDefaultOn then t.coveredSkip = true end
     for _, key in ipairs(DROPPED) do t[key] = nil end
     for key, value in pairs(OLD_DEFAULTS) do

@@ -276,7 +276,7 @@ env.DBM = { RegisterCallback = function(_, event, fn) dbmHandlers[event] = fn en
 env.NaowhUI_SmartRemindersDB = {
     dbVersion = 1,
     profiles = {
-        Default = { tankReminder = { enabled = true, leadTime = 3, iconSize = 80, showBar = false,
+        Default = { tankReminder = { enabled = true, leadTime = 3, iconSize = 80, showBar = false, soundOn = true,
             coveredSkip = false, lists = { ["71"] = { 871, 23920 } }, callouts = { [871] = "Use Shield Wall" },
             callLog = { {} }, bwCatalogue = { ["0"] = {} } } },
         Tanking = { tankReminder = { voiceOn = true, coveredSkip = false, coveredSkipDefaultOn = true } },
@@ -372,6 +372,8 @@ Check(old.enabled == true and old.iconSize == 80 and old.leadTime == nil, "chang
 Check(old.presets["71"].p1.list[2] == 23920 and old.activePreset["71"] == "p1" and old.lists == nil,
     "an old spec list became that spec's Default preset")
 Check(old.callouts[871] == "Shield Wall", "the old 'Use' prefix is gone from callouts")
+Check(old.tankHitSound == true and old.soundOn == true and sv.profiles.Tanking.tankReminder.tankHitSound == nil,
+    "1.x's Play a Sound turns on the tank hit sound")
 Check(old.callLog == nil and old.bwCatalogue == nil and old.showBar == nil, "logs and dead keys were dropped")
 Check(old.coveredSkip ~= false, "Skip When Already Covered was flipped on, as 1.x did")
 Check(sv.profiles.Tanking.tankReminder.coveredSkip == false, "a profile that chose it off keeps it off")
