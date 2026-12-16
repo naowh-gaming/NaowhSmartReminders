@@ -1,7 +1,8 @@
 # Turns the reader's bosses.json into a list of bar lengths to name, and the named list into the addon's
 # Reminders/Data/Timeline.lua. Run from the repo root:
 #   python Tools/probe/build_timeline.py names probe-out/bosses.json --names Tools/probe/names.json
-#   (fill in spellID, and a name for reference, on each bar that needs a defensive; leave the rest null)
+#   (fill in spellID, and a name for reference, on each bar that needs a defensive; leave the rest null;
+#   "listed": false on a bar recognises it without firing it until the player switches it on)
 #   python Tools/probe/build_timeline.py build Tools/probe/names.json
 # Running names again after new recordings adds the new lengths and keeps what is already named.
 # Until recordings exist, seed lists the lengths BigWigs' modules recognise each ability by:
@@ -354,7 +355,8 @@ def build(names_path, out_path, tank_hits_path=TANK_HITS_FILE):
                                 % (boss["boss"], boss["difficulty"], seconds(d1), s1, seconds(d2), s2))
         abilities = {}
         for bar in bars:
-            key = (bar["spellID"], bar.get("round"), bar.get("source") == "seed" and bar["spellID"] not in tank_hits)
+            unlisted = bar.get("listed") is False or (bar.get("source") == "seed" and bar["spellID"] not in tank_hits)
+            key = (bar["spellID"], bar.get("round"), unlisted)
             ability = abilities.setdefault(key, {"names": set(), "durations": []})
             if bar["duration"] not in ability["durations"]:
                 ability["durations"].append(bar["duration"])

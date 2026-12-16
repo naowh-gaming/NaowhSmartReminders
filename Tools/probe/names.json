@@ -2566,6 +2566,198 @@
    ]
   },
   {
+   "encounterID": 3553,
+   "difficultyID": 8,
+   "boss": "Deepskar Foremen",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Foreman Sullk",
+     "spellID": null
+    },
+    {
+     "title": "Cragcleaver",
+     "spellID": null
+    },
+    {
+     "title": "Excavating Tremor",
+     "spellID": 1319991
+    },
+    {
+     "title": "Excavating Tremor",
+     "spellID": 1319991
+    },
+    {
+     "title": "Shiny Shakedown",
+     "spellID": 1320215
+    },
+    {
+     "title": "Shiny is Miney",
+     "spellID": 1320578
+    },
+    {
+     "title": "Unsupervised Tantrum",
+     "spellID": 1335097
+    },
+    {
+     "title": "Lustrous Strength",
+     "spellID": 1320717
+    },
+    {
+     "title": "Stone Storm",
+     "spellID": 1319664
+    },
+    {
+     "title": "Digging for Treasure",
+     "spellID": 1324932
+    },
+    {
+     "title": "Fracturing Wrecking Ball",
+     "spellID": 1310995
+    },
+    {
+     "title": "Stone Quake",
+     "spellID": 1335104
+    },
+    {
+     "title": "Lustrous Azerite",
+     "spellID": 1320648
+    },
+    {
+     "title": "Earthen Scrap",
+     "spellID": 1330726
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healer",
+     "spellID": null
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 7,
+     "pulls": 2,
+     "firstHits": [
+      8,
+      8.017,
+      73.021,
+      73.038,
+      138.058
+     ],
+     "spellID": 1310995,
+     "name": "Fracturing Wrecking Ball",
+     "listed": false
+    },
+    {
+     "duration": 10,
+     "seen": 4,
+     "pulls": 2,
+     "firstHits": [
+      27.023,
+      27.035,
+      92.055,
+      157.059
+     ],
+     "spellID": 1310995,
+     "name": "Fracturing Wrecking Ball",
+     "listed": false
+    },
+    {
+     "duration": 12,
+     "seen": 7,
+     "pulls": 2,
+     "firstHits": [
+      12.017,
+      12.017,
+      77.021,
+      77.051,
+      142.024
+     ],
+     "spellID": 1324932,
+     "name": "Digging for Treasure",
+     "listed": false
+    },
+    {
+     "duration": 19,
+     "seen": 7,
+     "pulls": 2,
+     "firstHits": [
+      8.602,
+      8.617,
+      73.621,
+      73.638,
+      138.658
+     ],
+     "spellID": 1310995,
+     "name": "Fracturing Wrecking Ball",
+     "listed": false
+    },
+    {
+     "duration": 21,
+     "seen": 5,
+     "pulls": 2,
+     "firstHits": [
+      37.019,
+      37.036,
+      102.04,
+      167.042
+     ],
+     "spellID": 1310995,
+     "name": "Fracturing Wrecking Ball",
+     "listed": false
+    },
+    {
+     "duration": 30,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 44,
+     "seen": 8,
+     "pulls": 2,
+     "firstHits": [
+      44.002,
+      44.003,
+      109.003,
+      109.056,
+      174.026
+     ],
+     "spellID": 1319664,
+     "name": "Stone Storm",
+     "listed": false
+    },
+    {
+     "duration": 59.999,
+     "seen": 8,
+     "pulls": 2,
+     "firstHits": [
+      60.003,
+      60.019,
+      125.003,
+      125.024,
+      190.043
+     ],
+     "spellID": 1320215,
+     "name": "Shiny Shakedown"
+    }
+   ]
+  },
+  {
    "encounterID": 3074,
    "difficultyID": 0,
    "boss": "Degentrius",

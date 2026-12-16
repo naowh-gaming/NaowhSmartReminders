@@ -152,7 +152,8 @@ with tempfile.TemporaryDirectory() as tmp:
         f.write(MODULE)
     with open(names, "w", encoding="utf-8") as f:
         json.dump({"bosses": [{"encounterID": 3009, "difficultyID": 16, "boss": "Vexie", "difficulty": "Mythic",
-                               "guide": [], "bars": [{"duration": 60.5, "spellID": 459999, "name": "Recorded"}]}]}, f)
+                               "guide": [], "bars": [{"duration": 60.5, "spellID": 459999, "name": "Recorded"},
+                                        {"duration": 70.0, "spellID": 459888, "name": "Quiet", "listed": False}]}]}, f)
     build_timeline.main(["seed", addons, "--names", names])
     seeded = {(b["difficultyID"], bar["duration"]): bar for b in load(names)["bosses"] for bar in b["bars"]}
     check(seeded[(0, 30.0)]["spellID"] == 459627 and seeded[(0, 46.0)]["name"] == "Tank Buster"
@@ -175,8 +176,9 @@ with tempfile.TemporaryDirectory() as tmp:
               "tostring(a.listed), ';') end") % out
     mythic = subprocess.run([shutil.which("lua5.1"), "-e", script], capture_output=True, text=True,
                             check=True).stdout
-    check(mythic == "459700:20:0:false;459627:30,46:0:nil;459999:60.5:nil:nil;",
+    check(mythic == "459700:20:0:false;459627:30,46:0:nil;459999:60.5:nil:nil;459888:70:nil:false;",
           "a named difficulty gets the seeds for every difficulty, rounded, switched on only for tank hits, besides its own,"
           " and a seed clashing with a recorded name is dropped")
+    check(mythic.endswith("459888:70:nil:false;"), "a recorded name marked listed false is recognised but not switched on")
 
 print("test_build_timeline: %d checks passed" % cases)

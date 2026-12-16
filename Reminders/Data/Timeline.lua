@@ -1027,4 +1027,12 @@ ns.Reminders.TIMELINE = {
             { spellID = 1309418, durations = { 23, 26, 28.5, 28.65, 28.815, 31.5, 31.65 }, round = 3, listed = false }, -- Venom Storm
         },
     },
+    [3553] = { -- Deepskar Foremen
+        [8] = { -- Mythic Keystone
+            { spellID = 1310995, durations = { 5, 10, 19, 21 }, listed = false }, -- Fracturing Wrecking Ball
+            { spellID = 1324932, durations = { 12 }, listed = false }, -- Digging for Treasure
+            { spellID = 1319664, durations = { 44 }, listed = false }, -- Stone Storm
+            { spellID = 1320215, durations = { 59.999 } }, -- Shiny Shakedown
+        },
+    },
 }
