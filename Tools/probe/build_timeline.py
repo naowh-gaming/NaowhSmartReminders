@@ -2,7 +2,8 @@
 # Reminders/Data/Timeline.lua. Run from the repo root:
 #   python Tools/probe/build_timeline.py names probe-out/bosses.json --names Tools/probe/names.json
 #   (fill in spellID, and a name for reference, on each bar that needs a defensive; leave the rest null;
-#   "listed": false on a bar recognises it without firing it until the player switches it on)
+#   "listed": false on a bar recognises it without firing it until the player switches it on;
+#   "requeue": false ignores the bar the game adds for the ability's next cast in the frame one lands)
 #   python Tools/probe/build_timeline.py build Tools/probe/names.json
 # Running names again after new recordings adds the new lengths and keeps what is already named.
 # Until recordings exist, seed lists the lengths BigWigs' modules recognise each ability by:
@@ -26,6 +27,7 @@ HEADER = [
     " difficulty 0 covers the rest.",
     "-- round = n matches a length rounded to n decimals.",
     "-- listed = false only recognises the bar; the ability fires when switched on.",
+    "-- requeue = false ignores the bar added for the ability's next cast in the frame one lands.",
     "-- Written by Tools/probe/build_timeline.py from Tools/probe/names.json; edit that, not this file.",
     "local ns = _G.NaowhSmartReminders",
     "",
@@ -356,7 +358,7 @@ def build(names_path, out_path, tank_hits_path=TANK_HITS_FILE):
         abilities = {}
         for bar in bars:
             unlisted = bar.get("listed") is False or (bar.get("source") == "seed" and bar["spellID"] not in tank_hits)
-            key = (bar["spellID"], bar.get("round"), unlisted)
+            key = (bar["spellID"], bar.get("round"), unlisted, bar.get("requeue") is False)
             ability = abilities.setdefault(key, {"names": set(), "durations": []})
             if bar["duration"] not in ability["durations"]:
                 ability["durations"].append(bar["duration"])
@@ -374,10 +376,11 @@ def build(names_path, out_path, tank_hits_path=TANK_HITS_FILE):
             boss, abilities = difficulties[difficulty]
             lines.append("        [%d] = { -- %s" % (difficulty, boss["difficulty"]))
             for key in sorted(abilities, key=lambda k: (min(abilities[k]["durations"]), k[0])):
-                sid, decimals, unlisted = key
+                sid, decimals, unlisted, no_requeue = key
                 ability = abilities[key]
                 durations = ", ".join(seconds(d) for d in sorted(ability["durations"]))
                 extra = ("" if decimals is None else ", round = %d" % decimals) + (", listed = false" if unlisted else "")
+                extra += ", requeue = false" if no_requeue else ""
                 note = " -- " + ", ".join(sorted(ability["names"])) if ability["names"] else ""
                 lines.append("            { spellID = %d, durations = { %s }%s },%s" % (sid, durations, extra, note))
             lines.append("        },")

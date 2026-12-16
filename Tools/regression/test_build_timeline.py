@@ -152,7 +152,8 @@ with tempfile.TemporaryDirectory() as tmp:
         f.write(MODULE)
     with open(names, "w", encoding="utf-8") as f:
         json.dump({"bosses": [{"encounterID": 3009, "difficultyID": 16, "boss": "Vexie", "difficulty": "Mythic",
-                               "guide": [], "bars": [{"duration": 60.5, "spellID": 459999, "name": "Recorded"},
+                               "guide": [], "bars": [{"duration": 60.5, "spellID": 459999, "name": "Recorded",
+                                                              "requeue": False},
                                         {"duration": 70.0, "spellID": 459888, "name": "Quiet", "listed": False}]}]}, f)
     build_timeline.main(["seed", addons, "--names", names])
     seeded = {(b["difficultyID"], bar["duration"]): bar for b in load(names)["bosses"] for bar in b["bars"]}
@@ -173,12 +174,14 @@ with tempfile.TemporaryDirectory() as tmp:
     script = ("_G.NaowhSmartReminders = { Reminders = {} }; dofile([[%s]]); "
               "for _, a in ipairs(NaowhSmartReminders.Reminders.TIMELINE[3009][16]) do "
               "io.write(a.spellID, ':', table.concat(a.durations, ','), ':', tostring(a.round), ':', "
-              "tostring(a.listed), ';') end") % out
+              "tostring(a.listed), ':', tostring(a.requeue), ';') end") % out
     mythic = subprocess.run([shutil.which("lua5.1"), "-e", script], capture_output=True, text=True,
                             check=True).stdout
-    check(mythic == "459700:20:0:false;459627:30,46:0:nil;459999:60.5:nil:nil;459888:70:nil:false;",
+    check(mythic == "459700:20:0:false:nil;459627:30,46:0:nil:nil;459999:60.5:nil:nil:false;"
+          "459888:70:nil:false:nil;",
           "a named difficulty gets the seeds for every difficulty, rounded, switched on only for tank hits, besides its own,"
           " and a seed clashing with a recorded name is dropped")
-    check(mythic.endswith("459888:70:nil:false;"), "a recorded name marked listed false is recognised but not switched on")
+    check(mythic.endswith("459888:70:nil:false:nil;"), "a recorded name marked listed false is recognised but not switched on")
+    check("459999:60.5:nil:nil:false;" in mythic, "a recorded name marked requeue false carries it into the data")
 
 print("test_build_timeline: %d checks passed" % cases)

@@ -15,7 +15,7 @@ local Timeline = {}
 Reminders.Timeline = Timeline
 
 local encounterID, abilities
-local pending = {}
+local pending, matched = {}, {}
 
 -- A bar's spell is secret in combat; its length is not, so the length names the ability.
 function Timeline.Match(list, duration)
@@ -81,6 +81,13 @@ function Timeline.Preset(binding, enc)
     return picked and picked[tostring(ns.CurrentSpec()) .. ":" .. tostring(enc or encounterID)]
 end
 
+local function Requeues(sid)
+    for _, ability in ipairs(abilities or {}) do
+        if ability.spellID == sid and ability.requeue == false then return false end
+    end
+    return true
+end
+
 function Timeline.Abilities()
     return abilities
 end
@@ -115,19 +122,33 @@ local function Added(info)
     if not sid then
         return Diag.Key("timeline", ("%.1fs bar"):format(info.duration), "no ability in our data has this length")
     end
+    matched[info.id] = sid
     local wanted, binding = Timeline.Wanted(sid)
     Diag.Key("timeline", sid, wanted and "calls" or binding and "switched off for this boss" or "not on this boss")
     if not wanted then return end
     local lead = binding and binding.leadTime or S.Get("leadTime")
-    local entry = { sid = sid, preset = Timeline.Preset(binding), external = binding and binding.external, lead = lead }
+    local entry = { sid = sid, preset = Timeline.Preset(binding), external = binding and binding.external, lead = lead,
+        added = GetTime() }
     pending[info.id] = entry
     Schedule(info.id, entry, info.duration - lead)
 end
 
+-- Some abilities get a bar for their next cast in the frame one lands, added just before the landed one finishes,
+-- and the boss's next rotation reset cancels it after its reminder has fired.
+local function Landed(id)
+    local sid = matched[id]
+    if not sid or Requeues(sid) then return end
+    local now = GetTime()
+    for other, entry in pairs(pending) do
+        if other ~= id and entry.sid == sid and entry.added == now then Drop(other) end
+    end
+end
+
 local function StateChanged(id)
+    local state = C_EncounterTimeline.GetEventState(id)
+    if state == STATE.Finished then Landed(id) end
     local entry = pending[id]
     if not entry then return end
-    local state = C_EncounterTimeline.GetEventState(id)
     if state == STATE.Paused and entry.timer then
         entry.timer:Cancel()
         entry.timer, entry.left = nil, entry.fireAt - GetTime()
@@ -142,7 +163,7 @@ end
 
 local function Clear()
     for id in pairs(pending) do Drop(id) end
-    encounterID, abilities = nil, nil
+    encounterID, abilities, matched = nil, nil, {}
 end
 
 local watch = CreateFrame("Frame")

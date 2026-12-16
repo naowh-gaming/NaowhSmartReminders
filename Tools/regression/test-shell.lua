@@ -740,6 +740,29 @@ Check(#delays == 5 and math.abs(delays[5].delay - 22.3) < 0.001,
     "an unlisted ability only fires once switched on")
 Fire("ENCOUNTER_END", 3002, "Seeded", 16, 20, 1)
 ns.DB().abilityBindings["73"]["3002"], ns.Reminders.TIMELINE[3002] = nil, nil
+ns.Reminders.TIMELINE[3003] = { [0] = { { spellID = 7777, durations = { 18 }, requeue = false },
+    { spellID = 8888, durations = { 45 } } } }
+Fire("ENCOUNTER_START", 3003, "Requeue", 8, 5)
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 40, source = 0, duration = 18 })
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 41, source = 0, duration = 45 })
+local first = #delays
+clock = clock + 18
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 42, source = 0, duration = 18 })
+states[40] = 2
+Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", 40)
+Check(delays[first + 1] and delays[first + 1].timer.cancelled, "a requeue false ability drops the bar added as one lands")
+clock = clock + 27
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 43, source = 0, duration = 45 })
+states[41] = 2
+Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", 41)
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 44, source = 0, duration = 18 })
+clock = clock + 1
+states[42] = 2
+Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", 42)
+Check(not delays[first + 2].timer.cancelled and not delays[first + 3].timer.cancelled,
+    "other abilities keep that bar, and a bar added in another frame is kept")
+Fire("ENCOUNTER_END", 3003, "Requeue", 8, 5, 1)
+ns.Reminders.TIMELINE[3003] = nil
 
 local function BW(message, ...) bwHandlers[message](message, ...) end
 local function DBMEvent(event, ...) dbmHandlers[event](event, ...) end

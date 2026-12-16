@@ -3,6 +3,7 @@
 -- [encounterID] = { [difficultyID] = { { spellID = n, durations = { seconds, ... } }, ... } }; difficulty 0 covers the rest.
 -- round = n matches a length rounded to n decimals.
 -- listed = false only recognises the bar; the ability fires when switched on.
+-- requeue = false ignores the bar added for the ability's next cast in the frame one lands.
 -- Written by Tools/probe/build_timeline.py from Tools/probe/names.json; edit that, not this file.
 local ns = _G.NaowhSmartReminders
 
