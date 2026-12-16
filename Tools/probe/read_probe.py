@@ -268,7 +268,23 @@ def mob_kind(row):
     for field in ("npcID", "name"):
         if readable(row.get(field)):
             return row[field]
+    traits = [row.get(f) for f in ("level", "classification", "powerType")]
+    if all(readable(v) and v is not None for v in traits):
+        return "level %s %s, power %s" % tuple(traits)
     return "unknown"
+
+
+# With the spell ID secret, the time from start to stop is all that tells one spell from another.
+def spell_key(row):
+    spell_id = row.get("spellID")
+    if readable(spell_id):
+        return spell_id
+    if row.get("interrupted"):
+        return "secret, interrupted"
+    took = row.get("took")
+    if took is None:
+        return "secret, not timed"
+    return "secret, %.1fs %s" % (round(took * 2) / 2, "channel" if row.get("k") == "channel" else "cast")
 
 
 def trash_pulls(pulls):
@@ -294,6 +310,9 @@ def trash_pulls(pulls):
             elif k == "mob combat":
                 engaged.setdefault(mob, row.get("t"))
             elif k in CAST_KINDS or k == "interrupted":
+                # The same cast also arrives from its nameplate.
+                if mob is None and row.get("unit") in ("target", "focus"):
+                    continue
                 casts[mob if mob is not None else mob_kind(row)].append(row)
         for mob, mob_rows in casts.items():
             entry = inst["mobs"][kinds.get(mob, mob)]
@@ -302,18 +321,31 @@ def trash_pulls(pulls):
             last = {}
             for row in mob_rows:
                 spell_id, k = row.get("spellID"), row.get("k")
+                if readable(spell_id):
+                    if k == "interrupted":
+                        entry["spells"][spell_id]["interrupted"] += 1
+                        if readable(row.get("name")):
+                            entry["spells"][spell_id]["name"] = row["name"]
+                        continue
+                    if (k == "cast") == (spell_id in started):
+                        continue
+                elif k not in STARTED_KINDS:
+                    continue
+                spell_id = spell_key(row)
                 spell = entry["spells"][spell_id]
                 if readable(row.get("name")):
                     spell["name"] = row["name"]
-                if k == "interrupted":
+                if row.get("interrupted") and not readable(row.get("spellID")):
                     spell["interrupted"] += 1
-                    continue
-                if (k == "cast") == (spell_id in started):
-                    continue
                 spell["casts"] += 1
-                for field in ("length", "notInterruptible", "aimed"):
+                length = row.get("length")
+                if not readable(length) and row.get("took") is not None and not row.get("interrupted"):
+                    length = row["took"]
+                if length is not None:
+                    spell["lengths"].add(length)
+                for field in ("notInterruptible", "aimed"):
                     if row.get(field) is not None:
-                        spell[field + "s" if field == "length" else field].add(row[field])
+                        spell[field].add(row[field])
                 t = row.get("t")
                 if spell_id in last:
                     spell["gaps"].append(round(t - last[spell_id], 1))
@@ -349,7 +381,36 @@ def readability(pulls, loose):
     return {"%s.%s" % key: {"readable": c[0], "secret": c[1]} for key, c in sorted(counts.items())}
 
 
-def engine(pulls):
+def aura_checks(records):
+    scans = {"rows": 0, "withAuras": 0, "secret": 0, "locked": 0, "secretID": 0, "big": 0, "bigSecret": 0,
+             "errors": []}
+    big_ids, after_cast, events = defaultdict(int), defaultdict(lambda: [0, 0]), defaultdict(int)
+    for record in records:
+        for field, n in (record.get("auraEvents") or {}).items():
+            events[field] += n
+        for row in as_list(record.get("rows")):
+            k = row.get("k")
+            if k not in ("aura scan", "aura scan after cast"):
+                continue
+            scans["rows"] += 1
+            for field in ("secret", "locked", "secretID", "big", "bigSecret"):
+                if row.get(field):
+                    scans[field] += 1
+            if row.get("tables"):
+                scans["withAuras"] += 1
+            if row.get("err") and row["err"] not in scans["errors"]:
+                scans["errors"].append(row["err"])
+            for sid in (row.get("bigIDs") or "").split(","):
+                if sid:
+                    big_ids[sid] += 1
+            if k == "aura scan after cast":
+                after_cast[row.get("spellID")][0 if row.get("big") else 1] += 1
+    scans["bigIDs"] = dict(sorted(big_ids.items()))
+    scans["afterCast"] = [{"spellID": sid, "big": n[0], "none": n[1]} for sid, n in sorted(after_cast.items(), key=str)]
+    return {"scans": scans, "events": dict(sorted(events.items()))}
+
+
+def engine(pulls, trash_pulls=()):
     rows = [row for p in pulls for row in as_list(p.get("rows"))]
     found = defaultdict(lambda: [0, 0])
     for row in rows:
@@ -363,7 +424,7 @@ def engine(pulls):
             "bigDefensives": [{"spellID": sid, "name": name, "count": n} for (sid, name), n in
                               sorted(big.items(), key=lambda x: -x[1])],
             "chatLocked": sum(1 for p in pulls if p.get("chatLockdown") is True),
-            "pulls": len(pulls)}
+            "pulls": len(pulls), "auras": aura_checks(list(pulls) + list(trash_pulls))}
 
 
 def trash(loose):
@@ -408,7 +469,7 @@ def build(data):
     bosses.sort(key=lambda b: (str(b["instance"]), str(b["name"]), str(b["difficultyID"])))
     return {"bosses": bosses, "trash": trash(data["loose"]), "trashPulls": trash_pulls(data["trashPulls"]),
             "readability": readability(data["pulls"] + data["trashPulls"], data["loose"]),
-            "engine": engine(data["pulls"]),
+            "engine": engine(data["pulls"], data["trashPulls"]),
             "runs": data["runs"],
             "notes": data["notes"],
             "journal": data["journal"] and {"build": data["journal"].get("build"), "at": data["journal"].get("at")},
@@ -463,6 +524,23 @@ def markdown(result):
         out += ["", "| Big defensive on you | Seen |", "|---|---|"]
         for b in e["bigDefensives"]:
             out.append("| %s (%s) | %d |" % (fmt(b["name"]), b["spellID"], b["count"]))
+    a = e["auras"]
+    if a["events"]:
+        out += ["", "Aura events: %s." % ", ".join("%s %d" % kv for kv in a["events"].items())]
+    sc = a["scans"]
+    if sc["rows"]:
+        out += ["", "Your buffs read by index (the read the engine's already-up check uses), %d reads: %d saw buffs, "
+                "%d had a secret slot, %d a locked buff, %d a secret spell ID, %d a big defensive, %d a secret "
+                "big-defensive answer." % (sc["rows"], sc["withAuras"], sc["secret"], sc["locked"], sc["secretID"],
+                                           sc["big"], sc["bigSecret"])]
+        if sc["errors"]:
+            out.append("Errors: %s." % "; ".join(sc["errors"]))
+        if sc["bigIDs"]:
+            out.append("Big defensives seen: %s." % ", ".join("%s x%d" % kv for kv in sc["bigIDs"].items()))
+        if sc["afterCast"]:
+            out += ["", "| Your cast | Big defensive up after it | None |", "|---|---|---|"]
+            for c in sc["afterCast"]:
+                out.append("| %s | %d | %d |" % (c["spellID"], c["big"], c["none"]))
     for boss in result["bosses"]:
         pulls = boss["pulls"]
         out += ["", "## %s: %s (%s), encounter %s" % (boss["instance"], boss["name"], boss["difficulty"],
