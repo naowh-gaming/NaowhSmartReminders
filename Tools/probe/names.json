@@ -1335,8 +1335,9 @@
       73.021,
       141.025
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1228462,
+     "name": "Rock Blast",
+     "listed": false
     },
     {
      "duration": 15,
@@ -1349,8 +1350,9 @@
       83.037,
       151.057
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1326174,
+     "name": "Tail Swipe",
+     "listed": false
     },
     {
      "duration": 23,
@@ -1363,8 +1365,9 @@
       106.04,
       174.042
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1326174,
+     "name": "Tail Swipe",
+     "listed": false
     },
     {
      "duration": 25,
@@ -1377,8 +1380,9 @@
       93.038,
       161.042
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1229316,
+     "name": "Burrow",
+     "listed": false
     },
     {
      "duration": 38,
@@ -1391,8 +1395,9 @@
       111.035,
       179.03
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1228462,
+     "name": "Rock Blast",
+     "listed": false
     },
     {
      "duration": 58,
@@ -1405,8 +1410,9 @@
       126.023,
       194.025
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1229342,
+     "name": "Quake",
+     "listed": false
     }
    ]
   },
@@ -3967,8 +3973,9 @@
       8.02,
       71.02
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1323573,
+     "name": "Searing Curse",
+     "listed": false
     },
     {
      "duration": 12,
@@ -3991,8 +3998,9 @@
       23.031,
       86.038
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1323573,
+     "name": "Searing Curse",
+     "listed": false
     },
     {
      "duration": 18,
@@ -4002,8 +4010,9 @@
       53.036,
       116.037
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1323573,
+     "name": "Searing Curse",
+     "listed": false
     },
     {
      "duration": 40,
@@ -4013,8 +4022,9 @@
       40.035,
       103.059
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1323323,
+     "name": "Molten Meteor",
+     "listed": false
     },
     {
      "duration": 60,
@@ -4023,8 +4033,9 @@
      "firstHits": [
       123.059
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1323704,
+     "name": "Flames of Ascension",
+     "listed": false
     }
    ]
   },
@@ -6450,8 +6461,9 @@
      "firstHits": [
       5.266
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1266480,
+     "name": "Flanking Spear",
+     "listed": false
     },
     {
      "duration": 12,
@@ -6460,8 +6472,9 @@
      "firstHits": [
       12.017
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1246666,
+     "name": "Infected Pinions",
+     "listed": false
     },
     {
      "duration": 20,
@@ -6470,8 +6483,9 @@
      "firstHits": [
       20.017
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1260731,
+     "name": "Freezing Trap",
+     "listed": false
     },
     {
      "duration": 27.999,
@@ -6480,8 +6494,9 @@
      "firstHits": [
       28.351
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1243900,
+     "name": "Fetid Quillstorm",
+     "listed": false
     },
     {
      "duration": 35,
@@ -6490,8 +6505,9 @@
      "firstHits": [
       35.019
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1260643,
+     "name": "Barrage",
+     "listed": false
     },
     {
      "duration": 41,
@@ -6500,8 +6516,9 @@
      "firstHits": [
       41.011
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1249479,
+     "name": "Carrion Swoop",
+     "listed": false
     },
     {
      "duration": 45,
@@ -7153,8 +7170,9 @@
       106.055,
       157.074
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1230565,
+     "name": "Petrifying Aura",
+     "listed": false
     },
     {
      "duration": 10,
@@ -7166,8 +7184,9 @@
       111.071,
       162.057
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1323957,
+     "name": "Tectonic Stomp",
+     "listed": false
     },
     {
      "duration": 14,
@@ -7179,8 +7198,9 @@
       125.055,
       176.057
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1323957,
+     "name": "Tectonic Stomp",
+     "listed": false
     },
     {
      "duration": 20,
@@ -7192,8 +7212,9 @@
       121.055,
       172.057
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1324942,
+     "name": "Shattering Slam",
+     "listed": false
     },
     {
      "duration": 32,
@@ -7205,8 +7226,9 @@
       133.055,
       184.057
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1323840,
+     "name": "Elementium Bulwark",
+     "listed": false
     }
    ]
   },
@@ -7330,8 +7352,9 @@
       4.002,
       124.027
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1251023,
+     "name": "Spiritbreaker",
+     "listed": false
     },
     {
      "duration": 17.2,
@@ -7341,8 +7364,9 @@
       17.185,
       137.242
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1252676,
+     "name": "Crush Souls",
+     "listed": false
     },
     {
      "duration": 26.399,
@@ -7363,8 +7387,9 @@
      "seen": 2,
      "pulls": 1,
      "firstHits": [],
-     "spellID": null,
-     "name": ""
+     "spellID": 1253788,
+     "name": "Soulrending Roar",
+     "listed": false
     }
    ]
   },
@@ -7862,8 +7887,9 @@
       104.073,
       137.074
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1324988,
+     "name": "Erupting Roar",
+     "listed": false
     },
     {
      "duration": 10,
@@ -7876,8 +7902,9 @@
       109.073,
       142.09
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1324993,
+     "name": "Crystalline Fracture",
+     "listed": false
     },
     {
      "duration": 18,
@@ -7890,8 +7917,9 @@
       117.057,
       150.077
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1329823,
+     "name": "Stone Breath",
+     "listed": false
     },
     {
      "duration": 25,
@@ -7904,8 +7932,9 @@
       124.091,
       157.059
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1326268,
+     "name": "Wings of Ruin",
+     "listed": false
     }
    ]
   },
@@ -10616,8 +10645,9 @@
       89.605,
       171.542
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1251554,
+     "name": "Drain Soul",
+     "listed": false
     },
     {
      "duration": 14.166,
@@ -10628,8 +10658,9 @@
       100.754,
       182.677
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1251204,
+     "name": "Wrest Phantoms",
+     "listed": false
     },
     {
      "duration": 25.333,
@@ -10640,8 +10671,9 @@
       111.939,
       193.877
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1252054,
+     "name": "Unmake",
+     "listed": false
     },
     {
      "duration": 33.5,

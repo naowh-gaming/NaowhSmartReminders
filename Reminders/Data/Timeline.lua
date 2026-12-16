@@ -15,11 +15,28 @@ ns.Reminders.TIMELINE = {
             { spellID = 1229316, durations = { 25 }, round = 0, listed = false },
             { spellID = 1229342, durations = { 58 }, round = 0, listed = false },
         },
+        [8] = { -- Mythic Keystone
+            { spellID = 1228462, durations = { 5, 38 }, listed = false }, -- Rock Blast
+            { spellID = 1326174, durations = { 15, 23 }, listed = false }, -- Tail Swipe
+            { spellID = 1326174, durations = { 15, 23 }, round = 0, listed = false },
+            { spellID = 1229316, durations = { 25 }, listed = false }, -- Burrow
+            { spellID = 1229316, durations = { 25 }, round = 0, listed = false },
+            { spellID = 1229342, durations = { 58 }, listed = false }, -- Quake
+            { spellID = 1229342, durations = { 58 }, round = 0, listed = false },
+        },
     },
     [1057] = { -- High Priestess Azil
         [0] = { -- Any
             { spellID = 1323532, durations = { 12 }, round = 0, listed = false },
             { spellID = 1323323, durations = { 40 }, round = 0, listed = false },
+            { spellID = 1323704, durations = { 60 }, round = 0, listed = false },
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 1323573, durations = { 8, 15, 18 }, listed = false }, -- Searing Curse
+            { spellID = 1323532, durations = { 12 }, round = 0, listed = false },
+            { spellID = 1323323, durations = { 40 }, listed = false }, -- Molten Meteor
+            { spellID = 1323323, durations = { 40 }, round = 0, listed = false },
+            { spellID = 1323704, durations = { 60 }, listed = false }, -- Flames of Ascension
             { spellID = 1323704, durations = { 60 }, round = 0, listed = false },
         },
     },
@@ -30,12 +47,30 @@ ns.Reminders.TIMELINE = {
             { spellID = 1324942, durations = { 20 }, round = 0, listed = false },
             { spellID = 1323840, durations = { 32 }, round = 0, listed = false },
         },
+        [8] = { -- Mythic Keystone
+            { spellID = 1230565, durations = { 5 }, listed = false }, -- Petrifying Aura
+            { spellID = 1230565, durations = { 5 }, round = 0, listed = false },
+            { spellID = 1323957, durations = { 10, 14 }, listed = false }, -- Tectonic Stomp
+            { spellID = 1323957, durations = { 10, 14 }, round = 0, listed = false },
+            { spellID = 1324942, durations = { 20 }, listed = false }, -- Shattering Slam
+            { spellID = 1324942, durations = { 20 }, round = 0, listed = false },
+            { spellID = 1323840, durations = { 32 }, listed = false }, -- Elementium Bulwark
+            { spellID = 1323840, durations = { 32 }, round = 0, listed = false },
+        },
     },
     [1059] = { -- Slabhide
         [0] = { -- Any
             { spellID = 1323140, durations = { 5 }, round = 0, listed = false },
             { spellID = 1324993, durations = { 10 }, round = 0, listed = false },
             { spellID = 1329822, durations = { 18 }, round = 0, listed = false },
+            { spellID = 1326268, durations = { 25 }, round = 0, listed = false },
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 1324988, durations = { 5 }, listed = false }, -- Erupting Roar
+            { spellID = 1324993, durations = { 10 }, listed = false }, -- Crystalline Fracture
+            { spellID = 1324993, durations = { 10 }, round = 0, listed = false },
+            { spellID = 1329823, durations = { 18 }, listed = false }, -- Stone Breath
+            { spellID = 1326268, durations = { 25 }, listed = false }, -- Wings of Ruin
             { spellID = 1326268, durations = { 25 }, round = 0, listed = false },
         },
     },
@@ -659,13 +694,35 @@ ns.Reminders.TIMELINE = {
             { spellID = 1243011, durations = { 54 }, round = 0, listed = false }, -- Fury of the War God
         },
     },
+    [3212] = { -- Muro'jin and Nekraxx
+        [8] = { -- Mythic Keystone
+            { spellID = 1266480, durations = { 5 }, listed = false }, -- Flanking Spear
+            { spellID = 1246666, durations = { 12 }, listed = false }, -- Infected Pinions
+            { spellID = 1260731, durations = { 20 }, listed = false }, -- Freezing Trap
+            { spellID = 1243900, durations = { 27.999 }, listed = false }, -- Fetid Quillstorm
+            { spellID = 1260643, durations = { 35 }, listed = false }, -- Barrage
+            { spellID = 1249479, durations = { 41 }, listed = false }, -- Carrion Swoop
+        },
+    },
     [3213] = { -- Vordaza
         [0] = { -- Any
+            { spellID = 1250708, durations = { 70 }, round = 2, listed = false }, -- Necrotic Convergence
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 1251554, durations = { 3 }, listed = false }, -- Drain Soul
+            { spellID = 1251204, durations = { 14.166 }, listed = false }, -- Wrest Phantoms
+            { spellID = 1252054, durations = { 25.333 }, listed = false }, -- Unmake
             { spellID = 1250708, durations = { 70 }, round = 2, listed = false }, -- Necrotic Convergence
         },
     },
     [3214] = { -- Rak'tul, Vessel of Souls
         [0] = { -- Any
+            { spellID = 1253788, durations = { 70 }, round = 1, listed = false }, -- Soulrending Roar
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 1251023, durations = { 4 }, listed = false }, -- Spiritbreaker
+            { spellID = 1252676, durations = { 17.2 }, listed = false }, -- Crush Souls
+            { spellID = 1253788, durations = { 70 }, listed = false }, -- Soulrending Roar
             { spellID = 1253788, durations = { 70 }, round = 1, listed = false }, -- Soulrending Roar
         },
     },
