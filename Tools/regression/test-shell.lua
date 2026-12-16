@@ -763,6 +763,29 @@ Check(not delays[first + 2].timer.cancelled and not delays[first + 3].timer.canc
     "other abilities keep that bar, and a bar added in another frame is kept")
 Fire("ENCOUNTER_END", 3003, "Requeue", 8, 5, 1)
 ns.Reminders.TIMELINE[3003] = nil
+ns.Reminders.TIMELINE[3004] = { [0] = { { spellID = 1212, durations = { 5 } }, { spellID = 1313, durations = { 10 } },
+    { spellID = 1414, durations = { 30 } } } }
+Fire("ENCOUNTER_START", 3004, "Recast", 8, 5)
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 50, source = 0, duration = 5 })
+clock = clock + 5.02
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 51, source = 0, duration = 45 })
+Run(#delays)
+Check(delays[#delays].delay == 42 and fired[#fired][1] == "timeline:1212",
+    "a bar added as another's timer runs out is that ability's recast, whatever its length")
+states[50] = 2
+Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", 50)
+clock = clock + 1
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 52, source = 0, duration = 10 })
+clock = clock + 11
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 53, source = 0, duration = 30 })
+local byLength = #delays
+states[52] = 2
+Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", 52)
+Run(#delays)
+Check(delays[byLength].timer.cancelled and delays[#delays].delay == 27 and fired[#fired][1] == "timeline:1313",
+    "a bar added in the frame another lands is that ability's recast, over its own length")
+Fire("ENCOUNTER_END", 3004, "Recast", 8, 5, 1)
+ns.Reminders.TIMELINE[3004] = nil
 
 local function BW(message, ...) bwHandlers[message](message, ...) end
 local function DBMEvent(event, ...) dbmHandlers[event](event, ...) end

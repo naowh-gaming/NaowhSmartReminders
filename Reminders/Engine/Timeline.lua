@@ -8,6 +8,7 @@ local S = Reminders.Settings
 local Diag = Reminders.Diagnostics
 
 local MATCH = 0.05
+local RECAST = 0.1
 local ENCOUNTER = Enum.EncounterTimelineEventSource.Encounter
 local STATE = Enum.EncounterTimelineEventState
 
@@ -15,7 +16,7 @@ local Timeline = {}
 Reminders.Timeline = Timeline
 
 local encounterID, abilities
-local pending, matched = {}, {}
+local pending, bars = {}, {}
 
 -- A bar's spell is secret in combat; its length is not, so the length names the ability.
 function Timeline.Match(list, duration)
@@ -115,37 +116,67 @@ local function Drop(id)
     pending[id] = nil
 end
 
-local function Added(info)
-    if not abilities or info.source ~= ENCOUNTER then return end
-    if Reminders.BossModSource and Reminders.BossModSource() then return end
-    local sid = Timeline.Match(abilities, info.duration)
-    if not sid then
-        return Diag.Key("timeline", ("%.1fs bar"):format(info.duration), "no ability in our data has this length")
-    end
-    matched[info.id] = sid
+local function Start(id, sid, duration)
     local wanted, binding = Timeline.Wanted(sid)
     Diag.Key("timeline", sid, wanted and "calls" or binding and "switched off for this boss" or "not on this boss")
     if not wanted then return end
     local lead = binding and binding.leadTime or S.Get("leadTime")
-    local entry = { sid = sid, preset = Timeline.Preset(binding), external = binding and binding.external, lead = lead,
-        added = GetTime() }
-    pending[info.id] = entry
-    Schedule(info.id, entry, info.duration - lead)
+    local entry = { sid = sid, preset = Timeline.Preset(binding), external = binding and binding.external, lead = lead }
+    pending[id] = entry
+    Schedule(id, entry, duration - lead)
 end
 
--- Some abilities get a bar for their next cast in the frame one lands, added just before the landed one finishes,
--- and the boss's next rotation reset cancels it after its reminder has fired.
-local function Landed(id)
-    local sid = matched[id]
-    if not sid or Requeues(sid) then return end
+-- A recast's bar is added as the previous bar's timer runs out, or in the frame that bar lands, just before it
+-- finishes. It belongs to that ability whatever its length; many bosses give every recast the same length.
+local function Recast(now)
+    local found
+    for _, bar in pairs(bars) do
+        if bar.sid and bar.ends and math.abs(bar.ends - now) < RECAST then
+            if found and found ~= bar.sid then return nil end
+            found = bar.sid
+        end
+    end
+    return found
+end
+
+local function Added(info)
+    if not abilities or info.source ~= ENCOUNTER then return end
+    if Reminders.BossModSource and Reminders.BossModSource() then return end
     local now = GetTime()
-    for other, entry in pairs(pending) do
-        if other ~= id and entry.sid == sid and entry.added == now then Drop(other) end
+    local sid = Recast(now) or Timeline.Match(abilities, info.duration)
+    bars[info.id] = { sid = sid, added = now, ends = now + info.duration, duration = info.duration }
+    if not sid then
+        return Diag.Key("timeline", ("%.1fs bar"):format(info.duration), "no ability in our data has this length")
+    end
+    Start(info.id, sid, info.duration)
+end
+
+-- A requeue = false ability's recast bar is cancelled by the boss's next rotation reset after its reminder has fired.
+local function Landed(id)
+    local bar = bars[id]
+    if not (bar and bar.sid) then return end
+    local now, requeues = GetTime(), Requeues(bar.sid)
+    for other, recast in pairs(bars) do
+        if other ~= id and recast.added == now and (recast.sid ~= bar.sid or not requeues) then
+            Drop(other)
+            recast.sid = bar.sid
+            if requeues then Start(other, bar.sid, recast.duration) end
+        end
     end
 end
 
 local function StateChanged(id)
     local state = C_EncounterTimeline.GetEventState(id)
+    local bar = bars[id]
+    if bar then
+        if state == STATE.Paused and bar.ends then
+            bar.left, bar.ends = bar.ends - GetTime(), nil
+        elseif state == STATE.Active and bar.left then
+            bar.ends, bar.left = GetTime() + bar.left, nil
+        elseif state == STATE.Finished or state == STATE.Canceled then
+            bar.ends = nil
+        end
+    end
     if state == STATE.Finished then Landed(id) end
     local entry = pending[id]
     if not entry then return end
@@ -163,7 +194,7 @@ end
 
 local function Clear()
     for id in pairs(pending) do Drop(id) end
-    encounterID, abilities, matched = nil, nil, {}
+    encounterID, abilities, bars = nil, nil, {}
 end
 
 local watch = CreateFrame("Frame")
@@ -183,7 +214,8 @@ watch:SetScript("OnEvent", function(_, event, arg1, _, difficultyID)
         Added(arg1)
     elseif event == "ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED" then
         StateChanged(arg1)
-    elseif pending[arg1] and not pending[arg1].finished then
-        Drop(arg1)
+    else
+        if bars[arg1] then bars[arg1].ends = nil end
+        if pending[arg1] and not pending[arg1].finished then Drop(arg1) end
     end
 end)
