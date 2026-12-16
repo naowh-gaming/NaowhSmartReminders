@@ -1285,6 +1285,132 @@
    ]
   },
   {
+   "encounterID": 1056,
+   "difficultyID": 8,
+   "boss": "Corborus",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Burrow",
+     "spellID": 1229316
+    },
+    {
+     "title": "Quake",
+     "spellID": 1229342
+    },
+    {
+     "title": "Quake",
+     "spellID": 1229342
+    },
+    {
+     "title": "Rock Blast",
+     "spellID": 1228462
+    },
+    {
+     "title": "Tail Swipe",
+     "spellID": 1326174
+    },
+    {
+     "title": "Sink Hole",
+     "spellID": 1229330
+    },
+    {
+     "title": "Rock Borer",
+     "spellID": null
+    },
+    {
+     "title": "Shattering Bite",
+     "spellID": 1229338
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [
+      5.009,
+      5.017,
+      73,
+      73.021,
+      141.025
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 15,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [
+      15.005,
+      15.01,
+      83.014,
+      83.037,
+      151.057
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 23,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [
+      37.987,
+      38.028,
+      106.031,
+      106.04,
+      174.042
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 25,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [
+      24.994,
+      25.002,
+      93.014,
+      93.038,
+      161.042
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 38,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [
+      43.011,
+      43.018,
+      111.024,
+      111.035,
+      179.03
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 58,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [
+      57.995,
+      58.019,
+      126.016,
+      126.023,
+      194.025
+     ],
+     "spellID": null,
+     "name": ""
+    }
+   ]
+  },
+  {
    "encounterID": 2118,
    "difficultyID": 0,
    "boss": "Cragmaw the Infested",
@@ -3006,6 +3132,136 @@
    ]
   },
   {
+   "encounterID": 2111,
+   "difficultyID": 8,
+   "boss": "Elder Leaxa",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Taint of G'huun",
+     "spellID": 1328533
+    },
+    {
+     "title": "Corrupted Blood Pool",
+     "spellID": 1328538
+    },
+    {
+     "title": "Sanguine Feast",
+     "spellID": 264757
+    },
+    {
+     "title": "Blood Mirror",
+     "spellID": 264603
+    },
+    {
+     "title": "Blood Effigy",
+     "spellID": null
+    },
+    {
+     "title": "Piercing Blood",
+     "spellID": 1335550
+    },
+    {
+     "title": "Sanguine Feast",
+     "spellID": 264757
+    },
+    {
+     "title": "Corrupted Blood",
+     "spellID": 1328539
+    },
+    {
+     "title": "Sanguine Rupture",
+     "spellID": 1328535
+    },
+    {
+     "title": "Tainted Explosion",
+     "spellID": 1328540
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 9,
+     "pulls": 2,
+     "firstHits": [
+      5.002,
+      5.033,
+      45.019,
+      45.036,
+      85.037
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 15,
+     "seen": 17,
+     "pulls": 2,
+     "firstHits": [
+      15,
+      35.019,
+      55.036,
+      75.019,
+      95.02
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 20,
+     "seen": 10,
+     "pulls": 2,
+     "firstHits": [
+      20.001,
+      20.035,
+      60.003,
+      60.053,
+      100.02
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 23,
+     "seen": 10,
+     "pulls": 2,
+     "firstHits": [
+      28.011,
+      28.019,
+      68.021,
+      68.054,
+      108.037
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 25,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    }
+   ]
+  },
+  {
    "encounterID": 2558,
    "difficultyID": 0,
    "boss": "Emberon",
@@ -3640,6 +3896,135 @@
      "spellID": 1323704,
      "name": "",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1057,
+   "difficultyID": 8,
+   "boss": "High Priestess Azil",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "High Priestess Azil",
+     "spellID": null
+    },
+    {
+     "title": "Twilight Fanatic",
+     "spellID": null
+    },
+    {
+     "title": "Ascension",
+     "spellID": 1323695
+    },
+    {
+     "title": "Twilight Barrier",
+     "spellID": 1324784
+    },
+    {
+     "title": "Scorching Heat",
+     "spellID": 1323693
+    },
+    {
+     "title": "Molten Meteor",
+     "spellID": 1323323
+    },
+    {
+     "title": "Searing Curse",
+     "spellID": 1323573
+    },
+    {
+     "title": "Shadowflame Blast",
+     "spellID": 1326283
+    },
+    {
+     "title": "Flames of Ascension",
+     "spellID": 1323704
+    },
+    {
+     "title": "Shadowflame Conflagration",
+     "spellID": 1323532
+    },
+    {
+     "title": "Scorch",
+     "spellID": 1323494
+    },
+    {
+     "title": "Raging Shadowflame",
+     "spellID": 1323559
+    },
+    {
+     "title": "Searing Shards",
+     "spellID": 1323344
+    }
+   ],
+   "bars": [
+    {
+     "duration": 8,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      8.02,
+      71.02
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 12,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      12.035,
+      35.018,
+      75.054,
+      98.037
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 15,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      23.031,
+      86.038
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 18,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      53.036,
+      116.037
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 40,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      40.035,
+      103.059
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 60,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      123.059
+     ],
+     "spellID": null,
+     "name": ""
     }
    ]
   },
@@ -5971,6 +6356,170 @@
    ]
   },
   {
+   "encounterID": 3212,
+   "difficultyID": 8,
+   "boss": "Muro'jin and Nekraxx",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Muro'jin",
+     "spellID": null
+    },
+    {
+     "title": "Nekraxx",
+     "spellID": null
+    },
+    {
+     "title": "Carrion Swoop",
+     "spellID": 1249479
+    },
+    {
+     "title": "Carrion Swoop",
+     "spellID": 1249479
+    },
+    {
+     "title": "Fetid Quillstorm",
+     "spellID": 1243900
+    },
+    {
+     "title": "Infected Pinions",
+     "spellID": 1246666
+    },
+    {
+     "title": "Bestial Wrath",
+     "spellID": 1249948
+    },
+    {
+     "title": "Coordinated Assault",
+     "spellID": 1249769
+    },
+    {
+     "title": "Freezing Trap",
+     "spellID": 1260731
+    },
+    {
+     "title": "Freezing Trap",
+     "spellID": 1260731
+    },
+    {
+     "title": "Barrage",
+     "spellID": 1260643
+    },
+    {
+     "title": "Flanking Spear",
+     "spellID": 1266480
+    },
+    {
+     "title": "Revive Pet",
+     "spellID": 1249789
+    },
+    {
+     "title": "Open Wound",
+     "spellID": 1266488
+    },
+    {
+     "title": "Vilebranch Sting",
+     "spellID": 1260709
+    },
+    {
+     "title": "Icy Slick",
+     "spellID": 1243751
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      5.266
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 12,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      12.017
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 20,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      20.017
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 27.999,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      28.351
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 35,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      35.019
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 41,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      41.011
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 45,
+     "seen": 30,
+     "pulls": 1,
+     "firstHits": [
+      50.136,
+      57.018,
+      65.02,
+      73.337,
+      80.039
+     ],
+     "spellID": null,
+     "name": ""
+    }
+   ]
+  },
+  {
    "encounterID": 3209,
    "difficultyID": 0,
    "boss": "Nalorakk Den",
@@ -6555,6 +7104,113 @@
    ]
   },
   {
+   "encounterID": 1058,
+   "difficultyID": 8,
+   "boss": "Ozruk",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Elementium Bulwark",
+     "spellID": 1323840
+    },
+    {
+     "title": "Elementium Fist",
+     "spellID": 1228358
+    },
+    {
+     "title": "Shattering Slam",
+     "spellID": 1324942
+    },
+    {
+     "title": "Petrifying Aura",
+     "spellID": 1230565
+    },
+    {
+     "title": "Tectonic Stomp",
+     "spellID": 1323957
+    },
+    {
+     "title": "Broken",
+     "spellID": 1323946
+    },
+    {
+     "title": "Quaking Earth",
+     "spellID": 1323947
+    },
+    {
+     "title": "Falling Boulder",
+     "spellID": 1324807
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      5.033,
+      55.069,
+      106.055,
+      157.074
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 10,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      10.02,
+      60.085,
+      111.071,
+      162.057
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 14,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      24.017,
+      74.086,
+      125.055,
+      176.057
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 20,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      20.034,
+      70.071,
+      121.055,
+      172.057
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 32,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      32.001,
+      82.07,
+      133.055,
+      184.057
+     ],
+     "spellID": null,
+     "name": ""
+    }
+   ]
+  },
+  {
    "encounterID": 3214,
    "difficultyID": 0,
    "boss": "Rak'tul, Vessel of Souls",
@@ -6567,6 +7223,148 @@
      "spellID": 1253788,
      "name": "Soulrending Roar",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3214,
+   "difficultyID": 8,
+   "boss": "Rak'tul, Vessel of Souls",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Crush Souls",
+     "spellID": 1252676
+    },
+    {
+     "title": "Spiritbreaker",
+     "spellID": 1251023
+    },
+    {
+     "title": "Deathgorged Vessel",
+     "spellID": 1248863
+    },
+    {
+     "title": "Soulrending Roar",
+     "spellID": 1253788
+    },
+    {
+     "title": "Restless Masses",
+     "spellID": null
+    },
+    {
+     "title": "Withering Soul",
+     "spellID": 1253844
+    },
+    {
+     "title": "Soul Expulsion",
+     "spellID": 1253909
+    },
+    {
+     "title": "Shattered Totem",
+     "spellID": 1259810
+    },
+    {
+     "title": "Lost Soul",
+     "spellID": null
+    },
+    {
+     "title": "Malignant Soul",
+     "spellID": null
+    },
+    {
+     "title": "Eternal Suffering",
+     "spellID": 1254010
+    },
+    {
+     "title": "Spectral Residue",
+     "spellID": 1255629
+    },
+    {
+     "title": "Cries of the Fallen",
+     "spellID": 1254175
+    },
+    {
+     "title": "Volatile Essence",
+     "spellID": 1248980
+    },
+    {
+     "title": "Spectral Decay",
+     "spellID": 1266723
+    },
+    {
+     "title": "Soulbind Totem",
+     "spellID": null
+    },
+    {
+     "title": "Soulbind",
+     "spellID": 1252777
+    },
+    {
+     "title": "Chill of Death",
+     "spellID": 1252816
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 4,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      4.002,
+      124.027
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 17.2,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      17.185,
+      137.242
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 26.399,
+     "seen": 6,
+     "pulls": 1,
+     "firstHits": [
+      30.398,
+      43.603,
+      56.823,
+      150.426,
+      163.626
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 70,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
     }
    ]
   },
@@ -7014,6 +7812,100 @@
      "spellID": 1326268,
      "name": "",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 1059,
+   "difficultyID": 8,
+   "boss": "Slabhide",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Crystalline Fracture",
+     "spellID": 1324993
+    },
+    {
+     "title": "Erupting Roar",
+     "spellID": 1324988
+    },
+    {
+     "title": "Stone Breath",
+     "spellID": 1329823
+    },
+    {
+     "title": "Wings of Ruin",
+     "spellID": 1326268
+    },
+    {
+     "title": "Shattered Stalagmite",
+     "spellID": 1329932
+    },
+    {
+     "title": "Stalagmite",
+     "spellID": 1323138
+    },
+    {
+     "title": "Rupture",
+     "spellID": 1325001
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 6,
+     "pulls": 1,
+     "firstHits": [
+      5.033,
+      38.038,
+      71.071,
+      104.073,
+      137.074
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 10,
+     "seen": 6,
+     "pulls": 1,
+     "firstHits": [
+      10.069,
+      43.052,
+      76.054,
+      109.073,
+      142.09
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 18,
+     "seen": 6,
+     "pulls": 1,
+     "firstHits": [
+      18.005,
+      51.035,
+      84.055,
+      117.057,
+      150.077
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 25,
+     "seen": 6,
+     "pulls": 1,
+     "firstHits": [
+      25.003,
+      58.07,
+      91.055,
+      124.091,
+      157.059
+     ],
+     "spellID": null,
+     "name": ""
     }
    ]
   },
@@ -9632,6 +10524,148 @@
      "spellID": 1250708,
      "name": "Necrotic Convergence",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3213,
+   "difficultyID": 8,
+   "boss": "Vordaza",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Necrotic Convergence",
+     "spellID": 1250708
+    },
+    {
+     "title": "Wrest Phantoms",
+     "spellID": 1251204
+    },
+    {
+     "title": "Unmake",
+     "spellID": 1252054
+    },
+    {
+     "title": "Drain Soul",
+     "spellID": 1251554
+    },
+    {
+     "title": "Withering Miasma",
+     "spellID": 1264987
+    },
+    {
+     "title": "Unstable Phantom",
+     "spellID": null
+    },
+    {
+     "title": "Final Pursuit",
+     "spellID": 1251775
+    },
+    {
+     "title": "Soulrot",
+     "spellID": 1251833
+    },
+    {
+     "title": "Lingering Dread",
+     "spellID": 1251813
+    },
+    {
+     "title": "Veiled Presence",
+     "spellID": 1264974
+    },
+    {
+     "title": "Veiled Presence",
+     "spellID": 1264974
+    },
+    {
+     "title": "Haunting Remains",
+     "spellID": 1266706
+    },
+    {
+     "title": "Deathshroud",
+     "spellID": 1251598
+    },
+    {
+     "title": "Coalesced Death",
+     "spellID": 1252611
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 3,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      3.017,
+      89.605,
+      171.542
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 14.166,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      14.167,
+      100.754,
+      182.677
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 25.333,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      25.335,
+      111.939,
+      193.877
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 33.5,
+     "seen": 9,
+     "pulls": 1,
+     "firstHits": [
+      36.501,
+      47.686,
+      58.836,
+      123.074,
+      134.256
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 70,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      238.527
+     ],
+     "spellID": null,
+     "name": ""
     }
    ]
   },
