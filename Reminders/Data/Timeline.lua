@@ -696,7 +696,7 @@ ns.Reminders.TIMELINE = {
     },
     [3212] = { -- Muro'jin and Nekraxx
         [8] = { -- Mythic Keystone
-            { spellID = 1266480, durations = { 5 }, listed = false }, -- Flanking Spear
+            { spellID = 1266480, durations = { 5 } }, -- Flanking Spear
             { spellID = 1246666, durations = { 12 }, listed = false }, -- Infected Pinions
             { spellID = 1260731, durations = { 20 }, listed = false }, -- Freezing Trap
             { spellID = 1243900, durations = { 27.999 }, listed = false }, -- Fetid Quillstorm
@@ -709,7 +709,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1250708, durations = { 70 }, round = 2, listed = false }, -- Necrotic Convergence
         },
         [8] = { -- Mythic Keystone
-            { spellID = 1251554, durations = { 3 }, listed = false }, -- Drain Soul
+            { spellID = 1251554, durations = { 3 } }, -- Drain Soul
             { spellID = 1251204, durations = { 14.166 }, listed = false }, -- Wrest Phantoms
             { spellID = 1252054, durations = { 25.333 }, listed = false }, -- Unmake
             { spellID = 1250708, durations = { 70 }, round = 2, listed = false }, -- Necrotic Convergence
@@ -720,7 +720,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1253788, durations = { 70 }, round = 1, listed = false }, -- Soulrending Roar
         },
         [8] = { -- Mythic Keystone
-            { spellID = 1251023, durations = { 4 }, listed = false }, -- Spiritbreaker
+            { spellID = 1251023, durations = { 4 } }, -- Spiritbreaker
             { spellID = 1252676, durations = { 17.2 }, listed = false }, -- Crush Souls
             { spellID = 1253788, durations = { 70 }, listed = false }, -- Soulrending Roar
             { spellID = 1253788, durations = { 70 }, round = 1, listed = false }, -- Soulrending Roar

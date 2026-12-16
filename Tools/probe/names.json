@@ -6832,8 +6832,7 @@
       5.266
      ],
      "spellID": 1266480,
-     "name": "Flanking Spear",
-     "listed": false
+     "name": "Flanking Spear"
     },
     {
      "duration": 12,
@@ -7723,8 +7722,7 @@
       124.027
      ],
      "spellID": 1251023,
-     "name": "Spiritbreaker",
-     "listed": false
+     "name": "Spiritbreaker"
     },
     {
      "duration": 17.2,
@@ -11174,8 +11172,7 @@
       171.542
      ],
      "spellID": 1251554,
-     "name": "Drain Soul",
-     "listed": false
+     "name": "Drain Soul"
     },
     {
      "duration": 14.166,
