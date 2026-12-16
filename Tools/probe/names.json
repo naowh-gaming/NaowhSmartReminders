@@ -149,6 +149,188 @@
    ]
   },
   {
+   "encounterID": 3540,
+   "difficultyID": 15,
+   "boss": "Azhemoth",
+   "difficulty": "Heroic",
+   "guide": [
+    {
+     "title": "Radiant Deluge",
+     "spellID": 1327518
+    },
+    {
+     "title": "Shattering Descent",
+     "spellID": 1311557
+    },
+    {
+     "title": "Aerial Aegis",
+     "spellID": 1311489
+    },
+    {
+     "title": "Crumbled Azerite",
+     "spellID": 1315453
+    },
+    {
+     "title": "Fixate",
+     "spellID": 1313460
+    },
+    {
+     "title": "Jagged Fists",
+     "spellID": 1327918
+    },
+    {
+     "title": "Crystallized Crust",
+     "spellID": 1309281
+    },
+    {
+     "title": "Resonant Bond",
+     "spellID": 1309209
+    },
+    {
+     "title": "Unbound Echoes",
+     "spellID": 1329348
+    },
+    {
+     "title": "Pulsing Core",
+     "spellID": 1315882
+    },
+    {
+     "title": "Radiant Blast",
+     "spellID": 1309207
+    },
+    {
+     "title": "Amplified Resonance",
+     "spellID": 1309212
+    },
+    {
+     "title": "Crystalline Sling",
+     "spellID": 1308551
+    },
+    {
+     "title": "Rupturing Spikes",
+     "spellID": 1310958
+    },
+    {
+     "title": "Earthfracture Stomp",
+     "spellID": 1310265
+    },
+    {
+     "title": "Crystalline Rebound",
+     "spellID": 1308615
+    },
+    {
+     "title": "Bonecrumble Slam",
+     "spellID": 1313406
+    },
+    {
+     "title": "Crystalline Impact",
+     "spellID": 1310225
+    },
+    {
+     "title": "Fractured Earth",
+     "spellID": 1310268
+    },
+    {
+     "title": "Splintering Shield",
+     "spellID": 1328249
+    },
+    {
+     "title": "Explode",
+     "spellID": 1328247
+    },
+    {
+     "title": "Crystalline Tremor",
+     "spellID": 1308609
+    },
+    {
+     "title": "Crystalline Collision",
+     "spellID": 1310229
+    }
+   ],
+   "bars": [
+    {
+     "duration": 3.0,
+     "round": 0,
+     "spellID": 1313406,
+     "name": "Bonecrumble Slam",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 9.0,
+     "round": 0,
+     "spellID": 1310265,
+     "name": "Earthfracture Stomp",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1310265,
+     "name": "Earthfracture Stomp",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 16.0,
+     "round": 0,
+     "spellID": 1308551,
+     "name": "Crystalline Sling",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 21.0,
+     "round": 0,
+     "spellID": 1327518,
+     "name": "Radiant Deluge",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 25.0,
+     "round": 0,
+     "spellID": 1310958,
+     "name": "Rupturing Spikes",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 26.0,
+     "round": 0,
+     "spellID": 1310958,
+     "name": "Rupturing Spikes",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 96.0,
+     "round": 0,
+     "spellID": 1308615,
+     "name": "Crystalline Rebound",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 109.0,
+     "round": 0,
+     "spellID": 1309209,
+     "name": "Resonant Bond",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 121.0,
+     "round": 0,
+     "spellID": 1327518,
+     "name": "Radiant Deluge",
+     "listed": false,
+     "source": "logs"
+    }
+   ]
+  },
+  {
    "encounterID": 3508,
    "difficultyID": 0,
    "boss": "Azta'rec",
@@ -3686,6 +3868,96 @@
    ]
   },
   {
+   "encounterID": 3542,
+   "difficultyID": 15,
+   "boss": "Forgewatcher Eccutus",
+   "difficulty": "Heroic",
+   "guide": [
+    {
+     "title": "Matrix Detonation",
+     "spellID": 1319071
+    },
+    {
+     "title": "Energy Beam",
+     "spellID": 1323851
+    },
+    {
+     "title": "Alignment Blade",
+     "spellID": 1334330
+    },
+    {
+     "title": "Constellating Arrow",
+     "spellID": 1321081
+    },
+    {
+     "title": "Cynosure Staff",
+     "spellID": 1326557
+    },
+    {
+     "title": "Cynosure Staff",
+     "spellID": 1325999
+    },
+    {
+     "title": "Matrix Armor",
+     "spellID": 1334301
+    },
+    {
+     "title": "Stellar Shrapnel",
+     "spellID": 1330931
+    }
+   ],
+   "bars": [
+    {
+     "duration": 3.0,
+     "round": 0,
+     "spellID": 1318610,
+     "name": "Celestial Static",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 10.0,
+     "round": 0,
+     "spellID": 1323408,
+     "name": "Titanic Matrices",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 30.0,
+     "round": 0,
+     "spellID": 1319247,
+     "name": "Hammer of Conviction",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1319247,
+     "name": "Hammer of Conviction",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 147.0,
+     "round": 0,
+     "spellID": 1323408,
+     "name": "Titanic Matrices",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 157.0,
+     "round": 0,
+     "spellID": 1318610,
+     "name": "Celestial Static",
+     "listed": false,
+     "source": "logs"
+    }
+   ]
+  },
+  {
    "encounterID": 3073,
    "difficultyID": 0,
    "boss": "Gemellus",
@@ -4391,6 +4663,104 @@
      "spellID": 1258883,
      "name": "Void Fall",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3541,
+   "difficultyID": 15,
+   "boss": "Keth'rezar, Oblivion's Grasp",
+   "difficulty": "Heroic",
+   "guide": [
+    {
+     "title": "Oblivion's Grasp",
+     "spellID": 1317945
+    },
+    {
+     "title": "Writhing Madness",
+     "spellID": 1305273
+    },
+    {
+     "title": "Abyssal Assault",
+     "spellID": 1309589
+    },
+    {
+     "title": "Phantasmal Echoes",
+     "spellID": 1308191
+    },
+    {
+     "title": "Phantasmal Oblivion",
+     "spellID": 1308484
+    },
+    {
+     "title": "Oblivion's End",
+     "spellID": 1315707
+    },
+    {
+     "title": "Unchecked Rage",
+     "spellID": 1309615
+    },
+    {
+     "title": "Consuming Horror",
+     "spellID": 1305304
+    },
+    {
+     "title": "Void Bound",
+     "spellID": 1304906
+    },
+    {
+     "title": "Abyssal Domain",
+     "spellID": 1306631
+    },
+    {
+     "title": "Phantasmal Wrath",
+     "spellID": 1310880
+    },
+    {
+     "title": "Abyssal Crush",
+     "spellID": 1306935
+    },
+    {
+     "title": "Unchecked Anger",
+     "spellID": 1307546
+    },
+    {
+     "title": "Void-Tempered",
+     "spellID": 1310859
+    }
+   ],
+   "bars": [
+    {
+     "duration": 12.0,
+     "round": 0,
+     "spellID": 1306631,
+     "name": "Abyssal Domain",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 40.0,
+     "round": 0,
+     "spellID": 1306631,
+     "name": "Abyssal Domain",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 82.0,
+     "round": 0,
+     "spellID": 1308191,
+     "name": "Phantasmal Echoes",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 100.0,
+     "round": 0,
+     "spellID": 1308191,
+     "name": "Phantasmal Echoes",
+     "listed": false,
+     "source": "logs"
     }
    ]
   },
@@ -10479,6 +10849,164 @@
      "spellID": 1263528,
      "name": "",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3543,
+   "difficultyID": 15,
+   "boss": "Vixilath",
+   "difficulty": "Heroic",
+   "guide": [
+    {
+     "title": "Shadowclaw",
+     "spellID": 1326911
+    },
+    {
+     "title": "Frantic Leap",
+     "spellID": 1312506
+    },
+    {
+     "title": "Volatile Detonation",
+     "spellID": 1312103
+    },
+    {
+     "title": "Void Spit",
+     "spellID": 1312261
+    },
+    {
+     "title": "Dark Force",
+     "spellID": 1312407
+    },
+    {
+     "title": "Void Shell",
+     "spellID": 1327373
+    },
+    {
+     "title": "Cosmic Threads",
+     "spellID": 1327370
+    },
+    {
+     "title": "Whispers of Fate",
+     "spellID": 1327501
+    },
+    {
+     "title": "Request Munitions",
+     "spellID": 1308828
+    },
+    {
+     "title": "Titanic Resistance",
+     "spellID": 1308923
+    },
+    {
+     "title": "Cannon Primed!",
+     "spellID": 1308560
+    },
+    {
+     "title": "Heat Vent",
+     "spellID": 1308563
+    },
+    {
+     "title": "Colossal Titanshell",
+     "spellID": 1308577
+    },
+    {
+     "title": "Aegisguard Canister",
+     "spellID": 1308611
+    },
+    {
+     "title": "Realmbreaker Round",
+     "spellID": 1308621
+    },
+    {
+     "title": "Destabilize",
+     "spellID": 1310059
+    },
+    {
+     "title": "Shuddering Tremor",
+     "spellID": 1327510
+    },
+    {
+     "title": "Void Eruption",
+     "spellID": 1307630
+    },
+    {
+     "title": "Cosmic Miasma",
+     "spellID": 1308363
+    }
+   ],
+   "bars": [
+    {
+     "duration": 4.0,
+     "round": 0,
+     "spellID": 1307616,
+     "name": "Unstable Energy",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 5.0,
+     "round": 0,
+     "spellID": 1307616,
+     "name": "Unstable Energy",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 8.0,
+     "round": 0,
+     "spellID": 1307463,
+     "name": "Voidclaw Slam",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 19.0,
+     "round": 0,
+     "spellID": 1307463,
+     "name": "Voidclaw Slam",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 20.0,
+     "round": 0,
+     "spellID": 1308158,
+     "name": "Cosmic Collision",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 38.0,
+     "round": 0,
+     "spellID": 1308392,
+     "name": "Omega Beam",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 39.0,
+     "round": 0,
+     "spellID": 1308392,
+     "name": "Omega Beam",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 42.0,
+     "round": 0,
+     "spellID": 1308158,
+     "name": "Cosmic Collision",
+     "listed": false,
+     "source": "logs"
+    },
+    {
+     "duration": 169.0,
+     "round": 0,
+     "spellID": 1308392,
+     "name": "Omega Beam",
+     "listed": false,
+     "source": "logs"
     }
    ]
   },

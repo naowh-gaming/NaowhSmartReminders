@@ -1085,6 +1085,38 @@ ns.Reminders.TIMELINE = {
             { spellID = 1309418, durations = { 23, 26, 28.5, 28.65, 28.815, 31.5, 31.65 }, round = 3, listed = false }, -- Venom Storm
         },
     },
+    [3540] = { -- Azhemoth
+        [15] = { -- Heroic
+            { spellID = 1313406, durations = { 3 }, round = 0, listed = false }, -- Bonecrumble Slam
+            { spellID = 1310265, durations = { 9, 10 }, round = 0, listed = false }, -- Earthfracture Stomp
+            { spellID = 1308551, durations = { 16 }, round = 0, listed = false }, -- Crystalline Sling
+            { spellID = 1327518, durations = { 21, 121 }, round = 0, listed = false }, -- Radiant Deluge
+            { spellID = 1310958, durations = { 25, 26 }, round = 0, listed = false }, -- Rupturing Spikes
+            { spellID = 1308615, durations = { 96 }, round = 0, listed = false }, -- Crystalline Rebound
+            { spellID = 1309209, durations = { 109 }, round = 0, listed = false }, -- Resonant Bond
+        },
+    },
+    [3541] = { -- Keth'rezar, Oblivion's Grasp
+        [15] = { -- Heroic
+            { spellID = 1306631, durations = { 12, 40 }, round = 0, listed = false }, -- Abyssal Domain
+            { spellID = 1308191, durations = { 82, 100 }, round = 0, listed = false }, -- Phantasmal Echoes
+        },
+    },
+    [3542] = { -- Forgewatcher Eccutus
+        [15] = { -- Heroic
+            { spellID = 1318610, durations = { 3, 157 }, round = 0, listed = false }, -- Celestial Static
+            { spellID = 1323408, durations = { 10, 147 }, round = 0, listed = false }, -- Titanic Matrices
+            { spellID = 1319247, durations = { 30, 40 }, round = 0, listed = false }, -- Hammer of Conviction
+        },
+    },
+    [3543] = { -- Vixilath
+        [15] = { -- Heroic
+            { spellID = 1307616, durations = { 4, 5 }, round = 0, listed = false }, -- Unstable Energy
+            { spellID = 1307463, durations = { 8, 19 }, round = 0, listed = false }, -- Voidclaw Slam
+            { spellID = 1308158, durations = { 20, 42 }, round = 0, listed = false }, -- Cosmic Collision
+            { spellID = 1308392, durations = { 38, 39, 169 }, round = 0, listed = false }, -- Omega Beam
+        },
+    },
     [3553] = { -- Deepskar Foremen
         [8] = { -- Mythic Keystone
             { spellID = 1310995, durations = { 5, 10, 19, 21 }, listed = false }, -- Fracturing Wrecking Ball
