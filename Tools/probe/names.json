@@ -2647,8 +2647,8 @@
    "bars": [
     {
      "duration": 5,
-     "seen": 7,
-     "pulls": 2,
+     "seen": 11,
+     "pulls": 3,
      "firstHits": [
       8,
       8.017,
@@ -2662,10 +2662,11 @@
     },
     {
      "duration": 10,
-     "seen": 4,
-     "pulls": 2,
+     "seen": 7,
+     "pulls": 3,
      "firstHits": [
       27.023,
+      27.035,
       27.035,
       92.055,
       157.059
@@ -2676,8 +2677,8 @@
     },
     {
      "duration": 12,
-     "seen": 7,
-     "pulls": 2,
+     "seen": 11,
+     "pulls": 3,
      "firstHits": [
       12.017,
       12.017,
@@ -2691,8 +2692,8 @@
     },
     {
      "duration": 19,
-     "seen": 7,
-     "pulls": 2,
+     "seen": 11,
+     "pulls": 3,
      "firstHits": [
       8.602,
       8.617,
@@ -2706,9 +2707,10 @@
     },
     {
      "duration": 21,
-     "seen": 5,
-     "pulls": 2,
+     "seen": 8,
+     "pulls": 3,
      "firstHits": [
+      37.019,
       37.019,
       37.036,
       102.04,
@@ -2728,8 +2730,8 @@
     },
     {
      "duration": 44,
-     "seen": 8,
-     "pulls": 2,
+     "seen": 12,
+     "pulls": 3,
      "firstHits": [
       44.002,
       44.003,
@@ -2743,8 +2745,8 @@
     },
     {
      "duration": 59.999,
-     "seen": 8,
-     "pulls": 2,
+     "seen": 12,
+     "pulls": 3,
      "firstHits": [
       60.003,
       60.019,
@@ -5790,6 +5792,185 @@
    ]
   },
   {
+   "encounterID": 3554,
+   "difficultyID": 8,
+   "boss": "Monokk",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Rupture Spires",
+     "spellID": 1323219
+    },
+    {
+     "title": "Reverberating Smash",
+     "spellID": 1323499
+    },
+    {
+     "title": "Charged Quake",
+     "spellID": 1323664
+    },
+    {
+     "title": "Shape Azerite",
+     "spellID": 1330206
+    },
+    {
+     "title": "Reinforcing Stalactite",
+     "spellID": null
+    },
+    {
+     "title": "Azerite Bastion",
+     "spellID": 1328271
+    },
+    {
+     "title": "Charged Echo",
+     "spellID": 1335986
+    },
+    {
+     "title": "Resonating Echo",
+     "spellID": 1325205
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healer",
+     "spellID": null
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 25,
+     "pulls": 1,
+     "firstHits": [
+      5.932,
+      39.902,
+      76.338,
+      112.739,
+      149.174
+     ],
+     "spellID": 1323499,
+     "name": "Reverberating Smash",
+     "listed": false
+    },
+    {
+     "duration": 10,
+     "seen": 23,
+     "pulls": 1,
+     "firstHits": [
+      44.768,
+      81.187,
+      117.607,
+      154.025,
+      190.494
+     ],
+     "spellID": 1323219,
+     "name": "Rupture Spires",
+     "listed": false
+    },
+    {
+     "duration": 11,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      11.984
+     ],
+     "spellID": 1323499,
+     "name": "Reverberating Smash",
+     "listed": false
+    },
+    {
+     "duration": 17,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      18.068
+     ],
+     "spellID": 1323664,
+     "name": "Charged Quake",
+     "requeue": false
+    },
+    {
+     "duration": 18,
+     "seen": 29,
+     "pulls": 1,
+     "firstHits": [
+      53.269,
+      89.671,
+      126.107,
+      162.508,
+      198.994
+     ],
+     "spellID": 1323664,
+     "name": "Charged Quake",
+     "requeue": false
+    },
+    {
+     "duration": 23,
+     "seen": 11,
+     "pulls": 1,
+     "firstHits": [
+      62.969,
+      99.389,
+      135.84,
+      172.242,
+      208.712
+     ],
+     "spellID": 1323499,
+     "name": "Reverberating Smash",
+     "listed": false
+    },
+    {
+     "duration": 25,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 30,
+     "seen": 35,
+     "pulls": 1,
+     "firstHits": [
+      30.218,
+      66.621,
+      103.056,
+      139.475,
+      175.893
+     ],
+     "spellID": 1330206,
+     "name": "Shape Azerite",
+     "listed": false
+    },
+    {
+     "duration": 38,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 45,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    }
+   ]
+  },
+  {
    "encounterID": 3209,
    "difficultyID": 0,
    "boss": "Nalorakk Den",
@@ -6919,6 +7100,162 @@
      "spellID": 1285732,
      "name": "Howling Maelstrom",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3555,
+   "difficultyID": 8,
+   "boss": "Stenvarg",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Igneos",
+     "spellID": null
+    },
+    {
+     "title": "Stenvarg",
+     "spellID": null
+    },
+    {
+     "title": "Impale",
+     "spellID": 1321321
+    },
+    {
+     "title": "Massacre",
+     "spellID": 1321589
+    },
+    {
+     "title": "Venerating Reprisal",
+     "spellID": 1322577
+    },
+    {
+     "title": "Titanic Bola",
+     "spellID": 1321866
+    },
+    {
+     "title": "Titan Caltrops",
+     "spellID": 1331567
+    },
+    {
+     "title": "Titanic Radiation",
+     "spellID": 1322580
+    },
+    {
+     "title": "Thrill of Battle",
+     "spellID": 1322335
+    },
+    {
+     "title": "Crushing Leap",
+     "spellID": 1321415
+    },
+    {
+     "title": "Impaled",
+     "spellID": 1321373
+    },
+    {
+     "title": "Thraegar Remains",
+     "spellID": 1322376
+    },
+    {
+     "title": "Venerating Reprisal",
+     "spellID": 1322549
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healer",
+     "spellID": null
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 8,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      8.018,
+      78.039,
+      121.94,
+      198.445
+     ],
+     "spellID": 1321321,
+     "name": "Impale",
+     "listed": false
+    },
+    {
+     "duration": 21,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      22.502,
+      92.538,
+      136.424,
+      212.945
+     ],
+     "spellID": 1321589,
+     "name": "Massacre",
+     "listed": false
+    },
+    {
+     "duration": 27,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      27.001,
+      140.908,
+      217.445
+     ],
+     "spellID": 1331567,
+     "name": "Titan Caltrops",
+     "listed": false
+    },
+    {
+     "duration": 31,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      39.003,
+      152.908,
+      229.479
+     ],
+     "spellID": 1321321,
+     "name": "Impale",
+     "listed": false
+    },
+    {
+     "duration": 34,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      34.002,
+      147.942,
+      224.462
+     ],
+     "spellID": 1321866,
+     "name": "Titanic Bola",
+     "listed": false
+    },
+    {
+     "duration": 42,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      64.521
+     ],
+     "spellID": 1321589,
+     "name": "Massacre",
+     "listed": false
     }
    ]
   },

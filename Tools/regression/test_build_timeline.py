@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as tmp:
     data = load(names)
     for b in data["bosses"][0]["bars"]:
         if b["duration"] in (30.0, 45.0):
-            b["spellID"], b["name"] = 459627, "Tank Buster"
+            b["spellID"], b["name"], b["listed"], b["requeue"] = 459627, "Tank Buster", False, False
     with open(names, "w", encoding="utf-8") as f:
         json.dump(data, f)
     bosses(recorded, boss([[{"duration": 30.0, "hit": 32.0}, {"duration": 60.0, "hit": 61.0}]]))
@@ -72,6 +72,8 @@ with tempfile.TemporaryDirectory() as tmp:
     check(bar(names, 30.0)["spellID"] == 459627 and bar(names, 45.0)["spellID"] == 459627
           and bar(names, 60.0)["spellID"] is None,
           "listing new recordings keeps the names given, even for lengths not seen again")
+    check(bar(names, 30.0)["listed"] is False and bar(names, 30.0)["requeue"] is False,
+          "and keeps a bar's listed and requeue marks")
 
     build_timeline.main(["build", names, "--out", out])
     with open(out, "rb") as f:

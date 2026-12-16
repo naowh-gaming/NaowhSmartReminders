@@ -97,6 +97,9 @@ def names(bosses_path, names_path):
             named = find(old["bars"], bar["duration"])
             bar["spellID"] = named["spellID"] if named else None
             bar["name"] = named["name"] if named else ""
+            for field in ("listed", "requeue"):
+                if named and field in named:
+                    bar[field] = named[field]
         bars += [b for b in old["bars"] if not find(bars, b["duration"])]
         kept[key] = {"encounterID": boss["encounterID"], "difficultyID": boss["difficultyID"],
                      "boss": boss["name"], "difficulty": boss["difficulty"],

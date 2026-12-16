@@ -1036,4 +1036,20 @@ ns.Reminders.TIMELINE = {
             { spellID = 1320215, durations = { 59.999 } }, -- Shiny Shakedown
         },
     },
+    [3554] = { -- Monokk
+        [8] = { -- Mythic Keystone
+            { spellID = 1323499, durations = { 5, 11, 23 }, listed = false }, -- Reverberating Smash
+            { spellID = 1323219, durations = { 10 }, listed = false }, -- Rupture Spires
+            { spellID = 1323664, durations = { 17, 18 }, requeue = false }, -- Charged Quake
+            { spellID = 1330206, durations = { 30 }, listed = false }, -- Shape Azerite
+        },
+    },
+    [3555] = { -- Stenvarg
+        [8] = { -- Mythic Keystone
+            { spellID = 1321321, durations = { 8, 31 }, listed = false }, -- Impale
+            { spellID = 1321589, durations = { 21, 42 }, listed = false }, -- Massacre
+            { spellID = 1331567, durations = { 27 }, listed = false }, -- Titan Caltrops
+            { spellID = 1321866, durations = { 34 }, listed = false }, -- Titanic Bola
+        },
+    },
 }
