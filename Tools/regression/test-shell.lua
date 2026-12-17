@@ -368,6 +368,7 @@ Fire("PLAYER_ENTERING_WORLD", true, false)
 Flush()
 local sv = env.NaowhSmartRemindersDB
 Check(type(sv) == "table" and sv.migratedFrom, "the 1.x saved data was migrated")
+Check(sv.account.build == ns.CODE_BUILD, "the build that last logged in is saved")
 local old = sv.profiles.Default.tankReminder
 Check(old.enabled == true and old.iconSize == 80 and old.leadTime == nil, "changed settings came over, defaults did not")
 Check(old.presets["71"].p1.list[2] == 23920 and old.activePreset["71"] == "p1" and old.lists == nil,

@@ -1097,6 +1097,11 @@ function ns.AccountSettings()
     return sv.account
 end
 
+-- Saved so a settings file sent in by a tester shows which build wrote it.
+local buildWatch = CreateFrame("Frame")
+buildWatch:RegisterEvent("PLAYER_LOGIN")
+buildWatch:SetScript("OnEvent", function() ns.AccountSettings().build = ns.CODE_BUILD end)
+
 function ns.UIScale()
     local pct = tonumber(ns.AccountSettings().windowScale) or SCALE_DEFAULT
     if pct < SCALE_MIN then pct = SCALE_MIN elseif pct > SCALE_MAX then pct = SCALE_MAX end
