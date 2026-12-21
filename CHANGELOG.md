@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+- Mute NPC Dialogue silences what NPCs say out loud (bosses, quest givers, talking heads and
+  greetings) and leaves text to speech, spell effects, music and ambience playing. The game
+  now plays text to speech on its Dialog channel, so turning that channel off also silenced
+  spoken callouts. Turn it on in Setup > Sounds and Voice.
+
 ## 1.4.32
 
 ### Fixed
