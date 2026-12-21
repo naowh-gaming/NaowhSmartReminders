@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.33
 
 ### Added
 - Mute NPC Dialogue silences what NPCs say out loud (bosses, quest givers, talking heads and
