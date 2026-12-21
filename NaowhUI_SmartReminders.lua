@@ -7636,6 +7636,33 @@ function ns.BuildBarsSettings(parent, y)
     return y
 end
 
+-- Hundreds of thousands of MuteSoundFile calls, too many for one frame. Mutes outlast /reload and end
+-- with the client, so login applies them again.
+local dialogueMuted, dialogueIndex, dialogueFrame = false, 1, nil
+
+local function StepDialogueMute(self)
+    local set = dialogueMuted and MuteSoundFile or UnmuteSoundFile
+    local files = ns.DIALOGUE_FILES
+    local stop = debugprofilestop() + 2
+    while dialogueIndex < #files do
+        for id = files[dialogueIndex], files[dialogueIndex + 1] do set(id) end
+        dialogueIndex = dialogueIndex + 2
+        if debugprofilestop() > stop then return end
+    end
+    self:Hide()
+end
+
+function ns.ApplyDialogueMute()
+    local want = ns.AccountSettings().muteNpcDialogue == true
+    if want == dialogueMuted then return end
+    dialogueMuted, dialogueIndex = want, 1
+    if not dialogueFrame then
+        dialogueFrame = CreateFrame("Frame")
+        dialogueFrame:SetScript("OnUpdate", StepDialogueMute)
+    end
+    dialogueFrame:Show()
+end
+
 -- Sounds: engine-played sound, spoken callout, and the alert sound file
 -- picker. "Play a Sound" used to share a row with "Show a Text Callout"
 -- (Bars); unpaired here for the same reason as above.
@@ -7685,6 +7712,21 @@ function ns.BuildSoundsSettings(parent, y)
           setValue = function(v)
               TRDB().ttsVoiceID = (v ~= "" and v) or nil
           end }
+    ); y = y - h
+
+    _, h = W:DualRow(parent, y,
+        { type = "toggle", text = ns.L("Mute NPC Dialogue"),
+          tooltip = ns.L("Mutes what NPCs say out loud: bosses, quest givers, talking heads and ")
+          .. ns.L("greetings. Text to speech, spell effects, music and ambience still play, so ")
+          .. ns.L("you can keep the game's Dialog channel on for spoken callouts.|n|n")
+          .. ns.L("Saved for this computer instead of in the profile. Lines added by a game ")
+          .. ns.L("patch stay audible until Smart Reminders updates."),
+          getValue = function() return ns.AccountSettings().muteNpcDialogue == true end,
+          setValue = function(v)
+              ns.AccountSettings().muteNpcDialogue = v or nil
+              ns.ApplyDialogueMute()
+          end },
+        { type = "label", text = "" }
     ); y = y - h
 
     if TRDB().soundOn then
@@ -8270,6 +8312,7 @@ watcher:SetScript("OnEvent", function(self, event, arg1, arg2, arg3)
 
     if event == "PLAYER_LOGIN" then
         RegisterBossModHooks()
+        ns.ApplyDialogueMute()
         if ns.ObservedPrune then ns.ObservedPrune() end
         local EUI = ns.UI
         if EUI and EUI.RegisterOnShow then

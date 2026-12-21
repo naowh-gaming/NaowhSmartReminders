@@ -34,6 +34,9 @@ NaowhUI_SmartReminders_Window.lua
 # Core, which owns the namespace it hangs off.
 NaowhUI_SmartReminders_Abilities.lua
 
+# Generated: the NPC dialogue sound files Mute NPC Dialogue silences.
+NaowhUI_SmartReminders_DialogueData.lua
+
 NaowhUI_SmartReminders.lua
 
 # Raid-wide external/CD reminders, assignable to a role/class/spec/name/subgroup rather
