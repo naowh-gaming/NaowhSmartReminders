@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Changed
+- Mute NPC Dialogue is now Mute Game Sounds. It mutes every game sound (NPC dialogue, spell
+  effects, music and ambience) and leaves text to speech, pings and sounds that come with
+  addons playing. It no longer needs a list of dialogue files, so new lines from a game patch
+  are muted too. Setup > Sounds and Voice > Mute Game Sounds.
+
+### Fixed
+- Updating to 1.4.33 while the game was running and then reloading raised a Lua error every
+  frame until the game was restarted.
+
 ## 1.4.33
 
 ### Added
