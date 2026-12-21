@@ -7636,8 +7636,8 @@ function ns.BuildBarsSettings(parent, y)
     return y
 end
 
--- Hundreds of thousands of MuteSoundFile calls, too many for one frame. Mutes outlast /reload and end
--- with the client, so login applies them again.
+-- About 100k MuteSoundFile calls, too many for one frame. Mutes outlast /reload and end with the client,
+-- so login applies them again and finishes an unmute that a reload cut short.
 local dialogueMuted, dialogueIndex, dialogueFrame = false, 1, nil
 
 local function StepDialogueMute(self)
@@ -7649,13 +7649,16 @@ local function StepDialogueMute(self)
         dialogueIndex = dialogueIndex + 2
         if debugprofilestop() > stop then return end
     end
+    ns.AccountSettings().dialogueMutePending = nil
     self:Hide()
 end
 
-function ns.ApplyDialogueMute()
-    local want = ns.AccountSettings().muteNpcDialogue == true
-    if want == dialogueMuted then return end
+function ns.ApplyDialogueMute(atLogin)
+    local account = ns.AccountSettings()
+    local want = account.muteNpcDialogue == true
+    if want == dialogueMuted and not (atLogin and account.dialogueMutePending) then return end
     dialogueMuted, dialogueIndex = want, 1
+    account.dialogueMutePending = true
     if not dialogueFrame then
         dialogueFrame = CreateFrame("Frame")
         dialogueFrame:SetScript("OnUpdate", StepDialogueMute)
@@ -8312,7 +8315,7 @@ watcher:SetScript("OnEvent", function(self, event, arg1, arg2, arg3)
 
     if event == "PLAYER_LOGIN" then
         RegisterBossModHooks()
-        ns.ApplyDialogueMute()
+        ns.ApplyDialogueMute(true)
         if ns.ObservedPrune then ns.ObservedPrune() end
         local EUI = ns.UI
         if EUI and EUI.RegisterOnShow then

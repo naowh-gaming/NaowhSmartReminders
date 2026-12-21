@@ -4,9 +4,9 @@ A sound file counts as NPC dialogue when a SoundKit with a DialogType plays it. 
 player-character voices (sound/character/...) and any file a non-dialogue kit also plays.
 
 File IDs are written as inclusive first/last ranges. A gap of up to MAX_GAP IDs between two
-dialogue files is bridged when nothing in it is a sound file that has to stay audible, so
-muting an unused ID in between changes nothing. Longer gaps would cost more mute calls than
-the smaller file saves.
+dialogue files is bridged only when the listfile names every ID in it as something other than
+a sound file, so muting them changes nothing. An unnamed ID could be a sound the game plays
+without a SoundKit, so it ends the range.
 
 Usage:
   python build_dialogue_mutes.py <build> <csv_dir>
@@ -58,7 +58,7 @@ def main():
         if ranges:
             last = ranges[-1][1]
             gap = range(last + 1, file_id)
-            if len(gap) <= MAX_GAP and not any(i in audible for i in gap):
+            if len(gap) <= MAX_GAP and all(i in paths and i not in audible for i in gap):
                 ranges[-1][1] = file_id
                 continue
         ranges.append([file_id, file_id])

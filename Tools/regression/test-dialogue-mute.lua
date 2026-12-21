@@ -1,6 +1,6 @@
 local file = assert(io.open(arg[1] or "NaowhUI_SmartReminders.lua", "rb"))
 local source = file:read("*a"):gsub("\r\n", "\n"); file:close()
-local a = assert(source:find("-- Hundreds of thousands of MuteSoundFile calls", 1, true))
+local a = assert(source:find("-- About 100k MuteSoundFile calls", 1, true))
 local b = assert(source:find("-- Sounds: engine-played sound", a, true))
 
 local data = {}
@@ -73,6 +73,19 @@ do
     e:run()
     assert(e:count() == 0, "turning it off mid-run unmutes everything")
     assert(e.frames == 1, "one frame, reused")
+    assert(e.account.dialogueMutePending == nil, "a finished pass clears its pending mark")
+end
+
+do
+    local e = Fixture()
+    e.account.dialogueMutePending = true
+    for id = 10, 12 do e.muted[id] = true end
+    e.apply()
+    assert(e.frames == 0, "outside login a pending mark alone starts nothing")
+    e.apply(true)
+    e:run()
+    assert(e:count() == 0 and e.account.dialogueMutePending == nil,
+        "login finishes an unmute that a reload cut short")
 end
 
 print("test-dialogue-mute: ok")
