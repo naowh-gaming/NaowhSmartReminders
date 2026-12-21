@@ -11,7 +11,7 @@ local OLD_DEFAULTS = {
     cdmGlow = false, voiceOn = false, voiceNone = "Call for external", externalChat = false,
     voiceVol = 100, iconSize = 64, textSize = 21, textSide = "BOTTOM", bossSource = "timeline",
 }
-local ACCOUNT_KEYS = { "windowScale", "healerRemindersEnabled", "minimap" }
+local ACCOUNT_KEYS = { "windowScale", "healerRemindersEnabled", "minimap", "muteNpcDialogue" }
 
 local function Copy(v)
     if type(v) ~= "table" then return v end

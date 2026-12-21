@@ -4,6 +4,7 @@
     <Script file="Data\Timeline.lua"/>
     <Script file="Data\TankHits.lua"/>
     <Script file="Data\BossModIDs.lua"/>
+    <Script file="Data\Dialogue.lua"/>
     <Script file="UI\SetupPage.lua"/>
     <Script file="UI\PresetsPage.lua"/>
     <Script file="UI\BossesPage.lua"/>
@@ -18,6 +19,7 @@
     <Script file="Engine\Raid.lua"/>
     <Script file="Engine\BossMods.lua"/>
     <Script file="Engine\TankSounds.lua"/>
+    <Script file="Engine\Dialogue.lua"/>
     <Script file="Engine\Integrations.lua"/>
     <Script file="UI\RaidEditor.lua"/>
     <Script file="UI\CustomPage.lua"/>

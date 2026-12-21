@@ -1621,4 +1621,35 @@ ns.DB().presets["73"].spare = nil
 I.Rules(false)[trashUid] = nil
 env.C_Spell.GetSpellCooldown, env.C_Spell.IsSpellUsable = realCooldown, realUsable
 
+local muteRow
+for _, row in ipairs(ns.Shared.Settings.pages["Smart Reminders/Setup"].cards.sound.rows) do
+    if row.label == "Mute NPC Dialogue" then muteRow = row end
+end
+local muteFrame
+for _, f in ipairs(frames) do
+    local fn = f.scripts.OnUpdate
+    if fn and debug.getinfo(fn, "S").source:find("Engine[/\\]Dialogue%.lua") then muteFrame = f end
+end
+local dialogue = ns.Reminders.DIALOGUE_FILES
+local muteClock = 0
+env.debugprofilestop = function() muteClock = muteClock + 0.5; return muteClock end
+local function RunMute()
+    local steps = 0
+    while muteFrame.visible do muteFrame.scripts.OnUpdate(muteFrame); steps = steps + 1 end
+    return steps
+end
+Check(muteRow and not muteRow.get() and not muteFrame.visible, "Mute NPC Dialogue is off and idle by default")
+muteRow.set(true)
+Check(ns.AccountSettings().muteNpcDialogue == true and RunMute() > 1,
+    "switching it on saves it for the account and mutes over several frames")
+Check(muted[dialogue[1]] and muted[dialogue[#dialogue]] and muted[dialogue[#dialogue - 1]],
+    "and mutes the first and last dialogue files")
+Fire("PLAYER_ENTERING_WORLD")
+Flush()
+Check(not muteFrame.visible, "applying again leaves it alone")
+muteRow.set(false)
+RunMute()
+Check(not muted[dialogue[1]] and not muted[dialogue[#dialogue]] and ns.AccountSettings().muteNpcDialogue == nil,
+    "switching it off unmutes them")
+
 print(("test-shell: %d checks passed"):format(cases))

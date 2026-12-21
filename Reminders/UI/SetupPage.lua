@@ -117,6 +117,12 @@ page:Card({
         { key = "ttsVoiceID", label = "Voice", choice = ns.TTSVoiceChoices, needs = "voiceOn",
           help = "Game Default follows the game's Text to Speech options; any other voice is for these "
               .. "reminders only." },
+        { label = "Mute NPC Dialogue", toggle = true, always = true,
+          get = Reminders.DialogueMuted, set = function(on) Reminders.SetDialogueMuted(on) end,
+          help = "Mutes what NPCs say out loud: bosses, quest givers, talking heads and greetings. Text to "
+              .. "speech, spell effects, music and ambience still play, so the game's Dialog channel can stay on "
+              .. "for the voice. For every character and profile. Lines added by a game patch stay audible until "
+              .. "Smart Reminders updates." },
     },
 })
 
