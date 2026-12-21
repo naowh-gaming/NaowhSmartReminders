@@ -1658,5 +1658,12 @@ muteRow.set(false)
 RunMute()
 Check(not muted[dialogue[1]] and not muted[dialogue[#dialogue]] and ns.AccountSettings().muteNpcDialogue == nil,
     "switching it off unmutes them")
+Check(ns.AccountSettings().dialogueMutePending == nil, "and a finished pass clears its pending mark")
+ns.AccountSettings().dialogueMutePending = true
+muted[dialogue[1]] = true
+ns.Apply()
+RunMute()
+Check(not muted[dialogue[1]] and ns.AccountSettings().dialogueMutePending == nil,
+    "the next load finishes an unmute that a reload cut short")
 
 print(("test-shell: %d checks passed"):format(cases))

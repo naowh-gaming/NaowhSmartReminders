@@ -7,8 +7,8 @@ local BUDGET_MS = 2
 
 local muted, index = false, 1
 
--- Hundreds of thousands of MuteSoundFile calls, too many for one frame. Mutes outlast /reload and end
--- with the client, so every load applies them again.
+-- About 100k MuteSoundFile calls, too many for one frame. Mutes outlast /reload and end with the client,
+-- so every load applies them again and finishes an unmute that a reload cut short.
 local frame = CreateFrame("Frame")
 frame:Hide()
 frame:SetScript("OnUpdate", function(self)
@@ -19,13 +19,16 @@ frame:SetScript("OnUpdate", function(self)
         index = index + 2
         if debugprofilestop() > stop then return end
     end
+    ns.AccountSettings().dialogueMutePending = nil
     self:Hide()
 end)
 
 local function Apply()
+    local account = ns.AccountSettings()
     local want = Reminders.DialogueMuted()
-    if want == muted then return end
+    if want == muted and not (account.dialogueMutePending and not frame:IsShown()) then return end
     muted, index = want, 1
+    account.dialogueMutePending = true
     frame:Show()
 end
 
