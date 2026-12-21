@@ -7636,34 +7636,52 @@ function ns.BuildBarsSettings(parent, y)
     return y
 end
 
--- About 100k MuteSoundFile calls, too many for one frame. Mutes outlast /reload and end with the client,
--- so login applies them again and finishes an unmute that a reload cut short.
-local dialogueMuted, dialogueIndex, dialogueFrame = false, 1, nil
+-- MuteSoundFile takes one file ID at a time, so every ID below SOUND_ID_LIMIT is muted over
+-- many frames, newest first. Mutes outlast /reload and end with the client, so progress is saved
+-- against the client's start time and a reload carries on instead of starting over.
+local SOUND_ID_LIMIT = 10000000
+-- The files of the PingType sound kits (build 12.1.7.71586).
+local PING_FILES = {
+    [5339002] = true, [5339006] = true, [5340601] = true, [5340605] = true,
+    [5342387] = true, [5350036] = true, [7903953] = true,
+}
+-- IDs from soundLow up to SOUND_ID_LIMIT are muted.
+local soundLow, soundClient, soundFrame
 
-local function StepDialogueMute(self)
-    local set = dialogueMuted and MuteSoundFile or UnmuteSoundFile
-    local files = ns.DIALOGUE_FILES
+local function StepSoundMute(self)
+    local account = ns.AccountSettings()
+    local mute = account.muteNpcDialogue == true
+    local target = mute and 1 or SOUND_ID_LIMIT + 1
+    local set = mute and MuteSoundFile or UnmuteSoundFile
     local stop = debugprofilestop() + 2
-    while dialogueIndex < #files do
-        for id = files[dialogueIndex], files[dialogueIndex + 1] do set(id) end
-        dialogueIndex = dialogueIndex + 2
-        if debugprofilestop() > stop then return end
+    while soundLow ~= target and debugprofilestop() < stop do
+        local from, to
+        if mute then
+            from, to = math.max(soundLow - 512, 1), soundLow - 1
+            soundLow = from
+        else
+            from, to = soundLow, math.min(soundLow + 511, SOUND_ID_LIMIT)
+            soundLow = to + 1
+        end
+        for id = from, to do
+            if not PING_FILES[id] then set(id) end
+        end
     end
-    ns.AccountSettings().dialogueMutePending = nil
-    self:Hide()
+    account.soundMute = soundLow <= SOUND_ID_LIMIT and { client = soundClient, low = soundLow } or nil
+    if soundLow == target then self:Hide() end
 end
 
-function ns.ApplyDialogueMute(atLogin)
-    local account = ns.AccountSettings()
-    local want = account.muteNpcDialogue == true
-    if want == dialogueMuted and not (atLogin and account.dialogueMutePending) then return end
-    dialogueMuted, dialogueIndex = want, 1
-    account.dialogueMutePending = true
-    if not dialogueFrame then
-        dialogueFrame = CreateFrame("Frame")
-        dialogueFrame:SetScript("OnUpdate", StepDialogueMute)
+function ns.ApplySoundMute()
+    if not soundLow then
+        soundClient = GetTime() - GetSessionTime()
+        local saved = ns.AccountSettings().soundMute
+        soundLow = saved and math.abs(saved.client - soundClient) < 1 and saved.low or SOUND_ID_LIMIT + 1
     end
-    dialogueFrame:Show()
+    if not soundFrame then
+        soundFrame = CreateFrame("Frame")
+        soundFrame:SetScript("OnUpdate", StepSoundMute)
+    end
+    soundFrame:Show()
 end
 
 -- Sounds: engine-played sound, spoken callout, and the alert sound file
@@ -7718,16 +7736,16 @@ function ns.BuildSoundsSettings(parent, y)
     ); y = y - h
 
     _, h = W:DualRow(parent, y,
-        { type = "toggle", text = ns.L("Mute NPC Dialogue"),
-          tooltip = ns.L("Mutes what NPCs say out loud: bosses, quest givers, talking heads and ")
-          .. ns.L("greetings. Text to speech, spell effects, music and ambience still play, so ")
-          .. ns.L("you can keep the game's Dialog channel on for spoken callouts.|n|n")
-          .. ns.L("Saved for this computer instead of in the profile. Lines added by a game ")
-          .. ns.L("patch stay audible until Smart Reminders updates."),
+        { type = "toggle", text = ns.L("Mute Game Sounds"),
+          tooltip = ns.L("Mutes every sound the game plays: NPC dialogue, spell effects, music and ")
+          .. ns.L("ambience. Text to speech, pings and sounds that come with addons still play, ")
+          .. ns.L("so you can keep the game's Dialog channel on for spoken callouts.|n|n")
+          .. ns.L("Muting and restoring take a while after you change it.|n|n")
+          .. ns.L("Saved for this computer instead of in the profile."),
           getValue = function() return ns.AccountSettings().muteNpcDialogue == true end,
           setValue = function(v)
               ns.AccountSettings().muteNpcDialogue = v or nil
-              ns.ApplyDialogueMute()
+              ns.ApplySoundMute()
           end },
         { type = "label", text = "" }
     ); y = y - h
@@ -8315,7 +8333,7 @@ watcher:SetScript("OnEvent", function(self, event, arg1, arg2, arg3)
 
     if event == "PLAYER_LOGIN" then
         RegisterBossModHooks()
-        ns.ApplyDialogueMute(true)
+        ns.ApplySoundMute()
         if ns.ObservedPrune then ns.ObservedPrune() end
         local EUI = ns.UI
         if EUI and EUI.RegisterOnShow then
