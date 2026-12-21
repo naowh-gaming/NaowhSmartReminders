@@ -1479,13 +1479,20 @@ Check(eventSounds[1] and eventSounds[1]:find("move%-out") and eventSounds[2] and
 RS.Set("bossSource", "bigwigs")
 Check(not next(eventSounds), "and come off while a boss mod is the source")
 RS.Set("bossSource", "timeline")
-ns.Reminders.SetHealerRemindersEnabled(false)
+local healerRow
+for _, row in ipairs(ns.Shared.Settings.pages["Smart Reminders/Setup"].cards.reminders.rows) do
+    if row.label == "Healer Reminders" then healerRow = row end
+end
+healerRow.set(false)
 presetsDB.abilityBindings["73"]["3001"] = { [500] = { enabled = true, healerReminder = true } }
 Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
 Check(not eventSounds[1] and eventSounds[2], "a healer reminder's ability stays silent while healer reminders are off")
 Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 Check(eventSounds[1], "and sounds again away from that boss")
-ns.Reminders.SetHealerRemindersEnabled(true)
+Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+healerRow.set(true)
+Check(eventSounds[1], "switching healer reminders on mid-fight brings its sound straight back")
+Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 RS.Set("tankHitSound", false)
 Check(not next(eventSounds), "switching tank hit sounds off takes every one off")
 

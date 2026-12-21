@@ -57,7 +57,7 @@ page:Card({
           unit = SECONDS,
           help = "How long after you press a defensive the reminders stay quiet. 0 warns on every hit." },
         { label = "Healer Reminders", toggle = true, always = true,
-          get = Reminders.HealerRemindersEnabled, set = Reminders.SetHealerRemindersEnabled,
+          get = Reminders.HealerRemindersEnabled, set = function(on) Reminders.SetHealerRemindersEnabled(on) end,
           help = "Shows reminders marked Healer Reminder. For every character and profile; imports leave it "
               .. "alone." },
     },
