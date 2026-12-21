@@ -190,6 +190,8 @@ env.floor, env.ceil, env.max, env.min, env.abs = math.floor, math.ceil, math.max
 env.date, env.time = os.date, os.time
 local clock = 0
 env.GetTime = function() return clock end
+local sessionTime = 0
+env.GetSessionTime = function() return sessionTime end
 env.GetLocale = function() return "enUS" end
 env.GetRealmName = function() return "Preview" end
 env.GetNormalizedRealmName = function() return "Preview" end
@@ -1630,14 +1632,18 @@ env.C_Spell.GetSpellCooldown, env.C_Spell.IsSpellUsable = realCooldown, realUsab
 
 local muteRow
 for _, row in ipairs(ns.Shared.Settings.pages["Smart Reminders/Setup"].cards.sound.rows) do
-    if row.label == "Mute NPC Dialogue" then muteRow = row end
+    if row.label == "Mute Game Sounds" then muteRow = row end
 end
 local muteFrame
 for _, f in ipairs(frames) do
     local fn = f.scripts.OnUpdate
-    if fn and debug.getinfo(fn, "S").source:find("Engine[/\\]Dialogue%.lua") then muteFrame = f end
+    if fn and debug.getinfo(fn, "S").source:find("Engine[/\\]SoundMute%.lua") then muteFrame = f end
 end
-local dialogue = ns.Reminders.DIALOGUE_FILES
+local soundMuted, soundCalls = {}, 0
+local realMute, realUnmute = env.MuteSoundFile, env.UnmuteSoundFile
+local function Track(id) return id <= 3 or id == 5339002 or id >= 9999998 end
+env.MuteSoundFile = function(id) soundCalls = soundCalls + 1; if Track(id) then soundMuted[id] = true end end
+env.UnmuteSoundFile = function(id) soundCalls = soundCalls + 1; if Track(id) then soundMuted[id] = nil end end
 local muteClock = 0
 env.debugprofilestop = function() muteClock = muteClock + 0.5; return muteClock end
 local function RunMute()
@@ -1645,25 +1651,22 @@ local function RunMute()
     while muteFrame.visible do muteFrame.scripts.OnUpdate(muteFrame); steps = steps + 1 end
     return steps
 end
-Check(muteRow and not muteRow.get() and not muteFrame.visible, "Mute NPC Dialogue is off and idle by default")
+Check(muteRow and not muteRow.get() and not muteFrame.visible, "Mute Game Sounds is off and idle by default")
 muteRow.set(true)
+muteFrame.scripts.OnUpdate(muteFrame)
+Check(soundMuted[10000000] and not soundMuted[1] and ns.AccountSettings().soundMute.low > 1,
+    "switching it on mutes the newest files first and saves how far it got")
 Check(ns.AccountSettings().muteNpcDialogue == true and RunMute() > 1,
-    "switching it on saves it for the account and mutes over several frames")
-Check(muted[dialogue[1]] and muted[dialogue[#dialogue]] and muted[dialogue[#dialogue - 1]],
-    "and mutes the first and last dialogue files")
+    "it saves the setting for the account and mutes over several frames")
+Check(soundMuted[1] and soundMuted[9999999] and not soundMuted[5339002] and soundCalls == 10000000 - 7,
+    "and mutes every file ID but the pings")
 Fire("PLAYER_ENTERING_WORLD")
 Flush()
 Check(not muteFrame.visible, "applying again leaves it alone")
 muteRow.set(false)
 RunMute()
-Check(not muted[dialogue[1]] and not muted[dialogue[#dialogue]] and ns.AccountSettings().muteNpcDialogue == nil,
-    "switching it off unmutes them")
-Check(ns.AccountSettings().dialogueMutePending == nil, "and a finished pass clears its pending mark")
-ns.AccountSettings().dialogueMutePending = true
-muted[dialogue[1]] = true
-ns.Apply()
-RunMute()
-Check(not muted[dialogue[1]] and ns.AccountSettings().dialogueMutePending == nil,
-    "the next load finishes an unmute that a reload cut short")
+Check(not soundMuted[1] and not soundMuted[10000000] and ns.AccountSettings().muteNpcDialogue == nil
+    and ns.AccountSettings().soundMute == nil, "switching it off unmutes them")
+env.MuteSoundFile, env.UnmuteSoundFile = realMute, realUnmute
 
 print(("test-shell: %d checks passed"):format(cases))

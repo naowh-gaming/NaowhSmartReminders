@@ -57,10 +57,10 @@ function Reminders.SetHealerRemindersEnabled(on)
     ns.AccountSettings().healerRemindersEnabled = on and true or false
 end
 
-function Reminders.DialogueMuted()
+function Reminders.GameSoundsMuted()
     return ns.AccountSettings().muteNpcDialogue == true
 end
 
-function Reminders.SetDialogueMuted(on)
+function Reminders.SetGameSoundsMuted(on)
     ns.AccountSettings().muteNpcDialogue = on and true or nil
 end
