@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.34
 
 ### Changed
 - Mute NPC Dialogue is now Mute Game Sounds. It mutes every game sound (NPC dialogue, spell
