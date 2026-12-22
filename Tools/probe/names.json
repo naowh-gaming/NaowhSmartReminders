@@ -3487,6 +3487,97 @@
    ]
   },
   {
+   "encounterID": 2361,
+   "difficultyID": 8,
+   "boss": "Executor Tarvold",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Sintouched Anima",
+     "spellID": 328494
+    },
+    {
+     "title": "Castigate",
+     "spellID": 322554
+    },
+    {
+     "title": "Coalesce Manifestation",
+     "spellID": 322574
+    },
+    {
+     "title": "Executioner's Pursuit",
+     "spellID": 1321905
+    },
+    {
+     "title": "Fleeting Manifestation",
+     "spellID": null
+    },
+    {
+     "title": "Overflowing Pride",
+     "spellID": 1320909
+    },
+    {
+     "title": "Residue",
+     "spellID": 1320913
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healer",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 6,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      7.066
+     ],
+     "spellID": 1321786,
+     "name": "Castigate",
+     "listed": false
+    },
+    {
+     "duration": 18,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      19.201
+     ],
+     "spellID": 1331437,
+     "name": "Coalesce Manifestation",
+     "listed": false
+    },
+    {
+     "duration": 30,
+     "seen": 10,
+     "pulls": 1,
+     "firstHits": [
+      37.435,
+      49.604,
+      67.819,
+      79.965,
+      98.155
+     ],
+     "spellID": 1321786,
+     "name": "Castigate",
+     "listed": false
+    }
+   ]
+  },
+  {
    "encounterID": 3179,
    "difficultyID": 14,
    "boss": "Fallen-King Salhadaar",
@@ -4032,6 +4123,144 @@
    ]
   },
   {
+   "encounterID": 2363,
+   "difficultyID": 8,
+   "boss": "General Kaal",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Gloom Squall",
+     "spellID": 322895
+    },
+    {
+     "title": "Wicked Rush",
+     "spellID": 323845
+    },
+    {
+     "title": "Wicked Rush",
+     "spellID": 323845
+    },
+    {
+     "title": "Piercing Blur",
+     "spellID": 323821
+    },
+    {
+     "title": "Shining Radiance",
+     "spellID": 324086
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healer",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 7,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      7.018
+     ],
+     "spellID": 1321573,
+     "name": "Wicked Rush",
+     "listed": false
+    },
+    {
+     "duration": 14,
+     "seen": 5,
+     "pulls": 1,
+     "firstHits": [
+      47.036,
+      89.055,
+      131.058,
+      173.059,
+      215.078
+     ],
+     "spellID": 1321573,
+     "name": "Wicked Rush",
+     "listed": false
+    },
+    {
+     "duration": 16.5,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      63.521,
+      105.558,
+      147.543,
+      189.579
+     ],
+     "spellID": 1321573,
+     "name": "Wicked Rush",
+     "listed": false
+    },
+    {
+     "duration": 17,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      17.018
+     ],
+     "spellID": 323821,
+     "name": "Piercing Blur",
+     "listed": false
+    },
+    {
+     "duration": 25,
+     "seen": 5,
+     "pulls": 1,
+     "firstHits": [
+      58.037,
+      100.056,
+      142.042,
+      184.077,
+      226.078
+     ],
+     "spellID": 323821,
+     "name": "Piercing Blur",
+     "listed": false
+    },
+    {
+     "duration": 33,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      33.018
+     ],
+     "spellID": 322895,
+     "name": "Gloom Squall",
+     "listed": false
+    },
+    {
+     "duration": 42,
+     "seen": 5,
+     "pulls": 1,
+     "firstHits": [
+      75.02,
+      117.04,
+      159.061,
+      201.078,
+      243.078
+     ],
+     "spellID": 322895,
+     "name": "Gloom Squall",
+     "listed": false
+    }
+   ]
+  },
+  {
    "encounterID": 2362,
    "difficultyID": 0,
    "boss": "Grand Proctor Beryllia",
@@ -4072,6 +4301,176 @@
      "spellID": 325791,
      "name": "",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2362,
+   "difficultyID": 8,
+   "boss": "Grand Proctor Beryllia",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Rite of Supremacy",
+     "spellID": 325360
+    },
+    {
+     "title": "Rite of Supremacy",
+     "spellID": 325360
+    },
+    {
+     "title": "Endless Torment",
+     "spellID": 326039
+    },
+    {
+     "title": "Agonize",
+     "spellID": 328593
+    },
+    {
+     "title": "Iron Spikes",
+     "spellID": 325254
+    },
+    {
+     "title": "Anguished Cries",
+     "spellID": 325885
+    },
+    {
+     "title": "Fragment of Radiance",
+     "spellID": 328737
+    },
+    {
+     "title": "Fragment of Radiance",
+     "spellID": 328737
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healer",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 2,
+     "pulls": 2,
+     "firstHits": [
+      5.017,
+      5.034
+     ],
+     "spellID": 325254,
+     "name": "Iron Spikes",
+     "listed": false
+    },
+    {
+     "duration": 14,
+     "seen": 2,
+     "pulls": 2,
+     "firstHits": [
+      14,
+      14.018
+     ],
+     "spellID": 326039,
+     "name": "Endless Torment",
+     "listed": false
+    },
+    {
+     "duration": 20,
+     "seen": 5,
+     "pulls": 2,
+     "firstHits": [
+      56.02,
+      56.053,
+      107.039,
+      158.059
+     ],
+     "spellID": 325254,
+     "name": "Iron Spikes",
+     "listed": false
+    },
+    {
+     "duration": 28,
+     "seen": 3,
+     "pulls": 2,
+     "firstHits": [
+      28.018,
+      28.019
+     ],
+     "spellID": 328593,
+     "name": "Agonize",
+     "listed": false
+    },
+    {
+     "duration": 29,
+     "seen": 5,
+     "pulls": 2,
+     "firstHits": [
+      65.021,
+      65.037,
+      116.039,
+      167.026
+     ],
+     "spellID": 326039,
+     "name": "Endless Torment",
+     "listed": false
+    },
+    {
+     "duration": 30,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 36,
+     "seen": 3,
+     "pulls": 2,
+     "firstHits": [
+      36.001,
+      36.019
+     ],
+     "spellID": 325791,
+     "name": "Rite of Supremacy",
+     "listed": false
+    },
+    {
+     "duration": 43,
+     "seen": 5,
+     "pulls": 2,
+     "firstHits": [
+      79.004,
+      79.019,
+      130.04,
+      181.024
+     ],
+     "spellID": 328593,
+     "name": "Agonize",
+     "listed": false
+    },
+    {
+     "duration": 51,
+     "seen": 5,
+     "pulls": 2,
+     "firstHits": [
+      87.019,
+      87.021,
+      138.024,
+      189.024
+     ],
+     "spellID": 325791,
+     "name": "Rite of Supremacy",
+     "listed": false
     }
    ]
   },
@@ -5424,6 +5823,182 @@
      "spellID": 1320573,
      "name": "",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2360,
+   "difficultyID": 8,
+   "boss": "Kryxis the Voracious",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Devour Essence",
+     "spellID": 1320573
+    },
+    {
+     "title": "Severing Smash",
+     "spellID": 319685
+    },
+    {
+     "title": "Juggernaut Shockwave",
+     "spellID": 1320562
+    },
+    {
+     "title": "Vicious Headbutt",
+     "spellID": 319650
+    },
+    {
+     "title": "Shockwave Rubble",
+     "spellID": 1320484
+    },
+    {
+     "title": "Severed Essence",
+     "spellID": 1320211
+    },
+    {
+     "title": "Coalesced Essence",
+     "spellID": 319684
+    },
+    {
+     "title": "Coalesced Essence",
+     "spellID": 319684
+    },
+    {
+     "title": "Essence Surge",
+     "spellID": 319657
+    },
+    {
+     "title": "Severed Essence",
+     "spellID": 1320211
+    },
+    {
+     "title": "Essence Surge",
+     "spellID": 319657
+    },
+    {
+     "title": "Severed Essence",
+     "spellID": 1320211
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healer",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 8,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      8.017
+     ],
+     "spellID": 319685,
+     "name": "Severing Smash",
+     "listed": false
+    },
+    {
+     "duration": 14,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      14.035
+     ],
+     "spellID": 319650,
+     "name": "Vicious Headbutt",
+     "listed": false
+    },
+    {
+     "duration": 18.5,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      40.536,
+      91.556,
+      142.592,
+      193.577
+     ],
+     "spellID": 319650,
+     "name": "Vicious Headbutt",
+     "listed": false
+    },
+    {
+     "duration": 22,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      22.019
+     ],
+     "spellID": 1320573,
+     "name": "Devour Essence",
+     "listed": false
+    },
+    {
+     "duration": 24,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      46.037,
+      97.055,
+      148.092,
+      199.077
+     ],
+     "spellID": 1320391,
+     "name": "Juggernaut Shockwave",
+     "listed": false
+    },
+    {
+     "duration": 24.5,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      65.037,
+      116.058,
+      167.061
+     ],
+     "spellID": 319650,
+     "name": "Vicious Headbutt",
+     "listed": false
+    },
+    {
+     "duration": 36,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      58.036,
+      109.056,
+      160.075,
+      211.077
+     ],
+     "spellID": 319685,
+     "name": "Severing Smash",
+     "listed": false
+    },
+    {
+     "duration": 51,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      73.055,
+      124.057,
+      175.077,
+      226.077
+     ],
+     "spellID": 1320573,
+     "name": "Devour Essence",
+     "listed": false
     }
    ]
   },

@@ -787,6 +787,15 @@ Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", 52)
 Run(#delays)
 Check(delays[byLength].timer.cancelled and delays[#delays].delay == 27 and fired[#fired][1] == "timeline:1313",
     "a bar added in the frame another lands is that ability's recast, over its own length")
+clock = clock + 30.02
+local reset, before = #delays, #fired
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 54, source = 0, duration = 5 })
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 55, source = 0, duration = 10 })
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 56, source = 0, duration = 30 })
+for i = reset + 1, #delays do Run(i) end
+Check(delays[reset + 1].timer.cancelled and #fired == before + 3 and fired[before + 1][1] == "timeline:1212"
+    and fired[before + 2][1] == "timeline:1313" and fired[before + 3][1] == "timeline:1414",
+    "bars added together as one runs out are a rotation reset, each matched by its length")
 Fire("ENCOUNTER_END", 3004, "Recast", 8, 5, 1)
 ns.Reminders.TIMELINE[3004] = nil
 

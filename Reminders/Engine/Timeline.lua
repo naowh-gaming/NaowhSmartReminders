@@ -128,6 +128,7 @@ end
 
 -- A recast's bar is added as the previous bar's timer runs out, or in the frame that bar lands, just before it
 -- finishes. It belongs to that ability whatever its length; many bosses give every recast the same length.
+-- Several bars added in one frame are a rotation reset, and each goes by its own length.
 local function Recast(now)
     local found
     for _, bar in pairs(bars) do
@@ -143,8 +144,27 @@ local function Added(info)
     if not abilities or info.source ~= ENCOUNTER then return end
     if Reminders.BossModSource and Reminders.BossModSource() then return end
     local now = GetTime()
-    local sid = Recast(now) or Timeline.Match(abilities, info.duration)
-    bars[info.id] = { sid = sid, added = now, ends = now + info.duration, duration = info.duration }
+    local sid, inherited, reset = Timeline.Match(abilities, info.duration)
+    for id, bar in pairs(bars) do
+        if bar.added == now then
+            reset = true
+            if bar.inherited then
+                bar.inherited = nil
+                local matched = Timeline.Match(abilities, bar.duration)
+                if matched ~= bar.sid then
+                    Drop(id)
+                    bar.sid = matched
+                    if matched then Start(id, matched, bar.duration) end
+                end
+            end
+        end
+    end
+    if not reset then
+        inherited = Recast(now)
+        sid = inherited or sid
+    end
+    bars[info.id] = { sid = sid, inherited = inherited ~= nil, added = now, ends = now + info.duration,
+        duration = info.duration }
     if not sid then
         return Diag.Key("timeline", ("%.1fs bar"):format(info.duration), "no ability in our data has this length")
     end
@@ -156,8 +176,13 @@ local function Landed(id)
     local bar = bars[id]
     if not (bar and bar.sid) then return end
     local now, requeues = GetTime(), Requeues(bar.sid)
+    local added = {}
     for other, recast in pairs(bars) do
-        if other ~= id and recast.added == now and (recast.sid ~= bar.sid or not requeues) then
+        if other ~= id and recast.added == now then added[#added + 1] = other end
+    end
+    for _, other in ipairs(added) do
+        local recast = bars[other]
+        if (#added == 1 and recast.sid ~= bar.sid) or (recast.sid == bar.sid and not requeues) then
             Drop(other)
             recast.sid = bar.sid
             if requeues then Start(other, bar.sid, recast.duration) end

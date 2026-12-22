@@ -219,10 +219,34 @@ ns.Reminders.TIMELINE = {
             { spellID = 1320573, durations = { 22, 51 }, round = 1, listed = false },
             { spellID = 1320391, durations = { 24 }, round = 1, listed = false },
         },
+        [8] = { -- Mythic Keystone
+            { spellID = 319685, durations = { 8, 36 }, listed = false }, -- Severing Smash
+            { spellID = 319685, durations = { 8, 36 }, round = 1, listed = false }, -- Severing Smash
+            { spellID = 319650, durations = { 14, 18.5, 24.5 }, listed = false }, -- Vicious Headbutt
+            { spellID = 319650, durations = { 14, 18.5, 24.5 }, round = 1, listed = false }, -- Vicious Headbutt
+            { spellID = 1320573, durations = { 22, 51 }, listed = false }, -- Devour Essence
+            { spellID = 1320573, durations = { 22, 51 }, round = 1, listed = false },
+            { spellID = 1320391, durations = { 24 }, listed = false }, -- Juggernaut Shockwave
+            { spellID = 1320391, durations = { 24 }, round = 1, listed = false },
+        },
+    },
+    [2361] = { -- Executor Tarvold
+        [8] = { -- Mythic Keystone
+            { spellID = 1321786, durations = { 6, 30 }, listed = false }, -- Castigate
+            { spellID = 1331437, durations = { 18 }, listed = false }, -- Coalesce Manifestation
+        },
     },
     [2362] = { -- Grand Proctor Beryllia
         [0] = { -- Any
             { spellID = 328593, durations = { 20, 28, 33 }, round = 0, listed = false },
+            { spellID = 325791, durations = { 39, 64 }, round = 0, listed = false },
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 325254, durations = { 5, 20 }, listed = false }, -- Iron Spikes
+            { spellID = 326039, durations = { 14, 29 }, listed = false }, -- Endless Torment
+            { spellID = 328593, durations = { 28, 43 }, listed = false }, -- Agonize
+            { spellID = 328593, durations = { 28, 33 }, round = 0, listed = false },
+            { spellID = 325791, durations = { 36, 51 }, listed = false }, -- Rite of Supremacy
             { spellID = 325791, durations = { 39, 64 }, round = 0, listed = false },
         },
     },
@@ -230,6 +254,14 @@ ns.Reminders.TIMELINE = {
         [0] = { -- Any
             { spellID = 1321573, durations = { 7, 14 }, round = 0, listed = false },
             { spellID = 323821, durations = { 17, 25 }, round = 0, listed = false }, -- Piercing Blur
+            { spellID = 322895, durations = { 33, 42 }, round = 0, listed = false },
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 1321573, durations = { 7, 14, 16.5 }, listed = false }, -- Wicked Rush
+            { spellID = 1321573, durations = { 7, 14 }, round = 0, listed = false },
+            { spellID = 323821, durations = { 17, 25 }, listed = false }, -- Piercing Blur
+            { spellID = 323821, durations = { 25 }, round = 0, listed = false }, -- Piercing Blur
+            { spellID = 322895, durations = { 33, 42 }, listed = false }, -- Gloom Squall
             { spellID = 322895, durations = { 33, 42 }, round = 0, listed = false },
         },
     },
