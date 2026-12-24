@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+- Degentrius' Hulking Fragment reminder works with current LittleWigs again. LittleWigs changed
+  the ID it uses for the ability, so a defensive reminder saved before that never fired. Saved
+  ability settings carry over. A custom timer reminder for it has to be picked again.
+
 ## 1.4.34
 
 ### Changed

@@ -130,7 +130,7 @@ ns.TANK_ABILITIES = {
     [474496] = "Unknown",   -- Arcanotron Custos: Repulsing Slam
     [1243569] = "Unknown",   -- Nalorakk: Overwhelming Onslaught
     [1266480] = "Unknown",   -- Murojin and Nekraxx: Flanking Spear
-    [1280113] = "Unknown",   -- Degentrius: Hulking Fragment
+    [1280106] = "Unknown",   -- Degentrius: Hulking Fragment
     -- Classified but NOT fingerprintable from the modules: Ula'tek drives this off
     -- Blizzard event ids rather than bar durations, so there is no duration to key on.
     -- Needs /nutank learn then /nutank tank on a real pull.
@@ -143,6 +143,7 @@ ns.TANK_ABILITIES = {
 -- can still find the player's Setup choices for them.
 ns.BOSSMOD_KEY_TO_JOURNAL = {
     [1292036] = 1284103,   -- Nek'zali the Soulcoiler: Possession Barrage
+    [1280106] = 1280113,   -- Degentrius: Hulking Fragment
 }
 
 -- DBM keys some of the same warnings by a different spell id than BigWigs, usually the
@@ -157,6 +158,7 @@ ns.DBM_TO_BIGWIGS = {
     [1253024] = 1250803,   -- Fallen-King Salhadaar: Shattering Twilight
     [1287227] = 1307279,   -- The Coiled Altar: Blighted Sever
     [1284103] = 1292036,   -- Nek'zali the Soulcoiler: Possession Barrage
+    [1280113] = 1280106,   -- Degentrius: Hulking Fragment
 }
 
 -- Some BigWigs bars are driven purely by the encounter timeline (a scripted countdown
@@ -230,7 +232,7 @@ ns.TANK_ABILITY_OWNER_UNIT = {
     [1251554] = 1, -- Vor'daza: Drain Soul
     [1253950] = 1, -- Lothraxion: Searing Rend (Nexus Point Xenas)
     [1255335] = 1, -- Lothraxion: Searing Rend
-    [1280113] = 1, -- Degentrius: Hulking Fragment
+    [1280106] = 1, -- Degentrius: Hulking Fragment
     [1290797] = 1, -- Merektha: Lightning Bite
     [1297017] = 1, -- Taz'Rah: Void Blast
     [1298949] = 1, -- The Writhing Coil: Tail Scythe
