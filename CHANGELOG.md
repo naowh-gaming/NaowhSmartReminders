@@ -18,6 +18,8 @@
 - On You shows a boss's cast near your character when it is aimed at you, with its icon, name and time
   left. It works on any boss that aims a cast at a player, in dungeons and raids. It is off by
   default. Turn it on in Setup and move it in the HUD Editor.
+- The game's own boss timeline and boss warnings can be hidden from Setup, so they do not double up with
+  the ones here. Timers and sounds from Smart Reminders keep working.
 - Dungeon Dialogue picks dialogue options at dungeon NPCs for you: the ones you picked before, and if
   you like, the only one there is. Hold Shift to choose yourself. It is off by default. Turn it on in
   Setup.

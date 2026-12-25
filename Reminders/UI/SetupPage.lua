@@ -350,7 +350,9 @@ page:Card({
 page:Card({
     id = "onYou", name = "On You", order = 41, switch = "onYou",
     help = "Shows a boss's cast near your character when it is aimed at you, on any boss in dungeons and raids. The "
-        .. "game keeps the target hidden from addons, so this cannot play a sound. Move it in the HUD Editor.",
+        .. "game keeps the target hidden from addons, so this cannot play a sound. The game's own boss warnings can, "
+        .. "unless you hide them below: turn on Hide When Not Targeted in the game's Gameplay Enhancements options. "
+        .. "Move On You in the HUD Editor.",
     summary = function(store) return store.Get("onYou") and TEXT_ON or TEXT_OFF end,
     rows = {
         { key = "onYouName", label = "Show Ability Name", toggle = true },
@@ -358,6 +360,20 @@ page:Card({
         { key = "onYouSize", label = "Icon Size", slider = { 24, 160, 2 } },
         { key = "onYouTextSize", label = "Text Size", slider = { 8, 48, 1 } },
         { key = "onYouColor", label = "Color", colour = true },
+    },
+})
+
+page:Card({
+    id = "gameWarnings", name = "The Game's Boss Timeline and Warnings", order = 44,
+    help = "Hides the game's own displays when you use the ones here or a boss mod's. Timers and sounds from Smart "
+        .. "Reminders keep working. For every character and profile on this account. A boss mod can hide them too.",
+    rows = {
+        { label = "Hide the Game's Boss Timeline", toggle = true, get = Reminders.GameTimelineHidden,
+          set = function(on) Reminders.SetGameTimelineHidden(on) end,
+          help = "The same setting as Enable Boss Abilities in the game's Gameplay Enhancements options." },
+        { label = "Hide the Game's Boss Warnings", toggle = true, get = Reminders.GameWarningsHidden,
+          set = function(on) Reminders.SetGameWarningsHidden(on) end,
+          help = "Hides the game's messages about boss abilities, along with their sound and chat line." },
     },
 })
 

@@ -3144,6 +3144,45 @@ do
     TestEditSeveral()
 end
 
+do
+    local function TestGameWarnings()
+        local cvars, shown, custom = { encounterTimelineEnabled = "1" }, true, false
+        local realCVar, realWarnings = env.C_CVar, env.C_EncounterWarnings
+        env.C_CVar = { GetCVarBool = function(name) return cvars[name] == "1" end,
+            SetCVar = function(name, value) cvars[name] = value end }
+        env.C_EncounterWarnings = { SetWarningsShown = function(on) shown = on end,
+            SetPlayCustomSoundsWhenHidden = function(on) custom = on end }
+        local timeline, warnings
+        for _, row in ipairs(ns.Shared.Settings.pages["Smart Reminders/Setup"].cards.gameWarnings.rows) do
+            if row.label == "Hide the Game's Boss Timeline" then timeline = row end
+            if row.label == "Hide the Game's Boss Warnings" then warnings = row end
+        end
+        shown = "untouched"
+        ns.Apply()
+        Check(not timeline.get() and not warnings.get() and shown == "untouched" and cvars.encounterTimelineEnabled == "1",
+            "the game's timeline and warnings are left alone by default")
+        timeline.set(true)
+        Check(timeline.get() and cvars.encounterTimelineEnabled == "0", "the timeline can be hidden")
+        timeline.set(false)
+        Check(not timeline.get() and cvars.encounterTimelineEnabled == "1", "and brought back")
+        cvars.encounterTimelineEnabled = "0"
+        Check(timeline.get(), "and the switch follows the game's own option")
+        warnings.set(true)
+        Check(warnings.get() and shown == false and custom == true and cvars.encounterWarningsEnabled == nil,
+            "hiding the warnings keeps custom sounds playing")
+        shown, custom = true, false
+        ns.Apply()
+        Check(shown == false and custom == true, "they are hidden again at the next login")
+        warnings.set(false)
+        Check(not warnings.get() and shown == true and ns.AccountSettings().gameWarningsHidden == nil, "and can be brought back")
+        shown = "untouched"
+        ns.Apply()
+        Check(shown == "untouched", "after which they are left alone again")
+        env.C_CVar, env.C_EncounterWarnings = realCVar, realWarnings
+    end
+    TestGameWarnings()
+end
+
 local muteRow
 for _, row in ipairs(ns.Shared.Settings.pages["Smart Reminders/Setup"].cards.sound.rows) do
     if row.label == "Mute Game Sounds" then muteRow = row end

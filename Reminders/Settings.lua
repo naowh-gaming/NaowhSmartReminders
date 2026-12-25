@@ -171,6 +171,14 @@ function Reminders.SetHealerRemindersEnabled(on)
     ns.AccountSettings().healerRemindersEnabled = on and true or false
 end
 
+function Reminders.GameTimelineHidden()
+    return not C_CVar.GetCVarBool("encounterTimelineEnabled")
+end
+
+function Reminders.GameWarningsHidden()
+    return ns.AccountSettings().gameWarningsHidden == true
+end
+
 function Reminders.GameSoundsMuted()
     return ns.AccountSettings().muteNpcDialogue == true
 end

@@ -36,6 +36,7 @@
     <Script file="Engine\BossMods.lua"/>
     <Script file="Engine\TankSounds.lua"/>
     <Script file="Engine\SoundMute.lua"/>
+    <Script file="Engine\GameWarnings.lua"/>
     <Script file="Engine\Trash.lua"/>
     <Script file="Engine\Dialogue.lua"/>
     <Script file="Engine\Integrations.lua"/>
