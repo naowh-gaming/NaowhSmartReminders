@@ -15,7 +15,7 @@ local TEXT_PICK = ns.L("Pick something to change first.")
 local TEXT_SECONDS = ns.L("%d s")
 
 local WHICH = { all = "Every Alert", on = "Only Those Switched On", off = "Only Those Switched Off",
-    new = "Every Ability, Set Up or Not" }
+    new = "Every Ability, Set Up or Not", sounds = "Not Added Yet (Added as Sound Only)" }
 
 local EditSeveral = {}
 Reminders.EditSeveral = EditSeveral
@@ -124,7 +124,7 @@ local function Render(spec, state)
     status:SetText(state.status or TEXT_COUNT:format(#spec.Items(state.scope, state.which)))
     panel:SetHeight(-y + 90)
     UI.KeepButton(panel, "apply", "Apply", 90, 26, function()
-        if not next(state.changes) then
+        if not next(state.changes) and state.which ~= "sounds" then
             state.status = TEXT_PICK
         else
             Apply(spec, state)

@@ -785,6 +785,23 @@ Check(#delays == 5 and math.abs(delays[5].delay - 22.3) < 0.001,
 Run(5)
 Check(fired[#fired][1] == "timeline:6666" and fired[#fired][7] == "voice:move-out", "and brings its own sound")
 fired[#fired] = nil
+do
+    local calls, played, realPlay = #fired, {}, env.PlaySoundFile
+    env.PlaySoundFile = function(path) played[#played + 1] = path:match("[^\\]+$") end
+    local binding = { enabled = true, mode = "sound", sound = "voice:move-out" }
+    local Call = ns.Reminders.Timeline.Call
+    Check(Call("test", 6666, binding, 3) and #fired == calls and played[1] == "move-out.ogg",
+        "a sound only ability plays its sound and calls no defensive")
+    binding.sound = nil
+    Check(Call("test", 6666, binding, 3) == false and #played == 1, "without a sound it says nothing played")
+    RS.Set("soundKey", "voice:dispel-me")
+    Check(Call("test", 6666, binding, 3) and played[2] == "dispel-me.ogg", "it falls back to the Alert Sound")
+    RS.Set("enabled", false)
+    Check(Call("test", 6666, binding, 3) == false and #played == 2, "and is quiet with Smart Reminders off")
+    RS.Set("enabled", true)
+    RS.Set("soundKey", "none")
+    env.PlaySoundFile = realPlay
+end
 Fire("ENCOUNTER_END", 3002, "Seeded", 16, 20, 1)
 ns.DB().abilityBindings["73"]["3002"], ns.Reminders.TIMELINE[3002] = nil, nil
 ns.Reminders.TIMELINE[3003] = { [0] = { { spellID = 7777, durations = { 18 }, requeue = false },
@@ -867,6 +884,15 @@ Check(#fired == 2 and fired[2][4] == nil, "a boss mod message for a listed abili
 BW("BigWigs_Message", {}, 3333, "Slam")
 Check(fired[3][7] == "voice:move-out" and fired[2][7] == nil, "an ability's own sound goes with it")
 fired[3] = nil
+do
+    local own, realSound, sounded = ns.DB().abilityBindings["73"]["3001"][3333], Alert.Sound, nil
+    Alert.Sound = function(trigger, sound) sounded = trigger .. " " .. sound end
+    own.mode = "sound"
+    BW("BigWigs_Timer", {}, 3333, 60, nil, "Slam")
+    Run(#delays)
+    Check(#fired == 2 and sounded == "bossmod:3333 voice:move-out", "a boss mod bar for a sound only ability plays it")
+    own.mode, Alert.Sound, delays[#delays] = nil, realSound, nil
+end
 RS.Set("bossSource", "dbm")
 BW("BigWigs_Message", {}, 1111, "Big Hit")
 DBMEvent("DBM_TimerBegin", "Timer1111", "Big Hit", 30, nil, nil, 1111)
@@ -1173,7 +1199,27 @@ local saved = bossBindings["73"]["3001"][1111]
 Check(saved.leadTime == -5 and saved.external == not RS.Get("fallbackOn") and saved.mode == "defensive",
     "an ability's settings save its warning time and external call")
 Check(saved.sound == "voice:move-out", "and its sound")
-abilityRow.test._onClick()
+Flush()
+Check(not Starting("Crushing Blow").text:find("Sound Only"), "it calls a defensive unless told otherwise")
+abilityRow.settings._onClick()
+Text("Sound Only"):GetParent()._cfg.setValue(true)
+Text("Save"):GetParent()._onClick()
+Flush()
+Check(bossBindings["73"]["3001"][1111].mode == "sound" and Starting("Crushing Blow").text:find("Sound Only"),
+    "or is saved, and marked, as sound only")
+abilityRow.settings._onClick()
+Check(Text("Sound Only"):GetParent()._cfg.getValue() == true, "its settings show that")
+Text("Cancel"):GetParent()._onClick()
+do
+    local realPrint, said = ns.Print, nil
+    ns.Print = function(msg) said = msg end
+    abilityRow.test._onClick()
+    Check(said == nil, "Test plays a sound only ability's sound")
+    bossBindings["73"]["3001"][1111].sound = nil
+    abilityRow.test._onClick()
+    Check(said and said:find("has no sound"), "and says so when it has none")
+    ns.Print = realPrint
+end
 abilityRow.remove._onClick()
 Text("Remove"):GetParent()._onClick()
 Flush()
@@ -2542,6 +2588,53 @@ do
         Press("Apply")
         Check(Saved()[1111].sound == "pick1111", "and every boss ability")
         Press("Undo")
+        Reminders.TIMELINE[3001].normal[2] = { spellID = 2222, durations = { 9 }, listed = false }
+        Reminders.TIMELINE[3001].normal[3] = { spellID = 3333, durations = { 12 }, listed = false }
+        Reminders.TIMELINE[3001].normal[4] = { spellID = 4444, durations = { 15 }, listed = false }
+        Saved()[4444], Saved()[5555] = { removed = true }, { enabled = false }
+        Reminders.NaowhPick = function(sid) return sid ~= 3333 and "pick" .. sid or nil end
+        Pick("Sound", "_leave")
+        Pick("Which", "sounds")
+        Check(Saved()[2222] == nil, "looking at what is not added yet adds nothing")
+        Press("Apply")
+        local added = Saved()[2222]
+        Check(added and added.enabled and added.mode == "sound" and added.sound == "pick2222",
+            "abilities not on the boss can be added as sound only, with Naowh's call")
+        Check(Saved()[1111] == nil and Saved()[3333] == nil and Saved()[4444].removed and not Saved()[4444].enabled,
+            "leaving alone the ones already there, without a call, or removed")
+        Press("Undo")
+        Check(Saved()[2222] == nil, "and undo takes them off again")
+        Pick("Healer Reminder", true)
+        Press("Apply")
+        Check(Saved()[2222].healerReminder and not Saved()[5555].healerReminder, "changes go only to the ones it adds")
+        Press("Undo")
+        Saved()[4444], Saved()[5555] = nil, nil
+        Pick("Healer Reminder", "_leave")
+        Pick("Which", "all")
+        Pick("Sound Only", true)
+        Press("Apply")
+        Check(Saved()[1111].mode == "sound", "Sound Only can be set on many")
+        Press("Undo")
+        for i = 2, 4 do Reminders.TIMELINE[3001].normal[i] = nil end
+        do
+            local Abilities, boss = Reminders.Bosses.Abilities, { encounterID = 3999, abilities = {
+                { title = "Spell 7001", spellID = 70010 }, { title = "Spell 7002", spellID = 70020 }, { title = "Else", spellID = 5 } } }
+            local realName = env.C_Spell.GetSpellName
+            env.C_Spell.GetSpellName = function(sid) return "Spell " .. sid end
+            Reminders.TIMELINE[3999] = { normal = { { spellID = 7001 }, { spellID = 7002 }, { spellID = 70020 } } }
+            local function IDs()
+                local ids = {}
+                for _, a in ipairs(Abilities(boss)) do ids[#ids + 1] = a.spellID end
+                return table.concat(ids, " ")
+            end
+            Check(IDs() == "7001 70020 7002 5", "an ability is listed under the ID it is timed by, or both when both are")
+            local bySpec = ns.DB().abilityBindings[tostring(ns.CurrentSpec())]
+            bySpec["3999"] = { [70010] = { enabled = true }, [88] = { enabled = true },
+                [89] = { removed = true }, [90] = { enabled = true, mode = "custom" } }
+            Check(IDs() == "7001 70020 7002 5 88 70010", "anything saved for the boss is listed, unless it was removed")
+            bySpec["3999"], Reminders.TIMELINE[3999] = nil, nil
+            env.C_Spell.GetSpellName = realName
+        end
         Reminders.HasNaowhSounds, Reminders.NaowhPick = realHas, realPick
         Press("Close")
         Press("Edit Several")

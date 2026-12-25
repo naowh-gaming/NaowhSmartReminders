@@ -28,10 +28,12 @@ local ROLE_COLOR = { Tank = "|cffF0A830", Dps = "|cffFF6060", Healer = "|cff6DD0
 local TANK_HIT_TAG = "  |cff0091ed[tank hit]|r"
 
 local TEXT_HEALER_TAG = "  |cff6DD09A[" .. ns.L("Healer Reminder") .. "]|r"
+local TEXT_SOUND_TAG = "  |cff0091ed[" .. ns.L("Sound Only") .. "]|r"
 local TEXT_NO_DESCRIPTION = "|cff9a9ea6" .. ns.L("No description in the journal.") .. "|r"
 local TEXT_SWITCH_ON = ns.L("switch Smart Reminders on first.")
 local TEXT_TOGGLED_OFF = ns.L("this ability is switched off for this boss, so it will not call out.")
 local TEXT_NOTHING_TO_CALL = ns.L("nothing on that preset is talented and ready, so there is nothing to call.")
+local TEXT_NO_SOUND = ns.L("this ability is sound only, but has no sound, and Setup's Alert Sound is None.")
 local TEXT_COPIED = ns.L("copied |cff0091ed%d|r abilities from %s%s.")
 local TEXT_LEFT_ALONE = ns.L(", left %d already here alone")
 
@@ -168,11 +170,38 @@ local function OptionList(enc, mapID)
     return optionCache[enc] or nil
 end
 
+-- The journal can list an ability under another spell ID than the one it is timed by; the timed one is what fires.
+local function TimedAbilities(boss)
+    local timed, known, fires = {}, {}, {}
+    for _, a in ipairs(boss.abilities) do known[a.spellID] = true end
+    for _, list in pairs(Reminders.TIMELINE[boss.encounterID] or {}) do
+        for _, ability in ipairs(list) do
+            local sid = ability.spellID
+            if sid and known[sid] then fires[sid] = true end
+            local name = sid and not known[sid] and C_Spell.GetSpellName(sid)
+            if name then timed[name] = sid end
+        end
+    end
+    if not next(timed) then return boss.abilities end
+    local out = {}
+    for _, a in ipairs(boss.abilities) do
+        local sid = timed[a.title]
+        if not sid or fires[a.spellID] then out[#out + 1] = a end
+        if sid then
+            local copy = CopyTable(a)
+            copy.spellID = sid
+            out[#out + 1] = copy
+            timed[a.title] = nil
+        end
+    end
+    return out
+end
+
 -- With a boss module installed, its option list is the ability list; the journal entry for the same
 -- mechanic, matched by spell ID then name (the two ID spaces do not always agree), adds text, icon and roles.
-local function Abilities(boss, mapID)
+local function Available(boss, mapID)
     local opts = OptionList(boss.encounterID, mapID)
-    if not opts then return boss.abilities end
+    if not opts then return TimedAbilities(boss) end
     local byId, byName = {}, {}
     for _, a in ipairs(boss.abilities) do
         byId[a.spellID] = a
@@ -214,7 +243,7 @@ local function SpecName(key)
 end
 
 -- profile.abilityBindings[spec][encounterID][spellID] = { enabled, preset, leadTime, external,
--- healerReminder, sound }
+-- healerReminder, sound, mode }. mode "sound" plays the sound and calls nothing.
 local function Bindings(enc, create)
     local db, spec, key = ns.DB(), SpecKey(), tostring(enc)
     if create then
@@ -229,6 +258,23 @@ end
 local function Binding(enc, sid)
     local bindings = Bindings(enc, false)
     return bindings and bindings[sid]
+end
+
+-- Whatever is saved for the boss is listed too, so anything that can call out can be seen and removed.
+local function Abilities(boss, mapID)
+    local out, listed, journal, saved = {}, {}, {}, {}
+    for _, a in ipairs(boss.abilities) do journal[a.spellID] = a end
+    for i, a in ipairs(Available(boss, mapID)) do out[i], listed[a.spellID] = a, true end
+    for sid, binding in pairs(boss.encounterID and Bindings(boss.encounterID, false) or {}) do
+        if not listed[sid] and not binding.removed and binding.mode ~= "custom" then saved[#saved + 1] = sid end
+    end
+    table.sort(saved)
+    for _, sid in ipairs(saved) do
+        out[#out + 1] = journal[sid] or { title = C_Spell.GetSpellName(sid) or ns.L("Spell %d"):format(sid),
+            spellID = sid, icon = C_Spell.GetSpellTexture(sid), labels = {},
+            description = C_Spell.GetSpellDescription(sid) }
+    end
+    return out
 end
 
 -- An ability our data lists is on the boss until removed, and stays as { removed = true } so it no longer fires.
@@ -371,13 +417,15 @@ local function SoundChoices(selected)
     return UI.KeepMissing(names, order, selected)
 end
 
--- An ability our data lists has no saved settings until it is changed; it is on.
+-- An ability our data lists has no saved settings until it is changed; it is on. "sounds" are the ones we can time
+-- that are not on the boss and have one of Naowh's calls.
 local function Several(bosses, which, create)
     local out = {}
     for _, boss in ipairs(bosses) do
         local enc = boss.encounterID
         local saved = enc and Bindings(enc, create) or {}
         local function Add(sid, binding)
+            if which == "sounds" then return end
             if which == "all" or (which == "on") == (binding.enabled == true) then
                 out[#out + 1] = { saved = saved, key = sid, alert = binding, spellID = sid }
             end
@@ -385,13 +433,23 @@ local function Several(bosses, which, create)
         for sid, binding in pairs(saved) do
             if not binding.removed and binding.mode ~= "custom" then Add(sid, binding) end
         end
-        local listed = {}
+        local listed, timed = {}, {}
         for _, list in pairs(Reminders.TIMELINE[enc] or {}) do
             for _, ability in ipairs(list) do
-                if ability.listed ~= false and not saved[ability.spellID] then listed[ability.spellID] = true end
+                local sid = ability.spellID
+                if sid and not saved[sid] then
+                    if ability.listed ~= false then listed[sid] = true else timed[sid] = true end
+                end
             end
         end
         for sid in pairs(listed) do Add(sid, { enabled = true }) end
+        for sid in pairs(which == "sounds" and timed or {}) do
+            local pick = not listed[sid] and Reminders.NaowhPick(sid)
+            if pick then
+                out[#out + 1] = { saved = saved, key = sid, spellID = sid,
+                    alert = { enabled = true, mode = "sound", sound = pick } }
+            end
+        end
     end
     return out
 end
@@ -414,12 +472,14 @@ local function ShowEditSeveral(isRaid, inst, boss)
     Edit.Show({
         title = "Edit Several Boss Abilities",
         scopes = { boss = boss.name, instance = inst.name, all = ns.L(isRaid and "Every Raid" or "Every Dungeon") },
-        scopeOrder = { "boss", "instance", "all" }, scope = "boss", which = { "all", "on", "off" },
+        scopeOrder = { "boss", "instance", "all" }, scope = "boss",
+        which = { "all", "on", "off", Reminders.HasNaowhSounds() and "sounds" or nil },
         fields = {
             Edit.Switch("Enabled", function(binding, v) binding.enabled = v end),
             Edit.Switch("Healer Reminder", function(binding, v) binding.healerReminder = v or nil end),
             lead,
             Edit.Sound(sounds, soundOrder, function(binding, v) binding.sound = v ~= DEFAULT and v or nil end),
+            Edit.Switch("Sound Only", function(binding, v) binding.mode = v and "sound" or nil end),
             { label = "Cooldown Preset", values = presets, order = order,
               Set = function(binding, v) binding.preset = v ~= DEFAULT and v or nil end },
             { label = "Call for an External", order = { DEFAULT, true, false },
@@ -438,10 +498,9 @@ local function Test(enc, sid)
     if not S.Get("enabled") then return ns.Print(TEXT_SWITCH_ON) end
     local binding = Binding(enc, sid)
     if binding and not binding.enabled then return ns.Print(TEXT_TOGGLED_OFF) end
-    local fired = Reminders.Alert.Fire("test:" .. sid, Reminders.Timeline.Preset(binding, enc),
-        binding and binding.external, binding and binding.leadTime or S.Get("leadTime"),
-        nil, nil, binding and binding.sound)
-    if not fired then ns.Print(TEXT_NOTHING_TO_CALL) end
+    if not Reminders.Timeline.Call("test", sid, binding, binding and binding.leadTime or S.Get("leadTime"), enc) then
+        ns.Print(binding and binding.mode == "sound" and TEXT_NO_SOUND or TEXT_NOTHING_TO_CALL)
+    end
 end
 
 local function RoleTags(ability)
@@ -466,10 +525,10 @@ local function ShowAbilitySettings(enc, ability)
     local healer = binding.healerReminder == true
     local external = binding.external
     if external == nil then external = fallbackOn end
-    local sound = binding.sound or DEFAULT
+    local sound, soundOnly = binding.sound or DEFAULT, binding.mode == "sound"
     local sounds, soundOrder = SoundChoices(sound)
 
-    local dimmer, panel = ns.MakeModal(440, 350, "bossAbilitySettings")
+    local dimmer, panel = ns.MakeModal(440, 400, "bossAbilitySettings")
     local head = UI.KeepFont(panel, "head", 14, "OUTLINE")
     head:SetPoint("TOP", 0, -16)
     head:SetText(ability.title)
@@ -495,6 +554,14 @@ local function ShowAbilitySettings(enc, ability)
           setValue = function(v) sound = v end })
     y = y - h
     _, h = W:DualRow(panel, y,
+        { type = "toggle", text = ns.L("Sound Only"),
+          tooltip = ns.L("Plays the sound and nothing else: no defensive is called and nothing shows on screen. For "
+              .. "a mechanic you want named but do not press anything for. With no sound of its own it plays the "
+              .. "Alert Sound."),
+          getValue = function() return soundOnly end,
+          setValue = function(v) soundOnly = v end })
+    y = y - h
+    _, h = W:DualRow(panel, y,
         { type = "toggle", text = ns.L("Healer Reminder"),
           tooltip = ns.L("Marks this callout for the Healer Reminders switch on the Setup page."),
           getValue = function() return healer end,
@@ -510,7 +577,7 @@ local function ShowAbilitySettings(enc, ability)
 
     UI.KeepButton(panel, "save", "Save", 90, 26, function()
         binding = Binding(enc, ability.spellID) or AddAbility(enc, ability.spellID)
-        binding.mode = "defensive"
+        binding.mode = soundOnly and "sound" or "defensive"
         binding.preset = preset
         binding.leadTime = lead ~= S.Get("leadTime") and lead or nil
         if external == fallbackOn then binding.external = nil else binding.external = external end
@@ -715,7 +782,7 @@ local function NewAbilityRow(pane)
 
     row.settings = ns.Button(row, "...", 30, 26, function() ShowAbilitySettings(row.enc, row.ability) end)
     row.settings:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, -4)
-    ns.Tooltip(row.settings, "Settings", "Its preset, warning time and external call.")
+    ns.Tooltip(row.settings, "Settings", "Its preset, warning time, sound and external call.")
     row.test = ns.Button(row, "Test", 44, 26, function() Test(row.enc, row.ability.spellID) end)
     row.test:SetPoint("TOPRIGHT", row.settings, "TOPLEFT", -4, 0)
     row.remove = ns.Button(row, "X", 26, 26, function()
@@ -756,7 +823,8 @@ local function AbilityRow(pane, y, enc, ability)
     row.icon:SetTexture(ability.icon)
     local roles, rest = RoleTags(ability)
     row.title:SetText(ability.title .. (roles and "  " .. roles or "")
-        .. (row.binding and row.binding.healerReminder and TEXT_HEALER_TAG or ""))
+        .. (row.binding and row.binding.healerReminder and TEXT_HEALER_TAG or "")
+        .. (row.binding and row.binding.mode == "sound" and TEXT_SOUND_TAG or ""))
     local desc = ability.description and ability.description ~= "" and ability.description or TEXT_NO_DESCRIPTION
     row.desc:SetText((rest and ("|cff9a9ea6[%s]|r  "):format(rest) or "") .. desc)
     return y - ABILITY_ROW_H

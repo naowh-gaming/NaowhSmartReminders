@@ -110,6 +110,14 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak, sound)
     return true
 end
 
+-- For a sound only ability: no defensive is picked and nothing is shown.
+function Alert.Sound(trigger, sound)
+    if not S.Get("enabled") then return false end
+    UI.PlaySoundKey(sound)
+    Diag.Note(trigger .. ": played its sound only")
+    return UI.SoundPathFor(sound) ~= nil
+end
+
 local watch = CreateFrame("Frame")
 watch:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 watch:RegisterEvent("UNIT_SPELLCAST_START")

@@ -24,11 +24,6 @@ local function Secret(...)
     return false
 end
 
-local function FireAbility(sid, binding, hitIn)
-    Reminders.Alert.Fire("bossmod:" .. sid, Timeline.Preset(binding), binding and binding.external, hitIn,
-        nil, nil, binding and binding.sound)
-end
-
 local function Cancel(identity)
     if pending[identity] then
         pending[identity]:Cancel()
@@ -81,9 +76,11 @@ local function Start(identity, sid, duration, retried)
         wanted and "calls" or binding and "switched off for this boss" or "not on this boss")
     if not wanted then return end
     Cancel(identity)
-    if not duration then return FireAbility(sid, binding) end
+    if not duration then return Timeline.Call("bossmod", sid, binding) end
     local lead = binding and binding.leadTime or S.Get("leadTime")
-    Arm(identity, math.max(0, duration - lead), function() FireAbility(sid, binding, math.min(lead, duration)) end)
+    Arm(identity, math.max(0, duration - lead), function()
+        Timeline.Call("bossmod", sid, binding, math.min(lead, duration))
+    end)
 end
 
 -- Custom reminders listen to either boss mod; the ability callouts only to the chosen source.

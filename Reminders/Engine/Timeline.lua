@@ -82,6 +82,16 @@ function Timeline.Preset(binding, enc)
     return picked and picked[tostring(ns.CurrentSpec()) .. ":" .. tostring(enc or encounterID)]
 end
 
+-- source: what the ability was timed by, for the diagnostics. hitIn: seconds until it lands.
+function Timeline.Call(source, sid, binding, hitIn, enc)
+    local trigger = source .. ":" .. sid
+    if binding and binding.mode == "sound" then
+        return Reminders.Alert.Sound(trigger, binding.sound or S.Get("soundKey"))
+    end
+    return Reminders.Alert.Fire(trigger, Timeline.Preset(binding, enc), binding and binding.external, hitIn, nil, nil,
+        binding and binding.sound)
+end
+
 local function Requeues(sid)
     for _, ability in ipairs(abilities or {}) do
         if ability.spellID == sid and ability.requeue == false then return false end
@@ -105,8 +115,7 @@ local function Schedule(id, entry, delay)
     entry.fireAt = GetTime() + delay
     entry.timer = C_Timer.NewTimer(math.max(0, delay), function()
         pending[id] = nil
-        Reminders.Alert.Fire("timeline:" .. entry.sid, entry.preset, entry.external, entry.lead + math.min(0, delay),
-            nil, nil, entry.sound)
+        Timeline.Call("timeline", entry.sid, entry.binding, entry.lead + math.min(0, delay))
     end)
 end
 
@@ -122,8 +131,7 @@ local function Start(id, sid, duration)
     Diag.Key("timeline", sid, wanted and "calls" or binding and "switched off for this boss" or "not on this boss")
     if not wanted then return end
     local lead = binding and binding.leadTime or S.Get("leadTime")
-    local entry = { sid = sid, preset = Timeline.Preset(binding), external = binding and binding.external, lead = lead,
-        sound = binding and binding.sound }
+    local entry = { sid = sid, binding = binding, lead = lead }
     pending[id] = entry
     Schedule(id, entry, duration - lead)
 end
