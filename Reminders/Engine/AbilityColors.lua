@@ -64,19 +64,29 @@ local function TypeOf(spellID)
     return KEYS[kind] and kind or AutoType(spellID)
 end
 
+local function LoadMarks()
+    if next(marks) then return end
+    for _, id in ipairs(C_EncounterEvents.GetEventList()) do
+        local info = C_EncounterEvents.GetEventInfo(id)
+        if info then marks[info.spellID] = info.icons end
+    end
+end
+
 -- Whether the player's role leaves this ability to the tanks.
 function Reminders.SkipsTank(spellID)
     local mode = S.Get("hideTank")
     if mode == "NONE" then return false end
     local role = select(5, GetSpecializationInfoByID((ns.CurrentSpec())))
     if role ~= "DAMAGER" and not (mode == "BOTH" and role == "HEALER") then return false end
-    if not next(marks) then
-        for _, id in ipairs(C_EncounterEvents.GetEventList()) do
-            local info = C_EncounterEvents.GetEventInfo(id)
-            if info then marks[info.spellID] = info.icons end
-        end
-    end
+    LoadMarks()
     return TypeOf(spellID) == "tank"
+end
+
+-- What an ability counts as and the color picked for that, whether or not the timers use the colors.
+function Reminders.AbilityType(spellID)
+    LoadMarks()
+    local kind = TypeOf(spellID)
+    return ns.L(TYPES[kind]), S.Get(KEYS[kind])
 end
 
 -- Nil while the colors are off. kind: a type to use whatever the ability is.

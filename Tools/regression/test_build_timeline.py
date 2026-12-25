@@ -155,8 +155,11 @@ with tempfile.TemporaryDirectory() as tmp:
     with open(names, "w", encoding="utf-8") as f:
         json.dump({"bosses": [{"encounterID": 3009, "difficultyID": 16, "boss": "Vexie", "difficulty": "Mythic",
                                "guide": [], "bars": [{"duration": 60.5, "spellID": 459999, "name": "Recorded",
-                                                              "requeue": False},
-                                        {"duration": 70.0, "spellID": 459888, "name": "Quiet", "listed": False}]}]}, f)
+                                                              "requeue": False, "seen": 6,
+                                                              "firstHits": [5, 5.8, 65.52, 126, 186.5]},
+                                        {"duration": 30.0, "spellID": None, "seen": 1, "firstHits": [30]},
+                                        {"duration": 70.0, "spellID": 459888, "name": "Quiet", "listed": False,
+                                         "seen": 2, "firstHits": [70, 200]}]}]}, f)
     build_timeline.main(["seed", addons, "--names", names])
     seeded = {(b["difficultyID"], bar["duration"]): bar for b in load(names)["bosses"] for bar in b["bars"]}
     check(seeded[(0, 30.0)]["spellID"] == 459627 and seeded[(0, 46.0)]["name"] == "Tank Buster"
@@ -184,6 +187,13 @@ with tempfile.TemporaryDirectory() as tmp:
           "a named difficulty gets the seeds for every difficulty, rounded, switched on only for tank hits, besides its own,"
           " and a seed clashing with a recorded name is dropped")
     check(mythic.endswith("459888:70:nil:false:nil;"), "a recorded name marked listed false is recognised but not switched on")
+    script = ("_G.NaowhSmartReminders = { Reminders = {} }; dofile([[%s]]); "
+              "local boss = NaowhSmartReminders.Reminders.CASTS[3009]; io.write(boss.length); "
+              "for _, sid in ipairs({ 459999, 459888, 459627, 459700 }) do "
+              "io.write(';', boss[sid] and table.concat(boss[sid], ',') or 'none') end") % os.path.join(tmp, "Casts.lua")
+    casts = subprocess.run([shutil.which("lua5.1"), "-e", script], capture_output=True, text=True, check=True).stdout
+    check(casts == "187;5,65.5,126,186.5;70;30;none",
+          "cast times go in beside it, one per cast, under a seeded name too, up to where the recording stops counting")
     check("459999:60.5:nil:nil:false;" in mythic, "a recorded name marked requeue false carries it into the data")
 
 print("test_build_timeline: %d checks passed" % cases)

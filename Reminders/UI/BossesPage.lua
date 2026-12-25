@@ -1,4 +1,5 @@
--- BossesPage.lua: Bosses > Dungeon Bosses and Raid Bosses, the abilities each boss calls a defensive for.
+-- BossesPage.lua: Bosses > Dungeon Bosses and Raid Bosses: a boss's fight, what you would press for it, and the settings
+-- of the ability that is picked.
 local ns = _G.NaowhSmartReminders
 
 local UI = ns.UI
@@ -10,9 +11,12 @@ local JOURNAL = "Blizzard_EncounterJournal"
 local MAX_BOSSES, MAX_RAIDS = 40, 20
 local SECTION_DEPTH, SECTION_GUARD = 12, 200
 local RESCRAPE_DELAY = 2
-local LEFT_W, PANE_GAP = 190, 16
-local INST_ROW_H = 26
-local ABILITY_ROW_H = 62
+local GAP, PAD = 14, 16
+local HEADER = { sub = 42, tabs = 66, tabH = 44, tabGap = 6, portraitW = 72, portraitH = 36, tabRoom = 26, tight = 150 }
+local TILE_W, TILE_H, TILE_GAP = 236, 74, 8
+local DETAIL_SHARE, DETAIL_H, DETAIL_ICON, ROWS_TOP = 0.56, 312, 38, 104
+local PREVIEW_ICON_MAX, PREVIEW_TEXT_MAX = 72, 30
+local PORTRAIT_FALLBACK = "Interface\\EncounterJournal\\UI-EJ-BOSS-Default"
 local PICK_ROW_H = 28
 local CHOICE_ROW_H, CHOICE_LIST_H = 24, 120
 local LEAD_MIN, LEAD_MAX = -30, 10
@@ -27,13 +31,15 @@ local FLAG_LABELS = {
 local ROLE_COLOR = { Tank = "|cffF0A830", Dps = "|cffFF6060", Healer = "|cff6DD09A" }
 local TANK_HIT_TAG = "  |cff0091ed[tank hit]|r"
 
-local TEXT_HEALER_TAG = "  |cff6DD09A[" .. ns.L("Healer Reminder") .. "]|r"
-local TEXT_SOUND_TAG = "  |cff0091ed[" .. ns.L("Sound Only") .. "]|r"
 local TEXT_NO_DESCRIPTION = "|cff9a9ea6" .. ns.L("No description in the journal.") .. "|r"
 local TEXT_SWITCH_ON = ns.L("switch Smart Reminders on first.")
 local TEXT_TOGGLED_OFF = ns.L("this ability is switched off for this boss, so it will not call out.")
 local TEXT_NOTHING_TO_CALL = ns.L("nothing on that preset is talented and ready, so there is nothing to call.")
-local TEXT_NO_SOUND = ns.L("this ability is sound only, but has no sound, and Setup's Alert Sound is None.")
+local TEXT_NO_SOUND = ns.L("this ability is sound only, but has no sound, and Alert Sound is None on the Sound page.")
+local TEXT_CALLED = ns.L("%d of %d abilities called")
+local TEXT_READY = ns.L("%d of %d casts have a defensive ready")
+local TEXT_AHEAD = ns.L("%d seconds before it lands")
+local TEXT_BEHIND = ns.L("%d seconds after it lands")
 local COUNTS = { none = "Off", screen = "On Screen", voice = "Aloud", both = "On Screen and Aloud" }
 local COUNT_ORDER = { "none", "screen", "voice", "both" }
 local COUNT_LETTERS, TEXT_LETTERS = 40, 80
@@ -42,7 +48,8 @@ local TEXT_LEFT_ALONE = ns.L(", left %d already here alone")
 
 local cache, rescrapeQueued
 local optionCache = {}
-local selectedInstance, selectedBoss = {}, {}
+local selectedInstance, selectedBoss, selectedAbility = {}, {}, {}
+local detailTab = "call"
 
 local function Refresh()
     UI:RefreshPage(true)
@@ -99,7 +106,9 @@ local function ScrapeInstance(instanceID, name, isRaid, mapID)
         local _, _, _, rootSection, _, _, encounterID = EJ_GetEncounterInfo(bossID)
         local abilities = {}
         WalkSections(rootSection, abilities, 1, {})
-        entry.bosses[#entry.bosses + 1] = { name = bossName, encounterID = encounterID, abilities = abilities }
+        local _, _, _, _, portrait = EJ_GetCreatureInfo(1, bossID)
+        entry.bosses[#entry.bosses + 1] = { name = bossName, encounterID = encounterID, abilities = abilities,
+            portrait = portrait or PORTRAIT_FALLBACK }
     end
     return entry
 end
@@ -343,6 +352,24 @@ local function SetBossPreset(enc, key)
     db.bossPreset[SpecKey() .. ":" .. tostring(enc)] = key
 end
 
+-- Whether an ability is switched on for the boss, saved or from our data.
+local function IsOn(enc, sid)
+    local binding = Binding(enc, sid)
+    if binding then return binding.enabled == true end
+    return Reminders.Timeline.Lists(enc, sid) and not Reminders.SkipsTank(sid)
+end
+
+local function SetOn(enc, sid, on)
+    if on or OnBoss(enc, sid) then AddAbility(enc, sid).enabled = on end
+end
+
+-- Changes one of an ability's settings without switching it on or off.
+local function SetOption(enc, sid, key, value)
+    local on = IsOn(enc, sid)
+    local binding = AddAbility(enc, sid)
+    binding.enabled, binding[key] = on, value
+end
+
 local function BossOn(enc)
     local off = ns.DB().bossOff
     return not (off and off[tostring(enc)])
@@ -352,6 +379,24 @@ local function SetBossOn(enc, on)
     local db = ns.DB()
     db.bossOff = db.bossOff or {}
     db.bossOff[tostring(enc)] = not on or nil
+end
+
+local function Instances(isRaid)
+    local list = {}
+    for _, inst in ipairs(Scrape(false) or {}) do
+        if inst.isRaid == isRaid then list[#list + 1] = inst end
+    end
+    return list
+end
+
+-- The instance and boss picked on the page, the first ones until then.
+local function Picked(isRaid)
+    local list = Instances(isRaid)
+    local inst = list[1]
+    for _, each in ipairs(list) do
+        if each.id == selectedInstance[isRaid] then inst = each end
+    end
+    return inst, inst and inst.bosses[selectedBoss[inst.id] or 1]
 end
 
 local function EncounterSet(isRaid)
@@ -421,19 +466,19 @@ end
 
 local function SoundChoices(selected)
     local _, names, order = ns.SoundChoices()
-    names[DEFAULT] = ns.L("Same as Setup")
+    names[DEFAULT] = ns.L("Same as Usual")
     table.insert(order, 1, DEFAULT)
     return UI.KeepMissing(names, order, selected)
 end
 
 local function CountChoices()
-    local values, order = { [DEFAULT] = ns.L("Same as Setup") }, { DEFAULT }
+    local values, order = { [DEFAULT] = ns.L("Same as Usual") }, { DEFAULT }
     for i, mode in ipairs(COUNT_ORDER) do values[mode], order[i + 1] = ns.L(COUNTS[mode]), mode end
     return values, order
 end
 
 local function TimerChoices()
-    return { [DEFAULT] = ns.L("Same as Setup"), show = ns.L("Always Show"), hide = ns.L("Never Show") },
+    return { [DEFAULT] = ns.L("Same as Usual"), show = ns.L("Always Show"), hide = ns.L("Never Show") },
         { DEFAULT, "show", "hide" }
 end
 
@@ -486,7 +531,7 @@ local function ShowEditSeveral(isRaid, inst, boss)
     table.insert(order, 1, DEFAULT)
     local lead = Edit.Seconds("Warning Time", LEAD_MIN, LEAD_MAX,
         function(binding, v) binding.leadTime = v ~= DEFAULT and v or nil end)
-    lead.values[DEFAULT] = ns.L("Same as Setup")
+    lead.values[DEFAULT] = ns.L("Same as Usual")
     table.insert(lead.order, 1, DEFAULT)
     local sounds, soundOrder = SoundChoices()
     local counts, countOrder = CountChoices()
@@ -548,134 +593,6 @@ local function RoleTags(ability)
         end
     end
     return #roles > 0 and table.concat(roles, " ") or nil, #rest > 0 and table.concat(rest, ", ") or nil
-end
-
-local function TextRow(panel, key, y, label, tip, letters, text, Set)
-    local title = UI.KeepFont(panel, key .. "Label", 14)
-    title:SetPoint("TOPLEFT", 40, y - 12)
-    title:SetText(ns.L(label))
-    local box = UI.Keep(panel, key, ns.NewEditBox)
-    box:SetPoint("TOPRIGHT", -40, y - 6)
-    box:SetSize(190, 26)
-    box:SetMaxLetters(letters)
-    box:SetText(text)
-    box:SetScript("OnTextChanged", function(self) Set(strtrim(self:GetText())) end)
-    ns.Tooltip(box, label, tip)
-    return y - 40
-end
-
-local function ShowAbilitySettings(enc, ability)
-    local W = UI.Widgets
-    local binding = Binding(enc, ability.spellID) or {}
-    local values, order = PresetChoices()
-    local fallbackOn = S.Get("fallbackOn")
-    local preset = binding.preset or BossPreset(enc) or ActivePreset() or order[1]
-    local lead = binding.leadTime or S.Get("leadTime")
-    local healer = binding.healerReminder == true
-    local external = binding.external
-    if external == nil then external = fallbackOn end
-    local sound, soundOnly = binding.sound or DEFAULT, binding.mode == "sound"
-    local sounds, soundOrder = SoundChoices(sound)
-    local count, countText = binding.countdown or DEFAULT, binding.countdownText or ""
-    local text = binding.text or ""
-    local counts, countOrder = CountChoices()
-    local timer = binding.timer or DEFAULT
-    local timers, timerOrder = TimerChoices()
-    local kind = binding.abilityType or "auto"
-    local kinds, kindOrder = Reminders.AbilityTypeChoices(ability.spellID)
-
-    local dimmer, panel = ns.MakeModal(440, 632, "bossAbilitySettings")
-    local head = UI.KeepFont(panel, "head", 14, "OUTLINE")
-    head:SetPoint("TOP", 0, -16)
-    head:SetText(ability.title)
-    local y, h = -46
-    _, h = W:DualRow(panel, y,
-        { type = "dropdown", text = ns.L("Cooldown Preset"), values = values, order = order,
-          tooltip = ns.L("Calls out the highest defensive on this preset still ready when this ability lands."),
-          getValue = function() return preset end,
-          setValue = function(v) preset = v end })
-    y = y - h
-    _, h = W:DualRow(panel, y,
-        { type = "slider", text = ns.L("Warning Time"), min = LEAD_MIN, max = LEAD_MAX, step = 1,
-          tooltip = ns.L("Seconds before the hit lands. Negative waits until that many seconds after it lands "
-              .. "instead, for a defensive that only matters once the mechanic is over."),
-          getValue = function() return lead end,
-          setValue = function(v) lead = v end })
-    y = y - h
-    _, h = W:DualRow(panel, y,
-        { type = "dropdown", text = ns.L("Sound"), values = sounds, order = soundOrder,
-          tooltip = ns.L("Plays when the callout is due, even with no defensive ready, in place of the Alert Sound "
-              .. "and the voice. Good for a word that names the mechanic, such as Frontal or Soak."),
-          getValue = function() return sound end,
-          setValue = function(v) sound = v end })
-    y = y - h
-    _, h = W:DualRow(panel, y,
-        { type = "toggle", text = ns.L("Sound Only"),
-          tooltip = ns.L("Plays the sound, and its countdown if it has one, but calls no defensive. For a mechanic "
-              .. "you want named but do not press anything for. With no sound of its own it plays the Alert Sound."),
-          getValue = function() return soundOnly end,
-          setValue = function(v) soundOnly = v end })
-    y = y - h
-    y = TextRow(panel, "ownText", y, "On-Screen Text", "Shows when the callout is due, even with no defensive ready, "
-        .. "and stays until the ability lands. %name is your name and {spell:12345} a spell's icon and name. Move it "
-        .. "in the HUD Editor and size it in Setup, as the raid reminder message.", TEXT_LETTERS, text,
-        function(v) text = v end)
-    _, h = W:DualRow(panel, y,
-        { type = "dropdown", text = ns.L("Countdown"), values = counts, order = countOrder,
-          tooltip = ns.L("Counts the last seconds before it lands. The Ability Countdown card on the Setup page sets "
-              .. "where it starts and how it looks."),
-          getValue = function() return count end,
-          setValue = function(v) count = v end })
-    y = y - h
-    _, h = W:DualRow(panel, y,
-        { type = "dropdown", text = ns.L("On the Timers"), values = timers, order = timerOrder,
-          tooltip = ns.L("Whether Boss Timers and Boss Timeline show it. Setup can hide the tank abilities for your "
-              .. "role."),
-          getValue = function() return timer end,
-          setValue = function(v) timer = v end })
-    y = y - h
-    y = TextRow(panel, "countText", y, "Short Name", "Shown in place of the ability's name on Boss Timers, Boss "
-        .. "Timeline and Ability Countdown, such as Frontal or Soak.", COUNT_LETTERS, countText,
-        function(v) countText = v end)
-    _, h = W:DualRow(panel, y,
-        { type = "dropdown", text = ns.L("Color"), values = kinds, order = kindOrder,
-          tooltip = ns.L("What the ability counts as for its color. Ability Colors on the Setup page has to be on."),
-          getValue = function() return kind end,
-          setValue = function(v) kind = v end })
-    y = y - h
-    _, h = W:DualRow(panel, y,
-        { type = "toggle", text = ns.L("Healer Reminder"),
-          tooltip = ns.L("Marks this callout for the Healer Reminders switch on the Setup page."),
-          getValue = function() return healer end,
-          setValue = function(v) healer = v end })
-    y = y - h
-    W:DualRow(panel, y,
-        { type = "toggle", text = ns.L("Call for an External"),
-          tooltip = ns.L("When nothing of yours is up. Off keeps this ability silent instead of asking for help "
-              .. "on a hit nobody was going to answer. Untouched, it follows the setting on the Cooldown "
-              .. "Presets page."),
-          getValue = function() return external end,
-          setValue = function(v) external = v end })
-
-    UI.KeepButton(panel, "save", "Save", 90, 26, function()
-        binding = Binding(enc, ability.spellID) or AddAbility(enc, ability.spellID)
-        binding.mode = soundOnly and "sound" or "defensive"
-        binding.preset = preset
-        binding.leadTime = lead ~= S.Get("leadTime") and lead or nil
-        if external == fallbackOn then binding.external = nil else binding.external = external end
-        binding.healerReminder = healer or nil
-        binding.sound = sound ~= DEFAULT and sound or nil
-        binding.countdown = count ~= DEFAULT and count or nil
-        Reminders.SetAbilityType(binding, kind)
-        binding.text = text ~= "" and text or nil
-        binding.timer = timer ~= DEFAULT and timer or nil
-        binding.countdownText = countText ~= "" and countText or nil
-        dimmer:Hide()
-        Changed()
-    end):SetPoint("BOTTOM", panel, "BOTTOM", -50, 16)
-    UI.KeepButton(panel, "cancel", "Cancel", 90, 26, function() dimmer:Hide() end)
-        :SetPoint("BOTTOM", panel, "BOTTOM", 50, 16)
-    dimmer:Show()
 end
 
 local function NewPickRow(content)
@@ -851,189 +768,536 @@ local function ShowCopy(isRaid, boss)
     dimmer:Show()
 end
 
-local function NewAbilityRow(pane)
-    local row = CreateFrame("Frame", nil, pane)
-    row:SetHeight(ABILITY_ROW_H)
-    row.toggle = UI.BuildToggleControl(row, nil,
-        function()
-            if not row.enc then return false end
-            if row.binding then return row.binding.enabled == true end
-            return not Reminders.SkipsTank(row.ability.spellID)
-        end,
-        function(v)
-            row.binding = row.binding or AddAbility(row.enc, row.ability.spellID)
-            row.binding.enabled = v
-            Refresh()
-        end)
-    row.toggle:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -6)
-    row.icon = row:CreateTexture(nil, "ARTWORK")
-    row.icon:SetSize(30, 30)
-    row.icon:SetPoint("TOPLEFT", row.toggle, "TOPRIGHT", 8, 6)
-    row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-
-    row.settings = ns.Button(row, "...", 30, 26, function() ShowAbilitySettings(row.enc, row.ability) end)
-    row.settings:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, -4)
-    ns.Tooltip(row.settings, "Settings", "Its preset, warning time, sound, text, timers, color and external call.")
-    row.test = ns.Button(row, "Test", 44, 26, function() Test(row.enc, row.ability.spellID) end)
-    row.test:SetPoint("TOPRIGHT", row.settings, "TOPLEFT", -4, 0)
-    row.remove = ns.Button(row, "X", 26, 26, function()
-        ns.Confirm(ns.L("Remove |cff0091ed%s|r from this boss? Its preset and warning time go with it.")
-            :format(row.ability.title), function()
-                RemoveAbility(row.enc, row.ability.spellID)
-                Changed()
-            end, nil, "Remove", "Cancel")
-    end)
-    row.remove:SetPoint("TOPRIGHT", row.test, "TOPLEFT", -4, 0)
-    row.remove.label:SetTextColor(REMOVE_RED.r, REMOVE_RED.g, REMOVE_RED.b, 1)
-    ns.Tooltip(row.remove, "Remove Ability", "Take this ability off the boss. Its preset and warning time go with it.")
-
-    row.title = ns.Font(row, 13)
-    row.title:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 8, -2)
-    row.title:SetPoint("RIGHT", row.remove, "LEFT", -8, 0)
-    row.title:SetJustifyH("LEFT")
-    row.desc = ns.Font(row, 11, nil, T.muted)
-    row.desc:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 8, -20)
-    row.desc:SetPoint("RIGHT", row.remove, "LEFT", -8, 0)
-    row.desc:SetHeight(ABILITY_ROW_H - 24)
-    row.desc:SetJustifyH("LEFT")
-    row.desc:SetJustifyV("TOP")
-    row.desc:SetWordWrap(true)
-    local line = ns.Solid(row, "ARTWORK", T.line, 1)
-    line:SetPoint("BOTTOMLEFT")
-    line:SetPoint("BOTTOMRIGHT")
-    line:SetHeight(1)
-    return row
-end
-
-local function AbilityRow(pane, y, enc, ability)
-    local row = UI.Keep(pane, "ability", NewAbilityRow)
-    row:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, y)
-    row:SetPoint("RIGHT", pane, "RIGHT", 0, 0)
-    row.enc, row.ability, row.binding = enc, ability, Binding(enc, ability.spellID)
-    row.toggle._refreshValue()
-    row.icon:SetTexture(ability.icon)
+local function Tip(ability)
     local roles, rest = RoleTags(ability)
-    row.title:SetText(ability.title .. (roles and "  " .. roles or "")
-        .. (row.binding and row.binding.healerReminder and TEXT_HEALER_TAG or "")
-        .. (row.binding and row.binding.mode == "sound" and TEXT_SOUND_TAG or ""))
-    local desc = ability.description and ability.description ~= "" and ability.description or TEXT_NO_DESCRIPTION
-    row.desc:SetText((rest and ("|cff9a9ea6[%s]|r  "):format(rest) or "") .. desc)
-    return y - ABILITY_ROW_H
+    local lines = {}
+    if ability.stage then lines[1] = ability.stage end
+    if roles or rest then lines[#lines + 1] = (roles or "") .. (roles and rest and "  " or "") .. (rest or "") end
+    lines[#lines + 1] = ability.description and ability.description ~= "" and ability.description or TEXT_NO_DESCRIPTION
+    return table.concat(lines, "\n\n")
 end
 
-local function Note(pane, key, y, text)
-    local note = UI.KeepFont(pane, key, 12, nil, T.muted)
-    note:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, y)
-    note:SetPoint("RIGHT", pane, "RIGHT", 0, 0)
-    note:SetJustifyH("LEFT")
-    note:SetWordWrap(true)
-    note:SetText(ns.L(text))
-    return y - math.ceil(note:GetStringHeight()) - 10
-end
-
-local function Detail(pane, inst, isRaid)
-    local W = UI.Widgets
-    local boss = inst.bosses[selectedBoss[inst.id] or 1]
-    if not boss then return Note(pane, "noBosses", 0, "This instance has no bosses in the journal yet.") end
-    local enc = boss.encounterID
-    local abilities = Abilities(boss, inst.mapID)
-    local names, order = {}, {}
-    for i, b in ipairs(inst.bosses) do
-        names[i], order[i] = b.name, i
+-- The boss's lanes: every ability on it, and every one our timings can place, switched on or not.
+local function Lanes(boss, inst)
+    local enc, out, casts, times = boss.encounterID, {}, Reminders.Rehearsal.Casts(boss.encounterID), {}
+    for _, cast in ipairs(casts or {}) do times[cast.spellID] = cast.times end
+    local function Add(ability)
+        local sid = ability.spellID
+        local kind, color = Reminders.AbilityType(sid)
+        out[#out + 1] = { spellID = sid, title = ability.title, icon = ability.icon, tip = Tip(ability), kind = kind,
+            color = color, on = IsOn(enc, sid), times = times[sid], roles = RoleTags(ability) }
+        times[sid] = nil
     end
-    local y, h = 0
-    _, h = W:DualRow(pane, y,
-        { type = "dropdown", text = ns.L("Boss"), width = 220, values = names, order = order,
-          tooltip = ns.L("Which of this instance's bosses the options below apply to."),
-          getValue = function() return selectedBoss[inst.id] or 1 end,
-          setValue = function(v)
-              selectedBoss[inst.id] = v
-              Refresh()
-          end },
-        { type = "toggle", text = ns.L("Enable This Boss"),
-          tooltip = ns.L("Off means this boss makes no alerts at all, and its options below disappear until it "
-              .. "is back on."),
-          getValue = function() return BossOn(enc) end,
-          setValue = function(v)
-              SetBossOn(enc, v)
-              Refresh()
-          end })
-    y = y - h
-    if not BossOn(enc) then return y end
-
-    local values, presetOrder = PresetChoices()
-    if #presetOrder > 0 then
-        _, h = W:DualRow(pane, y,
-            { type = "dropdown", text = ns.L("Cooldown Preset"), values = values, order = presetOrder,
-              tooltip = ns.L("Which of your spec's presets this boss calls its defensives from. An ability's own "
-                  .. "settings can pick another."),
-              getValue = function() return BossPreset(enc) or ActivePreset() end,
-              setValue = function(v)
-                  SetBossPreset(enc, v)
-                  Refresh()
-              end })
-        y = y - h
+    for _, ability in ipairs(Abilities(boss, inst.mapID)) do
+        if OnBoss(enc, ability.spellID) or times[ability.spellID] then Add(ability) end
     end
-
-    y = y - 10
-    local add = UI.KeepButton(pane, "addAbility", "+ Add Ability", 130, 24, function() ShowAbilityPicker(boss, abilities) end)
-    add:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, y)
-    local copy = UI.KeepButton(pane, "copyBoss", "Copy From Spec", 130, 24, function() ShowCopy(isRaid, boss) end)
-    copy:SetPoint("LEFT", add, "RIGHT", 8, 0)
-    ns.Tooltip(copy, "Copy From Spec", "Brings another spec's abilities for this boss over to this one. Abilities are "
-        .. "saved per spec, so a spec you have not set up yet starts empty. Anything already set up here is left alone.")
-    local several = UI.KeepButton(pane, "editSeveral", "Edit Several", 130, 24,
-        function() ShowEditSeveral(isRaid, inst, boss) end)
-    several:SetPoint("LEFT", copy, "RIGHT", 8, 0)
-    ns.Tooltip(several, "Edit Several", "Makes the same change to many abilities at once, on this boss or on all of "
-        .. "them.")
-    local Rehearsal = Reminders.Rehearsal
-    if Rehearsal.Has(enc) then
-        local running = Rehearsal.Boss() == enc
-        local rehearse = UI.KeepButton(pane, "rehearse", running and "Stop Rehearsal" or "Rehearse", 130, 24, function()
-            if running then return Rehearsal.Stop() end
-            if not S.Get("enabled") then return ns.Print(TEXT_SWITCH_ON) end
-            Rehearsal.Start(enc, boss.name)
-            Refresh()
-        end)
-        rehearse:SetPoint("LEFT", several, "RIGHT", 8, 0)
-        ns.Tooltip(rehearse, "Rehearse", "Plays this boss's abilities out of combat, on the timings of real pulls, "
-            .. "with every timer, countdown, sound and callout you have switched on. Raid and dungeon reminders set "
-            .. "to the pull run too. The order of an ability's timers is a best guess, and there are no phases.")
-    end
-    y = y - 30
-
-    local shown, stage = 0
-    for _, ability in ipairs(abilities) do
-        if OnBoss(enc, ability.spellID) then
-            y, stage = StageHeading(pane, y, ability, stage)
-            y = AbilityRow(pane, y, enc, ability)
-            shown = shown + 1
+    for _, cast in ipairs(casts or {}) do
+        local sid = cast.spellID
+        if times[sid] then
+            Add({ title = C_Spell.GetSpellName(sid) or ns.L("Spell %d"):format(sid), spellID = sid, labels = {},
+                icon = C_Spell.GetSpellTexture(sid), description = C_Spell.GetSpellDescription(sid) })
         end
     end
-    if shown == 0 then
-        y = Note(pane, "noAbilities", y, #abilities == 0 and "No abilities listed in the journal for this boss."
-            or "No abilities picked for this boss yet. Add Ability lists everything the journal has for the fight, "
-                .. "with the known tank hits marked.")
-    end
-    return y
+    return out, casts
 end
 
-local function NewInstanceRow(pane)
-    local row = CreateFrame("Button", nil, pane)
-    row:SetSize(LEFT_W, INST_ROW_H)
-    row.bg = ns.Solid(row, "BACKGROUND", T.accent, 0.16)
-    row.bg:SetAllPoints()
-    row.label = ns.Font(row, 12)
-    row.label:SetPoint("LEFT", row, "LEFT", 6, 0)
-    row.label:SetPoint("RIGHT", row, "RIGHT", -6, 0)
-    row.label:SetJustifyH("LEFT")
-    row:SetScript("OnClick", function(self)
-        selectedInstance[self.isRaid] = self.id
+local function Selected(enc, lanes)
+    local first
+    for _, ability in ipairs(lanes) do
+        if ability.spellID == selectedAbility[enc] then return ability end
+        if ability.on and not first then first = ability end
+    end
+    return first or lanes[1]
+end
+
+local function TimelineBar(panel, view, inst, boss, isRaid)
+    local enc, Rehearsal = boss.encounterID, Reminders.Rehearsal
+    local Timeline = Reminders.BossTimeline
+    local function Place(widget, beside, gap)
+        if beside then
+            widget:SetPoint("RIGHT", beside, "LEFT", -gap, 0)
+        else
+            widget:SetPoint("RIGHT", panel, "TOPRIGHT", -PAD, -Timeline.BAR_H / 2)
+        end
+        return widget
+    end
+    local copy = Place(UI.KeepButton(panel, "copyBoss", "Copy From Spec", 122, 28, function() ShowCopy(isRaid, boss) end))
+    ns.Tooltip(copy, "Copy From Spec", "Brings another spec's abilities for this boss over to this one. Abilities are "
+        .. "saved per spec, so a spec you have not set up yet starts empty. Anything already set up here is left alone.")
+    local several = Place(UI.KeepButton(panel, "editSeveral", "Edit Several", 104, 28,
+        function() ShowEditSeveral(isRaid, inst, boss) end), copy, 8)
+    ns.Tooltip(several, "Edit Several", "Makes the same change to many abilities at once, on this boss or on all of "
+        .. "them.")
+    local add = Place(UI.KeepButton(panel, "addAbility", "+ Add Ability", 112, 28,
+        function() ShowAbilityPicker(boss, Abilities(boss, inst.mapID)) end), several, 8)
+    if not view.length then return end
+
+    local running = Rehearsal.Boss() == enc
+    local rehearse = UI.KeepButton(panel, "rehearse", running and "Stop Rehearsal" or "Rehearse", 130, 30, function()
+        if running then return Rehearsal.Stop() end
+        if not S.Get("enabled") then return ns.Print(TEXT_SWITCH_ON) end
+        Rehearsal.Start(enc, boss.name)
         Refresh()
     end)
-    return row
+    rehearse:SetPoint("LEFT", panel, "TOPLEFT", 14, -Timeline.BAR_H / 2)
+    ns.PrimaryButton(rehearse)
+    ns.Tooltip(rehearse, "Rehearse", ns.L("Plays this fight out of combat with every timer, countdown, sound and callout "
+        .. "you have switched on. Raid and dungeon reminders set to the pull run too.") .. "\n\n"
+        .. ns.L(Rehearsal.Recorded(enc) and "The times are from our own recording of this boss. Phases that depend on its "
+            .. "health can come sooner or later for you."
+            or "We have no full recording of this boss, so the order is a best guess and there are no phases."))
+    local length = UI.KeepFont(panel, "length", 13, nil, T.muted)
+    length:SetPoint("LEFT", rehearse, "RIGHT", 12, 0)
+    length:SetText(Timeline.Clock(view.length))
+
+    local ready = 0
+    for _, cast in ipairs(view.forecast) do
+        if cast.pick then ready = ready + 1 end
+    end
+    if #view.forecast > 0 then
+        local summary = Place(UI.KeepFont(panel, "summary", 13), add, 14)
+        summary:SetPoint("LEFT", length, "RIGHT", 12, 0)
+        summary:SetJustifyH("RIGHT")
+        summary:SetWordWrap(false)
+        summary:SetText(TEXT_READY:format(ready, #view.forecast))
+        local c = ready == #view.forecast and T.fg or Reminders.BossTimeline.GOLD
+        summary:SetTextColor(c.r, c.g, c.b, 1)
+    end
 end
+
+local function DrawTimeline(host, inst, boss, isRaid)
+    local enc = boss.encounterID
+    local lanes, casts = Lanes(boss, inst)
+    local selected = Selected(enc, lanes)
+    local values, order = PresetChoices()
+    local view = { enc = enc, abilities = lanes, length = casts and Reminders.Rehearsal.Length(enc),
+        forecast = casts and Reminders.Forecast.Build(enc, casts) or {}, selected = selected and selected.spellID,
+        presets = values, presetOrder = order,
+        getPreset = function() return BossPreset(enc) or ActivePreset() end,
+        setPreset = function(v)
+            SetBossPreset(enc, v)
+            Refresh()
+        end,
+        onSelect = function(ability)
+            selectedAbility[enc] = ability.spellID
+            Refresh()
+        end,
+        onToggle = function(ability, on)
+            selectedAbility[enc] = ability.spellID
+            SetOn(enc, ability.spellID, on)
+            Refresh()
+        end }
+    UI.BeginReusableRows(host)
+    local panel = Reminders.BossTimeline.Build(host, view)
+    TimelineBar(panel, view, inst, boss, isRaid)
+    host:SetHeight(panel:GetHeight())
+    return selected, view
+end
+
+local function TextRow(body, key, y, label, tip, letters, text, Set)
+    local title = UI.KeepFont(body, key .. "Label", 14)
+    title:SetPoint("TOPLEFT", 40, y - 17)
+    title:SetText(ns.L(label))
+    local box = UI.Keep(body, key, ns.NewEditBox)
+    box:SetPoint("TOPRIGHT", -40, y - 12)
+    box:SetSize(220, 26)
+    box:SetMaxLetters(letters)
+    box:SetScript("OnTextChanged", nil)
+    box:SetText(text)
+    box:SetScript("OnTextChanged", function(self) Set(strtrim(self:GetText())) end)
+    ns.Tooltip(box, label, tip)
+    return y - 50
+end
+
+-- Each setting saves as it changes. Set repaints the whole page; Live leaves the control being typed in or dragged alone.
+local ROWS = {
+    call = function(body, y, binding, Set, Live)
+        local W, h = UI.Widgets
+        local values, order = PresetChoices()
+        values[DEFAULT] = ns.L("Same as the Boss")
+        table.insert(order, 1, DEFAULT)
+        local sounds, soundOrder = SoundChoices(binding.sound)
+        _, h = W:DualRow(body, y,
+            { type = "dropdown", text = ns.L("Cooldown Preset"), values = values, order = order,
+              tooltip = ns.L("Calls out the highest defensive on this preset still ready when this ability lands."),
+              getValue = function() return binding.preset or DEFAULT end,
+              setValue = function(v) Set("preset", v ~= DEFAULT and v or nil) end })
+        y = y - h
+        _, h = W:DualRow(body, y,
+            { type = "slider", text = ns.L("Warning Time"), min = LEAD_MIN, max = LEAD_MAX, step = 1,
+              tooltip = ns.L("Seconds before the hit lands. Negative waits until that many seconds after it lands "
+                  .. "instead, for a defensive that only matters once the mechanic is over."),
+              getValue = function() return binding.leadTime or S.Get("leadTime") end,
+              setValue = function(v) Live("leadTime", v ~= S.Get("leadTime") and v or nil) end })
+        y = y - h
+        _, h = W:DualRow(body, y,
+            { type = "dropdown", text = ns.L("Sound"), values = sounds, order = soundOrder, preview = UI.PlaySoundKey,
+              tooltip = ns.L("Plays when the callout is due, even with no defensive ready, in place of the Alert Sound "
+                  .. "and the voice. Good for a word that names the mechanic, such as Frontal or Soak."),
+              getValue = function() return binding.sound or DEFAULT end,
+              setValue = function(v) Set("sound", v ~= DEFAULT and v or nil) end })
+        y = y - h
+        W:DualRow(body, y,
+            { type = "toggle", text = ns.L("Sound Only"),
+              tooltip = ns.L("Plays the sound, and its countdown if it has one, but calls no defensive. For a mechanic "
+                  .. "you want named but do not press anything for. With no sound of its own it plays the Alert Sound."),
+              getValue = function() return binding.mode == "sound" end,
+              setValue = function(v) Set("mode", v and "sound" or nil) end })
+    end,
+    text = function(body, y, binding, Set, Live, ability)
+        y = TextRow(body, "ownText", y, "On-Screen Text", "Shows when the callout is due, even with no defensive ready, "
+            .. "and stays until the ability lands. %name is your name and {spell:12345} a spell's icon and name. Move "
+            .. "it in the HUD Editor and size it under Callouts, as the raid reminder message.", TEXT_LETTERS,
+            binding.text or "", function(v) Live("text", v ~= "" and v or nil) end)
+        y = TextRow(body, "countText", y, "Short Name", "Shown in place of the ability's name on Boss Timers, Boss "
+            .. "Timeline and Ability Countdown, such as Frontal or Soak.", COUNT_LETTERS, binding.countdownText or "",
+            function(v) Live("countdownText", v ~= "" and v or nil) end)
+        local kinds, kindOrder = Reminders.AbilityTypeChoices(ability.spellID)
+        UI.Widgets:DualRow(body, y,
+            { type = "dropdown", text = ns.L("Color"), values = kinds, order = kindOrder,
+              tooltip = ns.L("What the ability counts as for its color. The timers use it when Ability Colors is on "
+                  .. "under Callouts."),
+              getValue = function() return binding.abilityType or kindOrder[1] end,
+              setValue = function(v) Set("abilityType", v ~= kindOrder[1] and v or nil) end })
+    end,
+    more = function(body, y, binding, Set)
+        local W, h = UI.Widgets
+        local counts, countOrder = CountChoices()
+        local timers, timerOrder = TimerChoices()
+        _, h = W:DualRow(body, y,
+            { type = "dropdown", text = ns.L("Countdown"), values = counts, order = countOrder,
+              tooltip = ns.L("Counts the last seconds before it lands. The Ability Countdown card under Timers sets "
+                  .. "where it starts and how it looks."),
+              getValue = function() return binding.countdown or DEFAULT end,
+              setValue = function(v) Set("countdown", v ~= DEFAULT and v or nil) end })
+        y = y - h
+        _, h = W:DualRow(body, y,
+            { type = "dropdown", text = ns.L("On the Timers"), values = timers, order = timerOrder,
+              tooltip = ns.L("Whether Boss Timers and Boss Timeline show it. General can hide the tank abilities for "
+                  .. "your role."),
+              getValue = function() return binding.timer or DEFAULT end,
+              setValue = function(v) Set("timer", v ~= DEFAULT and v or nil) end })
+        y = y - h
+        _, h = W:DualRow(body, y,
+            { type = "toggle", text = ns.L("Healer Reminder"),
+              tooltip = ns.L("Marks this callout for the Healer Reminders switch under General."),
+              getValue = function() return binding.healerReminder == true end,
+              setValue = function(v) Set("healerReminder", v or nil) end })
+        y = y - h
+        W:DualRow(body, y,
+            { type = "toggle", text = ns.L("Call for an External"),
+              tooltip = ns.L("When nothing of yours is up. Off keeps this ability silent instead of asking for help "
+                  .. "on a hit nobody was going to answer. Untouched, it follows the setting on the Cooldown "
+                  .. "Presets page."),
+              getValue = function()
+                  if binding.external ~= nil then return binding.external end
+                  return S.Get("fallbackOn")
+              end,
+              setValue = function(v)
+                  if v == S.Get("fallbackOn") then v = nil end
+                  Set("external", v)
+              end })
+    end,
+}
+
+local function NewDetailTabs(panel)
+    return ns.Shared.Parts.Tabs(panel, 400, {
+        { key = "call", label = "Call" }, { key = "text", label = "Text and Color" },
+        { key = "more", label = "Timers and External" },
+    }, function(key)
+        detailTab = key
+        Refresh()
+    end, true, true)
+end
+
+local function AbilityIcon(panel)
+    local icon = CreateFrame("Frame", nil, panel)
+    icon:SetSize(DETAIL_ICON, DETAIL_ICON)
+    icon.edge = icon:CreateTexture(nil, "ARTWORK", nil, 1)
+    icon.edge:SetAllPoints()
+    icon.texture = icon:CreateTexture(nil, "ARTWORK", nil, 2)
+    icon.texture:SetPoint("TOPLEFT", 2, -2)
+    icon.texture:SetPoint("BOTTOMRIGHT", -2, 2)
+    icon.texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    return icon
+end
+
+local function Details(panel, enc, ability, Repaint)
+    local sid = ability.spellID
+    local icon = UI.Keep(panel, "icon", AbilityIcon)
+    icon:SetPoint("TOPLEFT", PAD, -PAD)
+    icon.edge:SetColorTexture(ability.color.r, ability.color.g, ability.color.b, 1)
+    icon.texture:SetTexture(ability.icon)
+    local test = UI.KeepButton(panel, "test", "Test This Call", 118, 28, function() Test(enc, sid) end)
+    test:SetPoint("TOPRIGHT", -PAD, -PAD - 5)
+    if OnBoss(enc, sid) then
+        local remove = UI.KeepButton(panel, "remove", "Remove", 80, 28, function()
+            ns.Confirm(ns.L("Remove |cff0091ed%s|r from this boss? Its preset and warning time go with it.")
+                :format(ability.title), function()
+                    RemoveAbility(enc, sid)
+                    Changed()
+                end, nil, "Remove", "Cancel")
+        end)
+        remove:SetPoint("RIGHT", test, "LEFT", -8, 0)
+        remove.label:SetTextColor(REMOVE_RED.r, REMOVE_RED.g, REMOVE_RED.b, 1)
+        ns.Tooltip(remove, "Remove Ability", "Take this ability off the boss. Its preset and warning time go with it.")
+    end
+    local title = UI.KeepFont(panel, "title", 17)
+    title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 12, -1)
+    title:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -PAD - 216, -PAD - 1)
+    title:SetJustifyH("LEFT")
+    title:SetWordWrap(false)
+    title:SetText(ability.title)
+    local kind = UI.KeepFont(panel, "kind", 12, nil, ability.color)
+    kind:SetPoint("BOTTOMLEFT", icon, "BOTTOMRIGHT", 12, 1)
+    kind:SetText(ability.kind .. (ability.roles and "  " .. ability.roles or ""))
+
+    local tabs = UI.Keep(panel, "tabs", NewDetailTabs)
+    tabs:SetPoint("TOPLEFT", PAD, -PAD - DETAIL_ICON - 12)
+    ns.Shared.Parts.PaintTabs(tabs, detailTab)
+
+    local body = UI.Keep(panel, "body", function(p) return CreateFrame("Frame", nil, p) end)
+    body:SetPoint("TOPLEFT", 0, -ROWS_TOP)
+    body:SetPoint("TOPRIGHT", 0, -ROWS_TOP)
+    body:SetHeight(DETAIL_H - ROWS_TOP)
+    local binding = setmetatable({}, { __index = function(_, key)
+        local saved = Binding(enc, sid)
+        return saved and saved[key]
+    end })
+    local function Save(key, value)
+        SetOption(enc, sid, key, value)
+        if key == "abilityType" then Reminders.RefreshAbilityColors() end
+    end
+    ROWS[detailTab](body, 0, binding, function(key, value)
+        Save(key, value)
+        Refresh()
+    end, function(key, value)
+        Save(key, value)
+        Repaint()
+    end, ability)
+end
+
+local function Preview(panel, inst, enc, ability, view)
+    local binding = Binding(enc, ability.spellID) or {}
+    local art = UI.Keep(panel, "art", function(p) return p:CreateTexture(nil, "BACKGROUND", nil, 1) end)
+    art:SetPoint("TOPLEFT", 1, -1)
+    art:SetPoint("BOTTOMRIGHT", -1, 1)
+    art:SetAlpha(0.45)
+    UI.PaintScene(art, inst.mapID, panel:GetWidth(), panel:GetHeight())
+    local title = UI.KeepFont(panel, "title", 14)
+    title:SetPoint("TOPLEFT", PAD, -PAD - 4)
+    title:SetText(ns.L("On Your Screen"))
+    local look = UI.KeepButton(panel, "look", "Change the Look", 130, 28, function() ns.OpenOptionsWindow("Callouts") end)
+    look:SetPoint("TOPRIGHT", -PAD, -PAD + 2)
+
+    local function Note(text)
+        local note = UI.KeepFont(panel, "note", 13, nil, T.muted)
+        note:SetPoint("LEFT", 40, 0)
+        note:SetPoint("RIGHT", -40, 0)
+        note:SetWordWrap(true)
+        note:SetText(ns.L(text))
+    end
+    if not S.Get("enabled") then return Note("Smart Reminders is switched off. Turn it on under General.") end
+    if not ability.on then return Note("This ability is switched off, so nothing is called for it.") end
+
+    if binding.text then
+        local own = UI.KeepFont(panel, "ownText", 16, "OUTLINE", Reminders.AbilityColor(ability.spellID) or T.fg)
+        own:SetPoint("TOP", 0, -62)
+        own:SetText(Reminders.RaidDisplay.Format(binding.text, {}))
+    end
+    local lead = binding.leadTime or S.Get("leadTime")
+    local when = UI.KeepFont(panel, "when", 12, nil, T.muted)
+    when:SetPoint("BOTTOM", 0, PAD)
+    when:SetText((lead < 0 and TEXT_BEHIND or TEXT_AHEAD):format(math.abs(lead)))
+    if binding.mode == "sound" then
+        if not binding.text then Note("Only its sound plays. No defensive is called and nothing shows.") end
+        return
+    end
+
+    local pick
+    for _, cast in ipairs(view.forecast) do
+        if cast.spellID == ability.spellID and cast.pick and not pick then pick = cast.pick end
+    end
+    pick = pick or Reminders.Pick.Usable((Reminders.Pick.List(ns.CurrentSpec(),
+        Reminders.Timeline.Preset(binding, enc))))[1]
+    if not pick then return Note("Nothing on this preset is talented, so there is no defensive to call.") end
+    local showIcon, showText = S.Get("showIcon"), S.Get("showText")
+    if not (showIcon or showText) then
+        return Note("The callout has no icon or text. Turn on Show Icon or Show Text under Callouts.")
+    end
+    local size = math.min(S.Get("iconSize"), PREVIEW_ICON_MAX)
+    local icon = UI.Keep(panel, "callout", function(p) return ns.Shared.Parts.ItemIcon(p, size) end)
+    icon:SetSize(size, size)
+    icon:SetPoint("CENTER", 0, 0)
+    icon.texture:SetTexture(Reminders.Pick.Texture(pick))
+    icon:SetAlpha(showIcon and 1 or 0)
+    if not showText then return end
+    local callouts = ns.DB().callouts
+    local color = S.Get("defensiveTextColorOn") and S.Get("defensiveTextColor") or nil
+    local text = UI.KeepFont(panel, "calloutText", 16, "OUTLINE", color)
+    text:SetFont(UI.FontPath(S.Get("fontName")), math.min(S.Get("textSize"), PREVIEW_TEXT_MAX), "OUTLINE")
+    local side = S.Get("textSide")
+    if side == "TOP" then
+        text:SetPoint("BOTTOM", icon, "TOP", 0, 6)
+    elseif side == "LEFT" then
+        text:SetPoint("RIGHT", icon, "LEFT", -6, 0)
+    elseif side == "RIGHT" then
+        text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+    else
+        text:SetPoint("TOP", icon, "BOTTOM", 0, -6)
+    end
+    text:SetText(callouts and callouts[pick] or C_Spell.GetSpellName(pick))
+end
+
+local function NewBossTab(slot)
+    local tab = CreateFrame("Button", nil, slot)
+    tab:SetHeight(HEADER.tabH)
+    tab.portrait = tab:CreateTexture(nil, "ARTWORK")
+    tab.portrait:SetPoint("BOTTOMLEFT", 0, 2)
+    tab.label = ns.Font(tab, 13, nil, T.muted, true)
+    tab.label:SetPoint("LEFT", tab.portrait, "RIGHT", 6, 0)
+    tab.label:SetPoint("RIGHT", -4, 0)
+    tab.label:SetJustifyH("LEFT")
+    tab.label:SetWordWrap(false)
+    tab.line = ns.Solid(tab, "OVERLAY", T.accent, 1)
+    tab.line:SetPoint("BOTTOMLEFT")
+    tab.line:SetPoint("BOTTOMRIGHT")
+    tab.line:SetHeight(2)
+    tab.hover = ns.Solid(tab, "HIGHLIGHT", T.fg, 0.06)
+    tab.hover:SetAllPoints()
+    tab:SetScript("OnClick", function(self) self.onPick() end)
+    return tab
+end
+
+-- Tabs take the width of their names while that fits, then an even share with the portraits cropped to the face.
+local function BossTabs(slot, inst, boss)
+    local tabs, total = {}, 0
+    for i, each in ipairs(inst.bosses) do
+        local tab = UI.Keep(slot, "boss", NewBossTab)
+        tab.label:SetText(each.name)
+        tab.want = HEADER.portraitW + math.ceil(tab.label:GetUnboundedStringWidth()) + HEADER.tabRoom
+        tab.portrait:SetTexture(each.portrait)
+        tab.line:SetShown(each == boss)
+        local color = each == boss and T.fg or T.muted
+        tab.label:SetTextColor(color.r, color.g, color.b, 1)
+        tab.portrait:SetAlpha(each == boss and 1 or 0.6)
+        tab.onPick = function()
+            selectedBoss[inst.id] = i
+            Refresh()
+        end
+        ns.Tooltip(tab, each.name)
+        tabs[i], total = tab, total + tab.want + HEADER.tabGap
+    end
+    local room = slot:GetWidth()
+    local share = total > room and math.floor(room / #tabs) - HEADER.tabGap
+    local x = 0
+    for _, tab in ipairs(tabs) do
+        local w = share or tab.want
+        local tight = w < HEADER.tight
+        tab.portrait:SetSize(tight and HEADER.portraitH or HEADER.portraitW, HEADER.portraitH)
+        tab.portrait:SetTexCoord(tight and 0.25 or 0, tight and 0.75 or 1, 0, 1)
+        tab:SetWidth(w)
+        tab:SetPoint("BOTTOMLEFT", x, 0)
+        x = x + w + HEADER.tabGap
+    end
+end
+
+local function NewTile(panel)
+    local tile = CreateFrame("Button", nil, panel)
+    tile:SetSize(TILE_W, TILE_H)
+    ns.Solid(tile, "BACKGROUND", T.bg, 1):SetAllPoints()
+    tile.art = tile:CreateTexture(nil, "BORDER")
+    tile.art:SetAllPoints()
+    tile.border = ns.Border(tile)
+    tile.label = ns.Font(tile, 14, "OUTLINE", nil, true)
+    tile.label:SetPoint("BOTTOMLEFT", 10, 8)
+    tile.label:SetPoint("BOTTOMRIGHT", -10, 8)
+    tile.label:SetJustifyH("LEFT")
+    tile.label:SetWordWrap(false)
+    tile.hover = ns.Solid(tile, "HIGHLIGHT", T.fg, 0.1)
+    tile.hover:SetAllPoints()
+    tile:SetScript("OnClick", function(self) self.onPick() end)
+    return tile
+end
+
+local function ShowInstances(isRaid, anchor)
+    local list, current = Instances(isRaid), Picked(isRaid)
+    local rows = math.ceil(#list / 2)
+    local dimmer, panel = ns.MakeModal(TILE_W * 2 + TILE_GAP * 3, rows * (TILE_H + TILE_GAP) + TILE_GAP, "bossInstances")
+    dimmer:EnableMouse(true)
+    dimmer:SetScript("OnMouseDown", dimmer.Hide)
+    panel:SetScale(anchor:GetEffectiveScale() / UIParent:GetEffectiveScale())
+    panel:ClearAllPoints()
+    panel:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -8)
+    for i, inst in ipairs(list) do
+        local tile = UI.Keep(panel, "tile", NewTile)
+        local column, row = (i - 1) % 2, math.floor((i - 1) / 2)
+        tile:SetPoint("TOPLEFT", TILE_GAP + column * (TILE_W + TILE_GAP), -TILE_GAP - row * (TILE_H + TILE_GAP))
+        UI.PaintScene(tile.art, inst.mapID, TILE_W, TILE_H)
+        tile.label:SetText(inst.name)
+        local color = inst == current and T.accent or T.line
+        tile.border:SetColor(color.r, color.g, color.b, 1)
+        tile.onPick = function()
+            selectedInstance[isRaid] = inst.id
+            dimmer:Hide()
+            Refresh()
+        end
+    end
+    dimmer:Show()
+end
+
+local function NewInstanceLink(slot)
+    local link = CreateFrame("Button", nil, slot)
+    link:SetHeight(20)
+    link.text = ns.Font(link, 14, nil, T.accentSoft)
+    link.text:SetPoint("LEFT")
+    link.arrow = link:CreateTexture(nil, "ARTWORK")
+    link.arrow:SetTexture(UI.CHEVRON)
+    link.arrow:SetRotation(-math.pi / 2)
+    link.arrow:SetSize(11, 11)
+    link.arrow:SetPoint("LEFT", link.text, "RIGHT", 5, 0)
+    link.arrow:SetVertexColor(T.accentSoft.r, T.accentSoft.g, T.accentSoft.b)
+    link:SetScript("OnClick", function(self) self.onOpen() end)
+    return link
+end
+
+-- The boss pages' part of the window header: the boss's name, a link to the other dungeons or raids, and its bosses.
+function ns.BuildBossesHeader(slot, isRaid)
+    local inst, boss = Picked(isRaid)
+    if not boss then return end
+    UI.SetScene(inst.mapID)
+    local enc = boss.encounterID
+    local link = UI.Keep(slot, "instance", NewInstanceLink)
+    link:SetPoint("TOPLEFT", 0, -HEADER.sub + 3)
+    link.text:SetText(inst.name)
+    link:SetWidth(math.ceil(link.text:GetStringWidth()) + 18)
+    link.onOpen = function() ShowInstances(isRaid, link) end
+    ns.Tooltip(link, isRaid and "Select a Raid" or "Select a Dungeon")
+    local called, lanes = 0, Lanes(boss, inst)
+    for _, ability in ipairs(lanes) do
+        if ability.on then called = called + 1 end
+    end
+    local count = UI.KeepFont(slot, "count", 13, nil, T.muted)
+    count:SetPoint("LEFT", link, "RIGHT", 14, 0)
+    count:SetText(BossOn(enc) and TEXT_CALLED:format(called, #lanes) or ns.L("Switched off"))
+
+    local switch = UI.KeepToggle(slot, "bossOn", function() return BossOn(enc) end, function(v)
+        SetBossOn(enc, v)
+        Refresh()
+    end)
+    switch:SetPoint("TOPRIGHT", 0, -10)
+    ns.Tooltip(switch, "Call This Boss", "Off means this boss makes no alerts at all until it is back on.")
+    local label = UI.KeepFont(slot, "bossOnLabel", 14)
+    label:SetPoint("RIGHT", switch, "LEFT", -10, 0)
+    label:SetText(ns.L("Call This Boss"))
+    BossTabs(slot, inst, boss)
+    return boss.name, HEADER.tabs + HEADER.tabH
+end
+
+Reminders.Bosses = {
+    Journal = function() return Scrape(false) end,
+    Abilities = Abilities, AbilityList = AbilityList, PresetChoices = PresetChoices, ActivePreset = ActivePreset,
+}
 
 local function RefreshButton(parent, y)
     local _, h = UI.Widgets:Button(parent, "Refresh From the Adventure Guide", y, function()
@@ -1043,66 +1307,69 @@ local function RefreshButton(parent, y)
     return y - h
 end
 
-Reminders.Bosses = {
-    Journal = function() return Scrape(false) end,
-    Abilities = Abilities, AbilityList = AbilityList, PresetChoices = PresetChoices, ActivePreset = ActivePreset,
-}
+-- A spec with nothing saved, when another has abilities on these bosses, is offered a copy of them.
+local function CopyOffer(parent, y, isRaid)
+    local W, encSet = UI.Widgets, EncounterSet(isRaid)
+    local others = OtherSpecs(nil, encSet)
+    if #others == 0 or OwnCount(encSet) > 0 then return y end
+    local total = 0
+    for _, spec in ipairs(others) do total = total + spec.total end
+    local _, h = W:Note(parent, ns.L("This profile has %d abilities set up, but none of them on %s. Abilities are "
+        .. "saved per spec: copy them across below, or switch to a spec that has them.")
+        :format(total, SpecName(SpecKey())), y)
+    y = y - h
+    _, h = W:Button(parent, isRaid and "Copy All Raids From a Spec" or "Copy All Dungeons From a Spec", y,
+        function() ShowCopy(isRaid, nil) end)
+    return y - h
+end
+
+local function Holder(parent)
+    return CreateFrame("Frame", nil, parent)
+end
 
 function ns.BuildBossesPage(parent, y, isRaid)
-    local W = UI.Widgets
-    local data = Scrape(false)
-    local list = {}
-    for _, inst in ipairs(data or {}) do
-        if inst.isRaid == isRaid then list[#list + 1] = inst end
-    end
-    if #list == 0 then
-        local _, h = W:Note(parent, data and "Nothing found in the Adventure Guide yet."
+    local W, h = UI.Widgets
+    local inst, boss = Picked(isRaid)
+    if not boss then
+        _, h = W:Note(parent, inst and "This instance has no bosses in the journal yet."
+            or Scrape(false) and "Nothing found in the Adventure Guide yet."
             or "Close the Adventure Guide and reopen this page.", y)
         return RefreshButton(parent, y - h)
     end
-
-    local encSet = EncounterSet(isRaid)
-    local others = OtherSpecs(nil, encSet)
-    if #others > 0 and OwnCount(encSet) == 0 then
-        local total = 0
-        for _, spec in ipairs(others) do total = total + spec.total end
-        local _, h = W:Note(parent, ns.L("This profile has %d abilities set up, but none of them on %s. Abilities are "
-            .. "saved per spec: copy them across below, or switch to a spec that has them.")
-            :format(total, SpecName(SpecKey())), y)
-        y = y - h
-    end
-    if #others > 0 then
-        local _, h = W:Button(parent, isRaid and "Copy All Raids From a Spec" or "Copy All Dungeons From a Spec", y,
-            function() ShowCopy(isRaid, nil) end)
-        y = y - h
+    local enc = boss.encounterID
+    y = CopyOffer(parent, y, isRaid)
+    if not BossOn(enc) then
+        _, h = W:Note(parent, "This boss is switched off, so nothing is called on it. Call This Boss above turns it back "
+            .. "on.", y)
+        return y - h
     end
 
-    local chosen
-    for _, inst in ipairs(list) do
-        if inst.id == selectedInstance[isRaid] then chosen = inst end
-    end
-    local left = UI.Keep(parent, "bossesLeft", function(p) return CreateFrame("Frame", nil, p) end)
-    left:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
-    left:SetSize(LEFT_W, 1)
-    local head = UI.KeepFont(left, "head", 12, nil, T.muted)
-    head:SetPoint("TOPLEFT")
-    head:SetText(ns.L(isRaid and "Select a Raid" or "Select a Dungeon"))
-    local ly = -18
-    for _, inst in ipairs(list) do
-        local row = UI.Keep(left, "instance", NewInstanceRow)
-        row:SetPoint("TOPLEFT", left, "TOPLEFT", 0, ly)
-        row.id, row.isRaid = inst.id, isRaid
-        row.bg:SetShown(inst == chosen)
-        local c = inst == chosen and T.fg or T.muted
-        row.label:SetTextColor(c.r, c.g, c.b, 1)
-        row.label:SetText(inst.name)
-        ly = ly - INST_ROW_H
+    y = y - 4
+    local width = parent:GetWidth() - UI.CONTENT_PAD * 2
+    local fight = UI.Keep(parent, "fight", Holder)
+    fight:SetPoint("TOPLEFT", UI.CONTENT_PAD, y)
+    fight:SetWidth(width)
+    local selected, view = DrawTimeline(fight, inst, boss, isRaid)
+    y = y - fight:GetHeight() - GAP
+    if not selected then
+        _, h = W:Note(parent, #boss.abilities == 0 and "No abilities listed in the journal for this boss."
+            or "No abilities picked for this boss yet. Add Ability lists everything the journal has for the fight, "
+                .. "with the known tank hits marked.", y)
+        return y - h
     end
 
-    local right = UI.Keep(parent, "bossesRight", function(p) return CreateFrame("Frame", nil, p) end)
-    right:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD + LEFT_W + PANE_GAP, y)
-    right:SetPoint("RIGHT", parent, "RIGHT", -UI.CONTENT_PAD, 0)
-    right:SetHeight(1)
-    local ry = chosen and Detail(right, chosen, isRaid) or 0
-    return y + math.min(ly, ry)
+    local left = math.floor(width * DETAIL_SHARE)
+    local details = UI.Keep(parent, "details", Reminders.BossTimeline.Panel)
+    details:SetPoint("TOPLEFT", UI.CONTENT_PAD, y)
+    details:SetSize(left, DETAIL_H)
+    local preview = UI.Keep(parent, "preview", Reminders.BossTimeline.Panel)
+    preview:SetPoint("TOPLEFT", UI.CONTENT_PAD + left + GAP, y)
+    preview:SetSize(width - left - GAP, DETAIL_H)
+    Details(details, enc, selected, function()
+        selected, view = DrawTimeline(fight, inst, boss, isRaid)
+        UI.BeginReusableRows(preview)
+        Preview(preview, inst, enc, selected, view)
+    end)
+    Preview(preview, inst, enc, selected, view)
+    return y - DETAIL_H
 end

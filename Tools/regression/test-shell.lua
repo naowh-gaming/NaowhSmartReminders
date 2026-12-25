@@ -265,6 +265,9 @@ env.EJ_GetEncounterInfoByIndex = function(i)
 end
 env.EJ_GetEncounterInfo = function(id) if id == 50 then return nil, nil, nil, 1, nil, nil, 3001 end
     return nil, nil, nil, nil, nil, nil, 3002 end
+env.EJ_GetCreatureInfo = function() end
+env.GetSpellBaseCooldown = function() return 0, 0 end
+env.C_EncounterEvents = { GetEventList = function() return {} end }
 env.C_EncounterJournal = { GetSectionInfo = function(id) return journalSections[id] end,
     GetSectionIconFlags = function(id) return journalFlags[id] end,
     GetInstanceForGameMap = function(map) return map == 100 and 500 or nil end }
@@ -398,7 +401,20 @@ Check(not ns.MigrateOldData(), "the migration runs once")
 
 ns.OpenOptionsWindow()
 Flush()
-Check(Text("Reminders") and Text("Bosses") and Text("Trash & Debuffs"), "the sidebar lists SR's categories")
+Check(Text("Bosses") and Text("Trash & Debuffs") and Text("Cooldown Presets") and Text("Callouts") and Text("Sound"),
+    "the sidebar lists SR's categories")
+Check(Text("Tanking profile"), "and shows the profile in use above them")
+do
+    local homes = {}
+    for _, cat in ipairs(ns.Options.CATEGORIES) do
+        for _, page in ipairs(cat.pages) do
+            for _, uid in ipairs(page.cards or {}) do homes[uid] = page.key end
+        end
+    end
+    for _, card in ipairs(ns.Shared.Settings.pages["Smart Reminders/Setup"].items) do
+        Check(homes[card.uid], "the " .. tostring(card.name) .. " card is on a page")
+    end
+end
 Check(Text("Settings") and Text("Profiles"), "the sidebar lists Settings and Profiles")
 
 local opened = 0
@@ -417,17 +433,18 @@ Flush()
 Check(Text("Window Scale") and Text("Minimap Button") and Text("Theme"), "the Settings page shows SR's own rows")
 Check(not Text("Language") and not Text("Skin") and not Text("Game Font"), "NF-only settings are gone")
 
-ns.OpenOptionsWindow("Reminders > Setup")
-Flush()
-Check(Text("Smart Reminders") and Text("Icon and Text") and Text("Sounds and Voice"), "the Setup page shows its cards")
-Check(Text("Nothing shown") and Text("Voice"), "the cards sum up the 1.x profile's settings")
-for _, id in ipairs({ "reminders", "display", "sound" }) do
+for _, each in ipairs({ { "General", "reminders", "Smart Reminders", nil, "Warn This Many Seconds Early" },
+    { "Callouts", "display", "Icon and Text", "Nothing shown", "Show Icon" },
+    { "Sound", "sound", "Sounds and Voice", "Voice", "Speak Which Defensive to Use" } }) do
+    local page, id, card, sum, row = each[1], each[2], each[3], each[4], each[5]
+    ns.OpenOptionsWindow(page)
+    Flush()
+    Check(Text(card) and (not sum or Text(sum)), "the " .. page .. " page shows its card, with the 1.x profile's settings")
     ns.Shared.Settings.SetOpen(ns.Shared.Settings.CardOf("Smart Reminders/Setup:" .. id), true)
+    ns.UI:RefreshPage(true)
+    Flush()
+    Check(Text(row), "opened, it shows the reminder settings")
 end
-ns.UI:RefreshPage(true)
-Flush()
-Check(Text("Warn This Many Seconds Early") and Text("Show Icon") and Text("Speak Which Defensive to Use"),
-    "opened, the cards show the reminder settings")
 
 ns.OpenOptionsWindow("Profiles")
 Flush()
@@ -1007,8 +1024,8 @@ env.C_Spell.GetBaseSpell = function(sid) return sid end
 local aimed = true
 env.UnitShouldDisplaySpellTargetName = function(unit) return unit == "boss1" and aimed end
 env.UnitSpellTargetName = function() return "Tankname" end
-env.UnitSpellTargetClass = function() return "WARRIOR" end
-env.C_ClassColor = { GetClassColor = function() error("secret class") end }
+env.UnitSpellTargetClass = function() return "SECRET" end
+env.C_ClassColor = { GetClassColor = function(class) if class == "SECRET" then error("secret class") end end }
 clock = 200
 Alert.Fire("test")
 Fire("UNIT_SPELLCAST_START", "boss1", "Cast-3", 1)
@@ -1062,7 +1079,7 @@ presetsDB.presets["73"] = { p1 = { name = "Default", list = { 871 } } }
 presetsDB.activePreset["73"] = "p1"
 local function Tick(label, value) Text(label):GetParent()._cfg.setValue(value) end
 local function Spare(name) return "      |cff9a9ea6" .. name .. "|r" end
-ns.OpenOptionsWindow("Reminders > Cooldown Presets")
+ns.OpenOptionsWindow("Cooldown Presets")
 Flush()
 Check(Text("Default") and Text("+ Add Preset"), "the Cooldown Presets page lists the spec's presets")
 Check(Text("      1.  Spell 871") and Text(Spare("Spell 12975")) and Text(Spare("Trinket")),
@@ -1164,140 +1181,196 @@ local function Starting(prefix)
         if type(f.text) == "string" and f.text:sub(1, #prefix) == prefix and f:IsShown() then return f end
     end
 end
+local BossPage = {}
+function BossPage.Lane(sid)
+    for _, f in ipairs(frames) do
+        if f.ability and f.ability.spellID == sid and f.toggle and f:IsShown() then return f end
+    end
+end
+-- A setting's row. While Edit Several is open its rows cover the page's, which can have the same names.
+function BossPage.Cfg(label)
+    local window = Text("Apply") and Text("Apply").parent.parent
+    for _, f in ipairs(frames) do
+        local cfg = f.text == label and f:IsShown() and f.parent and f.parent._cfg
+        local top = f.parent
+        while cfg and window and top and top ~= window do top = top.parent end
+        if cfg and (not window or top) then return cfg end
+    end
+end
+function BossPage.Pick(label, value)
+    BossPage.Cfg(label).setValue(value)
+    Flush()
+end
+function BossPage.Press(label)
+    Text(label):GetParent()._onClick()
+    Flush()
+end
+function BossPage.Tab(key)
+    for _, f in ipairs(frames) do
+        if f.key == key and f.want and f:IsShown() then f.scripts.OnClick(f) end
+    end
+    Flush()
+end
+function BossPage.Type(label, value)
+    for _, f in ipairs(frames) do
+        if f.kind == "EditBox" and f._tipTitle == label and f:IsShown() then
+            if value then f:SetText(value) end
+            return f
+        end
+    end
+end
+function BossPage.Switch(value)
+    for _, f in ipairs(frames) do
+        if f._tipTitle == "Call This Boss" and f:IsShown() then f._set(value) end
+    end
+    Flush()
+end
 local bossBindings = presetsDB.abilityBindings
 bossBindings["73"]["3001"] = nil
 ns.Reminders.TIMELINE[3001] = { [0] = { { spellID = 1111, durations = { 30 }, listed = false } } }
 ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
 Flush()
-Check(Text("Select a Dungeon") and Text("Test Dungeon") and not Text("Test Raid"),
-    "Dungeon Bosses lists the season's dungeons from the Adventure Guide")
-Text("Test Dungeon"):GetParent().scripts.OnClick(Text("Test Dungeon"):GetParent())
-Flush()
-Check(Text("Enable This Boss") and Text("+ Add Ability") and Starting("No abilities picked"),
-    "picking a dungeon shows its first boss, with nothing added yet")
-Text("+ Add Ability"):GetParent()._onClick()
-Flush()
-local pick = Starting("Crushing Blow")
-Check(pick and pick.text:find("Tank") and pick.text:find("Dps") and Starting("Stomp") and not Starting("Tanks"),
+Check(Text("Test Dungeon") and Text("Big Boss") and Text("0 of 1 abilities called"),
+    "Dungeon Bosses opens on the season's first dungeon and its first boss")
+do
+    local lane = BossPage.Lane(1111)
+    Check(lane and not lane.on and #lane.ability.times == 6 and not BossPage.Lane(2222) and not next(bossBindings["73"]["3001"] or {}),
+        "an ability we can time has a lane, off until it is switched on")
+    local link = Text("Test Dungeon"):GetParent()
+    link.scripts.OnClick(link)
+    local tiles = {}
+    for _, f in ipairs(frames) do if f.art and f.onPick and f:IsShown() then tiles[#tiles + 1] = f end end
+    Check(#tiles == 1 and tiles[1].label.text == "Test Dungeon", "the dungeon's name opens the season's dungeons, without the raids")
+    tiles[1].scripts.OnClick(tiles[1])
+    Flush()
+    Check(not tiles[1]:IsShown(), "picking one closes them")
+end
+BossPage.Press("+ Add Ability")
+local function Picker(prefix)
+    for _, f in ipairs(frames) do
+        if f.enc and f.sid and f.label and f.label.text and f.label.text:sub(1, #prefix) == prefix and f:IsShown() then return f end
+    end
+end
+Check(Picker("Crushing Blow") and Picker("Crushing Blow").label.text:find("Tank") and Picker("Crushing Blow").label.text:find("Dps")
+    and Picker("Stomp") and not Picker("Tanks"),
     "Add Ability lists each journal spell once, with its roles, and skips section headers")
-pick:GetParent().toggle._set(true)
+Picker("Crushing Blow").toggle._set(true)
 Flush()
 Check(bossBindings["73"]["3001"][1111].enabled == true, "ticking an ability adds it to the boss")
-Text("Close"):GetParent()._onClick()
-local abilityTitle = Starting("Crushing Blow")
-Check(abilityTitle and Text("Hits the tank."), "the boss lists the added ability with its journal description")
-local abilityRow = abilityTitle:GetParent()
+BossPage.Press("Close")
+Check(BossPage.Lane(1111).on and BossPage.Lane(1111).ability.tip:find("Hits the tank.") and Text("1 of 1 abilities called"),
+    "its lane is on, with its journal description")
 Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
 Check(ns.Reminders.Timeline.Wanted(1111), "an added ability fires")
-Text("Enable This Boss"):GetParent()._cfg.setValue(false)
-Flush()
-Check(not ns.Reminders.Timeline.Wanted(1111) and not Text("+ Add Ability"), "switching the boss off silences it")
-Text("Enable This Boss"):GetParent()._cfg.setValue(true)
-Flush()
+BossPage.Switch(false)
+Check(not ns.Reminders.Timeline.Wanted(1111) and not Text("+ Add Ability") and Starting("This boss is switched off"),
+    "switching the boss off silences it")
+BossPage.Switch(true)
 Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
-Text("Cooldown Preset"):GetParent()._cfg.setValue("p1")
+for _, f in ipairs(frames) do
+    if f._tipTitle == "Cooldown Preset" and f._set and f:IsShown() then f._set("p1") end
+end
+Flush()
 Check(presetsDB.bossPreset["73:3001"] == "p1" and ns.Reminders.Timeline.Preset(nil, 3001) == "p1",
     "a boss can pick its own preset")
-abilityRow.settings._onClick()
-do
-    local cfg = Text("Sound"):GetParent()._cfg
-    Check(cfg.getValue() == "_default" and cfg.values["voice:move-out"], "an ability starts on the Setup page's sound")
-    cfg.setValue("voice:move-out")
-end
+Check(BossPage.Cfg("Sound").getValue() == "_default" and BossPage.Cfg("Sound").values["voice:move-out"],
+    "an ability starts on the usual sound")
+BossPage.Pick("Sound", "voice:move-out")
+BossPage.Pick("Warning Time", -5)
+BossPage.Tab("more")
+BossPage.Pick("Call for an External", not RS.Get("fallbackOn"))
 ns.Reminders.realRecolor, ns.Reminders.RefreshAbilityColors = ns.Reminders.RefreshAbilityColors, function()
     ns.Reminders.recolored = true
 end
-Text("Color"):GetParent()._cfg.setValue("move")
-Text("Warning Time"):GetParent()._cfg.setValue(-5)
-Text("Call for an External"):GetParent()._cfg.setValue(not RS.Get("fallbackOn"))
-Text("Save"):GetParent()._onClick()
-local saved = bossBindings["73"]["3001"][1111]
-Check(saved.leadTime == -5 and saved.external == not RS.Get("fallbackOn") and saved.mode == "defensive",
-    "an ability's settings save its warning time and external call")
-Check(saved.sound == "voice:move-out", "and its sound")
-Check(saved.abilityType == "move" and ns.Reminders.recolored, "and the type its color comes from, which recolors it")
+BossPage.Tab("text")
+BossPage.Pick("Color", "move")
 ns.Reminders.RefreshAbilityColors = ns.Reminders.realRecolor
-Flush()
-Check(not Starting("Crushing Blow").text:find("Sound Only"), "it calls a defensive unless told otherwise")
-abilityRow.settings._onClick()
-Text("Sound Only"):GetParent()._cfg.setValue(true)
-Text("Save"):GetParent()._onClick()
-Flush()
-Check(bossBindings["73"]["3001"][1111].mode == "sound" and Starting("Crushing Blow").text:find("Sound Only"),
-    "or is saved, and marked, as sound only")
-abilityRow.settings._onClick()
-Check(Text("Sound Only"):GetParent()._cfg.getValue() == true, "its settings show that")
-Text("Cancel"):GetParent()._onClick()
 do
+    local saved = bossBindings["73"]["3001"][1111]
+    Check(saved.leadTime == -5 and saved.external == not RS.Get("fallbackOn") and not saved.mode,
+        "an ability's settings save its warning time and external call as they change, and it calls a defensive")
+    Check(saved.sound == "voice:move-out", "and its sound")
+    Check(saved.abilityType == "move" and ns.Reminders.recolored, "and the type its color comes from, which recolors it")
+    BossPage.Lane(1111).toggle._set(false)
+    Flush()
+    BossPage.Tab("call")
+    BossPage.Pick("Warning Time", 4)
+    Check(saved.leadTime == 4 and saved.enabled == false and not BossPage.Lane(1111).on,
+        "changing the settings of one that is off leaves it off")
+    BossPage.Lane(1111).toggle._set(true)
+    Flush()
+    BossPage.Pick("Sound Only", true)
+    Check(saved.mode == "sound" and BossPage.Cfg("Sound Only").getValue() == true
+        and Starting("Only its sound plays"), "or is saved, and shown, as sound only")
+
     local realPrint, said = ns.Print, nil
     ns.Print = function(msg) said = msg end
-    abilityRow.test._onClick()
+    BossPage.Press("Test This Call")
     Check(said == nil, "Test plays a sound only ability's sound")
-    bossBindings["73"]["3001"][1111].sound = nil
-    abilityRow.test._onClick()
+    saved.sound = nil
+    BossPage.Press("Test This Call")
     Check(said and said:find("has no sound"), "and says so when it has none")
-    abilityRow.settings._onClick()
-    Text("Countdown"):GetParent()._cfg.setValue("both")
-    local box
-    for _, f in ipairs(frames) do
-        if f.scripts.OnTextChanged and f:IsShown() and f:GetWidth() == 190 then box = f end
-    end
-    box:SetText(" Frontal ")
-    box.scripts.OnTextChanged(box)
-    Text("Save"):GetParent()._onClick()
-    Flush()
-    local saved = bossBindings["73"]["3001"][1111]
+    BossPage.Tab("more")
+    BossPage.Pick("Countdown", "both")
+    BossPage.Tab("text")
+    BossPage.Type("Short Name", " Frontal ")
     Check(saved.countdown == "both" and saved.countdownText == "Frontal", "an ability's countdown and its text are saved")
     said = nil
-    abilityRow.test._onClick()
+    Text("Test This Call"):GetParent()._onClick()
     Check(said == nil, "Test starts with the countdown")
     Flush()
     Check(said and said:find("has no sound"), "and makes the call at its warning time")
     ns.Reminders.Countdown.StopAll()
-    abilityRow.settings._onClick()
-    Check(Text("Countdown"):GetParent()._cfg.getValue() == "both", "its settings show the countdown")
-    Text("Countdown"):GetParent()._cfg.setValue("_default")
-    box:SetText("")
-    box.scripts.OnTextChanged(box)
-    Text("Save"):GetParent()._onClick()
-    Flush()
-    saved = bossBindings["73"]["3001"][1111]
-    Check(saved.countdown == nil and saved.countdownText == nil, "and it can go back to following Setup")
+    BossPage.Tab("more")
+    Check(BossPage.Cfg("Countdown").getValue() == "both", "its settings show the countdown")
+    BossPage.Pick("Countdown", "_default")
+    BossPage.Tab("text")
+    Check(BossPage.Type("Short Name").text == "Frontal", "and its text")
+    BossPage.Type("Short Name", "")
+    Check(saved.countdown == nil and saved.countdownText == nil, "and it can go back to the usual countdown")
+    BossPage.Tab("call")
     ns.Print = realPrint
 end
-abilityRow.remove._onClick()
-Text("Remove"):GetParent()._onClick()
-Flush()
-Check(bossBindings["73"]["3001"][1111] == nil and Starting("No abilities picked"), "removing an ability takes it off")
+local function RemoveLane()
+    BossPage.Press("Remove")
+    for _, f in ipairs(frames) do
+        if f.text == "Remove" and f:IsShown() and f.parent._onClick and not f.parent._tipTitle then
+            f.parent._onClick()
+            break
+        end
+    end
+    Flush()
+end
+RemoveLane()
+Check(bossBindings["73"]["3001"][1111] == nil and not BossPage.Lane(1111).on and not Text("Remove"),
+    "removing an ability takes it off")
 ns.Reminders.TIMELINE[3001][0][1].listed = nil
 ns.UI:RefreshPage(true)
 Flush()
 Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
-Check(Starting("Crushing Blow") and ns.Reminders.Timeline.Wanted(1111), "an ability our data lists shows on the boss and fires")
+Check(BossPage.Lane(1111).on and ns.Reminders.Timeline.Wanted(1111), "an ability our data lists is on and fires")
 Check(bossBindings["73"]["3001"][1111] == nil, "showing it saves nothing")
-Starting("Crushing Blow"):GetParent().toggle._set(false)
+BossPage.Lane(1111).toggle._set(false)
 Check(bossBindings["73"]["3001"][1111].enabled == false and not ns.Reminders.Timeline.Wanted(1111),
     "switching it off saves that, and it stops firing")
 Flush()
-Starting("Crushing Blow"):GetParent().toggle._set(true)
+BossPage.Lane(1111).toggle._set(true)
 Flush()
-Starting("Crushing Blow"):GetParent().remove._onClick()
-Text("Remove"):GetParent()._onClick()
-Flush()
+RemoveLane()
 Check(bossBindings["73"]["3001"][1111].removed and not ns.Reminders.Timeline.Wanted(1111)
-    and Starting("No abilities picked"), "removing a listed ability keeps it off")
-Text("+ Add Ability"):GetParent()._onClick()
-Flush()
-local relisted = Starting("Crushing Blow"):GetParent()
-Check(not relisted.toggle._get(), "Add Ability shows a removed listed ability as off")
-relisted.toggle._set(true)
+    and not BossPage.Lane(1111).on, "removing a listed ability keeps it off")
+BossPage.Press("+ Add Ability")
+Check(not Picker("Crushing Blow").toggle._get(), "Add Ability shows a removed listed ability as off")
+Picker("Crushing Blow").toggle._set(true)
 Check(ns.Reminders.Timeline.Wanted(1111) and not bossBindings["73"]["3001"][1111].removed, "and can add it back")
-Text("Close"):GetParent()._onClick()
+BossPage.Press("Close")
 Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
 bossBindings["73"]["3001"][1111] = nil
-ns.Reminders.TIMELINE[3001][0][1].listed = false
+ns.Reminders.TIMELINE[3001] = nil
 ns.UI:RefreshPage(true)
 Flush()
+Check(Starting("No abilities picked") and Starting("We have no timings"), "a boss without timings or abilities says so")
+ns.Reminders.TIMELINE[3001] = { [0] = { { spellID = 1111, durations = { 30 }, listed = false } } }
 bossBindings["71"] = { ["3001"] = { [2222] = { enabled = true } }, ["3002"] = { [7777] = { enabled = true } } }
 ns.UI:RefreshPage(true)
 Flush()
@@ -1311,7 +1384,7 @@ local loadedZone
 local bossModule = { IsEncounterID = function(_, enc) return enc == 3001 end,
     SetupOptions = function(self)
         self.toggleOptions = { "stages", { 1111, "TANK" }, 8888, 9999, 1111, "berserk" }
-        self.optionHeaders = { stages = "General", [8888] = "Stage Two" }
+        self.optionHeaders = { stages = "Opening", [8888] = "Stage Two" }
     end }
 env.BigWigsLoader = { LoadZone = function(_, map) loadedZone = map end }
 env.C_AddOns.LoadAddOn = function(name)
@@ -1326,16 +1399,17 @@ ns.UI:RefreshPage(true)
 Flush()
 Text("+ Add Ability"):GetParent()._onClick()
 Flush()
-Check(loadedZone == 100 and Text("General") and Text("Stage Two") and Starting("Crushing Blow")
-    and Starting("Spell 9999") and Starting("Stomp") and not Starting("Spell 2222") and not Text("berserk"),
+Check(loadedZone == 100 and Text("Opening") and Text("Stage Two") and Picker("Crushing Blow")
+    and Picker("Spell 9999") and Picker("Stomp") and not Picker("Spell 2222") and not Text("berserk"),
     "with a boss module installed, Add Ability lists its options under their stages")
-Check(Starting("Crushing Blow"):GetText():find("[tank hit]", 1, true)
-    and not Starting("Stomp"):GetText():find("[tank hit]", 1, true),
+Check(Picker("Crushing Blow").label.text:find("[tank hit]", 1, true)
+    and not Picker("Stomp").label.text:find("[tank hit]", 1, true),
     "Add Ability marks the listed tank hits")
-Starting("Spell 9999"):GetParent().toggle._set(true)
+Picker("Spell 9999").toggle._set(true)
 Flush()
 Text("Close"):GetParent()._onClick()
-Check(Starting("Spell 9999") and Text("Big slam.") and Text("Stage Two"),
+Flush()
+Check(BossPage.Lane(9999).ability.tip:find("Big slam.") and BossPage.Lane(9999).ability.tip:find("Stage Two"),
     "a module ability missing from the journal takes the spell's own description")
 
 local Custom = ns.Reminders.Custom
@@ -1617,7 +1691,8 @@ Text("Delete"):GetParent()._onClick()
 Check(set[raidUid] == nil, "deleting a raid reminder removes it")
 
 local eventSounds = {}
-env.Enum.EncounterEventIconmask = { TankRole = 4 }
+env.Enum.EncounterEventIconmask = { TankRole = 4, MagicEffect = 8, DiseaseEffect = 16, CurseEffect = 32,
+    PoisonEffect = 64, HealerRole = 256 }
 env.Enum.EncounterEventSoundTrigger = { OnTimelineEventHighlight = 1 }
 env.bit.band = function(a, b) return a % (2 * b) >= b and b or 0 end
 local catalogue = { [1] = { spellID = 500, icons = 4 }, [2] = { spellID = 265910, icons = 0 },
@@ -1746,7 +1821,7 @@ for _, f in ipairs(frames) do
     end
 end
 Flush()
-Text("Sound"):GetParent()._cfg.setValue("voice:stoneform-ready")
+BossPage.Cfg("Sound").setValue("voice:stoneform-ready")
 Text("Save"):GetParent()._onClick()
 Flush()
 local auraUid, auraRule
@@ -1786,7 +1861,7 @@ Check(#I.SpecsWithRules("exboss") == 0 and #I.SpecsWithRules("auraSound") == 1,
     "and lists only specs holding that kind")
 ns.DB().presets["73"].spare = { name = "Spare", list = {} }
 trashRule.preset = "spare"
-ns.OpenOptionsWindow("Reminders > Cooldown Presets")
+ns.OpenOptionsWindow("Cooldown Presets")
 Flush()
 for _, f in ipairs(frames) do
     if f.key == "spare" and f.delete and f:IsShown() then f.delete.onClick() end
@@ -2996,7 +3071,7 @@ do
 
     local function TestEditSeveral()
         local Edit, real = Reminders.EditSeveral, nil
-        local function Pick(label, value) Text(label):GetParent()._cfg.setValue(value) end
+        local function Pick(label, value) BossPage.Cfg(label).setValue(value) end
         local function Press(label)
             local parent = Text(label):GetParent()
             parent._onClick()
@@ -3077,8 +3152,6 @@ do
         Reminders.TIMELINE[3001] = { normal = { { spellID = 1111, durations = { 5 } } } }
         ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
         Flush()
-        Text("Test Dungeon"):GetParent().scripts.OnClick(Text("Test Dungeon"):GetParent())
-        Flush()
         local function Saved() return ((ns.DB().abilityBindings or {})[tostring(ns.CurrentSpec())] or {})["3001"] end
         real = Saved() and env.CopyTable(Saved())
         if Saved() then env.wipe(Saved()) end
@@ -3154,7 +3227,7 @@ do
         Pick("Call for an External", false)
         Pick("Sound", "_default")
         Press("Apply")
-        Check(Saved()[1111].sound == nil and Saved()[1111].leadTime == nil and Saved()[1111].external == false, "and put back to the Setup page's setting")
+        Check(Saved()[1111].sound == nil and Saved()[1111].leadTime == nil and Saved()[1111].external == false, "and put back to the usual setting")
         Press("Undo")
         Check(Saved()[1111].leadTime == 7 and Saved()[1111].external == nil, "undo brings back the last state")
         Press("Close")
@@ -3242,7 +3315,7 @@ do
             end
         end
         Flush()
-        Text("Sound"):GetParent()._cfg.setValue("x")
+        BossPage.Cfg("Sound").setValue("x")
         Text("Save"):GetParent()._onClick()
         Flush()
         Check(Find(1321957) and Text("Dungeon"):GetParent()._cfg.getValue() == 2811, "saving one shows its dungeon")
@@ -3288,7 +3361,7 @@ do
         Text("Edit Several"):GetParent()._onClick()
         Flush()
         Text("Which"):GetParent()._cfg.setValue("new")
-        Text("Sound"):GetParent()._cfg.setValue("_picks")
+        BossPage.Cfg("Sound").setValue("_picks")
         Text("Apply"):GetParent()._onClick()
         Flush()
         local made, wrong = 0, 0
@@ -3543,12 +3616,7 @@ do
             Text(label):GetParent()._onClick()
             Flush()
         end
-        local function Pick(label, value)
-            for _, f in ipairs(frames) do
-                local cfg = f.text == label and f:IsShown() and f.GetParent and f:GetParent()._cfg
-                if cfg then return cfg.setValue(value) end
-            end
-        end
+        local function Pick(label, value) BossPage.Cfg(label).setValue(value) end
         local realTip = ns.Tooltip
         ns.Tooltip = function(f, label, ...)
             f._label = label
@@ -3558,23 +3626,14 @@ do
         Reminders.TIMELINE[3001] = { normal = { { spellID = 1111, durations = { 5 } } } }
         ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
         Flush()
-        Text("Test Dungeon"):GetParent().scripts.OnClick(Text("Test Dungeon"):GetParent())
-        Flush()
         local function Saved() return db.abilityBindings[spec]["3001"][1111] end
-        local function Settings()
-            for _, f in ipairs(frames) do
-                if f.settings and f.ability and f.ability.spellID == 1111 and f:IsShown() then f.settings._onClick() end
-            end
-        end
-        Settings()
-        Check(Type("On-Screen Text", " Soak "), "an ability's settings have a box for it")
-        Press("Save")
-        Check(Saved().text == "Soak" and Saved().countdownText == nil, "which saves it")
-        Settings()
-        Check(Text("Soak"), "and shows it again")
-        Type("On-Screen Text", "  ")
-        Press("Save")
+        BossPage.Tab("text")
+        BossPage.Type("On-Screen Text", " Soak ")
+        Check(Saved().text == "Soak" and Saved().countdownText == nil and Text("Soak"),
+            "an ability's settings have a box for it, which saves and previews it")
+        BossPage.Type("On-Screen Text", "  ")
         Check(Saved().text == nil, "an empty box means none")
+        BossPage.Tab("call")
         Press("Edit Several")
         Pick("On-Screen Text", "name")
         Press("Apply")
@@ -3757,10 +3816,13 @@ do
         Timeline.Resolve = realResolve
         Check(shown.Renamed == 10, "a bar already up changes its name as well")
 
-        for i = 1, 20 do
-            local name, value = debug.getupvalue(Reminders.SkipsTank, i)
-            if name == "marks" then env.wipe(value) end
+        local function Upvalue(fn, wanted)
+            for i = 1, 20 do
+                local name, value = debug.getupvalue(fn, i)
+                if name == wanted then return value end
+            end
         end
+        env.wipe(Upvalue(Upvalue(Reminders.SkipsTank, "LoadMarks"), "marks"))
         Check(Timeline.Wanted(9201), "a damage dealer can have them back")
         role = "TANK"
         RS.Set("hideTank", "DAMAGE")
@@ -3794,43 +3856,29 @@ do
         Reminders.TANK_HITS[1111] = true
         ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
         Flush()
-        Text("Test Dungeon"):GetParent().scripts.OnClick(Text("Test Dungeon"):GetParent())
-        Flush()
-        local function Row()
-            for _, f in ipairs(frames) do
-                if f.settings and f.ability and f.ability.spellID == 1111 and f:IsShown() then return f end
-            end
-        end
-        local function Pick(label, value)
-            for _, f in ipairs(frames) do
-                local cfg = f.text == label and f:IsShown() and f.GetParent and f:GetParent()._cfg
-                if cfg then return cfg.setValue(value) end
-            end
-        end
+        local function Pick(label, value) BossPage.Cfg(label).setValue(value) end
         local function Press(label)
             Text(label):GetParent()._onClick()
             Flush()
         end
         local function Saved() return db.abilityBindings[spec]["3001"][1111] end
-        Check(Row().toggle._get() == false, "a hidden tank ability's switch is off on its boss")
+        Check(BossPage.Lane(1111).toggle._get() == false, "a hidden tank ability's switch is off on its boss")
         Press("Edit Several")
         Pick("On the Timers", "show")
         Press("Apply")
         Check(Saved().timer == "show" and Saved().enabled == false, "Edit Several leaves it off")
         Pick("On the Timers", "_default")
         Press("Apply")
-        Check(Saved().timer == nil, "and can put the timers back to Setup's choice")
+        Check(Saved().timer == nil, "and can put the timers back to the usual choice")
         Press("Close")
-        Row().toggle._set(true)
+        BossPage.Lane(1111).toggle._set(true)
         Flush()
-        Check(Saved().enabled and Row().toggle._get(), "the switch turns it on for good")
-        Row().settings._onClick()
-        Pick("On the Timers", "hide")
-        Press("Save")
-        Check(Saved().timer == "hide", "an ability's settings keep it off the timers")
-        Row().settings._onClick()
-        Press("Save")
-        Check(Saved().timer == "hide", "and remember that")
+        Check(Saved().enabled and BossPage.Lane(1111).toggle._get(), "the switch turns it on for good")
+        BossPage.Tab("more")
+        BossPage.Pick("On the Timers", "hide")
+        Check(Saved().timer == "hide" and BossPage.Cfg("On the Timers").getValue() == "hide",
+            "an ability's settings keep it off the timers")
+        BossPage.Tab("call")
 
         instance[2] = "party"
         RS.Set("trashBars", true)
@@ -4047,10 +4095,26 @@ do
         env.C_ChatInfo, env.IsInGroup = realChat, realGroup
         Reminders.Pick.Choose, Reminders.Pick.Covered = realChoose, realCovered
 
+        Alert.Fire = function() end
+        Reminders.CASTS[7777] = { length = 40, [1332768] = { 6, 30 } }
+        Rehearsal.Start(7777, "Boss")
+        Tell()
+        Check(Lengths(1332768) == "6" and Lengths(1335079) == "", "a boss we recorded plays the casts of the recording")
+        Pass(6)
+        Check(Lengths(1332768) == "24", "each at its own time")
+        Pass(24)
+        Check(Lengths(1332768) == "16" and Rehearsal.Elapsed() == 30, "and starts over once the recording runs out")
+        Pass(12)
+        Check(Rehearsal.Elapsed() == 2, "with the timeline's marker back at the pull")
+        Rehearsal.Stop()
+        Check(Rehearsal.Elapsed() == nil, "which goes when it stops")
+        local laid = Rehearsal.Casts(7777)
+        Check(#laid == 1 and table.concat(laid[1].times, " ") == "6 30" and Rehearsal.Length(7777) == 40,
+            "the timeline lays out the same casts")
+        Reminders.CASTS[7777] = nil
+        Alert.Fire = realFire
         env.C_Timer.NewTimer = realTimer
         ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
-        Flush()
-        Text("Test Dungeon"):GetParent().scripts.OnClick(Text("Test Dungeon"):GetParent())
         Flush()
         Text("Rehearse"):GetParent()._onClick()
         Flush()
@@ -4086,6 +4150,78 @@ do
         Flush()
     end
     TestRehearsal()
+end
+
+do
+    local function TestForecast()
+        local Reminders, db, spec = ns.Reminders, ns.DB(), tostring(ns.CurrentSpec())
+        local Pick, bindings, off = Reminders.Pick, db.abilityBindings, db.bossOff
+        local realList, realUsable, realCooldown, realCharges = Pick.List, Pick.Usable, env.GetSpellBaseCooldown,
+            env.C_Spell.GetSpellCharges
+        local kept = {}
+        for _, key in ipairs({ "leadTime", "coveredSkip", "coveredCastWindow" }) do kept[key] = RS.Get(key) end
+        Pick.List, Pick.Usable = function() return { 871, 12975 } end, function(list) return list end
+        env.GetSpellBaseCooldown = function(sid) return sid == 871 and 60000 or 180000, 0 end
+        env.C_Spell.GetSpellCharges = function() end
+        local own = { [1] = { enabled = true }, [2] = { enabled = true } }
+        db.abilityBindings, db.bossOff = { [spec] = { ["7777"] = own } }, nil
+        RS.Set("leadTime", 3)
+        RS.Set("coveredSkip", false)
+        RS.Set("coveredCastWindow", 8)
+        local function Picks()
+            local out = {}
+            for _, cast in ipairs(Reminders.Forecast.Build(7777, { { spellID = 1, times = { 10, 20, 70 } },
+                { spellID = 2, times = { 15 } }, { spellID = 3, times = { 40 } } })) do
+                out[#out + 1] = cast.at .. ":" .. (cast.pick or "none") .. (cast.covered and "+" or "")
+            end
+            return table.concat(out, " ")
+        end
+        Check(Picks() == "10:871 15:12975 20:none 70:871",
+            "the forecast gives each cast the first defensive that is ready, in the order they come")
+        RS.Set("coveredSkip", true)
+        Check(Picks() == "10:871 15:871+ 20:12975 70:871", "and none to a cast the last one still covers")
+        RS.Set("coveredSkip", false)
+        env.C_Spell.GetSpellCharges = function(sid)
+            return sid == 871 and { maxCharges = 2, cooldownDuration = 60 } or nil
+        end
+        Check(Picks() == "10:871 15:871 20:12975 70:871", "it counts charges")
+        own[1].leadTime, own[2].mode = -10, "sound"
+        Check(Picks() == "10:871 20:871 70:871", "an ability's own warning time, and leaves out the sound only ones")
+        db.bossOff = { ["7777"] = true }
+        Check(Picks() == "", "and has nothing for a boss that is switched off")
+        for key, value in pairs(kept) do RS.Set(key, value) end
+        db.abilityBindings, db.bossOff = bindings, off
+        Pick.List, Pick.Usable, env.GetSpellBaseCooldown = realList, realUsable, realCooldown
+        env.C_Spell.GetSpellCharges = realCharges
+    end
+    TestForecast()
+
+    local function TestBossTabs()
+        local realLoaded = env.C_AddOns.IsAddOnLoaded
+        env.C_AddOns.IsAddOnLoaded = function(name) return name == "Blizzard_EncounterJournal" end
+        Flush()
+        local bosses = ns.Reminders.Bosses.Journal()[1].bosses
+        bosses[2] = { name = "Second Boss", encounterID = 3999, abilities = {}, portrait = 5 }
+        ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
+        ns.UI:RefreshPage(true)
+        Flush()
+        local function Tab(name)
+            for _, f in ipairs(frames) do if f.portrait and f:IsShown() and f.label.text == name then return f end end
+        end
+        Check(Tab("Big Boss").line.visible and not Tab("Second Boss").line.visible, "the header has a tab for each boss")
+        Tab("Second Boss").scripts.OnClick(Tab("Second Boss"))
+        Flush()
+        Check(Tab("Second Boss").line.visible and Starting("No abilities listed in the journal"), "which opens that boss")
+        Tab("Big Boss").scripts.OnClick(Tab("Big Boss"))
+        Flush()
+        bosses[2] = nil
+        ns.OpenOptionsWindow("Callouts")
+        Flush()
+        Check(not Tab("Big Boss") and Text("What tells you to press a defensive, and the colors of the abilities behind it."),
+            "and they go on the other pages")
+        env.C_AddOns.IsAddOnLoaded = realLoaded
+    end
+    TestBossTabs()
 end
 
 do

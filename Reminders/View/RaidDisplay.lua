@@ -14,7 +14,7 @@ local MEDIA = "Interface\\AddOns\\NaowhSmartReminders\\Core\\Media\\"
 local CIRCLE_MASK, CIRCLE_HALF, CIRCLE_HOLE = MEDIA .. "circle_mask.tga", MEDIA .. "circle_half.tga",
     MEDIA .. "circle_hole.tga"
 local BAR_TEXTURE = MEDIA .. "NaowhGradient.tga"
-local PAGE = "Smart Reminders/Setup"
+local PAGE = "Smart Reminders/Setup:raidDisplays"
 local DEFAULT_DUR = 4
 local QUESTION_MARK = 134400
 local STACK_GAP = 4

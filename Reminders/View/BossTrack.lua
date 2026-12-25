@@ -9,7 +9,7 @@ local T = ns.THEME
 local Reminders = ns.Reminders
 local S = Reminders.Settings
 
-local PAGE = "Smart Reminders/Setup"
+local PAGE = "Smart Reminders/Setup:bossTrack"
 local DEFAULT_POS = { point = "CENTER", relPoint = "CENTER", x = 420, y = 40 }
 local STATE = Enum.EncounterTimelineEventState
 local EVENTS = { "ENCOUNTER_TIMELINE_EVENT_ADDED", "ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED",

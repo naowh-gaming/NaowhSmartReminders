@@ -60,7 +60,7 @@ local DEFAULTS = {
     barBorderColor = ns.THEME.line,
     hideTank = "DAMAGE",
     abilityColors = false,
-    abilityTankColor = { r = 0.94, g = 0.66, b = 0.19 },
+    abilityTankColor = { r = 0.96, g = 0.45, b = 0.2 },
     abilityGroupColor = { r = 0.3, g = 0.75, b = 0.45 },
     abilityPlayerColor = { r = 0.9, g = 0.3, b = 0.3 },
     abilityMoveColor = { r = 0.3, g = 0.6, b = 0.95 },

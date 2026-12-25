@@ -39,10 +39,10 @@ function Timeline.Match(list, duration)
     return found
 end
 
-local function Binding(sid)
+local function Binding(sid, enc)
     local bindings = ns.DB().abilityBindings
     local spec = bindings and bindings[tostring(ns.CurrentSpec())]
-    local boss = spec and spec[tostring(encounterID)]
+    local boss = spec and spec[tostring(enc or encounterID)]
     return boss and boss[sid]
 end
 
@@ -63,16 +63,21 @@ function Timeline.Lists(enc, sid)
     return false
 end
 
-local function BossOff()
+local function BossOff(enc)
     local off = ns.DB().bossOff
-    return off ~= nil and off[tostring(encounterID)] == true
+    return off ~= nil and off[tostring(enc or encounterID)] == true
 end
 
 -- An ability fires when the player switched it on, or when it is in our data, for their role, and they left it alone.
-function Timeline.Wanted(sid)
-    if BossOff() then return false end
-    local binding = Binding(sid)
-    if not binding then return Listed(sid) and not Reminders.SkipsTank(sid), nil end
+-- enc: a boss to ask about out of the fight; nil for the one being fought.
+function Timeline.Wanted(sid, enc)
+    if BossOff(enc) then return false end
+    local binding = Binding(sid, enc)
+    if not binding then
+        local listed
+        if enc then listed = Timeline.Lists(enc, sid) else listed = Listed(sid) end
+        return listed and not Reminders.SkipsTank(sid), nil
+    end
     if binding.enabled ~= true or binding.mode == "custom" then return false, binding end
     return not binding.healerReminder or Reminders.HealerRemindersEnabled(), binding
 end

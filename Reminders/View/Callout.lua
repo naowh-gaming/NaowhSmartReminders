@@ -93,7 +93,7 @@ local function Build()
     frame.bar = Parts.TimerLine(frame, BAR_HEIGHT)
     frame.bar:SetPoint("TOP", frame, "BOTTOM", 0, -BAR_GAP)
     frame.bar:Hide()
-    frame.mover = UI.AttachMover(frame, LABEL, function(pos) S.Set("pos", pos) end, PAGE)
+    frame.mover = UI.AttachMover(frame, LABEL, function(pos) S.Set("pos", pos) end, CARD)
     UI.SetMoverSettings(frame.mover, function() Callout.Edit() end)
     Restyle()
 end

@@ -14,9 +14,8 @@ local BRAND_LOGO = MEDIA .. "BrandLogo.tga"
 local NAV_DOT_TEXTURE = MEDIA .. "circle_mask.tga"
 local SIDEBAR_W, CONTENT_W, WINDOW_W, WINDOW_H = 240, 1000, 1440, 852
 local MIN_WINDOW_H = 620
-local TOP_H, PAGE_HEADER_H = 64, 128
+local TOP_H, PAGE_HEADER_H = 64, 74
 local HEADER_H, TAB_H, NAV_H = 76, 32, 32
-local TAB_TUCK = 12
 local NAV_INSET, NAV_GUTTER, NAV_ICON_X, NAV_ICON_SIZE, NAV_LABEL_X = 8, 12, 14, 20, 42
 local SEARCH = { h = 26, top = 10, gap = 4, left = NAV_INSET, right = NAV_INSET + NAV_GUTTER,
     columns = { icon = NAV_ICON_X + NAV_ICON_SIZE / 2, text = NAV_LABEL_X } }
@@ -40,8 +39,9 @@ local SCREEN_MARGIN, MIN_FIT = 32, 0.25
 local DEFAULT_SCALE = 100
 local NAV_BAR = { w = 10, inset = 1 }
 local SOON = { titleSize = 16, textSize = 12, top = 60, gap = 12, inset = 60, height = 180 }
-local HEAD = { flashSeconds = 1.5, flashAlpha = 0.12, crumbSize = 12, crumbY = 24, titleSize = 24, titleY = 51, titleRoom = 300, subSize = 12, subY = 94,
-    tabDrop = 14 }
+local HEAD = { flashSeconds = 1.5, flashAlpha = 0.12, titleSize = 30, titleY = 2, titleRoom = 300, subSize = 13, subY = 42 }
+local ART = { alpha = 0.8, left = 0.92, bottom = 0.96, bottomShare = 0.75 }
+local WHO = { h = 58, inset = 12, icon = 34, gap = 10, nameSize = 14, profileSize = 12, nameY = 10, profileY = 31 }
 local SIDE = { groupSize = 11, groupX = 20, groupY = 10, groupStep = 28, utilityRow = 28, utilityTop = 4,
     utilityRoom = 6, versionSize = 10, versionX = 20, versionY = 10, linksRight = 14, linksY = 8, linkSize = 16,
     linkGap = 10 }
@@ -60,8 +60,9 @@ local SYSTEM_NAV = { { "Settings", "settings" }, { UI.PROFILES_PAGE, "person" } 
 
 local TEXT_VERSION, TEXT_UNKNOWN = "v", ns.L("unknown")
 local TEXT_COMING_SOON = ns.L("Coming soon")
-local TEXT_BRAND = "Naowh Smart Reminders"
 local TEXT_CLOSE = "X"
+local TEXT_PROFILE = ns.L("%s profile")
+local TEXT_WHO_HELP = ns.L("Your spec and the profile it uses. Click to switch, copy or share profiles.")
 local TEXT_HUD_EDITOR = ns.L("HUD Editor")
 local TEXT_HUD_HELP = ns.L("Place and size each display. Exit Config returns to this window.")
 local TEXT_RELOAD = ns.L("Reload UI")
@@ -74,7 +75,8 @@ local TEXT_NO_MATCH = ns.L("Nothing on this page matches the search.")
 ns.LINKS, ns.LINK_ICONS = LINKS, LINK_ICONS
 
 local window, scrollFrame, scrollChild, tabLine, headerTitle, headerSub
-local contentHeader, searchBox, breadcrumb
+local contentHeader, headerSlot, searchBox, topBar, who
+local art, scene
 local lastPages = {}
 local navButtons, tabStrips = {}, {}
 local wrappers = {}
@@ -172,6 +174,16 @@ local function Found(filter, name, btn)
     return n or false
 end
 
+local function PaintWho()
+    local _, spec, _, icon = GetSpecializationInfoByID((ns.CurrentSpec()))
+    local className, class = UnitClass("player")
+    local color = C_ClassColor.GetClassColor(class) or T.fg
+    who.icon:SetTexture(icon)
+    who.name:SetText(spec and spec ~= "" and spec .. " " .. className or className)
+    who.name:SetTextColor(color.r, color.g, color.b)
+    who.profile:SetText(TEXT_PROFILE:format(ns.ActiveProfileName() or ""))
+end
+
 local function PaintNav()
     local nav = ActiveNav()
     local filter = UI.filter
@@ -182,20 +194,38 @@ local function PaintNav()
         if filter then btn.found = Found(filter, name, btn) end
         PaintNavButton(btn, btn:IsMouseOver())
     end
+    PaintWho()
     for _, bar in pairs(tabStrips) do PaintTabs(bar, currentPage, filter) end
 end
 
-local function LayoutHeader(page, headerH)
+local function PaintArt(headerH)
+    local width, height = window:GetWidth() - SIDEBAR_W, TOP_H + headerH
+    local shown = UI.PaintScene(art, scene, width, height)
+    art:SetHeight(height)
+    art.left:SetShown(shown)
+    art.bottom:SetShown(shown)
+    art.bottom:SetHeight(height * ART.bottomShare)
+end
+
+-- The dungeon or raid whose art sits behind the header, until another is picked.
+function UI.SetScene(mapID) scene = mapID end
+
+-- A page with a header of its own fills headerSlot and returns its title and height, or nothing for the usual header.
+local function LayoutHeader(page)
     local cat = page.category
-    headerTitle:SetText(ns.L(cat and cat.name or page.title))
-    breadcrumb:SetText(cat and (ns.L(cat.name) .. " / " .. ns.L(page.name)) or TEXT_BRAND)
-    headerSub:SetText(ns.L(cat and cat.subtitle or page.subtitle))
-    if headerH then
-        contentHeader:ClearAllPoints()
-        contentHeader:SetPoint("TOPLEFT", window, "TOPLEFT", SIDEBAR_W, -TOP_H)
-        contentHeader:SetPoint("TOPRIGHT", window, "TOPRIGHT", 0, -TOP_H)
-        contentHeader:SetHeight(headerH)
+    local title, height
+    if page.header then
+        UI.BeginReusableRows(headerSlot)
+        title, height = ns[page.header](headerSlot, page.arg)
     end
+    headerSlot:SetShown(title ~= nil)
+    headerSub:SetShown(title == nil)
+    headerTitle:SetText(title or ns.L(cat and page.name or page.title))
+    headerSub:SetText(ns.L(cat and cat.subtitle or page.subtitle))
+    height = height or PAGE_HEADER_H
+    contentHeader:SetHeight(height)
+    PaintArt(height)
+    return height
 end
 
 local function LayoutContent()
@@ -203,8 +233,7 @@ local function LayoutContent()
     local cat = page.category
 
     local left, top = SIDEBAR_W, TOP_H
-    local headerH = PAGE_HEADER_H + (cat and TAB_H - TAB_TUCK or 0)
-    LayoutHeader(page, headerH)
+    local headerH = LayoutHeader(page)
     for name, strip in pairs(tabStrips) do strip:SetShown(cat ~= nil and name == cat.name) end
     tabLine:ClearAllPoints()
     tabLine:SetPoint("TOPLEFT", window, "TOPLEFT", left + CONTENT_X, -(top + headerH))
@@ -429,13 +458,16 @@ function UI:RefreshPage(force)
     C_Timer.After(0, RebuildPages)
 end
 
-local function OnEquipmentChanged(_, _, slot)
-    if slot == INVSLOT_TRINKET1 or slot == INVSLOT_TRINKET2 then UI:RefreshPage(true) end
+local function OnGearOrSpecChanged(_, event, slot)
+    if event == "PLAYER_SPECIALIZATION_CHANGED" or slot == INVSLOT_TRINKET1 or slot == INVSLOT_TRINKET2 then
+        UI:RefreshPage(true)
+    end
 end
 
 local equipWatcher = CreateFrame("Frame")
 equipWatcher:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-equipWatcher:SetScript("OnEvent", OnEquipmentChanged)
+equipWatcher:RegisterUnitEvent("PLAYER_SPECIALIZATION_CHANGED", "player")
+equipWatcher:SetScript("OnEvent", OnGearOrSpecChanged)
 
 local function FitMainWindow()
     if not window then return end
@@ -622,10 +654,9 @@ end
 
 local function TopBar(border)
     local top = CreateFrame("Frame", nil, window)
+    topBar = top
     top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT"); top:SetHeight(TOP_H)
     DragRegion(top, window)
-    local topLine = ns.Solid(top, "ARTWORK", T.line, 1)
-    topLine:SetPoint("BOTTOMLEFT", SIDEBAR_W, 0); topLine:SetPoint("BOTTOMRIGHT"); ns.Hairline(topLine, "h")
     Brand(top, border)
     local close = ns.Button(top, TEXT_CLOSE, TOP.close, TOP.close, function() window:Hide() end)
     close:SetPoint("RIGHT", -TOP.gap, 0)
@@ -679,6 +710,31 @@ local function SystemNav(sidebar)
     end
 end
 
+local function Who(sidebar)
+    who = CreateFrame("Button", nil, sidebar)
+    who:SetPoint("TOPLEFT", WHO.inset, -SEARCH.top)
+    who:SetPoint("TOPRIGHT", -WHO.inset, -SEARCH.top)
+    who:SetHeight(WHO.h)
+    ns.Solid(who, "BACKGROUND", T.panel, 1):SetAllPoints()
+    who.icon = who:CreateTexture(nil, "ARTWORK")
+    who.icon:SetSize(WHO.icon, WHO.icon)
+    who.icon:SetPoint("LEFT", WHO.inset, 0)
+    local St = ns.Shared.Style
+    who.icon:SetTexCoord(St.ICON_CROP, St.ICON_CROP_HIGH, St.ICON_CROP, St.ICON_CROP_HIGH)
+    local function Line(size, color, y)
+        local line = ns.Font(who, size, nil, color, true)
+        line:SetPoint("TOPLEFT", WHO.inset + WHO.icon + WHO.gap, -y)
+        line:SetPoint("TOPRIGHT", -WHO.gap, -y)
+        line:SetJustifyH("LEFT")
+        line:SetWordWrap(false)
+        return line
+    end
+    who.name = Line(WHO.nameSize, T.fg, WHO.nameY)
+    who.profile = Line(WHO.profileSize, T.muted, WHO.profileY)
+    who:SetScript("OnClick", function() ShowPage(UI.PROFILES_PAGE) end)
+    ns.Tooltip(who, UI.PROFILES_PAGE, TEXT_WHO_HELP)
+end
+
 local function SidebarFooter(sidebar)
     local version = ns.Font(sidebar, SIDE.versionSize, nil, T.muted)
     version:SetPoint("BOTTOMLEFT", SIDE.versionX, SIDE.versionY)
@@ -708,10 +764,12 @@ local function Sidebar(border)
     local edge = ns.Solid(sidebar, "ARTWORK", T.line, 1)
     edge:SetPoint("TOPRIGHT"); edge:SetPoint("BOTTOMRIGHT"); ns.Hairline(edge, "v")
     searchBox = UI.AttachSearchBox(sidebar, OnSearch, SEARCH.columns)
-    searchBox:SetPoint("TOPLEFT", SEARCH.left, -SEARCH.top)
-    searchBox:SetPoint("TOPRIGHT", -SEARCH.right, -SEARCH.top)
+    Who(sidebar)
+    local searchTop = SEARCH.top * 2 + WHO.h
+    searchBox:SetPoint("TOPLEFT", SEARCH.left, -searchTop)
+    searchBox:SetPoint("TOPRIGHT", -SEARCH.right, -searchTop)
     searchBox:SetHeight(SEARCH.h)
-    local top = SEARCH.top + SEARCH.h + SEARCH.gap
+    local top = searchTop + SEARCH.h + SEARCH.gap
     local bottom = FOOTER_H_SIDEBAR + SIDE.utilityRoom + NAV_STEP * #SYSTEM_NAV
     local nav = NavigationScroll(sidebar, top, bottom, SIDEBAR_W)
     CategoryNav(nav)
@@ -720,11 +778,34 @@ local function Sidebar(border)
     return sidebar
 end
 
+local function Shade(orientation, from, to)
+    local shade = window:CreateTexture(nil, "BACKGROUND", nil, 2)
+    shade:SetTexture(ns.Shared.Style.WHITE)
+    shade:SetGradient(orientation, CreateColor(T.bg.r, T.bg.g, T.bg.b, from), CreateColor(T.bg.r, T.bg.g, T.bg.b, to))
+    return shade
+end
+
+local function HeaderArt(border)
+    art = window:CreateTexture(nil, "BACKGROUND", nil, 1)
+    art:SetPoint("TOPLEFT", SIDEBAR_W, 0)
+    art:SetPoint("TOPRIGHT")
+    art:SetAlpha(ART.alpha)
+    art.left = Shade("HORIZONTAL", ART.left, 0)
+    art.left:SetAllPoints(art)
+    art.bottom = Shade("VERTICAL", ART.bottom, 0)
+    art.bottom:SetPoint("BOTTOMLEFT", art)
+    art.bottom:SetPoint("BOTTOMRIGHT", art)
+    for _, texture in ipairs({ art, art.left, art.bottom }) do border:Round(texture) end
+end
+
 local function ContentHeader()
     contentHeader = CreateFrame("Frame", nil, window)
+    contentHeader:SetPoint("TOPLEFT", window, "TOPLEFT", SIDEBAR_W, -TOP_H)
+    contentHeader:SetPoint("TOPRIGHT", window, "TOPRIGHT", 0, -TOP_H)
     contentHeader:SetHeight(PAGE_HEADER_H)
-    breadcrumb = ns.Font(contentHeader, HEAD.crumbSize, nil, T.muted)
-    breadcrumb:SetPoint("TOPLEFT", CONTENT_X, -HEAD.crumbY)
+    headerSlot = CreateFrame("Frame", nil, contentHeader)
+    headerSlot:SetPoint("TOPLEFT", CONTENT_X, 0)
+    headerSlot:SetPoint("BOTTOMRIGHT", -CONTENT_RIGHT, 0)
     headerTitle = ns.Font(contentHeader, HEAD.titleSize, nil, nil, true)
     headerTitle:SetPoint("TOPLEFT", CONTENT_X, -HEAD.titleY)
     headerTitle:SetPoint("TOPRIGHT", contentHeader, "TOPRIGHT", -HEAD.titleRoom, -HEAD.titleY)
@@ -732,13 +813,15 @@ local function ContentHeader()
     headerSub = ns.Font(contentHeader, HEAD.subSize, nil, T.muted)
     headerSub:SetPoint("TOPLEFT", CONTENT_X, -HEAD.subY)
     headerSub:SetPoint("TOPRIGHT", -CONTENT_RIGHT, -HEAD.subY); headerSub:SetJustifyH("LEFT"); headerSub:SetWordWrap(false)
-    local tabsW = WINDOW_W - SIDEBAR_W - CONTENT_X - CONTENT_RIGHT
+    local tabsW = WINDOW_W - SIDEBAR_W - CONTENT_X - CONTENT_RIGHT - TOP.hudW - TOP.reloadW - TOP.close - TOP.gap * 4
 
     for _, cat in ipairs(CATEGORIES) do
-        local bar = TabStrip(contentHeader, cat.tabs, ShowPage, tabsW)
-        bar:SetPoint("TOPLEFT", contentHeader, "TOPLEFT", CONTENT_X, -(PAGE_HEADER_H - HEAD.tabDrop))
-        bar:Hide()
-        tabStrips[cat.name] = bar
+        if #cat.tabs > 1 then
+            local bar = TabStrip(topBar, cat.tabs, ShowPage, tabsW)
+            bar:SetPoint("LEFT", topBar, "LEFT", SIDEBAR_W + CONTENT_X, 0)
+            bar:Hide()
+            tabStrips[cat.name] = bar
+        end
     end
     tabLine = ns.Solid(window, "ARTWORK", T.line, 1); ns.Hairline(tabLine, "h")
 end
@@ -777,6 +860,7 @@ local function CreateWindow()
     local border = WindowFrame()
     TopBar(border)
     local sidebar = Sidebar(border)
+    HeaderArt(border)
     ContentHeader()
     scrollFrame = UI.SlimScroll(window, nil, SCROLL_BAR_GAP)
     scrollChild = CreateFrame("Frame", nil, scrollFrame)

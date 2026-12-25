@@ -1,4 +1,4 @@
--- PresetsPage.lua: Reminders > Cooldown Presets, the spec's presets and the active one's priority list.
+-- PresetsPage.lua: Cooldown Presets, the spec's presets and the active one's priority list.
 local ns = _G.NaowhSmartReminders
 
 local UI = ns.UI

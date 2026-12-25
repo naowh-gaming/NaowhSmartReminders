@@ -8,7 +8,7 @@ local UI = ns.UI
 local Reminders = ns.Reminders
 local S = Reminders.Settings
 
-local PAGE = "Smart Reminders/Setup"
+local PAGE = "Smart Reminders/Setup:bossCast"
 local MEDIA = "Interface\\AddOns\\NaowhSmartReminders\\Core\\Media\\"
 local RING = MEDIA .. "cast_ring.tga"
 local DEFAULT_POS = { point = "CENTER", relPoint = "CENTER", x = 0, y = 0 }

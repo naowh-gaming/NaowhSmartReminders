@@ -5,6 +5,7 @@
     <Script file="Engine\Voice.lua"/>
     <Script file="Engine\AbilityColors.lua"/>
     <Script file="Data\Timeline.lua"/>
+    <Script file="Data\Casts.lua"/>
     <Script file="Data\TankHits.lua"/>
     <Script file="Data\BossModIDs.lua"/>
     <Script file="Data\Trash.lua"/>
@@ -13,6 +14,7 @@
     <Script file="Data\Auras.lua"/>
     <Script file="UI\SetupPage.lua"/>
     <Script file="UI\PresetsPage.lua"/>
+    <Script file="UI\BossTimeline.lua"/>
     <Script file="UI\BossesPage.lua"/>
     <Script file="Engine\Diagnostics.lua"/>
     <Script file="View\Callout.lua"/>
@@ -36,6 +38,7 @@
     <Script file="Engine\Custom.lua"/>
     <Script file="Engine\Raid.lua"/>
     <Script file="Engine\Rehearsal.lua"/>
+    <Script file="Engine\Forecast.lua"/>
     <Script file="Engine\BossMods.lua"/>
     <Script file="Engine\TankSounds.lua"/>
     <Script file="Engine\SoundMute.lua"/>

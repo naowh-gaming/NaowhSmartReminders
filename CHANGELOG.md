@@ -3,28 +3,37 @@
 ## Unreleased
 
 ### Added
+- A new look for the options window. Each boss page shows the whole fight as a timeline: every
+  ability we have timed, when it lands, and the defensive you would press for each one. Defensives
+  are round and gold, enemy abilities are square and take their type's color. Below it are the
+  settings of the ability you pick, which save as you change them, and a preview of its callout.
+- Boss timelines and Rehearse use the cast times of our own recordings for 23 dungeon bosses. Other
+  bosses we have timings for get a best guess.
+- The menu is sorted into Fights, Your Defensives and Your Screen. The old Setup page is split over
+  General, Callouts, Timers, Casts & Interrupts, Warnings and Sound, and the HUD Editor opens the
+  right one.
 - Trash alerts that need no other addon, for seven of the eight Season 3 dungeons: 69 casts
   from 40 mobs. The first casts of a pull tell Smart Reminders which mob is which, and it
   warns before the next ones. The Underrot has one cast so far and Iron Docks none. Every
   alert starts off. Turn them on in Trash & Debuffs > Trash.
-- Trash Cooldowns on Nameplates shows those casts as cooldown icons above each trash mob, with
-  a border when a cast is due. It is off by default. Turn it on in Setup.
-- Trash Timers shows those casts as a stack of bars instead, soonest first, with the mob's raid marker.
-  A bar that runs out says Ready until the mob casts. It is off by default. Turn it on in Setup and
-  move it in the HUD Editor.
+- Trash Cooldowns on Nameplates shows those casts as cooldown icons above each trash mob, with a
+  border when a cast is due. It is off by default. Turn it on under Timers.
+- Trash Timers shows those casts as a stack of bars instead, soonest first, with the mob's raid
+  marker. A bar that runs out says Ready until the mob casts. It is off by default. Turn it on under
+  Timers and move it in the HUD Editor.
 - Boss Cast shows the cast a boss is making as a ring around your character or as a bar, in dungeons
-  and raids. It can change color while your own cast would finish too late. It is off by default. Turn
-  it on in Setup and move it in the HUD Editor.
-- On You shows a boss's cast near your character when it is aimed at you, with its icon, name and time
-  left. It works on any boss that aims a cast at a player, in dungeons and raids. It is off by
-  default. Turn it on in Setup and move it in the HUD Editor.
-- The game's own boss timeline and boss warnings can be hidden from Setup, so they do not double up with
-  the ones here. Timers and sounds from Smart Reminders keep working.
-- Dungeon Dialogue picks dialogue options at dungeon NPCs for you: the ones you picked before, and if
-  you like, the only one there is. Hold Shift to choose yourself. It is off by default. Turn it on in
-  Setup.
-- Voice packs: an addon with recorded lines can speak the callouts in place of text to speech. Choose
-  one in Setup > Sounds and Voice. Naowh's voice from NaowhUI_Media is the default.
+  and raids. It can change color while your own cast would finish too late. It is off by default.
+  Turn it on under Casts & Interrupts and move it in the HUD Editor.
+- On You shows a boss's cast near your character when it is aimed at you, with its icon, name and
+  time left. It works on any boss that aims a cast at a player, in dungeons and raids. It is off by
+  default. Turn it on under Warnings and move it in the HUD Editor.
+- The game's own boss timeline and boss warnings can be hidden under Warnings, so they do not double
+  up with the ones here. Timers and sounds from Smart Reminders keep working.
+- Dungeon Dialogue picks dialogue options at dungeon NPCs for you: the ones you picked before, and
+  if you like, the only one there is. Hold Shift to choose yourself. It is off by default. Turn it
+  on under General.
+- Voice packs: an addon with recorded lines can speak the callouts in place of text to speech.
+  Choose one under Sound. Naowh's voice from NaowhUI_Media is the default.
 - Boss abilities can have their own sound, such as a word that names the mechanic. It plays even with no
   defensive ready. Edit Several can give every ability and trash alert the call Naowh would use for it.
 - On-Screen Text shows your own words for a boss or trash ability, such as "Soak" or "Behind the pillar",
@@ -32,9 +41,10 @@
   Several.
 - Sound Only makes a boss ability play its sound without calling a defensive. Edit Several can add every
   ability a boss is timed for this way.
-- Ability Countdown counts the last seconds before a boss ability lands, with its name on screen, with the
-  numbers said aloud, or both. It is off by default. Turn it on for every ability in Setup or for single
-  ones in their settings, where you can also change what it says. Move it in the HUD Editor.
+- Ability Countdown counts the last seconds before a boss ability lands, with its name on screen,
+  with the numbers said aloud, or both. It is off by default. Turn it on for every ability under
+  Timers or for single ones in their settings, where you can also change what it says. Move it in
+  the HUD Editor.
 - Appearance saves how everything looks (sizes, colors, fonts and places) under a name, so several
   profiles can share one look.
 - Debuffs lists 152 debuffs and enemy buffs worth a sound, for all eight Season 3 dungeons, so you no
@@ -46,39 +56,40 @@
   can also set up every trash ability of a dungeon in one go.
 - Boss Timeline shows a boss's next abilities as icons that slide along a track and reach the end as
   they land, with the ability's name, a countdown and the game's role icons. It works on every boss
-  the game has a timeline for, in dungeons and raids. It is off by default. Turn it on in Setup and
-  move it in the HUD Editor.
-- Boss Timers shows a boss's next abilities as a stack of bars that empty as they land, soonest first,
-  with the game's role icons. It is off by default. Turn it on in Setup and move it in the HUD Editor.
+  the game has a timeline for, in dungeons and raids. It is off by default. Turn it on under Timers
+  and move it in the HUD Editor.
+- Boss Timers shows a boss's next abilities as a stack of bars that empty as they land, soonest
+  first, with the game's role icons. It is off by default. Turn it on under Timers and move it in
+  the HUD Editor.
 - Rehearse plays a boss's abilities out of combat, on the timings of real pulls, so you can try your
   timers, sounds, countdowns and callouts before the fight. Find it on the boss's page in Bosses. It
   stops when you press it again, type /nsr stop or enter combat.
 - Boss abilities can have a Short Name, such as "Soak", shown on Boss Timers, Boss Timeline and Ability
   Countdown, and any ability can be kept off the timers. Both are in the ability's settings.
-- Hide Tank Abilities leaves tank hits out of the boss and trash timers and makes no callout for one you
-  have not switched on yourself. It is on for damage dealers. In Setup you can add healers or turn it
-  off.
-- Ability Colors gives each boss and trash ability a color for what it asks of you: a tank hit, group
-  damage, something on a player, something to dodge, an interrupt or dispel, or adds. Abilities are
-  sorted for you, and you can pick another type for any of them. The game's own boss timeline and
-  warnings use the colors too. It is off by default. Turn it on in Setup.
-- Bar Style sets how every bar looks: texture, icon side, which way it fills, spacing, separate fonts,
-  sizes and colors for the name and the time, background and border. Find it in Setup.
+- Hide Tank Abilities leaves tank hits out of the boss and trash timers and makes no callout for one
+  you have not switched on yourself. It is on for damage dealers. Under General you can add healers
+  or turn it off.
+- Ability Colors gives each boss and trash ability a color for what it asks of you: a tank hit,
+  group damage, something on a player, something to dodge, an interrupt or dispel, or adds.
+  Abilities are sorted for you, and you can pick another type for any of them. The game's own boss
+  timeline and warnings use the colors too. It is off by default. Turn it on under Callouts.
+- Bar Style sets how every bar looks: texture, icon side, which way it fills, spacing, separate
+  fonts, sizes and colors for the name and the time, background and border. Find it under Timers.
 - Enemy Cast Bars shows a bar for every enemy casting near you in a dungeon, with who the cast
   targets, an outline when it is aimed at you, and different colors for casts that cannot be
-  interrupted and for when your own interrupt is on cooldown. It is off by default. Turn it on in
-  Setup and move it in the HUD Editor.
+  interrupted and for when your own interrupt is on cooldown. It is off by default. Turn it on under
+  Casts & Interrupts and move it in the HUD Editor.
 - Party Interrupts shows who just interrupted what in a dungeon, with the raid marker of the mob,
-  and your own interrupt's cooldown on top. It is off by default. Turn it on in Setup and move it
-  in the HUD Editor.
+  and your own interrupt's cooldown on top. It is off by default. Turn it on under Casts &
+  Interrupts and move it in the HUD Editor.
 - Phase Warnings counts a dungeon boss's health down to its next phase ability: Emberon's Purging
   Flames, Gemellus's Triplicate and Fleshrender Nok'gar's Dismount. It names the ability and shows
-  how much health is left to go. It is off by default. Turn it on in Setup and move it in the HUD
-  Editor.
-- Mute Game Sounds mutes every game sound (NPC dialogue, spell effects, music and ambience)
-  and leaves text to speech, pings and sounds that come with addons playing. The game now
-  plays text to speech on its Dialog channel, so turning that channel off also silenced
-  spoken callouts. Turn it on in Setup > Sounds and Voice.
+  how much health is left to go. It is off by default. Turn it on under Warnings and move it in the
+  HUD Editor.
+- Mute Game Sounds mutes every game sound (NPC dialogue, spell effects, music and ambience) and
+  leaves text to speech, pings and sounds that come with addons playing. The game now plays text to
+  speech on its Dialog channel, so turning that channel off also silenced spoken callouts. Turn it
+  on under Sound.
 
 ## 1.4.32
 

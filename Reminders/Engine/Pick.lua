@@ -60,8 +60,14 @@ local function TrinketCast(sid, slot)
         trinketReadyAt[sid] = GetTime() + left
         return
     end
+    trinketReadyAt[sid] = GetTime() + Pick.TrinketLength(sid)
+end
+
+-- A trinket's cooldown as last seen, or our guess until it has been used once; nil for a spell.
+function Pick.TrinketLength(sid)
+    if not Trinkets()[sid] then return nil end
     local learned = ns.DB().learned
-    trinketReadyAt[sid] = GetTime() + (learned and learned[tostring(sid)] or TRINKET_DEFAULT_CD)
+    return learned and learned[tostring(sid)] or TRINKET_DEFAULT_CD
 end
 
 -- The preset's list, and its Call Together set: profile.presets[spec][key].together[tostring(spellID)] = true.

@@ -337,8 +337,8 @@ local function EditorBody(panel, state, y)
               getValue = function() return state.preset end,
               setValue = function(v) state.preset = v end },
             { type = "dropdown", text = ns.L("Color"), values = kinds, order = kindOrder,
-              tooltip = ns.L("What the ability counts as for its color. Ability Colors on the Setup page has to "
-                  .. "be on."),
+              tooltip = ns.L("What the ability counts as for its color. Ability Colors under Callouts has to be "
+                  .. "on."),
               getValue = function() return state.abilityType end,
               setValue = function(v) state.abilityType = v end })
         y = y - h
@@ -396,7 +396,7 @@ local function EditorBody(panel, state, y)
           getValue = function() return state.enabled end,
           setValue = function(v) state.enabled = v end },
         { type = "toggle", text = ns.L("Healer Reminder"),
-          tooltip = ns.L("Marks this alert for the Healer Reminders switch on the Setup page."),
+          tooltip = ns.L("Marks this alert for the Healer Reminders switch under General."),
           getValue = function() return state.healer end,
           setValue = function(v) state.healer = v end })
     return y - h

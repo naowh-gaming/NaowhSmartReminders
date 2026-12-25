@@ -17,25 +17,54 @@ local ERROR_NO_PAGE = "Categories: no module page for "
 local ERROR_TWICE = "Categories: placed twice: "
 
 local CATEGORIES = {
-    { name = "Reminders", navIcon = "bell", noOverview = true,
-      subtitle = "How reminders look and sound, and the defensives you press.",
-      pages = {
-          { name = "Setup", cards = { "Smart Reminders/Setup" } },
-          { name = "Cooldown Presets", tab = "Smart Reminders/Cooldown Presets" },
-      } },
-    { name = "Bosses", navIcon = "swords", noOverview = true,
+    { name = "Bosses", navIcon = "swords", noOverview = true, band = "Fights",
       subtitle = "What each boss ability calls for, in dungeons and raids.",
       pages = {
-          { name = "Dungeon Bosses", tab = "Smart Reminders/Dungeon Bosses" },
-          { name = "Raid Bosses", tab = "Smart Reminders/Raid Bosses" },
+          { name = "Dungeon Bosses", tab = "Smart Reminders/Dungeon Bosses", header = "BuildBossesHeader" },
+          { name = "Raid Bosses", tab = "Smart Reminders/Raid Bosses", header = "BuildBossesHeader" },
           { name = "Custom Reminders", tab = "Smart Reminders/Custom Reminders" },
       } },
-    { name = "Trash & Debuffs", navIcon = "shield", noOverview = true,
+    { name = "Trash & Debuffs", navIcon = "aura", noOverview = true, band = "Fights",
       subtitle = "Reminders for dangerous trash casts and the debuffs that land on you.",
       pages = {
           { name = "Trash", tab = "Smart Reminders/Trash" },
           { name = "Debuffs", tab = "Smart Reminders/Debuffs" },
       } },
+    { name = "Cooldown Presets", navIcon = "shield", noOverview = true, band = "Your Defensives",
+      subtitle = "The defensives you press, in the order you want them called.",
+      pages = { { name = "Cooldown Presets", tab = "Smart Reminders/Cooldown Presets" } } },
+    { name = "General", navIcon = "bell", noOverview = true, band = "Your Defensives",
+      subtitle = "When reminders fire, dungeon dialogue, and saved looks.",
+      pages = { { name = "General", cards = {
+          "Smart Reminders/Setup:reminders", "Smart Reminders/Setup:dialogue", "Smart Reminders/Setup:appearance",
+      } } } },
+    { name = "Callouts", navIcon = "window", noOverview = true, band = "Your Screen",
+      subtitle = "What tells you to press a defensive, and the colors of the abilities behind it.",
+      pages = { { name = "Callouts", cards = {
+          "Smart Reminders/Setup:display", "Smart Reminders/Setup:raidDisplays",
+          "Smart Reminders/Setup:abilityColors",
+      } } } },
+    { name = "Timers", navIcon = "bars", noOverview = true, band = "Your Screen",
+      subtitle = "When the next abilities land, for bosses and trash.",
+      pages = { { name = "Timers", cards = {
+          "Smart Reminders/Setup:bossBars", "Smart Reminders/Setup:countdown", "Smart Reminders/Setup:bossTrack",
+          "Smart Reminders/Setup:trashBars", "Smart Reminders/Setup:trashIcons", "Smart Reminders/Setup:barStyle",
+      } } } },
+    { name = "Casts & Interrupts", navIcon = "spark", noOverview = true, band = "Your Screen",
+      subtitle = "What enemies are casting now, and who can stop it.",
+      pages = { { name = "Casts & Interrupts", cards = {
+          "Smart Reminders/Setup:castBars", "Smart Reminders/Setup:bossCast", "Smart Reminders/Setup:kickBars",
+      } } } },
+    { name = "Warnings", navIcon = "compass", noOverview = true, band = "Your Screen",
+      subtitle = "Phases, casts aimed at you, and the game's own warnings.",
+      pages = { { name = "Warnings", cards = {
+          "Smart Reminders/Setup:phaseBars", "Smart Reminders/Setup:onYou", "Smart Reminders/Setup:gameWarnings",
+      } } } },
+    { name = "Sound", navIcon = "speaker", noOverview = true, band = "Your Screen",
+      subtitle = "What you hear when an ability is coming.",
+      pages = { { name = "Sound", cards = {
+          "Smart Reminders/Setup:sound",
+      } } } },
 }
 
 local placed, whole, firstOf, moduleHome = {}, {}, {}, {}

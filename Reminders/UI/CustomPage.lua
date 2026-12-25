@@ -203,7 +203,7 @@ Render = function(state, ctx)
           getValue = function() return state.enabled end,
           setValue = function(v) state.enabled = v end },
         { type = "toggle", text = ns.L("Healer Reminder"),
-          tooltip = ns.L("Marks this reminder for the Healer Reminders switch on the Setup page."),
+          tooltip = ns.L("Marks this reminder for the Healer Reminders switch under General."),
           getValue = function() return state.healer end,
           setValue = function(v) state.healer = v end })
     y = y - h

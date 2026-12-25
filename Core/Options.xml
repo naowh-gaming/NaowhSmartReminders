@@ -14,6 +14,7 @@
     <Script file="Unlock\Toolbar.lua"/>
     <Script file="Options\Modules.lua"/>
     <Script file="Options\Categories.lua"/>
+    <Script file="Options\Scenes.lua"/>
     <Script file="Options\Window.lua"/>
     <Script file="Options\SettingsPage.lua"/>
     <Script file="Commands.lua"/>

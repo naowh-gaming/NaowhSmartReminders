@@ -7,7 +7,7 @@ local UI = ns.UI
 local Reminders = ns.Reminders
 local S = Reminders.Settings
 
-local PAGE = "Smart Reminders/Setup"
+local PAGE = "Smart Reminders/Setup:countdown"
 local DEFAULT_POS = { point = "CENTER", relPoint = "CENTER", x = 0, y = 290 }
 local SCREEN = { screen = true, both = true }
 local VOICE = { voice = true, both = true }

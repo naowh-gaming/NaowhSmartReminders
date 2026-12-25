@@ -1,5 +1,5 @@
 # Turns the reader's bosses.json into a list of bar lengths to name, and the named list into the addon's
-# Reminders/Data/Timeline.lua. Run from the repo root:
+# Reminders/Data/Timeline.lua and Casts.lua. Run from the repo root:
 #   python Tools/probe/build_timeline.py names probe-out/bosses.json --names Tools/probe/names.json
 #   (fill in spellID, and a name for reference, on each bar that needs a defensive; leave the rest null;
 #   "listed": false on a bar recognises it without firing it until the player switches it on;
@@ -11,13 +11,19 @@
 # A seeded ability fires by default only when it is in Reminders/Data/TankHits.lua; the rest wait to be switched on.
 import argparse
 import json
+import math
 import os
 import re
 import sys
 
 MATCH = 0.05
-FIRST_HITS = 5
+FIRST_HITS = 40
+# Entries read before FIRST_HITS was raised stop at their fifth cast.
+OLD_FIRST_HITS = 5
+# Bars this close together are one cast, timed twice or in two pulls.
+SAME_CAST = 1.5
 DATA_FILE = os.path.join("Reminders", "Data", "Timeline.lua")
+CASTS_FILE = "Casts.lua"
 TANK_HITS_FILE = os.path.join("Reminders", "Data", "TankHits.lua")
 HEADER = [
     "-- Timeline.lua: the boss abilities each encounter's timeline bars are recognised by, from our own PTR"
@@ -28,6 +34,13 @@ HEADER = [
     "-- round = n matches a length rounded to n decimals.",
     "-- listed = false only recognises the bar; the ability fires when switched on.",
     "-- requeue = false ignores the bar added for the ability's next cast in the frame one lands.",
+    "-- Written by Tools/probe/build_timeline.py from Tools/probe/names.json; edit that, not this file.",
+    "local ns = _G.NaowhSmartReminders",
+    "",
+]
+CASTS_HEADER = [
+    "-- Casts.lua: when each ability was cast in our own recordings, in seconds from the pull.",
+    "-- [encounterID] = { length = seconds the recording covers, [spellID] = { seconds, ... } }",
     "-- Written by Tools/probe/build_timeline.py from Tools/probe/names.json; edit that, not this file.",
     "local ns = _G.NaowhSmartReminders",
     "",
@@ -327,12 +340,57 @@ def seconds(v):
     return ("%.3f" % v).rstrip("0").rstrip(".")
 
 
+def recorded_casts(recorded, named):
+    """When each ability was cast, up to the last cast every bar length was still being counted at."""
+    hits, length, last = {}, None, 0
+    for bar in recorded:
+        times = bar.get("firstHits")
+        if not times:
+            continue
+        sid = bar["spellID"]
+        if sid is None:
+            found = {b["spellID"] for b in named if reach(b)[0] <= bar["duration"] <= reach(b)[1]}
+            if len(found) != 1:
+                continue
+            sid = found.pop()
+        hits.setdefault(sid, []).extend(times)
+        last = max(last, times[-1])
+        if len(times) >= OLD_FIRST_HITS and bar["seen"] > len(times):
+            length = min(length or times[-1], times[-1])
+    length = length or last
+    casts = {}
+    for sid, times in hits.items():
+        kept = []
+        for t in sorted(times):
+            if t <= length and (not kept or t - kept[-1] > SAME_CAST):
+                kept.append(t)
+        if kept:
+            casts[sid] = kept
+    return length, casts
+
+
+def write(path, lines):
+    with open(path, "w", encoding="utf-8", newline="\r\n") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def write_casts(path, casts):
+    lines = CASTS_HEADER + ["ns.Reminders.CASTS = {"]
+    for encounter in sorted(casts):
+        name, length, spells = casts[encounter]
+        lines.append("    [%d] = { length = %d, -- %s" % (encounter, math.ceil(length), name))
+        for sid in sorted(spells, key=lambda k: (spells[k][0], k)):
+            lines.append("        [%d] = { %s }," % (sid, ", ".join(seconds(round(t, 1)) for t in spells[sid])))
+        lines.append("    },")
+    write(path, lines + ["}"])
+
+
 def build(names_path, out_path, tank_hits_path=TANK_HITS_FILE):
     with open(names_path, encoding="utf-8") as f:
         bosses = json.load(f)["bosses"]
     with open(tank_hits_path, encoding="utf-8") as f:
         tank_hits = {int(k) for k in re.findall(r"^\s*\[(\d+)\]\s*=", f.read(), re.M)}
-    data, problems = {}, []
+    data, merged, problems = {}, {}, []
     named = {}
     for boss in bosses:
         bars = []
@@ -368,8 +426,16 @@ def build(names_path, out_path, tank_hits_path=TANK_HITS_FILE):
             if bar["name"]:
                 ability["names"].add(bar["name"])
         data.setdefault(encounter, {})[difficulty] = (boss, abilities)
+        merged[(encounter, difficulty)] = bars
     if problems:
         sys.exit("\n".join(problems))
+    casts = {}
+    for boss in bosses:
+        encounter = boss["encounterID"]
+        known = merged.get((encounter, boss["difficultyID"])) or merged.get((encounter, 0), [])
+        length, spells = recorded_casts(boss["bars"], known)
+        if spells:
+            casts[encounter] = (boss["boss"], length, spells)
     lines = HEADER + ["ns.Reminders.TIMELINE = {"]
     for encounter in sorted(data):
         difficulties = data[encounter]
@@ -389,9 +455,9 @@ def build(names_path, out_path, tank_hits_path=TANK_HITS_FILE):
             lines.append("        },")
         lines.append("    },")
     lines.append("}")
-    with open(out_path, "w", encoding="utf-8", newline="\r\n") as f:
-        f.write("\n".join(lines) + "\n")
-    print("wrote %d bosses to %s" % (len(data), os.path.normpath(out_path)))
+    write(out_path, lines)
+    write_casts(os.path.join(os.path.dirname(out_path), CASTS_FILE), casts)
+    print("wrote %d bosses to %s, %d with cast times" % (len(data), os.path.normpath(out_path), len(casts)))
 
 
 def main(argv=None):

@@ -8,7 +8,7 @@ local Reminders = ns.Reminders
 local S = Reminders.Settings
 local Parts = ns.Shared.Parts
 
-local PAGE = "Smart Reminders/Setup"
+local CARD = "Smart Reminders/Setup:%ss"
 local BAR_TEXTURE = "Interface\\AddOns\\NaowhSmartReminders\\Core\\Media\\NaowhGradient.tga"
 local MARKER_TEXTURE = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"
 local TEXT_INSET = 4
@@ -201,7 +201,8 @@ local function Build(stack)
     anchor:SetFrameStrata("HIGH")
     anchor:SetMovable(true)
     anchor:SetClampedToScreen(true)
-    anchor.mover = UI.AttachMover(anchor, stack.label, function(pos) S.Set(stack.prefix .. "Pos", pos) end, PAGE)
+    anchor.mover = UI.AttachMover(anchor, stack.label, function(pos) S.Set(stack.prefix .. "Pos", pos) end,
+        CARD:format(stack.prefix))
     Place(stack)
 end
 

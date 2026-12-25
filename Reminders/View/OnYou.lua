@@ -8,7 +8,7 @@ local UI = ns.UI
 local Reminders = ns.Reminders
 local S = Reminders.Settings
 
-local PAGE = "Smart Reminders/Setup"
+local PAGE = "Smart Reminders/Setup:onYou"
 local DEFAULT_POS = { point = "CENTER", relPoint = "CENTER", x = 0, y = -170 }
 local BOSSES = { "boss1", "boss2", "boss3", "boss4", "boss5" }
 local EVENTS = { "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_START",

@@ -1,4 +1,4 @@
--- SetupPage.lua: Reminders > Setup, the profile's reminder settings.
+-- SetupPage.lua: the profile's reminder settings, whose cards the General and Your Screen pages share out.
 local ns = _G.NaowhSmartReminders
 
 local Settings = ns.Shared.Settings
