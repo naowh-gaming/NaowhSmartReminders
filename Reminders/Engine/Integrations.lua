@@ -138,17 +138,15 @@ end
 -- A rule saved with its own text shows that; otherwise it calls the best ready defensive on its preset.
 function I.Display(rule, preview)
     local d = rule.display
-    local fired
+    local sound = d.sound ~= "none" and d.sound or nil
     if d.text ~= "" then
         Reminders.Callout.Show(C_Spell.GetSpellTexture(d.spellID or rule.trigger.spellID), d.text, nil, d.dur)
         if d.tts then Reminders.Speak(d.text) end
-        fired = true
-    else
-        fired = Reminders.Alert.Fire((preview and "test:" or "trash:") .. rule.trigger.spellID, rule.preset, false,
-            nil, d.dur, d.tts)
+        if sound then UI.PlaySoundKey(sound) end
+        return true
     end
-    if fired and d.sound and d.sound ~= "none" then UI.PlaySoundKey(d.sound) end
-    return fired
+    return Reminders.Alert.Fire((preview and "test:" or "trash:") .. rule.trigger.spellID, rule.preset, false, nil,
+        d.dur, d.tts, sound)
 end
 
 function I.Preview(rule)

@@ -105,7 +105,8 @@ local function Schedule(id, entry, delay)
     entry.fireAt = GetTime() + delay
     entry.timer = C_Timer.NewTimer(math.max(0, delay), function()
         pending[id] = nil
-        Reminders.Alert.Fire("timeline:" .. entry.sid, entry.preset, entry.external, entry.lead + math.min(0, delay))
+        Reminders.Alert.Fire("timeline:" .. entry.sid, entry.preset, entry.external, entry.lead + math.min(0, delay),
+            nil, nil, entry.sound)
     end)
 end
 
@@ -121,7 +122,8 @@ local function Start(id, sid, duration)
     Diag.Key("timeline", sid, wanted and "calls" or binding and "switched off for this boss" or "not on this boss")
     if not wanted then return end
     local lead = binding and binding.leadTime or S.Get("leadTime")
-    local entry = { sid = sid, preset = Timeline.Preset(binding), external = binding and binding.external, lead = lead }
+    local entry = { sid = sid, preset = Timeline.Preset(binding), external = binding and binding.external, lead = lead,
+        sound = binding and binding.sound }
     pending[id] = entry
     Schedule(id, entry, duration - lead)
 end

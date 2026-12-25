@@ -72,15 +72,17 @@ end
 
 -- external: true or false from the ability's own setting, nil to follow the profile's fallback switch.
 -- hitIn: seconds until the hit lands, for the countdown bar. linger: seconds on screen, nil for the setting.
--- speak: say the pick even with the voice switched off.
-function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak)
+-- speak: say the pick even with the voice switched off. sound: the ability's own, which names the mechanic. It plays
+-- whatever your defensives are doing, in place of the Alert Sound and the voice.
+function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak, sound)
     if not S.Get("enabled") then return false end
+    if sound then UI.PlaySoundKey(sound) end
     local list, together = Pick.List(ns.CurrentSpec(), presetKey)
     if S.Get("coveredSkip") and Pick.Covered(list) then
         Diag.Note(trigger .. ": skipped, a defensive is already up or was just used")
         return false
     end
-    if S.Get("soundOn") then UI.PlaySoundKey(S.Get("soundKey")) end
+    if S.Get("soundOn") and not sound then UI.PlaySoundKey(S.Get("soundKey")) end
     local sid = Pick.Choose(list)
     if sid then
         local members = Pick.Members(list, together, sid)
@@ -90,7 +92,7 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak)
         shown = members
         Callout.Show(textures, text, hitIn, linger)
         if S.Get("cdmGlow") then Callout.Glow(members) end
-        Announce(trigger, sid, said, speak)
+        if speak or not sound then Announce(trigger, sid, said, speak) end
         Diag.Note(trigger .. ": called " .. text)
         return true
     end
@@ -102,7 +104,7 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak)
     local line = S.Get("voiceNone")
     shown = nil
     Callout.Show(nil, line, hitIn, linger)
-    Announce(trigger, EXTERNAL, line, speak)
+    if speak or not sound then Announce(trigger, EXTERNAL, line, speak) end
     if S.Get("externalChat") then ExternalChat() end
     Diag.Note(trigger .. ": called for an external")
     return true

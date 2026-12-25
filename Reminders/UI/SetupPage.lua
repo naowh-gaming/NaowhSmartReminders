@@ -123,9 +123,10 @@ page:Card({
           help = "Game Default follows the game's Text to Speech options; any other voice is for these "
               .. "reminders only." },
         { key = "voicePack", label = "Voice Pack", choice = Reminders.VoicePacks,
-          help = "Speaks with recorded lines from a voice pack addon. Anything the pack has no recording for is "
-              .. "said by the voice above. The game plays recordings at its own volume, so Voice Volume does "
-              .. "not change them." },
+          help = "Speaks with recorded lines. Naowh's cover short calls such as Soak, Frontal and External, and "
+              .. "come with NaowhUI_Media. Anything without a recording, such as a defensive's name, is said by "
+              .. "the voice above. The game plays recordings at its own volume, so Voice Volume does not change "
+              .. "them." },
         { label = "Mute Game Sounds", toggle = true, always = true,
           get = Reminders.GameSoundsMuted, set = function(on) Reminders.SetGameSoundsMuted(on) end,
           help = "Mutes every sound the game plays: NPC dialogue, spell effects, music and ambience. Text to "

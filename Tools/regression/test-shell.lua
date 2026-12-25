@@ -658,6 +658,38 @@ Check(not next(lit), "the glow ends with the callout")
 RS.Set("cdmGlow", false)
 env.EssentialCooldownViewer, env.UtilityCooldownViewer = nil, nil
 ns.DB().presets["73"].p1.together, ns.DB().audioOff = nil, nil
+do
+    local played, realPlay, spoken = {}, env.PlaySoundFile, #said
+    env.PlaySoundFile = function(path) played[#played + 1] = path:match("[^\\]+$") end
+    RS.Set("soundOn", true)
+    RS.Set("soundKey", "voice:dispel-me")
+    clock = 158
+    Check(Alert.Fire("own sound", nil, nil, 3, nil, nil, "voice:move-out") and #played == 1 and played[1] == "move-out.ogg"
+        and #said == spoken, "an ability's own sound plays in place of the Alert Sound and the voice")
+    clock = 170
+    Alert.Fire("own sound", nil, nil, 3, nil, true, "voice:move-out")
+    Check(#played == 2 and #said == spoken + 1, "an alert set to speak its callout does both")
+    cooling[871], cooling[12975] = true, true
+    clock = 180
+    Check(Alert.Fire("own sound", nil, false, 3, nil, nil, "voice:move-out") == false and played[3] == "move-out.ogg",
+        "and it plays with nothing ready to call")
+    ns.Reminders.Integrations.Display({ trigger = { spellID = 5 },
+        display = { type = "icon", text = "", dur = 3, sound = "voice:move-out" } })
+    Check(#played == 4 and played[4] == "move-out.ogg", "so does a trash alert's")
+    Alert.Fire("own sound", nil, true, 3, nil, nil, "voice:move-out")
+    Check(#played == 5 and #said == spoken + 1, "the external call leaves the talking to it too")
+    ns.Reminders.Integrations.Display({ trigger = { spellID = 5 },
+        display = { type = "icon", text = "Kick", dur = 3, sound = "voice:dispel-me" } })
+    Check(played[6] == "dispel-me.ogg", "and an alert with its own text plays its sound")
+    cooling[871], cooling[12975] = nil, nil
+    RS.Set("enabled", false)
+    Alert.Fire("own sound", nil, nil, 3, nil, nil, "voice:move-out")
+    Check(#played == 6, "but not with Smart Reminders off")
+    RS.Set("enabled", true)
+    RS.Set("soundOn", false)
+    RS.Set("soundKey", "none")
+    env.PlaySoundFile = realPlay
+end
 
 clock = 100
 RS.Set("coveredSkip", false)
@@ -694,7 +726,7 @@ env.GetInventoryItemCooldown = function() return 0, 0 end
 
 local fired, delays, states = {}, {}, {}
 local realFire = Alert.Fire
-Alert.Fire = function(trigger, preset, external, hitIn) fired[#fired + 1] = { trigger, preset, external, hitIn } end
+Alert.Fire = function(...) fired[#fired + 1] = { ... } end
 env.C_Timer.NewTimer = function(delay, fn)
     local t = { fn = fn, Cancel = function(self) self.cancelled = true end }
     delays[#delays + 1] = { delay = delay, timer = t }
@@ -704,7 +736,8 @@ env.C_EncounterTimeline = { GetEventState = function(id) return states[id] end }
 local function Run(i) local t = delays[i].timer; if not t.cancelled then t.fn() end end
 ns.Reminders.TIMELINE[3001] = { [0] = { { spellID = 1111, durations = { 30, 32.5 } },
     { spellID = 2222, durations = { 45 } }, { spellID = 3333, durations = { 60 } }, { spellID = 4444, durations = { 60 } } } }
-ns.DB().abilityBindings["73"]["3001"] = { [2222] = { enabled = false }, [3333] = { enabled = true, leadTime = 1 } }
+ns.DB().abilityBindings["73"]["3001"] = { [2222] = { enabled = false },
+    [3333] = { enabled = true, leadTime = 1, sound = "voice:move-out" } }
 RS.Set("leadTime", 3)
 RS.Set("bossSource", "timeline")
 Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
@@ -743,12 +776,15 @@ Check(Match(rounded, 15.6) == 9 and Match(rounded, 16.4) == 9 and Match(rounded,
     "a rounded length matches every bar that rounds to it")
 ns.Reminders.TIMELINE[3002] = { [0] = { { spellID = 5555, durations = { 20 }, round = 0, listed = false },
     { spellID = 6666, durations = { 25 }, round = 0, listed = false } } }
-ns.DB().abilityBindings["73"]["3002"] = { [6666] = { enabled = true } }
+ns.DB().abilityBindings["73"]["3002"] = { [6666] = { enabled = true, sound = "voice:move-out" } }
 Fire("ENCOUNTER_START", 3002, "Seeded", 16, 20)
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 20, source = 0, duration = 19.7 })
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 21, source = 0, duration = 25.3 })
 Check(#delays == 5 and math.abs(delays[5].delay - 22.3) < 0.001,
     "an unlisted ability only fires once switched on")
+Run(5)
+Check(fired[#fired][1] == "timeline:6666" and fired[#fired][7] == "voice:move-out", "and brings its own sound")
+fired[#fired] = nil
 Fire("ENCOUNTER_END", 3002, "Seeded", 16, 20, 1)
 ns.DB().abilityBindings["73"]["3002"], ns.Reminders.TIMELINE[3002] = nil, nil
 ns.Reminders.TIMELINE[3003] = { [0] = { { spellID = 7777, durations = { 18 }, requeue = false },
@@ -810,7 +846,7 @@ ns.Reminders.TIMELINE[3004] = nil
 local function BW(message, ...) bwHandlers[message](message, ...) end
 local function DBMEvent(event, ...) dbmHandlers[event](event, ...) end
 fired, delays = {}, {}
-Alert.Fire = function(trigger, preset, external, hitIn) fired[#fired + 1] = { trigger, preset, external, hitIn } end
+Alert.Fire = function(...) fired[#fired + 1] = { ... } end
 RS.Set("bossSource", "bigwigs")
 Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 9, source = 0, duration = 30 })
@@ -828,6 +864,9 @@ Run(2)
 Check(#fired == 1 and delays[2].delay == 59, "a stopped bar does not fire, and the ability's own lead time is used")
 BW("BigWigs_Message", {}, 1111, "Big Hit")
 Check(#fired == 2 and fired[2][4] == nil, "a boss mod message for a listed ability fires straight away, with no countdown")
+BW("BigWigs_Message", {}, 3333, "Slam")
+Check(fired[3][7] == "voice:move-out" and fired[2][7] == nil, "an ability's own sound goes with it")
+fired[3] = nil
 RS.Set("bossSource", "dbm")
 BW("BigWigs_Message", {}, 1111, "Big Hit")
 DBMEvent("DBM_TimerBegin", "Timer1111", "Big Hit", 30, nil, nil, 1111)
@@ -1122,12 +1161,18 @@ Text("Cooldown Preset"):GetParent()._cfg.setValue("p1")
 Check(presetsDB.bossPreset["73:3001"] == "p1" and ns.Reminders.Timeline.Preset(nil, 3001) == "p1",
     "a boss can pick its own preset")
 abilityRow.settings._onClick()
+do
+    local cfg = Text("Sound"):GetParent()._cfg
+    Check(cfg.getValue() == "_default" and cfg.values["voice:move-out"], "an ability starts on the Setup page's sound")
+    cfg.setValue("voice:move-out")
+end
 Text("Warning Time"):GetParent()._cfg.setValue(-5)
 Text("Call for an External"):GetParent()._cfg.setValue(not RS.Get("fallbackOn"))
 Text("Save"):GetParent()._onClick()
 local saved = bossBindings["73"]["3001"][1111]
 Check(saved.leadTime == -5 and saved.external == not RS.Get("fallbackOn") and saved.mode == "defensive",
     "an ability's settings save its warning time and external call")
+Check(saved.sound == "voice:move-out", "and its sound")
 abilityRow.test._onClick()
 abilityRow.remove._onClick()
 Text("Remove"):GetParent()._onClick()
@@ -2293,7 +2338,8 @@ do
             if name == "packs" and value then debug.setupvalue(Reminders.VoicePacks, i, nil) end
         end
         local values, order = Reminders.VoicePacks()
-        Check(values.MyPack == "My Voice" and #order == 2 and order[1] == "", "an addon that calls itself a voice pack is offered")
+        Check(values.MyPack == "My Voice" and #order == 3 and order[1] == "", "an addon that calls itself a voice pack is offered")
+        Check(order[2] == RS.Get("voicePack") and values[order[2]]:find("Needs"), "Naowh's voice is the default, and says what it needs")
         RS.Set("voicePack", "MyPack")
         said = nil
         Reminders.Speak("Anti-Magic Shell!")
@@ -2301,7 +2347,36 @@ do
         played = nil
         Reminders.Speak("Icebound Fortitude")
         Check(said == "Icebound Fortitude" and not played, "one it lacks is still spoken")
-        RS.Set("voicePack", "")
+        RS.Set("voicePack", nil)
+
+        local LSM = LibStub("LibSharedMedia-3.0")
+        local realTable = LSM.HashTable
+        LSM.HashTable = function() return { ["|cff0091edTankHit -Naowh|r"] = "TankHit.ogg", ["TankHit"] = "Other.ogg",
+            ["|cff0091edStop Cast -Naowh|r"] = "StopCast.ogg", ["|cff0091edExternal -Naowh|r"] = "External.ogg",
+            ["|cff0091edDispell -Naowh|r"] = "Dispell.ogg" } end
+        files = { ["TankHit.ogg"] = true, ["StopCast.ogg"] = true, ["External.ogg"] = true,
+            ["Dispell.ogg"] = true }
+        for i = 1, 20 do
+            local name, value = debug.getupvalue(Reminders.VoicePacks, i)
+            if name == "NaowhSounds" then
+                for j = 1, 20 do
+                    if debug.getupvalue(value, j) == "naowh" then debug.setupvalue(value, j, nil) end
+                end
+            end
+        end
+        values, order = Reminders.VoicePacks()
+        Check(values[order[2]] == "Naowh", "with its sounds registered Naowh's voice is ready")
+        for text, file in pairs({ ["Tank Hit"] = "TankHit.ogg", ["stop cast!"] = "StopCast.ogg",
+            Dispel = "Dispell.ogg",
+            [RS.Default("voiceNone")] = "External.ogg" }) do
+            played, said = nil, nil
+            Reminders.Speak(text)
+            Check(played == file and not said, "Naowh's voice says " .. text)
+        end
+        played, said = nil, nil
+        Reminders.Speak("Icebound Fortitude")
+        Check(said == "Icebound Fortitude" and not played, "and leaves a defensive's name to text to speech")
+        LSM.HashTable = realTable
         env.PlaySoundFile, env.C_VoiceChat, env.C_AddOns = realPlay, realVoice, realAddOns
     end
     TestVoice()
@@ -2408,12 +2483,15 @@ do
         if Saved() then env.wipe(Saved()) end
         Press("Edit Several")
         Pick("Warning Time", 7)
+        Pick("Sound", "voice:move-out")
         Press("Apply")
+        Check(Saved()[1111].sound == "voice:move-out", "Edit Several gives boss abilities a sound")
         Check(Saved()[1111].leadTime == 7 and Saved()[1111].enabled == true, "a boss ability our data lists can be changed too")
         Pick("Warning Time", "_default")
         Pick("Call for an External", false)
+        Pick("Sound", "_default")
         Press("Apply")
-        Check(Saved()[1111].leadTime == nil and Saved()[1111].external == false, "and put back to the Setup page's setting")
+        Check(Saved()[1111].sound == nil and Saved()[1111].leadTime == nil and Saved()[1111].external == false, "and put back to the Setup page's setting")
         Press("Undo")
         Check(Saved()[1111].leadTime == 7 and Saved()[1111].external == nil, "undo brings back the last state")
         Press("Close")

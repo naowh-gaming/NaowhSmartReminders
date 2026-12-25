@@ -27,7 +27,7 @@ local DEFAULTS = {
     hitBar = false,
     fontName = "",
     ttsVoiceID = "",
-    voicePack = "",
+    voicePack = "NaowhUI_Media",
     appearance = "",
     defensiveTextColorOn = false,
     defensiveTextColor = { r = 1, g = 1, b = 1, a = 1 },

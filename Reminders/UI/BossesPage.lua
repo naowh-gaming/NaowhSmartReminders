@@ -213,7 +213,8 @@ local function SpecName(key)
     return name or key
 end
 
--- profile.abilityBindings[spec][encounterID][spellID] = { enabled, preset, leadTime, external, healerReminder }
+-- profile.abilityBindings[spec][encounterID][spellID] = { enabled, preset, leadTime, external,
+-- healerReminder, sound }
 local function Bindings(enc, create)
     local db, spec, key = ns.DB(), SpecKey(), tostring(enc)
     if create then
@@ -363,6 +364,13 @@ local function CopyFrom(from, enc, encSet)
     return copied, skipped
 end
 
+local function SoundChoices(selected)
+    local _, names, order = ns.SoundChoices()
+    names[DEFAULT] = ns.L("Same as Setup")
+    table.insert(order, 1, DEFAULT)
+    return UI.KeepMissing(names, order, selected)
+end
+
 -- An ability our data lists has no saved settings until it is changed; it is on.
 local function Several(bosses, which, create)
     local out = {}
@@ -402,6 +410,7 @@ local function ShowEditSeveral(isRaid, inst, boss)
         function(binding, v) binding.leadTime = v ~= DEFAULT and v or nil end)
     lead.values[DEFAULT] = ns.L("Same as Setup")
     table.insert(lead.order, 1, DEFAULT)
+    local sounds, soundOrder = SoundChoices()
     Edit.Show({
         title = "Edit Several Boss Abilities",
         scopes = { boss = boss.name, instance = inst.name, all = ns.L(isRaid and "Every Raid" or "Every Dungeon") },
@@ -410,6 +419,8 @@ local function ShowEditSeveral(isRaid, inst, boss)
             Edit.Switch("Enabled", function(binding, v) binding.enabled = v end),
             Edit.Switch("Healer Reminder", function(binding, v) binding.healerReminder = v or nil end),
             lead,
+            { label = "Sound", values = sounds, order = soundOrder,
+              Set = function(binding, v) binding.sound = v ~= DEFAULT and v or nil end },
             { label = "Cooldown Preset", values = presets, order = order,
               Set = function(binding, v) binding.preset = v ~= DEFAULT and v or nil end },
             { label = "Call for an External", order = { DEFAULT, true, false },
@@ -429,7 +440,8 @@ local function Test(enc, sid)
     local binding = Binding(enc, sid)
     if binding and not binding.enabled then return ns.Print(TEXT_TOGGLED_OFF) end
     local fired = Reminders.Alert.Fire("test:" .. sid, Reminders.Timeline.Preset(binding, enc),
-        binding and binding.external, binding and binding.leadTime or S.Get("leadTime"))
+        binding and binding.external, binding and binding.leadTime or S.Get("leadTime"),
+        nil, nil, binding and binding.sound)
     if not fired then ns.Print(TEXT_NOTHING_TO_CALL) end
 end
 
@@ -455,8 +467,10 @@ local function ShowAbilitySettings(enc, ability)
     local healer = binding.healerReminder == true
     local external = binding.external
     if external == nil then external = fallbackOn end
+    local sound = binding.sound or DEFAULT
+    local sounds, soundOrder = SoundChoices(sound)
 
-    local dimmer, panel = ns.MakeModal(440, 300, "bossAbilitySettings")
+    local dimmer, panel = ns.MakeModal(440, 350, "bossAbilitySettings")
     local head = UI.KeepFont(panel, "head", 14, "OUTLINE")
     head:SetPoint("TOP", 0, -16)
     head:SetText(ability.title)
@@ -473,6 +487,13 @@ local function ShowAbilitySettings(enc, ability)
               .. "instead, for a defensive that only matters once the mechanic is over."),
           getValue = function() return lead end,
           setValue = function(v) lead = v end })
+    y = y - h
+    _, h = W:DualRow(panel, y,
+        { type = "dropdown", text = ns.L("Sound"), values = sounds, order = soundOrder,
+          tooltip = ns.L("Plays when the callout is due, even with no defensive ready, in place of the Alert Sound "
+              .. "and the voice. Good for a word that names the mechanic, such as Frontal or Soak."),
+          getValue = function() return sound end,
+          setValue = function(v) sound = v end })
     y = y - h
     _, h = W:DualRow(panel, y,
         { type = "toggle", text = ns.L("Healer Reminder"),
@@ -495,6 +516,7 @@ local function ShowAbilitySettings(enc, ability)
         binding.leadTime = lead ~= S.Get("leadTime") and lead or nil
         if external == fallbackOn then binding.external = nil else binding.external = external end
         binding.healerReminder = healer or nil
+        binding.sound = sound ~= DEFAULT and sound or nil
         dimmer:Hide()
         Refresh()
     end):SetPoint("BOTTOM", panel, "BOTTOM", -50, 16)

@@ -25,7 +25,8 @@ local function Secret(...)
 end
 
 local function FireAbility(sid, binding, hitIn)
-    Reminders.Alert.Fire("bossmod:" .. sid, Timeline.Preset(binding), binding and binding.external, hitIn)
+    Reminders.Alert.Fire("bossmod:" .. sid, Timeline.Preset(binding), binding and binding.external, hitIn,
+        nil, nil, binding and binding.sound)
 end
 
 local function Cancel(identity)
