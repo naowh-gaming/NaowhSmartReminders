@@ -11,6 +11,7 @@ local TEXT_SIDES = { { TOP = "Above the Icon", BOTTOM = "Below the Icon", LEFT =
     RIGHT = "Right of the Icon" }, { "TOP", "BOTTOM", "LEFT", "RIGHT" } }
 local BOSS_SOURCES = { { timeline = "The Game's Boss Timeline", bigwigs = "BigWigs", dbm = "DBM" },
     { "timeline", "bigwigs", "dbm" } }
+local GROW = { { UP = "Up", DOWN = "Down" }, { "UP", "DOWN" } }
 local TEXT_ON = ns.L("On")
 local TEXT_OFF = ns.L("Off")
 local TEXT_SHOWN = ns.L("%s, %s")
@@ -138,6 +139,31 @@ page:Card({
 })
 
 local TEXT_SIZES = { 8, 48, 1 }
+
+page:Card({
+    id = "castBars", name = "Enemy Cast Bars", order = 37, switch = "castBars",
+    help = "Shows a bar for every enemy casting near you in a dungeon, in one stack. A cast needs its mob's "
+        .. "nameplate on screen. Move the stack in the HUD Editor.",
+    summary = function(store) return store.Get("castBars") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "castBarTarget", label = "Show Who a Cast Targets", toggle = true,
+          help = "Writes the targeted player's name in their class colour. Only for casts the game names a "
+              .. "target for." },
+        { key = "castBarAimed", label = "Outline Casts Aimed at You", toggle = true },
+        { key = "castBarMarker", label = "Show Raid Markers", toggle = true },
+        { key = "castBarLieutenants", label = "Show Miniboss Casts", toggle = true },
+        { key = "castBarBosses", label = "Show Boss Casts", toggle = true },
+        Settings.Group("Layout"),
+        { key = "castBarMax", label = "Most Bars at Once", slider = { 1, 10, 1 } },
+        { key = "castBarGrow", label = "Grow", choice = GROW },
+        { key = "castBarWidth", label = "Width", slider = { 100, 600, 10 } },
+        { key = "castBarHeight", label = "Height", slider = { 12, 60, 1 } },
+        { key = "castBarTextSize", label = "Text Size", slider = { 8, 32, 1 } },
+        Settings.Group("Color"),
+        { key = "castBarColor", label = "Can Be Interrupted", colour = true },
+        { key = "castBarLockedColor", label = "Cannot Be Interrupted", colour = true },
+    },
+})
 
 page:Card({
     id = "raidDisplays", name = "Raid Reminder Displays", order = 40,

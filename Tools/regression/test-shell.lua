@@ -1751,6 +1751,107 @@ Alert.Fire = realFire
 instance[8] = 1762
 env.C_Spell.GetSpellCooldown, env.C_Spell.IsSpellUsable = realCooldown, realUsable
 
+-- Enemy cast bars: one per casting nameplate, dropped by the stop that matches the cast shown.
+do
+    local function TestCastBars()
+        local barFile = "View[/\\]CastBars%.lua"
+        local castFrame
+        for _, f in ipairs(frames) do
+            local fn = f.scripts.OnEvent
+            if fn and debug.getinfo(fn, "S").source:find(barFile) then castFrame = f end
+        end
+        local units = {}
+        local function CastID(unit) return units[unit] and units[unit].id end
+        local function Info(unit, channel)
+            local c = units[unit]
+            if c and (c.channel or false) == channel then return c end
+        end
+        local duration = { GetRemainingDuration = function() return 1 end, SetTimeFromStart = function() end }
+        env.UnitCastingInfo = function(unit)
+            local c = Info(unit, false)
+            if c then return c.name, c.name, 1, 0, 0, false, "guid", c.locked, 1, c.id end
+        end
+        env.UnitChannelInfo = function(unit)
+            local c = Info(unit, true)
+            if c then return c.name, c.name, 1, 0, 0, false, c.locked, 1, false, 0, c.id end
+        end
+        env.UnitCastingDuration = function() return duration end
+        env.UnitChannelDuration = env.UnitCastingDuration
+        env.C_DurationUtil = { CreateDuration = function() return duration end }
+        env.UnitCanAttack = function(_, unit) return unit ~= "nameplate9" end
+        env.UnitAffectingCombat = function(unit) return unit ~= "nameplate8" end
+        env.UnitIsBossMob = function(unit) return unit == "nameplate7" end
+        env.UnitIsLieutenant = function(unit) return unit == "nameplate6" end
+        env.UnitShouldDisplaySpellTargetName = function() return true end
+        env.UnitSpellTargetName = function() return "Tankadin" end
+        env.UnitSpellTargetClass = function() return "PALADIN" end
+        env.C_ClassColor = { GetClassColor = function() return { GetRGB = function() return 1, 1, 1 end } end }
+        env.PlayerIsSpellTarget = function(unit) return unit == "nameplate1" end
+        env.GetRaidTargetIndex = function() return nil end
+        env.SetRaidTargetIconTexture = function() end
+        function methods:SetAlphaFromBoolean(v, on, off) self.alpha = v and on or off end
+        function methods:SetVertexColorFromBoolean(v, on, off) self.vertex = v and on or off end
+        local function CastEvent(event, unit) Fire("UNIT_SPELLCAST_" .. event, unit, "guid", 1, CastID(unit)) end
+        local function StartCast(unit, name, id, channel, locked)
+            units[unit] = { name = name, id = id, channel = channel, locked = locked }
+            CastEvent(channel and "CHANNEL_START" or "START", unit)
+        end
+        local function StopCast(unit, id) Fire("UNIT_SPELLCAST_STOP", unit, "guid", 1, id) end
+        local function Bar(name)
+            local text = Text(name)
+            return text and text:GetParent():GetParent()
+        end
+        local function Offset(name) return Bar(name).points.TOPLEFT[4] end
+        local built = #frames
+        instance[2] = "party"
+        ns.Apply()
+        Check(castFrame and not events.UNIT_SPELLCAST_CHANNEL_UPDATE and #frames == built,
+            "cast bars are off by default: no events, no frames")
+        RS.Set("castBars", true)
+        Check(castFrame:IsEventRegistered("UNIT_SPELLCAST_START"), "turning them on in a dungeon listens for casts")
+        StartCast("nameplate1", "Bolt", 1)
+        StartCast("nameplate2", "Heal", 2, false, true)
+        Check(Bar("Bolt") and Bar("Heal") and Text("Tankadin"), "each casting enemy gets a bar with its target")
+        Check(Offset("Bolt") == 0 and Offset("Heal") == 25, "bars stack upwards from the oldest cast")
+        Check(Bar("Bolt").aimed.alpha == 1 and Bar("Heal").aimed.alpha == 0, "only a cast aimed at you is outlined")
+        StartCast("nameplate1", "Storm", 3, true)
+        StopCast("nameplate1", 1)
+        Check(Bar("Storm") and not Bar("Bolt"), "a cast that turns into a channel keeps its bar past the old stop")
+        Fire("UNIT_SPELLCAST_CHANNEL_STOP", "nameplate1", "guid", 1, "nobody", 3)
+        Check(not Bar("Storm") and Offset("Heal") == 0, "the channel's own stop drops it and closes the gap")
+        StartCast("nameplate8", "Idle", 4)
+        StartCast("nameplate9", "Friend", 5)
+        StartCast("party1", "Ally", 6)
+        Check(not Bar("Idle") and not Bar("Friend") and not Bar("Ally"), "only enemies in combat get a bar")
+        RS.Set("castBarBosses", false)
+        RS.Set("castBarLieutenants", false)
+        StartCast("nameplate7", "Boss", 7)
+        StartCast("nameplate6", "Mini", 8)
+        Check(not Bar("Boss") and not Bar("Mini"), "boss and miniboss casts can be left out")
+        RS.Set("castBarMax", 1)
+        StartCast("nameplate3", "Late", 9)
+        Check(Bar("Heal") and not Bar("Late"), "casts past the limit wait")
+        Fire("NAME_PLATE_UNIT_REMOVED", "nameplate2")
+        Check(not Bar("Heal") and Bar("Late"), "losing a nameplate drops its bar and lets the next cast in")
+        StopCast("nameplate3", 9)
+        units.nameplate4 = { name = "Midway", id = 10, channel = true }
+        Fire("NAME_PLATE_UNIT_ADDED", "nameplate4")
+        Check(Bar("Midway"), "a nameplate that appears mid-channel gets its bar")
+        env.C_Spell.GetSpellName = function(id) return "Sample " .. id end
+        RS.Set("castBarMax", 5)
+        ns.ShowUnlockMode()
+        Check(Bar("Sample 116") and not Bar("Midway") and not castFrame:IsEventRegistered("UNIT_SPELLCAST_START"),
+            "the HUD Editor shows sample bars in place of live ones")
+        ns.HideUnlockMode()
+        Check(not Bar("Sample 116") and castFrame:IsEventRegistered("UNIT_SPELLCAST_START"), "closing it goes back to live casts")
+        instance[2] = "none"
+        ns.Apply()
+        Check(not castFrame:IsEventRegistered("UNIT_SPELLCAST_START"), "leaving the dungeon stops listening")
+        RS.Set("castBars", false)
+    end
+    TestCastBars()
+end
+
 local muteRow
 for _, row in ipairs(ns.Shared.Settings.pages["Smart Reminders/Setup"].cards.sound.rows) do
     if row.label == "Mute Game Sounds" then muteRow = row end

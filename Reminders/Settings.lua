@@ -43,6 +43,19 @@ local DEFAULTS = {
     raidReminderCircleTextSize = 12,
     trashIcons = false,
     trashIconSize = 24,
+    castBars = false,
+    castBarWidth = 240,
+    castBarHeight = 22,
+    castBarTextSize = 12,
+    castBarMax = 5,
+    castBarGrow = "UP",
+    castBarTarget = true,
+    castBarAimed = true,
+    castBarMarker = true,
+    castBarLieutenants = true,
+    castBarBosses = true,
+    castBarColor = { r = 0.85, g = 0.55, b = 0.15 },
+    castBarLockedColor = { r = 0.5, g = 0.5, b = 0.5 },
 }
 
 local Reminders = {}

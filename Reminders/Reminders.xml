@@ -12,6 +12,7 @@
     <Script file="View\Callout.lua"/>
     <Script file="View\RaidDisplay.lua"/>
     <Script file="View\TrashIcons.lua"/>
+    <Script file="View\CastBars.lua"/>
     <Script file="Engine\Charges.lua"/>
     <Script file="Engine\Pick.lua"/>
     <Script file="Engine\Alert.lua"/>
