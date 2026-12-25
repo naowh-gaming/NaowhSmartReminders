@@ -27,6 +27,9 @@
   one in Setup > Sounds and Voice. Naowh's voice from NaowhUI_Media is the default.
 - Boss abilities can have their own sound, such as a word that names the mechanic. It plays even with no
   defensive ready. Edit Several can give every ability and trash alert the call Naowh would use for it.
+- On-Screen Text shows your own words for a boss or trash ability, such as "Soak" or "Behind the pillar",
+  when its callout is due. Set it in the ability's settings, or show every ability's name with Edit
+  Several.
 - Sound Only makes a boss ability play its sound without calling a defensive. Edit Several can add every
   ability a boss is timed for this way.
 - Ability Countdown counts the last seconds before a boss ability lands, with its name on screen, with the

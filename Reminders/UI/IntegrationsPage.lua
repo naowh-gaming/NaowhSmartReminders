@@ -11,7 +11,7 @@ local PANEL_W = 480
 local PAD = 20
 local ROW_H = 44
 local FIELD_H = 50
-local NAME_LETTERS, ID_LETTERS = 40, 12
+local NAME_LETTERS, ID_LETTERS, TEXT_LETTERS = 40, 12, 80
 local DEFAULT_WARN, DEFAULT_LINGER = 5, 3
 local REMOVE_RED = { r = 1, g = 0.38, b = 0.38 }
 local ACTIVE_PRESET = "none"
@@ -237,6 +237,7 @@ local function ShowEditSeveral(kind)
             Set = function(rule, v) rule.preset = v ~= ACTIVE_PRESET and v or nil end }
         local kinds, kindOrder = Reminders.AbilityTypeChoices()
         fields[8] = { label = "Color", values = kinds, order = kindOrder, Set = Reminders.SetAbilityType }
+        fields[9] = Edit.Text()
     else
         fields[4] = { label = "When", values = AURA_EVENTS, order = AURA_EVENT_ORDER,
             Set = function(rule, v) rule.trigger.auraEvent = v end }
@@ -300,6 +301,7 @@ local function Rule(state)
         enabled = state.enabled, healerReminder = state.healer or nil,
         preset = state.kind == "exboss" and state.preset ~= ACTIVE_PRESET and state.preset or nil,
         abilityType = state.abilityType ~= "auto" and state.abilityType or nil,
+        text = strtrim(state.text) ~= "" and strtrim(state.text) or nil,
         trigger = trigger,
         display = { type = d.type or "icon", text = d.text or "", sound = state.sound,
             spellID = d.spellID or trigger.spellID, dur = state.kind == "exboss" and state.dur or DEFAULT_LINGER,
@@ -312,6 +314,7 @@ local function EditorBody(panel, state, y)
     local h
     y = Box(panel, "name", "Name", state, "name", NAME_LETTERS, y)
     if state.kind == "exboss" then
+        y = Box(panel, "text", "On-Screen Text", state, "text", TEXT_LETTERS, y)
         local values, order = PresetNames()
         if not values[state.preset] then
             values[state.preset] = ns.L("Missing Preset: %s"):format(state.preset)
@@ -442,6 +445,7 @@ local function ShowEditor(kind, uid, rule, ability, mapID)
         instanceID = tostring(t.mapID or 0),
         warn = t.timeleft or DEFAULT_WARN, dur = d.dur or DEFAULT_LINGER,
         preset = rule and rule.preset or ACTIVE_PRESET, abilityType = rule and rule.abilityType or "auto",
+        text = rule and rule.text or "",
         auraEvent = t.auraEvent or "Added", target = t.target or ability and ability.on or "player",
         sound = d.sound or kind == "auraSound" and ability and I.AuraPick(ability.spellID) or "none",
         tts = d.tts == true,

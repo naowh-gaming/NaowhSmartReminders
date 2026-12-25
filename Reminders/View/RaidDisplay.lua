@@ -1,12 +1,14 @@
 -- RaidDisplay.lua: what a raid reminder shows: a message, timer, icon, bar or circle at its own spot in the
--- HUD Editor, a chat line, or a glow on a player's nameplate or raid frame.
+-- HUD Editor, a chat line, or a glow on a player's nameplate or raid frame. Abilities with their own text use the
+-- message.
 local ns = _G.NaowhSmartReminders
 
 local GetTime = GetTime
 
 local UI = ns.UI
 local T = ns.THEME
-local S = ns.Reminders.Settings
+local Reminders = ns.Reminders
+local S = Reminders.Settings
 
 local MEDIA = "Interface\\AddOns\\NaowhSmartReminders\\Core\\Media\\"
 local CIRCLE_MASK, CIRCLE_HALF, CIRCLE_HOLE = MEDIA .. "circle_mask.tga", MEDIA .. "circle_half.tga",
@@ -26,7 +28,7 @@ local DEFAULT_POS = { text = { x = 0, y = 40 }, timer = { x = -120, y = 40 }, ic
     bar = { x = 0, y = -60 }, circle = { x = 120, y = -60 } }
 
 local RaidDisplay = {}
-ns.Reminders.RaidDisplay = RaidDisplay
+Reminders.RaidDisplay = RaidDisplay
 
 local anchors, glowPool, glows = {}, {}, {}
 local previewTicker
@@ -413,7 +415,12 @@ function RaidDisplay.Show(entry, preview)
         r.timer = C_Timer.NewTimer(dur, function() Release(a, r) end)
     end
     if d.sound and d.sound ~= "none" then UI.PlaySoundKey(d.sound) end
-    if d.tts and text and text ~= "" then ns.Reminders.Speak(text) end
+    if d.tts and text and text ~= "" then Reminders.Speak(text) end
+end
+
+-- An ability's own text, among the messages and in the ability's color.
+function RaidDisplay.Ability(text, spellID, dur)
+    RaidDisplay.Show({ display = { type = "text", text = text, color = Reminders.AbilityColor(spellID), dur = dur } })
 end
 
 local function Preview()

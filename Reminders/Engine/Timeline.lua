@@ -84,14 +84,19 @@ function Timeline.Preset(binding, enc)
     return picked and picked[tostring(ns.CurrentSpec()) .. ":" .. tostring(enc or encounterID)]
 end
 
--- source: what the ability was timed by, for the diagnostics. hitIn: seconds until it lands.
+-- source: what the ability was timed by, for the diagnostics. hitIn: seconds until it lands. Returns whether the
+-- player got anything from it.
 function Timeline.Call(source, sid, binding, hitIn, enc)
     local trigger = source .. ":" .. sid
+    local text = binding ~= nil and binding.text ~= nil and S.Get("enabled")
+    if text then
+        Reminders.RaidDisplay.Ability(binding.text, sid, math.max(hitIn or 0, S.Get("lingerSec")))
+    end
     if binding and binding.mode == "sound" then
-        return Reminders.Alert.Sound(trigger, binding.sound or S.Get("soundKey"))
+        return Reminders.Alert.Sound(trigger, binding.sound or S.Get("soundKey")) or text
     end
     return Reminders.Alert.Fire(trigger, Timeline.Preset(binding, enc), binding and binding.external, hitIn, nil, nil,
-        binding and binding.sound)
+        binding and binding.sound) or text
 end
 
 local function Requeues(sid)

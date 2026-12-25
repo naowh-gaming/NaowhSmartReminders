@@ -3485,6 +3485,155 @@ do
 end
 
 do
+    local function TestAbilityText()
+        local Reminders = ns.Reminders
+        local I, Call, RaidDisplay = Reminders.Integrations, Reminders.Timeline.Call, Reminders.RaidDisplay
+        local db, spec = ns.DB(), tostring(ns.CurrentSpec())
+        local bindings, rules, timeline = db.abilityBindings, db.integrationRules, Reminders.TIMELINE[3001]
+        local realTimer, realFire, realShow = env.C_Timer.NewTimer, Reminders.Alert.Fire, RaidDisplay.Show
+        local lasts, seen, called = {}, {}, true
+        env.C_Timer.NewTimer = function(seconds, fn)
+            lasts[#lasts + 1] = { seconds = seconds, fn = fn }
+            return { Cancel = function() end }
+        end
+        Reminders.Alert.Fire = function() return called end
+        RS.Set("lingerSec", 3)
+        RS.Set("abilityColors", true)
+        local binding = { enabled = true, text = "Hide {spell:8888}", abilityType = "tank" }
+        db.abilityBindings = { [spec] = { ["3001"] = { [1111] = binding } } }
+        lasts = {}
+        Check(Call("timeline", 1111, binding, 6) == true, "an ability with text still makes its call")
+        local line = Text("Hide |T8888:16|tSample 8888")
+        Check(line and lasts[1].seconds == 6, "and shows its text until it lands")
+        lasts[1].fn()
+        Check(not Text("Hide |T8888:16|tSample 8888"), "then clears it")
+        RaidDisplay.Show = function(entry) seen[#seen + 1] = entry.display end
+        Call("bossmod", 1111, binding)
+        Call("timeline", 1111, binding, -4)
+        Check(seen[1].dur == 3 and seen[2].dur == 3,
+            "one that has landed, or has no timer, stays for the Display Duration")
+        Check(seen[1].color == RS.Get("abilityTankColor"), "the text takes the ability's color")
+        called = false
+        Check(Call("test", 1111, binding, 3) == true, "it shows with no defensive to call")
+        binding.mode, binding.sound = "sound", nil
+        RS.Set("soundKey", "none")
+        Check(Call("test", 1111, binding, 3) == true and #seen == 4, "and on a sound only ability without a sound")
+        binding.text = nil
+        Check(not Call("test", 1111, binding, 3) and #seen == 4, "an ability without text shows none")
+        binding.text = "Off"
+        RS.Set("enabled", false)
+        Check(not Call("test", 1111, binding, 3) and #seen == 4, "nor does any with Smart Reminders off")
+        RS.Set("enabled", true)
+
+        local function Type(label, value)
+            local title = Text(label)
+            for _, f in ipairs(frames) do
+                if f.kind == "EditBox" and f.parent == title.parent and f:IsShown() and f._label == label then
+                    f:SetText(value)
+                    f.scripts.OnTextChanged(f)
+                    return f
+                end
+            end
+        end
+        local function Press(label)
+            Text(label):GetParent()._onClick()
+            Flush()
+        end
+        local function Pick(label, value)
+            for _, f in ipairs(frames) do
+                local cfg = f.text == label and f:IsShown() and f.GetParent and f:GetParent()._cfg
+                if cfg then return cfg.setValue(value) end
+            end
+        end
+        local realTip = ns.Tooltip
+        ns.Tooltip = function(f, label, ...)
+            f._label = label
+            return realTip(f, label, ...)
+        end
+        db.abilityBindings = nil
+        Reminders.TIMELINE[3001] = { normal = { { spellID = 1111, durations = { 5 } } } }
+        ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
+        Flush()
+        Text("Test Dungeon"):GetParent().scripts.OnClick(Text("Test Dungeon"):GetParent())
+        Flush()
+        local function Saved() return db.abilityBindings[spec]["3001"][1111] end
+        local function Settings()
+            for _, f in ipairs(frames) do
+                if f.settings and f.ability and f.ability.spellID == 1111 and f:IsShown() then f.settings._onClick() end
+            end
+        end
+        Settings()
+        Check(Type("On-Screen Text", " Soak "), "an ability's settings have a box for it")
+        Press("Save")
+        Check(Saved().text == "Soak" and Saved().countdownText == nil, "which saves it")
+        Settings()
+        Check(Text("Soak"), "and shows it again")
+        Type("On-Screen Text", "  ")
+        Press("Save")
+        Check(Saved().text == nil, "an empty box means none")
+        Press("Edit Several")
+        Pick("On-Screen Text", "name")
+        Press("Apply")
+        Check(Saved().text == "{spell:1111}", "Edit Several can show every ability's name")
+        Pick("On-Screen Text", "none")
+        Press("Apply")
+        Check(Saved().text == nil, "or take the text off")
+        Press("Close")
+        ns.Tooltip = realTip
+
+        db.integrationRules = {}
+        ns.OpenOptionsWindow("Trash & Debuffs > Trash")
+        Flush()
+        Pick("Dungeon", 3062)
+        Flush()
+        local function Edit(rule)
+            for _, f in ipairs(frames) do
+                if f.onEdit and f.edit and f:IsShown() and (not rule or f.rule == rule) then return f.onEdit() end
+            end
+        end
+        local function Box()
+            for _, f in ipairs(frames) do
+                if f.kind == "EditBox" and f:IsShown() and f.points.TOPLEFT
+                    and f.parent == Text("On-Screen Text").parent
+                    and f.points.TOPLEFT[4] == Text("On-Screen Text").points.TOPLEFT[4] - 16 then
+                    return f
+                end
+            end
+        end
+        Edit()
+        Box():SetText(" Kick ")
+        Box().scripts.OnTextChanged(Box())
+        Press("Save")
+        local _, rule = next(db.integrationRules[spec])
+        Check(rule.text == "Kick" and rule.display.text == "", "a trash alert has one too, beside its call")
+        Edit(rule)
+        Check(Box():GetText() == "Kick", "and shows it again")
+        Press("Cancel")
+        seen, rule.display.dur, called = {}, 7, true
+        Check(I.Display(rule) and seen[1].text == "Kick" and seen[1].dur == 7, "it shows for the alert's linger")
+        Press("Edit Several")
+        Pick("On-Screen Text", "name")
+        Press("Apply")
+        _, rule = next(db.integrationRules[spec])
+        Check(rule.text == ("{spell:%d}"):format(rule.trigger.spellID), "Edit Several sets it on trash as well")
+        Press("Close")
+        Check(ns.ValidIntegrationRule(rule), "a pack can carry it")
+        rule.text = ("x"):rep(201)
+        Check(not ns.ValidIntegrationRule(rule), "but not an endless one")
+        rule.text = 5
+        Check(not ns.ValidIntegrationRule(rule), "or a number")
+
+        env.C_Timer.NewTimer, Reminders.Alert.Fire, RaidDisplay.Show = realTimer, realFire, realShow
+        db.abilityBindings, db.integrationRules, Reminders.TIMELINE[3001] = bindings, rules, timeline
+        RS.Set("abilityColors", false)
+        RS.Set("lingerSec", nil)
+        ns.Apply()
+        Flush()
+    end
+    TestAbilityText()
+end
+
+do
     local function TestRehearsal()
         local Reminders, real, game, waits, nextID = ns.Reminders, {}, {}, {}, 100
         local Rehearsal, Timeline, Alert = Reminders.Rehearsal, Reminders.Timeline, Reminders.Alert

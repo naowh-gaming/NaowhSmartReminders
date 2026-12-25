@@ -47,6 +47,13 @@ function EditSeveral.Sound(values, order, Set, Pick)
     end }
 end
 
+function EditSeveral.Text()
+    return { label = "On-Screen Text", values = { name = ns.L("The Ability's Name"), none = ns.L("None") },
+        order = { "name", "none" }, Set = function(alert, value, spellID)
+            alert.text = value == "name" and ("{spell:%d}"):format(spellID) or nil
+        end }
+end
+
 local function Cfg(state, field)
     local values, order = { [LEAVE] = TEXT_LEAVE }, { LEAVE }
     for _, value in ipairs(field.order) do

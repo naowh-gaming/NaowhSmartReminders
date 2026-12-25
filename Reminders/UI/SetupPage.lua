@@ -482,7 +482,8 @@ page:Card({
 
 page:Card({
     id = "raidDisplays", name = "Raid Reminder Displays", order = 50,
-    help = "How big each raid and dungeon reminder display is. Move them in the HUD Editor.",
+    help = "How big each raid and dungeon reminder display is. An ability's On-Screen Text uses the message. Move "
+        .. "them in the HUD Editor.",
     rows = {
         Settings.Group("Message"),
         { key = "raidReminderTextWidth", label = "Width", slider = { 60, 800, 10 } },

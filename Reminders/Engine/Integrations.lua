@@ -163,9 +163,10 @@ function I.Eligible(rule, kind)
         and (rule.trigger.mapID == 0 or rule.trigger.mapID == instanceID)
 end
 
--- A rule saved with its own text shows that; otherwise it calls the best ready defensive on its preset.
+-- rule.text shows on top of the call. A display.text from 1.x takes the place of the defensive.
 function I.Display(rule, preview)
     local d = rule.display
+    if rule.text then Reminders.RaidDisplay.Ability(rule.text, rule.trigger.spellID, d.dur) end
     local sound = d.sound ~= "none" and d.sound or nil
     if d.text ~= "" then
         Reminders.Callout.Show(C_Spell.GetSpellTexture(d.spellID or rule.trigger.spellID), d.text, nil, d.dur)

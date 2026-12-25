@@ -144,6 +144,7 @@ local function ValidRule(r)
     if d.spellID ~= nil and not Whole(d.spellID, 1, 100000000) then return false end
     if r.preset ~= nil and (type(r.preset) ~= "string" or #r.preset > MAX_NAME) then return false end
     if r.abilityType ~= nil and type(r.abilityType) ~= "string" then return false end
+    if r.text ~= nil and (type(r.text) ~= "string" or #r.text > MAX_TEXT) then return false end
     if RACIALS[d.sound] and (t.type ~= "auraSound" or t.target ~= "player") then return false end
     if t.type == "exboss" then return Between(t.timeleft, 0, 30) end
     return AURA_TARGETS[t.target] == true and AURA_EVENTS[t.auraEvent] == true

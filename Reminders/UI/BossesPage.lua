@@ -36,7 +36,7 @@ local TEXT_NOTHING_TO_CALL = ns.L("nothing on that preset is talented and ready,
 local TEXT_NO_SOUND = ns.L("this ability is sound only, but has no sound, and Setup's Alert Sound is None.")
 local COUNTS = { none = "Off", screen = "On Screen", voice = "Aloud", both = "On Screen and Aloud" }
 local COUNT_ORDER = { "none", "screen", "voice", "both" }
-local COUNT_LETTERS = 40
+local COUNT_LETTERS, TEXT_LETTERS = 40, 80
 local TEXT_COPIED = ns.L("copied |cff0091ed%d|r abilities from %s%s.")
 local TEXT_LEFT_ALONE = ns.L(", left %d already here alone")
 
@@ -251,7 +251,7 @@ local function SpecName(key)
 end
 
 -- profile.abilityBindings[spec][encounterID][spellID] = { enabled, preset, leadTime, external,
--- healerReminder, sound, countdown, countdownText, abilityType, mode }. mode "sound" only plays the sound.
+-- healerReminder, sound, text, countdown, countdownText, abilityType, mode }. mode "sound" only plays the sound.
 local function Bindings(enc, create)
     local db, spec, key = ns.DB(), SpecKey(), tostring(enc)
     if create then
@@ -498,6 +498,7 @@ local function ShowEditSeveral(isRaid, inst, boss)
             Edit.Switch("Sound Only", function(binding, v) binding.mode = v and "sound" or nil end),
             { label = "Countdown", values = counts, order = countOrder,
               Set = function(binding, v) binding.countdown = v ~= DEFAULT and v or nil end },
+            Edit.Text(),
             { label = "Color", values = kinds, order = kindOrder, Set = Reminders.SetAbilityType },
             { label = "Cooldown Preset", values = presets, order = order,
               Set = function(binding, v) binding.preset = v ~= DEFAULT and v or nil end },
@@ -540,6 +541,20 @@ local function RoleTags(ability)
     return #roles > 0 and table.concat(roles, " ") or nil, #rest > 0 and table.concat(rest, ", ") or nil
 end
 
+local function TextRow(panel, key, y, label, tip, letters, text, Set)
+    local title = UI.KeepFont(panel, key .. "Label", 14)
+    title:SetPoint("TOPLEFT", 40, y - 12)
+    title:SetText(ns.L(label))
+    local box = UI.Keep(panel, key, ns.NewEditBox)
+    box:SetPoint("TOPRIGHT", -40, y - 6)
+    box:SetSize(190, 26)
+    box:SetMaxLetters(letters)
+    box:SetText(text)
+    box:SetScript("OnTextChanged", function(self) Set(strtrim(self:GetText())) end)
+    ns.Tooltip(box, label, tip)
+    return y - 40
+end
+
 local function ShowAbilitySettings(enc, ability)
     local W = UI.Widgets
     local binding = Binding(enc, ability.spellID) or {}
@@ -553,11 +568,12 @@ local function ShowAbilitySettings(enc, ability)
     local sound, soundOnly = binding.sound or DEFAULT, binding.mode == "sound"
     local sounds, soundOrder = SoundChoices(sound)
     local count, countText = binding.countdown or DEFAULT, binding.countdownText or ""
+    local text = binding.text or ""
     local counts, countOrder = CountChoices()
     local kind = binding.abilityType or "auto"
     local kinds, kindOrder = Reminders.AbilityTypeChoices(ability.spellID)
 
-    local dimmer, panel = ns.MakeModal(440, 550, "bossAbilitySettings")
+    local dimmer, panel = ns.MakeModal(440, 590, "bossAbilitySettings")
     local head = UI.KeepFont(panel, "head", 14, "OUTLINE")
     head:SetPoint("TOP", 0, -16)
     head:SetText(ability.title)
@@ -589,6 +605,10 @@ local function ShowAbilitySettings(enc, ability)
           getValue = function() return soundOnly end,
           setValue = function(v) soundOnly = v end })
     y = y - h
+    y = TextRow(panel, "ownText", y, "On-Screen Text", "Shows when the callout is due, even with no defensive ready, "
+        .. "and stays until the ability lands. %name is your name and {spell:12345} a spell's icon and name. Move it "
+        .. "in the HUD Editor and size it in Setup, as the raid reminder message.", TEXT_LETTERS, text,
+        function(v) text = v end)
     _, h = W:DualRow(panel, y,
         { type = "dropdown", text = ns.L("Countdown"), values = counts, order = countOrder,
           tooltip = ns.L("Counts the last seconds before it lands. The Ability Countdown card on the Setup page sets "
@@ -596,17 +616,8 @@ local function ShowAbilitySettings(enc, ability)
           getValue = function() return count end,
           setValue = function(v) count = v end })
     y = y - h
-    local countLabel = UI.KeepFont(panel, "countLabel", 14)
-    countLabel:SetPoint("TOPLEFT", 40, y - 12)
-    countLabel:SetText(ns.L("Countdown Text"))
-    local box = UI.Keep(panel, "countText", ns.NewEditBox)
-    box:SetPoint("TOPRIGHT", -40, y - 6)
-    box:SetSize(190, 26)
-    box:SetMaxLetters(COUNT_LETTERS)
-    box:SetText(countText)
-    box:SetScript("OnTextChanged", function(self) countText = self:GetText() end)
-    ns.Tooltip(box, "Countdown Text", "Shown in place of the ability's name, such as Frontal or Soak.")
-    y = y - 40
+    y = TextRow(panel, "countText", y, "Countdown Text", "Shown in place of the ability's name, such as Frontal or "
+        .. "Soak.", COUNT_LETTERS, countText, function(v) countText = v end)
     _, h = W:DualRow(panel, y,
         { type = "dropdown", text = ns.L("Color"), values = kinds, order = kindOrder,
           tooltip = ns.L("What the ability counts as for its color. Ability Colors on the Setup page has to be on."),
@@ -637,7 +648,7 @@ local function ShowAbilitySettings(enc, ability)
         binding.sound = sound ~= DEFAULT and sound or nil
         binding.countdown = count ~= DEFAULT and count or nil
         Reminders.SetAbilityType(binding, kind)
-        countText = strtrim(countText)
+        binding.text = text ~= "" and text or nil
         binding.countdownText = countText ~= "" and countText or nil
         dimmer:Hide()
         Changed()
@@ -838,7 +849,7 @@ local function NewAbilityRow(pane)
 
     row.settings = ns.Button(row, "...", 30, 26, function() ShowAbilitySettings(row.enc, row.ability) end)
     row.settings:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, -4)
-    ns.Tooltip(row.settings, "Settings", "Its preset, warning time, sound, countdown, color and external call.")
+    ns.Tooltip(row.settings, "Settings", "Its preset, warning time, sound, text, countdown, color and external call.")
     row.test = ns.Button(row, "Test", 44, 26, function() Test(row.enc, row.ability.spellID) end)
     row.test:SetPoint("TOPRIGHT", row.settings, "TOPLEFT", -4, 0)
     row.remove = ns.Button(row, "X", 26, 26, function()
