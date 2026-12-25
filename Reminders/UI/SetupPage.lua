@@ -364,7 +364,26 @@ page:Card({
 })
 
 page:Card({
-    id = "gameWarnings", name = "The Game's Boss Timeline and Warnings", order = 44,
+    id = "abilityColors", name = "Ability Colors", order = 44, switch = "abilityColors",
+    help = "Colors each boss and trash ability by what it asks of you, on Boss Timers, Boss Timeline, Trash Timers and "
+        .. "Ability Countdown, and on the game's own boss timeline and warnings. The type comes from the game's marks "
+        .. "and from the ability's description. You can pick another one in the settings of an ability or a trash "
+        .. "alert, or for many with Edit Several.",
+    summary = function(store) return store.Get("abilityColors") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "abilityTankColor", label = "Tank Hit", colour = true },
+        { key = "abilityGroupColor", label = "Group Damage", colour = true },
+        { key = "abilityPlayerColor", label = "On a Player", colour = true,
+          help = "Aimed at one or more players, such as a mark to carry out or spread with." },
+        { key = "abilityMoveColor", label = "Dodge, Move or Soak", colour = true },
+        { key = "abilityStopColor", label = "Interrupt or Dispel", colour = true },
+        { key = "abilityAddsColor", label = "Adds or Shields", colour = true },
+        { key = "abilityOtherColor", label = "Everything Else", colour = true },
+    },
+})
+
+page:Card({
+    id = "gameWarnings", name = "The Game's Boss Timeline and Warnings", order = 45,
     help = "Hides the game's own displays when you use the ones here or a boss mod's. Timers and sounds from Smart "
         .. "Reminders keep working. For every character and profile on this account. A boss mod can hide them too.",
     rows = {
@@ -408,7 +427,7 @@ local TEXT_LOOK_TAKEN = ns.L("There is already a look with that name.")
 local TEXT_LOOK_DELETE = ns.L("Delete the look |cff0091ed%s|r? Profiles that use it keep it as their own.")
 
 page:Card({
-    id = "appearance", name = "Appearance", order = 45,
+    id = "appearance", name = "Appearance", order = 46,
     help = "Save how everything looks (sizes, colors, fonts and where it sits) under a name and use it in several "
         .. "profiles. Changing it in one of them changes it in all of them.",
     summary = function(store) return Reminders.Appearance.Choices()[store.Get("appearance")] end,

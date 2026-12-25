@@ -27,7 +27,7 @@ local DISPLAY_FIELDS = { type = "string", text = "string", spellID = "number", d
 local ENTRY_FIELDS = { name = "string", enabled = "boolean", specID = "number", healerReminder = "boolean",
     preset = "string", mode = "string", defensive = "boolean", dur = "number",
     text = "string", sound = "string", abilitySpellID = "number",
-    countdown = "string", countdownText = "string" }
+    countdown = "string", countdownText = "string", abilityType = "string" }
 local AURA_TARGETS = { player = true, party = true, boss = true, enemy = true }
 local RACIALS = { ["voice:stoneform-ready"] = true, ["voice:shadowmeld-ready"] = true }
 local AURA_EVENTS = { Added = true, ApplicationsIncreased = true, Removed = true }
@@ -143,6 +143,7 @@ local function ValidRule(r)
     if d.type ~= "icon" and d.type ~= "text" then return false end
     if d.spellID ~= nil and not Whole(d.spellID, 1, 100000000) then return false end
     if r.preset ~= nil and (type(r.preset) ~= "string" or #r.preset > MAX_NAME) then return false end
+    if r.abilityType ~= nil and type(r.abilityType) ~= "string" then return false end
     if RACIALS[d.sound] and (t.type ~= "auraSound" or t.target ~= "player") then return false end
     if t.type == "exboss" then return Between(t.timeleft, 0, 30) end
     return AURA_TARGETS[t.target] == true and AURA_EVENTS[t.auraEvent] == true

@@ -48,6 +48,11 @@ local function Refresh()
     UI:RefreshPage(true)
 end
 
+local function Changed()
+    Reminders.RefreshAbilityColors()
+    Refresh()
+end
+
 local function JournalBusy()
     return EncounterJournal ~= nil and EncounterJournal:IsShown()
 end
@@ -246,7 +251,7 @@ local function SpecName(key)
 end
 
 -- profile.abilityBindings[spec][encounterID][spellID] = { enabled, preset, leadTime, external,
--- healerReminder, sound, countdown, countdownText, mode }. mode "sound" plays the sound and calls nothing.
+-- healerReminder, sound, countdown, countdownText, abilityType, mode }. mode "sound" only plays the sound.
 local function Bindings(enc, create)
     local db, spec, key = ns.DB(), SpecKey(), tostring(enc)
     if create then
@@ -479,6 +484,7 @@ local function ShowEditSeveral(isRaid, inst, boss)
     table.insert(lead.order, 1, DEFAULT)
     local sounds, soundOrder = SoundChoices()
     local counts, countOrder = CountChoices()
+    local kinds, kindOrder = Reminders.AbilityTypeChoices()
     Edit.Show({
         title = "Edit Several Boss Abilities",
         scopes = { boss = boss.name, instance = inst.name, all = ns.L(isRaid and "Every Raid" or "Every Dungeon") },
@@ -492,6 +498,7 @@ local function ShowEditSeveral(isRaid, inst, boss)
             Edit.Switch("Sound Only", function(binding, v) binding.mode = v and "sound" or nil end),
             { label = "Countdown", values = counts, order = countOrder,
               Set = function(binding, v) binding.countdown = v ~= DEFAULT and v or nil end },
+            { label = "Color", values = kinds, order = kindOrder, Set = Reminders.SetAbilityType },
             { label = "Cooldown Preset", values = presets, order = order,
               Set = function(binding, v) binding.preset = v ~= DEFAULT and v or nil end },
             { label = "Call for an External", order = { DEFAULT, true, false },
@@ -502,7 +509,7 @@ local function ShowEditSeveral(isRaid, inst, boss)
               end },
         },
         Items = function(scope, which, create) return Several(bosses[scope], which, create) end,
-        Changed = Refresh,
+        Changed = Changed,
     })
 end
 
@@ -547,8 +554,10 @@ local function ShowAbilitySettings(enc, ability)
     local sounds, soundOrder = SoundChoices(sound)
     local count, countText = binding.countdown or DEFAULT, binding.countdownText or ""
     local counts, countOrder = CountChoices()
+    local kind = binding.abilityType or "auto"
+    local kinds, kindOrder = Reminders.AbilityTypeChoices(ability.spellID)
 
-    local dimmer, panel = ns.MakeModal(440, 500, "bossAbilitySettings")
+    local dimmer, panel = ns.MakeModal(440, 550, "bossAbilitySettings")
     local head = UI.KeepFont(panel, "head", 14, "OUTLINE")
     head:SetPoint("TOP", 0, -16)
     head:SetText(ability.title)
@@ -599,6 +608,12 @@ local function ShowAbilitySettings(enc, ability)
     ns.Tooltip(box, "Countdown Text", "Shown in place of the ability's name, such as Frontal or Soak.")
     y = y - 40
     _, h = W:DualRow(panel, y,
+        { type = "dropdown", text = ns.L("Color"), values = kinds, order = kindOrder,
+          tooltip = ns.L("What the ability counts as for its color. Ability Colors on the Setup page has to be on."),
+          getValue = function() return kind end,
+          setValue = function(v) kind = v end })
+    y = y - h
+    _, h = W:DualRow(panel, y,
         { type = "toggle", text = ns.L("Healer Reminder"),
           tooltip = ns.L("Marks this callout for the Healer Reminders switch on the Setup page."),
           getValue = function() return healer end,
@@ -621,10 +636,11 @@ local function ShowAbilitySettings(enc, ability)
         binding.healerReminder = healer or nil
         binding.sound = sound ~= DEFAULT and sound or nil
         binding.countdown = count ~= DEFAULT and count or nil
+        Reminders.SetAbilityType(binding, kind)
         countText = strtrim(countText)
         binding.countdownText = countText ~= "" and countText or nil
         dimmer:Hide()
-        Refresh()
+        Changed()
     end):SetPoint("BOTTOM", panel, "BOTTOM", -50, 16)
     UI.KeepButton(panel, "cancel", "Cancel", 90, 26, function() dimmer:Hide() end)
         :SetPoint("BOTTOM", panel, "BOTTOM", 50, 16)
@@ -791,7 +807,7 @@ local function ShowCopy(isRaid, boss)
                 local copied, skipped = CopyFrom(spec.key, not all and enc or nil, encSet)
                 ns.Print(TEXT_COPIED:format(copied, spec.name, skipped > 0 and TEXT_LEFT_ALONE:format(skipped) or ""))
                 dimmer:Hide()
-                Refresh()
+                Changed()
             end)
         button:SetPoint("TOPLEFT", 20, y)
         local count = UI.KeepFont(panel, "count", 11, nil, T.muted)
@@ -822,14 +838,14 @@ local function NewAbilityRow(pane)
 
     row.settings = ns.Button(row, "...", 30, 26, function() ShowAbilitySettings(row.enc, row.ability) end)
     row.settings:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, -4)
-    ns.Tooltip(row.settings, "Settings", "Its preset, warning time, sound, countdown and external call.")
+    ns.Tooltip(row.settings, "Settings", "Its preset, warning time, sound, countdown, color and external call.")
     row.test = ns.Button(row, "Test", 44, 26, function() Test(row.enc, row.ability.spellID) end)
     row.test:SetPoint("TOPRIGHT", row.settings, "TOPLEFT", -4, 0)
     row.remove = ns.Button(row, "X", 26, 26, function()
         ns.Confirm(ns.L("Remove |cff0091ed%s|r from this boss? Its preset and warning time go with it.")
             :format(row.ability.title), function()
                 RemoveAbility(row.enc, row.ability.spellID)
-                Refresh()
+                Changed()
             end, nil, "Remove", "Cancel")
     end)
     row.remove:SetPoint("TOPRIGHT", row.test, "TOPLEFT", -4, 0)

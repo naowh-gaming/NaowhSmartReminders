@@ -6,14 +6,15 @@ local GetTime = GetTime
 
 local UI = ns.UI
 local T = ns.THEME
-local S = ns.Reminders.Settings
+local Reminders = ns.Reminders
+local S = Reminders.Settings
 
 local PAGE = "Smart Reminders/Setup"
 local DEFAULT_POS = { point = "CENTER", relPoint = "CENTER", x = 420, y = 40 }
 local ENCOUNTER = Enum.EncounterTimelineEventSource.Encounter
 local STATE = Enum.EncounterTimelineEventState
 local EVENTS = { "ENCOUNTER_TIMELINE_EVENT_ADDED", "ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED",
-    "ENCOUNTER_TIMELINE_EVENT_BLOCK_STATE_CHANGED" }
+    "ENCOUNTER_TIMELINE_EVENT_BLOCK_STATE_CHANGED", "ENCOUNTER_TIMELINE_EVENT_COLOR_CHANGED" }
 local GAP = 4
 local LINE = 2
 local TICK = 0.1
@@ -21,8 +22,9 @@ local EASE = 10
 local HELD_ALPHA = 0.5
 local ROLES = 2
 local SAMPLE_LOOP = 24
-local SAMPLES = { { spellID = 116, time = 6 }, { spellID = 133, time = 12 }, { spellID = 2061, time = 12.5 },
-    { spellID = 6552, time = 19 } }
+local SAMPLES = { { spellID = 116, time = 6, kind = "move" }, { spellID = 133, time = 12, kind = "tank" },
+    { spellID = 2061, time = 12.5, kind = "group" }, { spellID = 6552, time = 19, kind = "stop" } }
+local WHITE = { r = 1, g = 1, b = 1 }
 
 -- The end of the track an icon lands on, and the way back from it.
 local DIRECTIONS = {
@@ -74,7 +76,7 @@ local function NewIcon()
     icon.texture = icon:CreateTexture(nil, "ARTWORK")
     icon.texture:SetAllPoints()
     icon.texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    ns.Border(icon)
+    icon.border = ns.Border(icon)
     local over = CreateFrame("Frame", nil, icon)
     over:SetAllPoints()
     over:SetFrameLevel(icon:GetFrameLevel() + 2)
@@ -90,6 +92,13 @@ end
 local function Hold(icon, paused, blocked)
     icon.paused = paused
     icon:SetAlpha((paused or blocked) and HELD_ALPHA or 1)
+end
+
+local function Tint(icon, color)
+    local edge, name = color or T.line, color or WHITE
+    icon.border:SetColor(edge.r, edge.g, edge.b)
+    icon.border:SetPixels(color and 2 or 1)
+    icon.name:SetTextColor(name.r, name.g, name.b)
 end
 
 local function NewEntry(texture, name)
@@ -120,6 +129,7 @@ local function Refresh(icon)
     local state = C_EncounterTimeline.GetEventState(icon.id)
     if state == STATE.Finished or state == STATE.Canceled then return Drop(icon) end
     Hold(icon, state == STATE.Paused, C_EncounterTimeline.IsEventBlocked(icon.id))
+    Tint(icon, Reminders.EventColor(icon.id))
 end
 
 local function Add(info)
@@ -248,6 +258,7 @@ local function Unlock()
     for _, sample in ipairs(SAMPLES) do
         local icon = NewEntry(C_Spell.GetSpellTexture(sample.spellID), C_Spell.GetSpellName(sample.spellID))
         icon.ends = GetTime() + sample.time
+        Tint(icon, Reminders.AbilityColor(sample.spellID, sample.kind))
     end
     anchor.mover:Show()
 end

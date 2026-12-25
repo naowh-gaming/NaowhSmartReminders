@@ -33,7 +33,7 @@ end
 
 local function Paint(bar, left)
     local near = left <= S.Get("bossBarMark")
-    local color = S.Get(near and "bossBarNearColor" or "bossBarColor")
+    local color = bar.color or S.Get(near and "bossBarNearColor" or "bossBarColor")
     bar.fill:SetValue(S.Get("barCountdown") == "FILL" and bar.length - left or left)
     bar.fill:SetStatusBarColor(color.r, color.g, color.b)
     bar.time:SetFormattedText(near and "%.1f" or "%.0f", left)
@@ -42,6 +42,7 @@ end
 local function Hold(bar, id)
     local held = C_EncounterTimeline.GetEventState(id) == STATE.Paused or C_EncounterTimeline.IsEventBlocked(id)
     bar:SetAlpha(held and HELD_ALPHA or 1)
+    bar.color = Reminders.EventColor(id)
 end
 
 local function Fill(bar, entry)
@@ -64,6 +65,7 @@ local function FillPreview(bar, sample)
     bar.fill:SetMinMaxValues(0, bar.length)
     for _, role in ipairs(bar.roles) do role:Hide() end
     bar:SetAlpha(1)
+    bar.color = Reminders.AbilityColor(sample.spellID, sample.kind)
     Paint(bar, sample.time)
 end
 
@@ -139,8 +141,9 @@ stack = Reminders.BarStack({
     prefix = "bossBar", label = "Boss Timers", everywhere = true,
     pos = { point = "CENTER", relPoint = "CENTER", x = 420, y = -150 },
     events = { "ENCOUNTER_TIMELINE_EVENT_ADDED", "ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED",
-        "ENCOUNTER_TIMELINE_EVENT_BLOCK_STATE_CHANGED" },
-    samples = { { spellID = 116, time = 3 }, { spellID = 133, time = 12 }, { spellID = 2061, time = 24 } },
+        "ENCOUNTER_TIMELINE_EVENT_BLOCK_STATE_CHANGED", "ENCOUNTER_TIMELINE_EVENT_COLOR_CHANGED" },
+    samples = { { spellID = 116, time = 3, kind = "move" }, { spellID = 133, time = 12, kind = "tank" },
+        { spellID = 2061, time = 24, kind = "group" } },
     timeWidth = 2.5, Decorate = Decorate, Style = Style,
     Fill = Fill, FillPreview = FillPreview, OnEvent = OnEvent, OnLive = OnLive,
 })

@@ -493,6 +493,10 @@ pack.data.abilityBindings["73"]["2902"][1234].countdown = 5
 bad = env.NaowhSmartReminders_API:ImportProfile(PackString(pack), "Bad")
 Check(bad == false and sv.profiles.Bad == nil, "and so is one with an invalid countdown")
 pack.data.abilityBindings["73"]["2902"][1234].countdown = nil
+pack.data.abilityBindings["73"]["2902"][1234].abilityType = 5
+bad = env.NaowhSmartReminders_API:ImportProfile(PackString(pack), "Bad")
+Check(bad == false and sv.profiles.Bad == nil, "or an invalid ability type")
+pack.data.abilityBindings["73"]["2902"][1234].abilityType = nil
 bad, why = env.NaowhSmartReminders_API:ImportProfile(PackString(pack) .. ":LIC1:" .. LD:EncodeForPrint("\1\4abcd"),
     "Bad")
 Check(bad == false and why:find("license"), "a pack with a broken licence is refused")
@@ -1196,6 +1200,10 @@ do
     Check(cfg.getValue() == "_default" and cfg.values["voice:move-out"], "an ability starts on the Setup page's sound")
     cfg.setValue("voice:move-out")
 end
+ns.Reminders.realRecolor, ns.Reminders.RefreshAbilityColors = ns.Reminders.RefreshAbilityColors, function()
+    ns.Reminders.recolored = true
+end
+Text("Color"):GetParent()._cfg.setValue("move")
 Text("Warning Time"):GetParent()._cfg.setValue(-5)
 Text("Call for an External"):GetParent()._cfg.setValue(not RS.Get("fallbackOn"))
 Text("Save"):GetParent()._onClick()
@@ -1203,6 +1211,8 @@ local saved = bossBindings["73"]["3001"][1111]
 Check(saved.leadTime == -5 and saved.external == not RS.Get("fallbackOn") and saved.mode == "defensive",
     "an ability's settings save its warning time and external call")
 Check(saved.sound == "voice:move-out", "and its sound")
+Check(saved.abilityType == "move" and ns.Reminders.recolored, "and the type its color comes from, which recolors it")
+ns.Reminders.RefreshAbilityColors = ns.Reminders.realRecolor
 Flush()
 Check(not Starting("Crushing Blow").text:find("Sound Only"), "it calls a defensive unless told otherwise")
 abilityRow.settings._onClick()
@@ -3291,6 +3301,187 @@ do
         I.Refresh()
     end
     TestAuras()
+end
+
+do
+    local function TestAbilityColors()
+        local Reminders, real, given, asked, game = ns.Reminders, {}, {}, 0, {}
+        for _, key in ipairs({ "Enum", "C_EncounterEvents", "C_EncounterTimeline", "Constants" }) do real[key] = env[key] end
+        local realFill, realText, realPlates = methods.SetStatusBarColor, methods.SetTextColor, env.GetRaidTargetIndex
+        local db, spec, place, map = ns.DB(), tostring(ns.CurrentSpec()), instance[2], instance[8]
+        local bindings, rules = db.abilityBindings, db.integrationRules
+        env.Enum = setmetatable({
+            EncounterEventColorTrigger = { TextWarning = 0, TimelineEvent = 1, TimelineEventHighlight = 2 },
+            EncounterEventIconmask = { MagicEffect = 8, DiseaseEffect = 16, CurseEffect = 32, PoisonEffect = 64,
+                TankRole = 128, HealerRole = 256 },
+        }, { __index = real.Enum })
+        env.Constants = { EncounterTimelineIconMasks = { EncounterTimelineAllIcons = 1023 } }
+        local list = { { 1332768, 0 }, { 1335086, 128 }, { 265910, 0 }, { 9101, 8 }, { 9102, 256 }, { 9103, 0 }, { 1335079, 256 } }
+        for i = #list + 1, 150 do list[i] = { 20000 + i, 0 } end
+        env.C_EncounterEvents = {
+            GetEventList = function()
+                asked = asked + 1
+                local ids = {}
+                for i in ipairs(list) do ids[i] = i end
+                return ids
+            end,
+            GetEventInfo = function(id) return { spellID = list[id][1], icons = list[id][2] } end,
+            SetEventColor = function(id, trigger, color)
+                given[id] = given[id] or {}
+                given[id][trigger] = color
+            end,
+        }
+        env.C_EncounterTimeline = {
+            GetEventState = function() return 0 end, IsEventBlocked = function() return false end,
+            GetEventTimeRemaining = function(id) return game[id] and 10 end,
+            GetEventInfo = function(id) return game[id] end, GetEventList = function() return {} end,
+            GetEventColor = function(id, trigger) return given[id][trigger] end, SetEventIconTextures = function() end,
+        }
+        env.GetRaidTargetIndex = function() end
+        function methods:SetStatusBarColor(r) self.red = r end
+        function methods:SetTextColor(r) self.red = r end
+        local function Red(kind) return RS.Get("ability" .. kind .. "Color").r end
+        local function Is(id, kind) return given[id] and given[id][1] and given[id][1].r == Red(kind) end
+        local function Bar(name)
+            for _, f in ipairs(frames) do
+                if f.text == name and f:IsShown() and f.parent and f.parent.parent and f.parent.parent.fill then
+                    return f.parent.parent
+                end
+            end
+        end
+
+        db.abilityBindings, db.integrationRules = {}, {}
+        instance[2], instance[8] = "party", 3062
+        ns.Apply()
+        Flush()
+        Check(asked == 0 and Reminders.AbilityColor(9101) == nil and Reminders.EventColor(1) == nil,
+            "ability colors are off by default and ask the game nothing")
+        RS.Set("abilityColors", true)
+        Flush()
+        Check(Is(1, "Player") and Is(7, "Group"), "an ability's color follows the call picked for it")
+        Check(Is(2, "Tank") and Is(3, "Tank"), "the game's tank mark and our tank hits come first")
+        Check(Is(4, "Stop") and Is(5, "Group") and Is(6, "Other"), "without a call the game's other marks decide")
+        Check(Is(150, "Other") and given[1][0] == given[1][1] and given[1][2] == given[1][1],
+            "every event has one, for the game's timeline, its last seconds and its warnings")
+        Check(Reminders.AbilityColor(9101).r == Red("Stop"), "an ability known only by the game's mark has it elsewhere too")
+
+        RS.Set("bossBars", true)
+        RS.Set("bossTrack", true)
+        game[1] = { id = 1, source = 0, spellName = "Roll", iconFileID = 5, duration = 10 }
+        Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", game[1])
+        for _, f in ipairs(frames) do
+            local fn = f.scripts.OnUpdate
+            if fn and f:IsShown() and debug.getinfo(fn, "S").source:find("BossBars") then fn(f, 1) end
+        end
+        local bar, icon = Bar("Roll"), nil
+        for _, f in ipairs(frames) do if f.border and f.name and f.name.text == "Roll" and f.roles and not f.fill then icon = f end end
+        Check(bar and bar.fill.red == Red("Player") and icon and icon.name.red == Red("Player") and icon.border.pixels == 2,
+            "a boss's timers and timeline icons wear them")
+        given[1][1] = { r = 0.123, g = 0, b = 0 }
+        Fire("ENCOUNTER_TIMELINE_EVENT_COLOR_CHANGED", 1)
+        Check(icon.name.red == 0.123 and bar.color.r == 0.123, "and follow a change to it")
+        RS.Set("trashBars", true)
+        Reminders.TrashBars.Set("nameplate1", { spellID = 1335086, cd = 10 }, clock + 9)
+        Check(Bar("Sample 1335086").fill.red == Red("Tank"), "so do trash timers")
+
+        local realTimer = env.C_Timer.NewTimer
+        env.C_Timer.NewTimer = function(_, fn)
+            fn()
+            return { Cancel = function() end }
+        end
+        RS.Set("countdown", "screen")
+        Reminders.Countdown.Start("test", 1335079, nil, 3, 3)
+        Check(Text("Sample 1335079").red == Red("Group"), "and the countdown's names")
+        Reminders.Countdown.StopAll()
+        env.C_Timer.NewTimer = realTimer
+        RS.Set("countdown", nil)
+
+        db.integrationRules[spec] = { r1 = { name = "x", trigger = { type = "exboss", spellID = 1335086, mapID = 3062,
+            timeleft = 5 }, display = { type = "icon", text = "", dur = 3 }, abilityType = "adds" } }
+        db.abilityBindings[spec] = { ["1"] = { [9103] = { enabled = true, abilityType = "move" },
+            [9102] = { enabled = true, abilityType = "nonsense" } } }
+        Reminders.RefreshAbilityColors()
+        Flush()
+        Check(Is(6, "Move") and Is(2, "Adds"), "a type picked for one ability wins")
+        Check(Is(5, "Group"), "and one we do not know is ignored")
+        Check(ns.ValidIntegrationRule(db.integrationRules[spec].r1), "a trash alert can carry it in a pack")
+        db.integrationRules[spec].r1.abilityType = {}
+        Check(not ns.ValidIntegrationRule(db.integrationRules[spec].r1), "but only as a word")
+        local values, order = Reminders.AbilityTypeChoices(1332768)
+        Check(#order == 8 and values.auto == "Automatic (On a Player)", "the picker says what Automatic comes to")
+
+        RS.Set("abilityTankColor", { r = 0.5, g = 0, b = 0 })
+        RS.Set("abilityTankColor", { r = 0.6, g = 0, b = 0 })
+        local before = asked
+        Flush()
+        Check(given[3][1].r == 0.6 and asked == before + 1, "dragging a color tells the game once")
+        RS.Set("abilityTankColor", nil)
+        RS.Set("abilityColors", false)
+        Flush()
+        Check(given[1][0] == nil and given[1][1] == nil and given[150][2] == nil, "turning them off gives every color back")
+        Check(Bar("Sample 1335086").fill.red == RS.Get("trashBarColor").r and bar.fill.red == RS.Get("bossBarColor").r,
+            "and the timers have their own again")
+        before = asked
+        ns.Apply()
+        Flush()
+        Check(asked == before, "and nothing is asked again")
+        RS.Set("abilityColors", true)
+        Flush()
+        db.abilityBindings[spec]["1"][9103].abilityType = "stop"
+        ns.Apply()
+        Flush()
+        Check(Is(6, "Stop"), "a profile or spec change sorts them again")
+        ns.ShowUnlockMode()
+        local shown = {}
+        for _, f in ipairs(frames) do
+            if f.name and f.name.text == "Sample 133" and (f.roles or f.fill and f:IsShown()) then
+                shown[#shown + 1] = f.fill and f.fill.red or f.name.red
+            end
+        end
+        table.sort(shown)
+        Check(#shown == 3 and shown[1] == RS.Get("trashBarReadyColor").r and shown[2] == Red("Tank")
+            and shown[3] == Red("Tank"), "the HUD Editor previews them, and a trash cast that is ready stays marked")
+        ns.HideUnlockMode()
+        RS.Set("abilityColors", false)
+        Flush()
+
+        db.integrationRules[spec] = nil
+        ns.OpenOptionsWindow("Trash & Debuffs > Trash")
+        Flush()
+        Text("Dungeon"):GetParent()._cfg.setValue(3062)
+        Flush()
+        for _, f in ipairs(frames) do
+            if f.onEdit and f.edit and f:IsShown() then
+                f.onEdit()
+                break
+            end
+        end
+        Text("Color"):GetParent()._cfg.setValue("adds")
+        Text("Save"):GetParent()._onClick()
+        Flush()
+        local _, saved = next(db.integrationRules[spec] or {})
+        Check(saved and saved.abilityType == "adds", "a trash alert's settings save the type")
+        for _, f in ipairs(frames) do if f.onEdit and f.rule == saved and f:IsShown() then f.onEdit() end end
+        Check(Text("Color"):GetParent()._cfg.getValue() == "adds", "and show it again")
+        Text("Cancel"):GetParent()._onClick()
+        Text("Edit Several"):GetParent()._onClick()
+        Flush()
+        Text("Color"):GetParent()._cfg.setValue("auto")
+        Text("Apply"):GetParent()._onClick()
+        Flush()
+        _, saved = next(db.integrationRules[spec])
+        Check(saved and saved.abilityType == nil, "Edit Several can put it back to Automatic")
+        Text("Close"):GetParent()._onClick()
+
+        for _, key in ipairs({ "bossBars", "bossTrack", "trashBars" }) do RS.Set(key, false) end
+        for key, value in pairs(real) do env[key] = value end
+        methods.SetStatusBarColor, methods.SetTextColor, env.GetRaidTargetIndex = realFill, realText, realPlates
+        db.abilityBindings, db.integrationRules = bindings, rules
+        instance[2], instance[8] = place, map
+        ns.Apply()
+        Flush()
+    end
+    TestAbilityColors()
 end
 
 do

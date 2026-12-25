@@ -263,7 +263,8 @@ function Reminders.BarStack(stack)
     stack.listener = CreateFrame("Frame")
     stack.listener:SetScript("OnEvent", function(_, ...) stack.OnEvent(...) end)
     S.OnChange(function(key)
-        if key == "enabled" or key == "fontName" or key:find("^bar%u") or key:find("^" .. stack.prefix) then
+        if key == "enabled" or key == "fontName" or key:find("^bar%u") or key:find("^ability")
+            or key:find("^" .. stack.prefix) then
             Restyle(stack)
         end
     end)

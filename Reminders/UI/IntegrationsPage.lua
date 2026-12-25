@@ -235,6 +235,8 @@ local function ShowEditSeveral(kind)
         fields[6] = Edit.Seconds("Linger", 1, 15, function(rule, v) rule.display.dur = v end)
         fields[7] = { label = "Cooldown Preset", values = presets, order = presetOrder,
             Set = function(rule, v) rule.preset = v ~= ACTIVE_PRESET and v or nil end }
+        local kinds, kindOrder = Reminders.AbilityTypeChoices()
+        fields[8] = { label = "Color", values = kinds, order = kindOrder, Set = Reminders.SetAbilityType }
     else
         fields[4] = { label = "When", values = AURA_EVENTS, order = AURA_EVENT_ORDER,
             Set = function(rule, v) rule.trigger.auraEvent = v end }
@@ -297,6 +299,7 @@ local function Rule(state)
         name = state.name ~= "" and state.name or ns.L("Alert"),
         enabled = state.enabled, healerReminder = state.healer or nil,
         preset = state.kind == "exboss" and state.preset ~= ACTIVE_PRESET and state.preset or nil,
+        abilityType = state.abilityType ~= "auto" and state.abilityType or nil,
         trigger = trigger,
         display = { type = d.type or "icon", text = d.text or "", sound = state.sound,
             spellID = d.spellID or trigger.spellID, dur = state.kind == "exboss" and state.dur or DEFAULT_LINGER,
@@ -314,6 +317,7 @@ local function EditorBody(panel, state, y)
             values[state.preset] = ns.L("Missing Preset: %s"):format(state.preset)
             order[#order + 1] = state.preset
         end
+        local kinds, kindOrder = Reminders.AbilityTypeChoices(tonumber(state.spellID))
         _, h = W:DualRow(panel, y,
             { type = "slider", text = ns.L("Warn Before It Is Ready"), min = 0, max = 30, step = 1,
               tooltip = ns.L("Seconds before the ability is expected ready again. It predicts readiness, "
@@ -328,7 +332,12 @@ local function EditorBody(panel, state, y)
             { type = "dropdown", text = ns.L("Cooldown Preset"), values = values, order = order,
               tooltip = ns.L("When it fires, this calls the highest defensive on the preset still ready."),
               getValue = function() return state.preset end,
-              setValue = function(v) state.preset = v end })
+              setValue = function(v) state.preset = v end },
+            { type = "dropdown", text = ns.L("Color"), values = kinds, order = kindOrder,
+              tooltip = ns.L("What the ability counts as for its color. Ability Colors on the Setup page has to "
+                  .. "be on."),
+              getValue = function() return state.abilityType end,
+              setValue = function(v) state.abilityType = v end })
         y = y - h
     else
         y = Box(panel, "spell", "Aura Spell ID", state, "spellID", ID_LETTERS, y)
@@ -432,7 +441,7 @@ local function ShowEditor(kind, uid, rule, ability, mapID)
         mapID = t.mapID or mapID or selectedAuras ~= ELSEWHERE and selectedAuras or dungeons[1],
         instanceID = tostring(t.mapID or 0),
         warn = t.timeleft or DEFAULT_WARN, dur = d.dur or DEFAULT_LINGER,
-        preset = rule and rule.preset or ACTIVE_PRESET,
+        preset = rule and rule.preset or ACTIVE_PRESET, abilityType = rule and rule.abilityType or "auto",
         auraEvent = t.auraEvent or "Added", target = t.target or ability and ability.on or "player",
         sound = d.sound or kind == "auraSound" and ability and I.AuraPick(ability.spellID) or "none",
         tts = d.tts == true,

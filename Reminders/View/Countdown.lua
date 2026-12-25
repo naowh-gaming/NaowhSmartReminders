@@ -15,7 +15,7 @@ local ANCHOR_WIDTH = 240
 local LINE = 1.3
 local GAP = 6
 local VOICE_GAP = 0.7
-local SAMPLES = { { 133, 3 }, { 116, 5 } }
+local SAMPLES = { { 133, 3, "tank" }, { 116, 5, "move" } }
 
 local Countdown = {}
 Reminders.Countdown = Countdown
@@ -50,9 +50,9 @@ local function Release(count)
     count.row = nil
 end
 
-local function Style(row)
+local function Style(row, count)
     local font, size = UI.FontPath(S.Get("fontName")), Get("TextSize")
-    local name, number = Get("NameColor"), Get("NumberColor")
+    local name, number = Reminders.AbilityColor(count.sid, count.kind) or Get("NameColor"), Get("NumberColor")
     row:SetSize(ANCHOR_WIDTH, size)
     row.icon:SetSize(size, size)
     row.icon:SetShown(Get("Icon"))
@@ -69,7 +69,7 @@ local function Layout()
         if count.screen and at < Get("Max") then
             local row = count.row or table.remove(spare) or NewRow()
             count.row = row
-            Style(row)
+            Style(row, count)
             row.icon:SetTexture(C_Spell.GetSpellTexture(count.sid))
             row.name:SetText(count.text)
             row.number:SetText(count.number or "")
@@ -162,7 +162,8 @@ end
 
 function Sample()
     for i, sample in ipairs(SAMPLES) do
-        Wait({ key = "sample" .. i, sid = sample[1], text = C_Spell.GetSpellName(sample[1]), screen = true }, sample[2])
+        Wait({ key = "sample" .. i, sid = sample[1], text = C_Spell.GetSpellName(sample[1]), kind = sample[3],
+            screen = true }, sample[2])
     end
 end
 
@@ -240,7 +241,7 @@ local function Restyle()
 end
 
 S.OnChange(function(key)
-    if key == "enabled" or key == "fontName" or key:find("^countdown") then Restyle() end
+    if key == "enabled" or key == "fontName" or key:find("^countdown") or key:find("^ability") then Restyle() end
 end)
 ns.OnApply(Restyle)
 hooksecurefunc(ns, "ShowUnlockMode", Unlock)

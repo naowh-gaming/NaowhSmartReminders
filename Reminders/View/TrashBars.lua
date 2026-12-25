@@ -13,22 +13,21 @@ Reminders.TrashBars = TrashBars
 
 local stack
 
-local function Color(bar, key)
-    local color = S.Get(key)
+local function Color(bar, color)
     bar.fill:SetStatusBarColor(color.r, color.g, color.b)
 end
 
 local function Ready(bar)
     stack:Full(bar)
-    Color(bar, "trashBarReadyColor")
+    Color(bar, S.Get("trashBarReadyColor"))
     bar.time:SetText(TEXT_READY)
 end
 
-local function Paint(bar, spellID, marker, from, at)
+local function Paint(bar, spellID, marker, from, at, kind)
     bar.icon:SetTexture(C_Spell.GetSpellTexture(spellID))
     stack:Label(bar, C_Spell.GetSpellName(spellID), marker)
     if at <= GetTime() then return Ready(bar) end
-    Color(bar, "trashBarColor")
+    Color(bar, Reminders.AbilityColor(spellID, kind) or S.Get("trashBarColor"))
     stack:RunDown(bar, Reminders.Span(from, at - from))
 end
 
@@ -37,7 +36,7 @@ local function Fill(bar, entry)
 end
 
 local function FillPreview(bar, sample)
-    Paint(bar, sample.spellID, sample.marker, GetTime(), GetTime() + sample.time)
+    Paint(bar, sample.spellID, sample.marker, GetTime(), GetTime() + sample.time, sample.kind)
 end
 
 local function OnTick()
@@ -89,8 +88,8 @@ stack = Reminders.BarStack({
     events = { "RAID_TARGET_UPDATE" },
     samples = {
         { spellID = 133, time = 0, marker = 8 },
-        { spellID = 116, time = 5 },
-        { spellID = 2061, time = 7, marker = 7 },
+        { spellID = 116, time = 5, kind = "stop" },
+        { spellID = 2061, time = 7, marker = 7, kind = "player" },
     },
     timeWidth = 4, Fill = Fill, FillPreview = FillPreview, OnTick = OnTick, OnEvent = OnEvent,
 })

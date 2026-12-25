@@ -3,6 +3,7 @@
     <Script file="Settings.lua"/>
     <Script file="Appearance.lua"/>
     <Script file="Engine\Voice.lua"/>
+    <Script file="Engine\AbilityColors.lua"/>
     <Script file="Data\Timeline.lua"/>
     <Script file="Data\TankHits.lua"/>
     <Script file="Data\BossModIDs.lua"/>

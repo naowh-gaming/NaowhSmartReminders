@@ -46,10 +46,13 @@ function Reminders.NaowhCall(word)
     return word and NaowhSounds()[Word(word)]
 end
 
--- The sound key of the call picked for an ability in Data/Sounds.lua.
+-- The call picked for an ability in Data/Sounds.lua.
+function Reminders.CallFor(spellID)
+    return Reminders.SOUNDS[spellID] or Reminders.SOUNDS[Reminders.DBM_TO_BIGWIGS[spellID]]
+end
+
 function Reminders.NaowhPick(spellID)
-    local word = Reminders.SOUNDS[spellID] or Reminders.SOUNDS[Reminders.DBM_TO_BIGWIGS[spellID]]
-    return Reminders.NaowhCall(word)
+    return Reminders.NaowhCall(Reminders.CallFor(spellID))
 end
 
 function Reminders.VoicePacks()
