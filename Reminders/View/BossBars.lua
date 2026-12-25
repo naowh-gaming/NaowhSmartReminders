@@ -5,7 +5,6 @@ local ns = _G.NaowhSmartReminders
 local Reminders = ns.Reminders
 local S = Reminders.Settings
 
-local ENCOUNTER = Enum.EncounterTimelineEventSource.Encounter
 local STATE = Enum.EncounterTimelineEventState
 local TICK = 0.05
 local HELD_ALPHA = 0.5
@@ -111,7 +110,7 @@ local function Over(id)
 end
 
 local function Add(info)
-    if info.source ~= ENCOUNTER or Over(info.id) then return end
+    if not Reminders.IsBossEvent(info) or Over(info.id) then return end
     entries[#entries + 1] = { info = info }
     watcher:Show()
 end

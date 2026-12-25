@@ -105,7 +105,7 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak, sound)
     shown = nil
     Callout.Show(nil, line, hitIn, linger)
     if speak or not sound then Announce(trigger, EXTERNAL, line, speak) end
-    if S.Get("externalChat") then ExternalChat() end
+    if S.Get("externalChat") and not ns.Reminders.Rehearsal.Boss() then ExternalChat() end
     Diag.Note(trigger .. ": called for an external")
     return true
 end

@@ -35,6 +35,7 @@
     <Script file="Engine\Timeline.lua"/>
     <Script file="Engine\Custom.lua"/>
     <Script file="Engine\Raid.lua"/>
+    <Script file="Engine\Rehearsal.lua"/>
     <Script file="Engine\BossMods.lua"/>
     <Script file="Engine\TankSounds.lua"/>
     <Script file="Engine\SoundMute.lua"/>

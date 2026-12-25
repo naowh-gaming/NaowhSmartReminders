@@ -952,6 +952,20 @@ local function Detail(pane, inst, isRaid)
     several:SetPoint("LEFT", copy, "RIGHT", 8, 0)
     ns.Tooltip(several, "Edit Several", "Makes the same change to many abilities at once, on this boss or on all of "
         .. "them.")
+    local Rehearsal = Reminders.Rehearsal
+    if Rehearsal.Has(enc) then
+        local running = Rehearsal.Boss() == enc
+        local rehearse = UI.KeepButton(pane, "rehearse", running and "Stop Rehearsal" or "Rehearse", 130, 24, function()
+            if running then return Rehearsal.Stop() end
+            if not S.Get("enabled") then return ns.Print(TEXT_SWITCH_ON) end
+            Rehearsal.Start(enc, boss.name)
+            Refresh()
+        end)
+        rehearse:SetPoint("LEFT", several, "RIGHT", 8, 0)
+        ns.Tooltip(rehearse, "Rehearse", "Plays this boss's abilities out of combat, on the timings of real pulls, "
+            .. "with every timer, countdown, sound and callout you have switched on. Raid and dungeon reminders set "
+            .. "to the pull run too. The order of an ability's timers is a best guess, and there are no phases.")
+    end
     y = y - 30
 
     local shown, stage = 0

@@ -71,7 +71,10 @@ end
 
 -- The color of an event on the boss timeline, secret for an encounter's own; nil while the colors are off.
 function Reminders.EventColor(id)
-    if On() then return C_EncounterTimeline.GetEventColor(id, Enum.EncounterEventColorTrigger.TimelineEvent) end
+    if not On() then return end
+    local info = C_EncounterTimeline.GetEventInfo(id)
+    if info and Reminders.Rehearsal.Owns(info) then return Reminders.AbilityColor(info.spellID) end
+    return C_EncounterTimeline.GetEventColor(id, Enum.EncounterEventColorTrigger.TimelineEvent)
 end
 
 function Reminders.AbilityTypeChoices(spellID)

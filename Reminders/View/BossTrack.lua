@@ -11,7 +11,6 @@ local S = Reminders.Settings
 
 local PAGE = "Smart Reminders/Setup"
 local DEFAULT_POS = { point = "CENTER", relPoint = "CENTER", x = 420, y = 40 }
-local ENCOUNTER = Enum.EncounterTimelineEventSource.Encounter
 local STATE = Enum.EncounterTimelineEventState
 local EVENTS = { "ENCOUNTER_TIMELINE_EVENT_ADDED", "ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED",
     "ENCOUNTER_TIMELINE_EVENT_BLOCK_STATE_CHANGED", "ENCOUNTER_TIMELINE_EVENT_COLOR_CHANGED" }
@@ -133,7 +132,7 @@ local function Refresh(icon)
 end
 
 local function Add(info)
-    if info.source ~= ENCOUNTER then return end
+    if not Reminders.IsBossEvent(info) then return end
     local icon = NewEntry(info.iconFileID, info.spellName)
     icon.id = info.id
     C_EncounterTimeline.SetEventIconTextures(info.id, Constants.EncounterTimelineIconMasks.EncounterTimelineAllIcons,

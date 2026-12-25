@@ -47,6 +47,9 @@
   move it in the HUD Editor.
 - Boss Timers shows a boss's next abilities as a stack of bars that empty as they land, soonest first,
   with the game's role icons. It is off by default. Turn it on in Setup and move it in the HUD Editor.
+- Rehearse plays a boss's abilities out of combat, on the timings of real pulls, so you can try your
+  timers, sounds, countdowns and callouts before the fight. Find it on the boss's page in Bosses. It
+  stops when you press it again, type /nsr stop or enter combat.
 - Ability Colors gives each boss and trash ability a color for what it asks of you: a tank hit, group
   damage, something on a player, something to dodge, an interrupt or dispel, or adds. Abilities are
   sorted for you, and you can pick another type for any of them. The game's own boss timeline and

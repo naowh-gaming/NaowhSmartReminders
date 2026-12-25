@@ -17,6 +17,7 @@ local Timeline = {}
 Reminders.Timeline = Timeline
 
 local encounterID, abilities
+local rehearsing = false
 local pending, bars = {}, {}
 
 -- A bar's spell is secret in combat; its length is not, so the length names the ability.
@@ -105,7 +106,7 @@ function Timeline.Abilities()
 end
 
 function Timeline.InEncounter()
-    return encounterID ~= nil
+    return encounterID ~= nil and not rehearsing
 end
 
 function Timeline.Encounter()
@@ -154,6 +155,7 @@ local function Recast(now)
 end
 
 local function Added(info)
+    if Reminders.Rehearsal.Owns(info) then return Start(info.id, info.spellID, info.duration) end
     if not abilities or info.source ~= ENCOUNTER then return end
     if Reminders.BossModSource and Reminders.BossModSource() then return end
     local now = GetTime()
@@ -239,7 +241,13 @@ end
 
 local function Clear()
     for id in pairs(pending) do Drop(id) end
-    encounterID, abilities, bars = nil, nil, {}
+    encounterID, abilities, bars, rehearsing = nil, nil, {}, false
+end
+
+-- Stands in for the boss while it is rehearsed; nil ends it.
+function Timeline.Rehearse(enc, list)
+    Clear()
+    encounterID, abilities, rehearsing = enc, list, enc ~= nil
 end
 
 local watch = CreateFrame("Frame")

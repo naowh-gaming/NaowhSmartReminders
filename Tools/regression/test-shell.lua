@@ -3485,6 +3485,230 @@ do
 end
 
 do
+    local function TestRehearsal()
+        local Reminders, real, game, waits, nextID = ns.Reminders, {}, {}, {}, 100
+        local Rehearsal, Timeline, Alert = Reminders.Rehearsal, Reminders.Timeline, Reminders.Alert
+        for _, key in ipairs({ "Enum", "C_EncounterEvents", "C_EncounterTimeline", "Constants", "InCombatLockdown" }) do
+            real[key] = env[key]
+        end
+        local realTimer, realFire, realShow = env.C_Timer.NewTimer, Alert.Fire, Reminders.RaidDisplay.Show
+        local db, spec = ns.DB(), tostring(ns.CurrentSpec())
+        local bindings, plans, off = db.abilityBindings, db.raidReminders, db.bossOff
+        local fired, planned, casts, early, combat = {}, {}, {}, false, false
+        env.Enum = setmetatable({ EncounterEventColorTrigger = { TimelineEvent = 1 },
+            EncounterEventIconmask = { MagicEffect = 8, DiseaseEffect = 16, CurseEffect = 32, PoisonEffect = 64,
+                TankRole = 128, HealerRole = 256 } },
+            { __index = real.Enum })
+        env.Constants = { EncounterTimelineIconMasks = { EncounterTimelineAllIcons = 1023 } }
+        env.InCombatLockdown = function() return combat end
+        env.C_EncounterEvents = { GetEventList = function() return { 1, 2 } end, SetEventColor = function() end,
+            GetEventInfo = function(id)
+                return id == 1 and { spellID = 1332768, icons = 256 } or { spellID = 5, icons = 1 }
+            end }
+        env.C_EncounterTimeline = {
+            AddScriptEvent = function(ask)
+                nextID = nextID + 1
+                local id = nextID
+                casts[ask.spellID] = (casts[ask.spellID] or 0) + 1
+                game[id] = { ask = ask, state = 0, ends = clock + ask.duration, info = { id = id, source = 1,
+                    spellID = ask.spellID, spellName = "Spell " .. ask.spellID, iconFileID = ask.iconFileID,
+                    duration = ask.duration } }
+                if early then Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", game[id].info) else game[id].tell = true end
+                return id
+            end,
+            CancelScriptEvent = function(id)
+                if not game[id] then return end
+                game[id].state = 3
+                Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", id)
+                game[id] = nil
+            end,
+            GetEventState = function(id) return game[id] and game[id].state end,
+            IsEventBlocked = function() return false end,
+            GetEventTimeRemaining = function(id) return game[id] and game[id].ends - clock end,
+            GetEventInfo = function(id) return game[id] and game[id].info end,
+            GetEventList = function()
+                local ids = {}
+                for id in pairs(game) do ids[#ids + 1] = id end
+                return ids
+            end,
+            GetEventColor = function() return { r = 0.01, g = 0, b = 0 } end,
+            SetEventIconTextures = function(id) game[id].tracked = true end,
+        }
+        env.C_Timer.NewTimer = function(delay, fn)
+            local t = { at = clock + delay, fn = fn, Cancel = function(self) self.off = true end }
+            waits[#waits + 1] = t
+            return t
+        end
+        Alert.Fire = function(trigger) fired[#fired + 1] = trigger .. "@" .. clock end
+        Reminders.RaidDisplay.Show = function(entry) planned[#planned + 1] = entry.name end
+        local function Tell()
+            for _, event in pairs(game) do
+                if event.tell then
+                    event.tell = nil
+                    Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", event.info)
+                end
+            end
+        end
+        local function Pass(seconds)
+            for _ = 1, seconds do
+                clock = clock + 1
+                for id, event in pairs(game) do if event.ends <= clock then game[id] = nil end end
+                for i = #waits, 1, -1 do
+                    local t = waits[i]
+                    if t.off or t.at <= clock then
+                        table.remove(waits, i)
+                        if not t.off then t.fn() end
+                    end
+                end
+                Tell()
+            end
+        end
+        local function Lengths(sid)
+            local out = {}
+            for _, event in pairs(game) do if event.ask.spellID == sid then out[#out + 1] = event.ask.duration end end
+            return table.concat(out, ",")
+        end
+        local function Active()
+            local n = 0
+            for _, t in ipairs(waits) do if not t.off then n = n + 1 end end
+            return n
+        end
+
+        Reminders.TIMELINE[7777] = { [0] = { { spellID = 1, durations = { 9 } } }, [8] = {
+            { spellID = 1332768, durations = { 38, 5 } }, { spellID = 1332768, durations = { 5.4 }, round = 0 },
+            { spellID = 1335079, durations = { 12 }, listed = false },
+            { spellID = 9, durations = { 3 }, listed = false } } }
+        db.abilityBindings, db.bossOff = { [spec] = {} }, nil
+        db.raidReminders = { ["7777"] = { a = { name = "Plan", trigger = { type = "pull", delay = 4 }, display = {} } } }
+        RS.Set("leadTime", 3)
+        RS.Set("bossBars", true)
+        RS.Set("bossBarMax", 6)
+        RS.Set("abilityColors", true)
+        Flush()
+        Check(Rehearsal.Has(7777) and not Rehearsal.Has(7778), "a boss we have timings for can be rehearsed")
+        combat = true
+        Rehearsal.Start(7777, "Boss")
+        Check(not Rehearsal.Boss() and not next(game), "but not in combat")
+        combat = false
+        local start = clock
+        Rehearsal.Start(7777, "Boss")
+        Tell()
+        Check(Lengths(1332768) == "5" and Lengths(1335079) == "12" and Lengths(1) == "",
+            "every ability starts on its shortest timer, from the keystone's own list")
+        local id
+        for i, event in pairs(game) do if event.ask.spellID == 1332768 then id = i end end
+        Check(game[id].ask.icons == 256 and game[id].ask.iconFileID, "with the game's icons for it")
+        Check(Reminders.EventColor(id).r == RS.Get("abilityPlayerColor").r, "and its color")
+        Check(not Timeline.InEncounter() and Timeline.Encounter() == 7777, "nothing takes it for a real pull")
+        for _, f in ipairs(frames) do
+            local fn = f.scripts.OnUpdate
+            if fn and f:IsShown() and debug.getinfo(fn, "S").source:find("BossBars") then fn(f, 1) end
+        end
+        Check(Text("Spell 1332768") and Text("Spell 1335079"), "both get a boss timer")
+        game[id].tracked = nil
+        RS.Set("bossTrack", true)
+        Check(game[id].tracked, "and a place on the boss timeline")
+        Pass(5)
+        Check(fired[1] == "timeline:1332768@" .. start + 2 and #fired == 1,
+            "an ability on the boss calls a defensive when a pull would, and one that is not stays quiet")
+        Check(planned[1] == "Plan", "reminders set to the pull run")
+        Check(Lengths(1332768) == "38", "then the next length, without the near double")
+        Pass(38)
+        Check(Lengths(1332768) == "38" and #fired == 2, "and the longest repeats")
+        Check(casts[9] == 3, "but a very short one waits before it comes back")
+        early = true
+        Pass(76)
+        Check(#fired == 4, "it works when the game announces an event at once too")
+
+        local foreign = { id = 5, source = 1, spellID = 1332768, spellName = "Foreign", iconFileID = 5, duration = 20 }
+        Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", foreign)
+        Check(not Reminders.IsBossEvent(foreign), "another addon's events are still left alone")
+        Fire("PLAYER_REGEN_DISABLED")
+        Check(not Rehearsal.Boss() and not next(game) and Timeline.Encounter() == nil and Active() == 0,
+            "combat ends it, with nothing left running")
+        fired = {}
+        Pass(60)
+        Check(#fired == 0 and not next(game), "and it stays over")
+
+        Rehearsal.Start(7777, "Boss")
+        Fire("ENCOUNTER_START", 7777, "Boss", 8, 5)
+        Check(not Rehearsal.Boss() and not next(game) and Timeline.InEncounter(), "a real pull takes over")
+        planned = {}
+        Pass(5)
+        Check(#planned == 1, "and keeps its own reminders")
+        Fire("ENCOUNTER_END", 7777, "Boss", 8, 5, 1)
+        Rehearsal.Start(7777, "Boss")
+        Rehearsal.Stop()
+        Check(Active() == 0, "stopping early drops the reminders still to come")
+        local realPrint, printed = ns.Print, 0
+        ns.Print = function() printed = printed + 1 end
+        Fire("ENCOUNTER_START", 7777, "Boss", 8, 5)
+        Fire("ENCOUNTER_END", 7777, "Boss", 8, 5, 1)
+        ns.Print = realPrint
+        Check(printed == 0, "a later pull has nothing to say about it")
+
+        local said, realChat, realChoose, realCovered = 0, env.C_ChatInfo, Reminders.Pick.Choose, Reminders.Pick.Covered
+        env.C_ChatInfo = { InChatMessagingLockdown = function() return false end,
+            SendChatMessage = function() said = said + 1 end }
+        local realGroup = env.IsInGroup
+        env.IsInGroup = function(category) return category == nil end
+        Reminders.Pick.Choose, Reminders.Pick.Covered = function() end, function() return false end
+        Alert.Fire = realFire
+        local chat = RS.Get("externalChat")
+        RS.Set("externalChat", true)
+        Rehearsal.Start(7777, "Boss")
+        Alert.Fire("rehearsed", nil, true)
+        Check(said == 0, "a rehearsal never writes in group chat")
+        env.SlashCmdList.NAOWHSMARTREMINDERS("stop")
+        Check(not Rehearsal.Boss(), "/nsr stop ends it")
+        clock = clock + 60
+        Alert.Fire("real", nil, true)
+        Check(said == 1, "a real call still does")
+        RS.Set("externalChat", chat)
+        env.C_ChatInfo, env.IsInGroup = realChat, realGroup
+        Reminders.Pick.Choose, Reminders.Pick.Covered = realChoose, realCovered
+
+        env.C_Timer.NewTimer = realTimer
+        ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
+        Flush()
+        Text("Test Dungeon"):GetParent().scripts.OnClick(Text("Test Dungeon"):GetParent())
+        Flush()
+        Text("Rehearse"):GetParent()._onClick()
+        Flush()
+        Check(Rehearsal.Boss() == 3001 and Text("Stop Rehearsal") and not Text("Rehearse"),
+            "a boss's page has the button")
+        Text("Stop Rehearsal"):GetParent()._onClick()
+        Flush()
+        Check(not Rehearsal.Boss() and Text("Rehearse"), "which stops it as well")
+        Text("Rehearse"):GetParent()._onClick()
+        Flush()
+        local realRefresh, refreshed = ns.UI.RefreshPage, false
+        ns.UI.RefreshPage = function() refreshed = true end
+        Rehearsal.Stop()
+        ns.UI.RefreshPage = realRefresh
+        Check(refreshed, "and the page hears when the rehearsal ends elsewhere")
+        ns.UI:RefreshPage(true)
+        Flush()
+        RS.Set("enabled", false)
+        Text("Rehearse"):GetParent()._onClick()
+        Check(not Rehearsal.Boss(), "with Smart Reminders off there is nothing to rehearse")
+        RS.Set("enabled", true)
+
+        Reminders.TIMELINE[7777] = nil
+        RS.Set("bossTrack", false)
+        RS.Set("bossBars", false)
+        RS.Set("abilityColors", false)
+        Flush()
+        for key, value in pairs(real) do env[key] = value end
+        Reminders.RaidDisplay.Show = realShow
+        db.abilityBindings, db.raidReminders, db.bossOff = bindings, plans, off
+        ns.Apply()
+        Flush()
+    end
+    TestRehearsal()
+end
+
+do
     local function TestGameWarnings()
         local cvars, shown, custom = { encounterTimelineEnabled = "1" }, true, false
         local realCVar, realWarnings = env.C_CVar, env.C_EncounterWarnings

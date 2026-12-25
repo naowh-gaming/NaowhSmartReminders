@@ -178,11 +178,16 @@ function Raid.StopAll()
     stage = nil
 end
 
+-- enc is nil when the pull ends.
+function Raid.Pull(enc)
+    Raid.StopAll()
+    Cancel(pulled)
+    if enc then Timed(pulled, "pull", enc) end
+end
+
 local watch = CreateFrame("Frame")
 watch:RegisterEvent("ENCOUNTER_START")
 watch:RegisterEvent("ENCOUNTER_END")
 watch:SetScript("OnEvent", function(_, event, enc)
-    Raid.StopAll()
-    Cancel(pulled)
-    if event == "ENCOUNTER_START" then Timed(pulled, "pull", enc) end
+    Raid.Pull(event == "ENCOUNTER_START" and enc or nil)
 end)
