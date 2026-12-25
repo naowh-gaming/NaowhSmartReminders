@@ -9,6 +9,10 @@
   alert starts off. Turn them on in Trash & Debuffs > Trash.
 - Trash Cooldowns on Nameplates shows those casts as cooldown icons above each trash mob, with
   a border when a cast is due. It is off by default. Turn it on in Setup.
+- Boss Timeline shows a boss's next abilities as icons that slide along a track and reach the end as
+  they land, with the ability's name, a countdown and the game's role icons. It works on every boss
+  the game has a timeline for, in dungeons and raids. It is off by default. Turn it on in Setup and
+  move it in the HUD Editor.
 - Enemy Cast Bars shows a bar for every enemy casting near you in a dungeon, with who the cast
   targets, an outline when it is aimed at you, and different colors for casts that cannot be
   interrupted and for when your own interrupt is on cooldown. It is off by default. Turn it on in

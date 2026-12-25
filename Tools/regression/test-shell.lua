@@ -1987,6 +1987,100 @@ do
         env.CreateColor = realColor
     end
     TestPhases()
+
+    local function TestBossTrack()
+        local frame
+        for _, f in ipairs(frames) do
+            local fn = f.scripts.OnEvent
+            if fn and debug.getinfo(fn, "S").source:find("View[/\\]BossTrack%.lua") then frame = f end
+        end
+        local real, game = env.C_EncounterTimeline, {}
+        env.Constants = { EncounterTimelineIconMasks = { EncounterTimelineAllIcons = 1023 } }
+        env.C_EncounterTimeline = {
+            GetEventState = function(id) return game[id] and game[id].state end,
+            IsEventBlocked = function(id) return game[id].blocked == true end,
+            GetEventTimeRemaining = function(id) if game[id] then return game[id].left end end,
+            GetEventInfo = function(id) return game[id].info end,
+            GetEventList = function()
+                local ids = {}
+                for id in pairs(game) do ids[#ids + 1] = id end
+                return ids
+            end,
+            SetEventIconTextures = function(id, mask, textures) game[id].roles = mask == 1023 and #textures end,
+        }
+        local function Put(id, name, left, source)
+            game[id] = { left = left, state = 0,
+                info = { id = id, source = source or 0, spellName = name, iconFileID = 5, duration = left } }
+        end
+        local function Event(id, name, left, source)
+            Put(id, name, left, source)
+            Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", game[id].info)
+        end
+        local function Icon(name)
+            local text = Text(name)
+            return text and text:GetParent():GetParent()
+        end
+        local track
+        local function Slide() track.scripts.OnUpdate(track, 1) end
+        local function At(name) return Icon(name).points.CENTER[4] end
+        local function State(id, state)
+            game[id].state = state
+            Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", id)
+        end
+        local built = #frames
+        ns.Apply()
+        Check(frame and not frame:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED") and #frames == built,
+            "the boss timeline is off by default: no events, no frames")
+        Put(1, "Slam", 10)
+        RS.Set("bossTrack", true)
+        for _, f in ipairs(frames) do
+            local fn = f.scripts.OnUpdate
+            if fn and debug.getinfo(fn, "S").source:find("BossTrack") then track = f end
+        end
+        Slide()
+        Check(Icon("Slam") and At("Slam") == 160 and game[1].roles == 2, "turning it on mid-fight picks up the abilities under way")
+        game[1].left = 5
+        Slide()
+        Check(At("Slam") == 80, "an icon slides towards the end as its ability nears")
+        Event(2, "Wave", 5.5)
+        Event(3, "Late", 40)
+        Event(4, "Addon", 8, 1)
+        Slide()
+        Check(At("Wave") == 120, "one that would overlap it queues up behind")
+        Check(not Icon("Late") and not Icon("Addon"), "far away abilities and other addons' events stay off the track")
+        game[3].left = 20
+        Slide()
+        Check(At("Late") == 320, "an ability joins the track when it is close enough")
+        State(1, 1)
+        Slide()
+        Check(Icon("Slam").alpha == 0.5 and At("Wave") == 88, "a paused one dims and holds nothing up")
+        State(1, 0)
+        game[1].blocked = true
+        Fire("ENCOUNTER_TIMELINE_EVENT_BLOCK_STATE_CHANGED", 1)
+        Check(Icon("Slam").alpha == 0.5, "so does one that may not happen")
+        State(1, 2)
+        Check(not Icon("Slam"), "an ability that landed leaves the track")
+        RS.Set("bossTrackDirection", "LEFT")
+        Slide()
+        Check(Icon("Wave").points.CENTER[3] == 88 and Icon("Wave").points.CENTER[2] == "LEFT", "the track can run sideways")
+        RS.Set("bossTrackDirection", "DOWN")
+        game[2] = nil
+        Slide()
+        Check(not Icon("Wave") and Icon("Late"), "an event the game no longer knows is dropped")
+        ns.ShowUnlockMode()
+        Slide()
+        Check(Icon("Sample 116") and not Icon("Late")
+            and not frame:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED"), "the HUD Editor previews the track")
+        ns.HideUnlockMode()
+        Slide()
+        Check(not Icon("Sample 116") and Icon("Late"), "closing it goes back to the fight")
+        State(3, 3)
+        Check(not track:IsShown(), "an empty track hides")
+        RS.Set("bossTrack", false)
+        Check(not frame:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED"), "turning it off stops listening")
+        env.C_EncounterTimeline, env.Constants = real, nil
+    end
+    TestBossTrack()
 end
 
 local muteRow

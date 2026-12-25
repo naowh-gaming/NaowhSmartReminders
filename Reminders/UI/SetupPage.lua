@@ -12,6 +12,9 @@ local TEXT_SIDES = { { TOP = "Above the Icon", BOTTOM = "Below the Icon", LEFT =
 local BOSS_SOURCES = { { timeline = "The Game's Boss Timeline", bigwigs = "BigWigs", dbm = "DBM" },
     { "timeline", "bigwigs", "dbm" } }
 local GROW = { { UP = "Up", DOWN = "Down" }, { "UP", "DOWN" } }
+local MOVES = { { DOWN = "Down", UP = "Up", LEFT = "Left", RIGHT = "Right" }, { "DOWN", "UP", "LEFT", "RIGHT" } }
+local NAME_SIDES = { { AFTER = "Right or Below", BEFORE = "Left or Above", NONE = "Hidden" },
+    { "AFTER", "BEFORE", "NONE" } }
 local TEXT_ON = ns.L("On")
 local TEXT_OFF = ns.L("Off")
 local TEXT_SHOWN = ns.L("%s, %s")
@@ -139,6 +142,34 @@ page:Card({
 })
 
 local TEXT_SIZES = { 8, 48, 1 }
+
+page:Card({
+    id = "bossTrack", name = "Boss Timeline", order = 36, switch = "bossTrack",
+    help = "Shows a boss's next abilities as icons that slide along a track and reach the end as they land. "
+        .. "Works on every boss the game has a timeline for. The game's own timeline has its own switch in the "
+        .. "game's Options. Move the track in the HUD Editor.",
+    summary = function(store) return store.Get("bossTrack") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "bossTrackSeconds", label = "Look Ahead", slider = { 5, 60, 1 }, unit = SECONDS,
+          help = "An ability joins the track when it is this close." },
+        { key = "bossTrackRoles", label = "Show Role and Danger Icons", toggle = true,
+          help = "The game's own icons for who an ability concerns, such as tanks or healers." },
+        { key = "bossTrackMark", label = "Line This Far From the End", slider = { 0, 15, 1 }, unit = SECONDS,
+          help = "Countdowns past the line change color. 0 turns it off." },
+        Settings.Group("Layout"),
+        { key = "bossTrackDirection", label = "Icons Move", choice = MOVES },
+        { key = "bossTrackName", label = "Ability Name", choice = NAME_SIDES,
+          help = "Beside the icon on a track that runs up or down, above or below it on one that runs sideways." },
+        { key = "bossTrackLength", label = "Track Length", slider = { 100, 1000, 10 } },
+        { key = "bossTrackThickness", label = "Track Thickness", slider = { 1, 40, 1 } },
+        { key = "bossTrackIconSize", label = "Icon Size", slider = { 16, 80, 1 } },
+        { key = "bossTrackTextSize", label = "Name Size", slider = { 8, 32, 1 } },
+        { key = "bossTrackTimeSize", label = "Countdown Size", slider = { 8, 32, 1 } },
+        Settings.Group("Color"),
+        { key = "bossTrackColor", label = "Track", colour = true },
+        { key = "bossTrackMarkColor", label = "Line", colour = true },
+    },
+})
 
 page:Card({
     id = "castBars", name = "Enemy Cast Bars", order = 37, switch = "castBars",
