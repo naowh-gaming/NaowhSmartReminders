@@ -190,8 +190,7 @@ local function Place(stack)
     local pos = stack:Get("Pos") or stack.pos
     local anchor = stack.anchor
     anchor:SetSize(stack:Get("Width"), stack:Get("Height"))
-    anchor:ClearAllPoints()
-    anchor:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+    Reminders.Stage.Place(anchor, pos)
 end
 
 local function Build(stack)
@@ -229,12 +228,12 @@ local function Preview(stack)
     stack:Layout()
 end
 
-local function Unlock(stack)
-    if stack.preview or not On(stack) then return end
+local function Unlock(stack, staged)
+    if stack.preview or not (staged or On(stack)) then return end
     stack.preview = C_Timer.NewTicker(PREVIEW_LOOP, function() Preview(stack) end)
     Refresh(stack)
     Build(stack)
-    stack.anchor.mover:Show()
+    stack.anchor.mover:SetShown(not staged)
     Preview(stack)
 end
 
@@ -245,6 +244,13 @@ local function Lock(stack)
     stack.anchor.mover:Hide()
     Clear(stack)
     Refresh(stack)
+end
+
+local function Extent(stack)
+    local width, height = stack:Get("Width") / 2, stack:Get("Height")
+    local rest = (math.min(#stack.samples, stack:Get("Max")) - 1) * (height + S.Get("barGap"))
+    local up = stack:Get("Grow") == "UP"
+    return width, width, height / 2 + (up and rest or 0), height / 2 + (up and 0 or rest)
 end
 
 local function Restyle(stack)
@@ -272,5 +278,10 @@ function Reminders.BarStack(stack)
     ns.OnApply(function() Restyle(stack) end)
     hooksecurefunc(ns, "ShowUnlockMode", function() Unlock(stack) end)
     hooksecurefunc(ns, "HideUnlockMode", function() Lock(stack) end)
+    Reminders.Stage.Add(stack.prefix, {
+        On = function() return On(stack) end, Show = function(staged) Unlock(stack, staged) end,
+        Hide = function() Lock(stack) end, Frame = function() return stack.anchor end,
+        Extent = function() return Extent(stack) end,
+    })
     return stack
 end

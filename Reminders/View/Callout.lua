@@ -26,15 +26,14 @@ local VIEWERS = { "EssentialCooldownViewer", "UtilityCooldownViewer" }
 local Callout = {}
 ns.Reminders.Callout = Callout
 
-local frame, editPanel, previewTimer
+local frame, editPanel, previewTimer, previewLinger
 local unlocked = false
 local shown = 0
 local glows = {}
 
 local function Place()
     local pos = S.Get("pos") or DEFAULT_POS
-    frame:ClearAllPoints()
-    frame:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+    ns.Reminders.Stage.Place(frame, pos)
 end
 
 -- The target line sits one line further out than the callout text.
@@ -213,7 +212,7 @@ function Callout.ShowTarget(unit)
 end
 
 local function Preview()
-    Callout.Show(PREVIEW_ICON, PREVIEW_TEXT, S.Get("leadTime"))
+    Callout.Show(PREVIEW_ICON, PREVIEW_TEXT, S.Get("leadTime"), previewLinger)
     if S.Get("castTargetBoss") then
         frame.target:SetText(UnitName("player"))
         frame.target:SetTextColor(C_ClassColor.GetClassColor(UnitClassBase("player")):GetRGB())
@@ -275,11 +274,11 @@ function Callout.Edit()
     editPanel:Show()
 end
 
-local function Unlock()
+local function Unlock(staged)
     if unlocked then return end
     Build()
-    unlocked = true
-    frame.mover:Show()
+    unlocked, previewLinger = true, staged and PREVIEW_LOOP or nil
+    frame.mover:SetShown(not staged)
     Preview()
     previewTimer = C_Timer.NewTicker(PREVIEW_LOOP, Preview)
 end
@@ -293,13 +292,34 @@ local function Lock()
     Callout.Hide()
 end
 
+local function On() return S.Get("enabled") and (S.Get("showIcon") or S.Get("showText")) end
+
+local function Extent()
+    if not (S.Get("showIcon") or S.Get("showText")) then return nil end
+    local icon, size, side = S.Get("iconSize") / 2, S.Get("textSize"), S.Get("textSide")
+    local bar = S.Get("hitBar") and BAR_GAP + BAR_HEIGHT or 0
+    local line = S.Get("castTargetBoss") and TARGET_GAP + TARGET_SIZE or 0
+    local width = S.Get("showText") and ns.Reminders.Stage.TextWidth(size, #PREVIEW_TEXT) or 0
+    local wide = math.max(icon, bar > 0 and math.max(icon * 2, BAR_MIN_WIDTH / 2) or 0)
+    if side == "LEFT" or side == "RIGHT" then
+        local text, left = icon + TEXT_GAP + width, side == "LEFT"
+        return left and text or wide, left and wide or text, icon, math.max(icon + bar, size / 2 + line)
+    end
+    wide = math.max(wide, width / 2)
+    local text = icon + TEXT_GAP + size + line
+    if side == "TOP" then return wide, wide, text, icon + bar end
+    return wide, wide, icon, text + bar
+end
+
 S.OnChange(function(key)
     if key ~= "pos" then Restyle() end
     if unlocked and (key == "showIcon" or key == "showText" or key == "castTargetBoss" or key == "hitBar") then Preview() end
 end)
 ns.OnApply(Restyle)
-hooksecurefunc(ns, "ShowUnlockMode", Unlock)
+hooksecurefunc(ns, "ShowUnlockMode", function() Unlock() end)
 hooksecurefunc(ns, "HideUnlockMode", Lock)
+ns.Reminders.Stage.Add("callout", { On = On, Show = Unlock, Hide = Lock, Frame = function() return frame end,
+    Extent = Extent })
 
 local boot = CreateFrame("Frame")
 boot:RegisterEvent("PLAYER_LOGIN")

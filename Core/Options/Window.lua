@@ -34,6 +34,7 @@ local CONTENT_X, CONTENT_RIGHT = 26, 30
 local SCROLL_X, SCROLL_Y, SCROLL_BOTTOM, CHILD_ROOM = 6, 8, 14, 36
 local TAB_MARGIN = 28
 local PAGE_TOP, PAGE_ROOM = 6, 30
+local STAGE = { share = 0.52, gap = 14, top = 18 }
 local SETTING_AT = 1 / 3
 local SCREEN_MARGIN, MIN_FIT = 32, 0.25
 local DEFAULT_SCALE = 100
@@ -75,7 +76,7 @@ local TEXT_NO_MATCH = ns.L("Nothing on this page matches the search.")
 ns.LINKS, ns.LINK_ICONS = LINKS, LINK_ICONS
 
 local window, scrollFrame, scrollChild, tabLine, headerTitle, headerSub
-local contentHeader, headerSlot, searchBox, topBar, who
+local contentHeader, headerSlot, stageSlot, searchBox, topBar, who
 local art, scene
 local lastPages = {}
 local navButtons, tabStrips = {}, {}
@@ -228,6 +229,29 @@ local function LayoutHeader(page)
     return height
 end
 
+-- The width a page's stage takes from its settings, gap included.
+local function StageRoom()
+    if not PAGES[currentPage].stage then return 0 end
+    local width = window:GetWidth() - SIDEBAR_W - CONTENT_X - CONTENT_RIGHT
+    return math.floor(width * STAGE.share) + STAGE.gap
+end
+
+-- A page with a stage keeps it beside its settings while they scroll.
+local function LayoutStage(page, top)
+    local room = StageRoom()
+    if room == 0 then
+        stageSlot:Hide()
+        return room
+    end
+    stageSlot:ClearAllPoints()
+    stageSlot:SetPoint("TOPLEFT", window, "TOPLEFT", SIDEBAR_W + CONTENT_X, -(top + STAGE.top))
+    stageSlot:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", SIDEBAR_W + CONTENT_X, SCROLL_BOTTOM)
+    stageSlot:SetWidth(room - STAGE.gap)
+    ns[page.stage](stageSlot, page.name, scene)
+    stageSlot:Show()
+    return room
+end
+
 local function LayoutContent()
     local page = PAGES[currentPage]
     local cat = page.category
@@ -239,9 +263,10 @@ local function LayoutContent()
     tabLine:SetPoint("TOPLEFT", window, "TOPLEFT", left + CONTENT_X, -(top + headerH))
     tabLine:SetPoint("TOPRIGHT", window, "TOPRIGHT", -CONTENT_RIGHT, -(top + headerH))
     scrollFrame:ClearAllPoints()
-    scrollFrame:SetPoint("TOPLEFT", window, "TOPLEFT", left + SCROLL_X, -(top + headerH + SCROLL_Y))
+    local room = LayoutStage(page, top + headerH)
+    scrollFrame:SetPoint("TOPLEFT", window, "TOPLEFT", left + SCROLL_X + room, -(top + headerH + SCROLL_Y))
     scrollFrame:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -CONTENT_RIGHT, SCROLL_BOTTOM)
-    scrollChild:SetWidth(window:GetWidth() - left - CHILD_ROOM)
+    scrollChild:SetWidth(window:GetWidth() - left - CHILD_ROOM - room)
 end
 
 local function NewWrapper(child)
@@ -866,7 +891,10 @@ local function CreateWindow()
     scrollChild = CreateFrame("Frame", nil, scrollFrame)
     scrollChild:SetSize(WINDOW_W - SIDEBAR_W - CHILD_ROOM, 1)
     scrollFrame:SetScrollChild(scrollChild)
-    Resizable(window, "main", scrollChild, SIDEBAR_W + CHILD_ROOM, WINDOW_W, MIN_WINDOW_H)
+    stageSlot = CreateFrame("Frame", nil, window)
+    stageSlot:Hide()
+    Resizable(window, "main", scrollChild, function() return SIDEBAR_W + CHILD_ROOM + StageRoom() end, WINDOW_W,
+        MIN_WINDOW_H)
     window:SetScript("OnShow", OnWindowShow)
     window:SetScript("OnHide", OnWindowHide)
     FitMainWindow()

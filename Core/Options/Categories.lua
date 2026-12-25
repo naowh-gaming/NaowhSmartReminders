@@ -40,24 +40,24 @@ local CATEGORIES = {
       } } } },
     { name = "Callouts", navIcon = "window", noOverview = true, band = "Your Screen",
       subtitle = "What tells you to press a defensive, and the colors of the abilities behind it.",
-      pages = { { name = "Callouts", cards = {
+      pages = { { name = "Callouts", stage = "BuildStage", cards = {
           "Smart Reminders/Setup:display", "Smart Reminders/Setup:raidDisplays",
           "Smart Reminders/Setup:abilityColors",
       } } } },
     { name = "Timers", navIcon = "bars", noOverview = true, band = "Your Screen",
       subtitle = "When the next abilities land, for bosses and trash.",
-      pages = { { name = "Timers", cards = {
+      pages = { { name = "Timers", stage = "BuildStage", cards = {
           "Smart Reminders/Setup:bossBars", "Smart Reminders/Setup:countdown", "Smart Reminders/Setup:bossTrack",
           "Smart Reminders/Setup:trashBars", "Smart Reminders/Setup:trashIcons", "Smart Reminders/Setup:barStyle",
       } } } },
     { name = "Casts & Interrupts", navIcon = "spark", noOverview = true, band = "Your Screen",
       subtitle = "What enemies are casting now, and who can stop it.",
-      pages = { { name = "Casts & Interrupts", cards = {
+      pages = { { name = "Casts & Interrupts", stage = "BuildStage", cards = {
           "Smart Reminders/Setup:castBars", "Smart Reminders/Setup:bossCast", "Smart Reminders/Setup:kickBars",
       } } } },
     { name = "Warnings", navIcon = "compass", noOverview = true, band = "Your Screen",
       subtitle = "Phases, casts aimed at you, and the game's own warnings.",
-      pages = { { name = "Warnings", cards = {
+      pages = { { name = "Warnings", stage = "BuildStage", cards = {
           "Smart Reminders/Setup:phaseBars", "Smart Reminders/Setup:onYou", "Smart Reminders/Setup:gameWarnings",
       } } } },
     { name = "Sound", navIcon = "speaker", noOverview = true, band = "Your Screen",

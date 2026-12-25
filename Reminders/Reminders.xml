@@ -17,6 +17,7 @@
     <Script file="UI\BossTimeline.lua"/>
     <Script file="UI\BossesPage.lua"/>
     <Script file="Engine\Diagnostics.lua"/>
+    <Script file="View\Stage.lua"/>
     <Script file="View\Callout.lua"/>
     <Script file="View\RaidDisplay.lua"/>
     <Script file="View\TrashIcons.lua"/>

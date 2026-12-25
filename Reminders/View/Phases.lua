@@ -60,16 +60,20 @@ local function Update(bar, unit)
     bar:SetAlpha(UnitHealthPercent(unit, true, bar.shown))
 end
 
+local function Engage(encounter)
+    local boss = Reminders.PHASES[encounter]
+    if not boss then return end
+    stack.keys[1] = boss
+    stack:Layout()
+    stack.listener:RegisterUnitEvent("UNIT_HEALTH", boss.unit)
+end
+
 local function OnEvent(event, arg1)
     local engaged = stack.keys[1]
     if event == "UNIT_HEALTH" then
         Update(stack.bars[engaged], arg1)
     elseif event == "ENCOUNTER_START" then
-        local boss = Reminders.PHASES[arg1]
-        if not boss then return end
-        stack.keys[1] = boss
-        stack:Layout()
-        stack.listener:RegisterUnitEvent("UNIT_HEALTH", boss.unit)
+        Engage(arg1)
     elseif engaged then
         stack.listener:UnregisterEvent("UNIT_HEALTH")
         stack:Remove(engaged)
@@ -82,4 +86,7 @@ stack = Reminders.BarStack({
     events = { "ENCOUNTER_START", "ENCOUNTER_END" },
     samples = { { spellID = 368990 } },
     timeWidth = 3.5, Fill = Fill, FillPreview = FillPreview, OnEvent = OnEvent,
+    OnLive = function(live)
+        if live and Reminders.Timeline.InEncounter() then Engage(Reminders.Timeline.Encounter()) end
+    end,
 })

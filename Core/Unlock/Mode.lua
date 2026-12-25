@@ -204,7 +204,8 @@ end
 local function Apply(item)
     local info = not item.ownAnchor and AnchorOf(item.label)
     local target = info and placement.byLabel[info.target]
-    if not target then return end
+    -- One on the options window's stage is not where the player put it.
+    if not target or target.frame.staged or item.frame.staged then return end
     local tl, tr, tt, tb = Box(target)
     local cl, cr, ct, cb = Box(item)
     if not (tl and cl) then return end

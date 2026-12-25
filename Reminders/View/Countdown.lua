@@ -16,6 +16,7 @@ local LINE = 1.3
 local GAP = 6
 local VOICE_GAP = 0.7
 local SAMPLES = { { 133, 3, "tank" }, { 116, 5, "move" } }
+local SAMPLE_LETTERS = 14
 
 local Countdown = {}
 Reminders.Countdown = Countdown
@@ -116,8 +117,7 @@ end
 local function Place()
     local pos = Get("Pos") or DEFAULT_POS
     anchor:SetSize(ANCHOR_WIDTH, Get("TextSize"))
-    anchor:ClearAllPoints()
-    anchor:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+    Reminders.Stage.Place(anchor, pos)
 end
 
 local function Build()
@@ -215,13 +215,15 @@ local function OnScreen()
     return false
 end
 
-local function Unlock()
-    if preview or not (S.Get("enabled") and OnScreen()) then return end
+local function On() return S.Get("enabled") and OnScreen() end
+
+local function Unlock(staged)
+    if preview or not (staged or On()) then return end
     Countdown.StopAll()
     preview = true
     Build()
     anchor:Show()
-    anchor.mover:Show()
+    anchor.mover:SetShown(not staged)
     Sample()
 end
 
@@ -231,6 +233,14 @@ local function Lock()
     Countdown.StopAll()
     anchor.mover:Hide()
     anchor:Hide()
+end
+
+local function Extent()
+    local size = Get("TextSize")
+    local width, rest = Reminders.Stage.TextWidth(size, SAMPLE_LETTERS) / 2,
+        (math.min(#SAMPLES, Get("Max")) - 1) * size * LINE
+    local up = Get("Grow") == "UP"
+    return width, width, size / 2 + (up and rest or 0), size / 2 + (up and 0 or rest)
 end
 
 local function Restyle()
@@ -244,5 +254,7 @@ S.OnChange(function(key)
     if key == "enabled" or key == "fontName" or key:find("^countdown") or key:find("^ability") then Restyle() end
 end)
 ns.OnApply(Restyle)
-hooksecurefunc(ns, "ShowUnlockMode", Unlock)
+hooksecurefunc(ns, "ShowUnlockMode", function() Unlock() end)
 hooksecurefunc(ns, "HideUnlockMode", Lock)
+Reminders.Stage.Add("countdown", { On = On, Show = Unlock, Hide = Lock, Frame = function() return anchor end,
+    Extent = Extent })

@@ -100,8 +100,7 @@ local function Style()
     if not anchor then return end
     local pos = Get("Pos") or DEFAULT_POS
     anchor:SetSize(Get("Size"), Get("Size"))
-    anchor:ClearAllPoints()
-    anchor:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+    Reminders.Stage.Place(anchor, pos)
     for _, alert in pairs(alerts) do StyleAlert(alert) end
 end
 
@@ -154,13 +153,13 @@ encounters:SetScript("OnEvent", function(_, event)
 end)
 bosses:SetScript("OnEvent", function(_, _, unit) Update(unit) end)
 
-local function Unlock()
-    if preview or not On() then return end
+local function Unlock(staged)
+    if preview or not (staged or On()) then return end
     Sample()
     Refresh()
     Build()
     Show("preview", preview, true)
-    anchor.mover:Show()
+    anchor.mover:SetShown(not staged)
 end
 
 local function Lock()
@@ -169,6 +168,12 @@ local function Lock()
     anchor.mover:Hide()
     Clear()
     Refresh()
+end
+
+local function Extent()
+    local size, line = Get("Size") / 2, Get("TextSize") + GAP
+    local side = math.max(size, Reminders.Stage.TextWidth(Get("TextSize"), #TEXT_ON_YOU) / 2)
+    return side, side, size + line, size + line
 end
 
 local function Restyle()
@@ -180,5 +185,7 @@ S.OnChange(function(key)
     if key == "enabled" or key == "fontName" or key:find("^onYou") then Restyle() end
 end)
 ns.OnApply(Restyle)
-hooksecurefunc(ns, "ShowUnlockMode", Unlock)
+hooksecurefunc(ns, "ShowUnlockMode", function() Unlock() end)
 hooksecurefunc(ns, "HideUnlockMode", Lock)
+Reminders.Stage.Add("onYou", { On = On, Show = Unlock, Hide = Lock, Frame = function() return anchor end,
+    Extent = Extent })

@@ -12,6 +12,9 @@
 - The menu is sorted into Fights, Your Defensives and Your Screen. The old Setup page is split over
   General, Callouts, Timers, Casts & Interrupts, Warnings and Sound, and the HUD Editor opens the
   right one.
+- Callouts, Timers, Casts & Interrupts and Warnings show their displays beside their settings, at the
+  size they have on your screen, and follow every change as you make it. Open a card to see a display
+  before you switch it on.
 - Trash alerts that need no other addon, for seven of the eight Season 3 dungeons: 69 casts
   from 40 mobs. The first casts of a pull tell Smart Reminders which mob is which, and it
   warns before the next ones. The Underrot has one cast so far and Iron Docks none. Every

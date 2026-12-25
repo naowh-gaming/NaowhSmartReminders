@@ -59,19 +59,32 @@ function methods:HookScript(k, v)
     local prior = self.scripts[k]
     self.scripts[k] = function(...) if prior then prior(...) end; v(...) end
 end
+-- OnShow and OnHide reach the shown children too, as they do in the game.
+local function Tell(f, script)
+    if f.scripts[script] then f.scripts[script](f) end
+    for _, child in ipairs(f.children) do
+        if child.visible and child.parent == f then Tell(child, script) end
+    end
+end
 function methods:Show()
     local was = self.visible; self.visible = true
-    if not was and self.scripts.OnShow then self.scripts.OnShow(self) end
+    if not was and self:IsShown() then Tell(self, "OnShow") end
 end
 function methods:Hide()
-    local was = self.visible; self.visible = false
-    if was and self.scripts.OnHide then self.scripts.OnHide(self) end
+    local was = self:IsShown(); self.visible = false
+    if was then Tell(self, "OnHide") end
 end
 function methods:SetShown(on) if on then self:Show() else self:Hide() end end
 function methods:IsShown() return self.visible and (not self.parent or self.parent:IsShown()) end
 function methods:IsVisible() return self:IsShown() end
 function methods:IsMouseOver() return false end
-function methods:SetParent(p) self.parent = p end
+function methods:SetParent(p)
+    for i, child in ipairs(self.parent and self.parent.children or {}) do
+        if child == self then table.remove(self.parent.children, i) break end
+    end
+    self.parent = p
+    if p then p.children[#p.children + 1] = self end
+end
 function methods:GetParent() return self.parent end
 function methods:GetChildren() return unpack(self.children) end
 function methods:CreateTexture() return New("Texture", nil, self) end
@@ -2635,6 +2648,161 @@ do
         env.CreateColor = realColor
     end
     TestBossCast()
+
+    -- The Your Screen pages borrow the displays themselves for the preview beside their settings.
+    local function TestStage()
+        local Settings = ns.Shared.Settings
+        local realScale, place, combat = rawget(methods, "SetScale"), instance[2], false
+        local realLockdown, realTimeline, realConstants = env.InCombatLockdown, env.C_EncounterTimeline, env.Constants
+        function methods:SetScale(v) self.scaled = v end
+        env.InCombatLockdown = function() return combat end
+        env.C_EncounterTimeline = setmetatable({ GetEventList = function() return {} end }, { __index = NOTHING })
+        env.Constants = { EncounterTimelineIconMasks = { EncounterTimelineAllIcons = 1023 } }
+        local function Card(id) return Settings.CardOf("Smart Reminders/Setup:" .. id) end
+        local function Staged()
+            local list = {}
+            for _, f in ipairs(frames) do if f.staged and f:IsShown() then list[#list + 1] = f end end
+            return list
+        end
+        for _, key in ipairs({ "bossCast", "onYou", "phaseBars", "castBars", "kickBars" }) do RS.Set(key, false) end
+        ns.OpenOptionsWindow("Warnings")
+        Flush()
+        local empty = "Nothing here is switched on. Open one of the cards to see what it looks like."
+        Check(Text("On Your Screen") and Text(empty) and #Staged() == 0, "a page with nothing on says so instead of a preview")
+
+        RS.Set("onYouPos", { point = "CENTER", relPoint = "CENTER", x = 7, y = 8 })
+        RS.Set("onYou", true)
+        local you = Staged()[1]
+        Check(you and Text("ON YOU") and not Text(empty) and you.parent ~= env.UIParent, "switching a display on puts it there")
+        Check(not you.mover:IsShown() and you:GetAlpha() == 1, "without the HUD Editor's mover")
+        RS.Set("onYouSize", 100)
+        Check(you:GetWidth() == 100 and you.points.CENTER[1] == you.parent, "it follows its settings and stays put")
+        RS.Set("onYouSize", nil)
+        Check(#Staged() == 1, "the ones switched off stay away")
+        Settings.SetOpen(Card("phaseBars"), true)
+        local bar = Text("Sample 368990")
+        Check(bar and #Staged() == 2, "until their card is open")
+        for _, f in ipairs(Staged()) do
+            Check(f:GetAlpha() == (f == you and 1 or 0.4), "a switched off one is faded, the other is not")
+        end
+        Check(Text("Faded: switched off."), "and a line says why")
+        Check(you.scaled == 1, "displays that fit are at their real size")
+        RS.Set("phaseBarWidth", 6000)
+        local stage = you.parent
+        Check(you.scaled < 1 and math.abs(6000 * you.scaled - (stage:GetWidth() - 32)) < 1,
+            "one that does not shrinks everything together")
+        Check(Text(("Faded: switched off.  Shown at %d%% of its real size."):format(math.floor(you.scaled * 100))),
+            "and the line says by how much")
+        RS.Set("phaseBarWidth", nil)
+        Settings.SetOpen(Card("phaseBars"), false)
+        Check(#Staged() == 1 and not Text("Sample 368990"), "closing the card takes it away again")
+
+        -- Two displays attached in the HUD Editor.
+        local anchors = ns.UnlockModeSettings.DB()
+        local realAnchors = anchors.anchoredTo
+        anchors.anchoredTo = { ["Boss Cast"] = { target = "On You", side = "BOTTOM", x = 3, y = -40 } }
+        RS.Set("onYouSize", 90)
+        you.scripts.OnSizeChanged(you)
+        Flush()
+        ns.HudEditor.ReapplyAll()
+        Check(RS.Get("bossCastPos") == nil and RS.Get("onYouPos").x == 7,
+            "a display on the stage does not drag the ones attached to it along")
+        ns.OpenOptionsWindow("Sound")
+        Check(#Staged() == 0 and you.parent == env.UIParent and you.points.CENTER[1] == env.UIParent
+            and you.points.CENTER[3] == 7 and you.scaled == 1 and not you:IsShown(),
+            "leaving the page puts it back where it was, away until it is needed")
+        Flush()
+        Check(RS.Get("bossCastPos") ~= nil, "and the attached one follows its new size")
+        anchors.anchoredTo = realAnchors
+        RS.Set("bossCastPos", nil)
+        RS.Set("onYouSize", nil)
+
+        ns.OpenOptionsWindow("Warnings")
+        Flush()
+        Check(#Staged() == 1, "coming back shows it again")
+        local watch = FrameOf("OnYou")
+        Check(not watch:IsEventRegistered("ENCOUNTER_START"), "the live display rests meanwhile")
+        Fire("PLAYER_REGEN_DISABLED")
+        Check(#Staged() == 0 and Text("The preview comes back after combat.") and watch:IsEventRegistered("ENCOUNTER_START"),
+            "combat gives every display back before the fight")
+        combat = true
+        RS.Set("onYouTime", false)
+        Check(#Staged() == 0, "and none is borrowed during it")
+        combat = false
+        Fire("PLAYER_REGEN_ENABLED")
+        Check(#Staged() == 1, "they return after it")
+        RS.Set("onYouTime", nil)
+
+        instance[2] = "party"
+        RS.Set("phaseBars", true)
+        Fire("ENCOUNTER_START", 3071, "Boss", 8, 5)
+        Flush()
+        Check(#Staged() == 0 and watch:IsEventRegistered("ENCOUNTER_START"), "a pull does the same")
+        Fire("ENCOUNTER_END", 3071, "Boss", 8, 5, 0)
+        Flush()
+        Check(#Staged() == 2, "until it is over")
+        RS.Set("phaseBars", false)
+        instance[2] = place
+
+        local realBoss = Reminders.Rehearsal.Boss
+        Reminders.Rehearsal.Boss = function() return 3071 end
+        ns.UI:RefreshPage(true)
+        Flush()
+        Check(#Staged() == 0 and Text("A rehearsal is playing on your screen. Stop it to see the preview here."),
+            "a rehearsal keeps the displays on your screen")
+        Reminders.Rehearsal.Boss = realBoss
+        ns.UI:RefreshPage(true)
+        Flush()
+
+        ns.ShowUnlockMode()
+        Check(#Staged() == 0 and you.mover:IsShown() and you.parent == env.UIParent, "the HUD Editor gets them on your screen")
+        ns.HideUnlockMode()
+        Check(#Staged() == 0, "closing it opens the window again")
+        Flush()
+        Check(#Staged() == 1 and not you.mover:IsShown() and Text("ON YOU"), "with the preview back in it")
+
+        ns.OpenOptionsWindow("Casts & Interrupts")
+        Flush()
+        RS.Set("castBars", true)
+        RS.Set("bossCast", true)
+        Check(#Staged() == 2 and not Text("ON YOU"), "each page has its own displays")
+        ns.OpenOptionsWindow("Timers")
+        Flush()
+        for _, id in ipairs({ "bossTrack", "trashIcons", "countdown", "trashBars" }) do Settings.SetOpen(Card(id), true) end
+        Check(#Staged() == 4 and Text("Enemy"), "Timers has a made-up nameplate for the trash icons")
+        Settings.SetOpen(Card("barStyle"), true)
+        Check(#Staged() == 5, "and Bar Style brings a stack to style")
+        for _, id in ipairs({ "bossTrack", "trashIcons", "countdown", "trashBars", "barStyle" }) do
+            Settings.SetOpen(Card(id), false)
+        end
+        Check(#Staged() == 0, "all of them go with their cards")
+
+        ns.OpenOptionsWindow("Callouts")
+        Flush()
+        local icon, text = RS.Raw("showIcon"), RS.Raw("showText")
+        RS.Set("showIcon", false)
+        RS.Set("showText", false)
+        Settings.SetOpen(Card("display"), true)
+        Check(#Staged() == 0 and Text("Turn on Show Icon or Show Text Call Out to see the callout here."),
+            "a callout with nothing to show says what to turn on")
+        RS.Set("showText", true)
+        Check(#Staged() == 1 and Text("Use Your Defensive"), "and shows once it has something")
+        Settings.SetOpen(Card("raidDisplays"), true)
+        Check(#Staged() == 6 and Text("Raid Reminder Message"), "the raid reminder displays come with their card")
+        Settings.SetOpen(Card("raidDisplays"), false)
+        Settings.SetOpen(Card("display"), false)
+        Check(not Text("Raid Reminder Message"), "and leave with it")
+        env.NaowhSmartRemindersOptions:Hide()
+        Check(#Staged() == 0 and not Text("Use Your Defensive"), "closing the window clears the stage")
+        RS.Set("showIcon", icon)
+        RS.Set("showText", text)
+        for _, key in ipairs({ "onYou", "onYouPos", "phaseBars", "castBars", "bossCast", "kickBars" }) do RS.Set(key, nil) end
+        ns.OpenOptionsWindow("Sound")
+        Flush()
+        methods.SetScale, env.InCombatLockdown = realScale, realLockdown
+        env.C_EncounterTimeline, env.Constants = realTimeline, realConstants
+    end
+    TestStage()
 
     do
     local function TestOnYou()

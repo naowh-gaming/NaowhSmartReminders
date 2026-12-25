@@ -183,8 +183,7 @@ local function Style()
     for _, part in ipairs({ "Icon", "Name", "Time" }) do form[part:lower()]:SetShown(Get(part)) end
     STYLE[shape](form)
     anchor:SetSize(form:GetSize())
-    anchor:ClearAllPoints()
-    anchor:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+    Reminders.Stage.Place(anchor, pos)
     if shown then Show(shown) end
 end
 
@@ -239,13 +238,13 @@ end)
 bosses:SetScript("OnEvent", function(_, _, unit) Show(Reminders.ReadCast(unit)) end)
 player:SetScript("OnEvent", function() if shown then Paint() end end)
 
-local function Unlock()
-    if preview or not On() then return end
+local function Unlock(staged)
+    if preview or not (staged or On()) then return end
     preview = true
     Update()
     Build()
     Show(Sample())
-    anchor.mover:Show()
+    anchor.mover:SetShown(not staged)
 end
 
 local function Lock()
@@ -254,6 +253,15 @@ local function Lock()
     anchor.mover:Hide()
     Show(nil)
     Update()
+end
+
+local function Extent()
+    if Get("Shape") == "BAR" then
+        local width, height = Get("Width") / 2, Get("Height") / 2
+        return width, width, height, height
+    end
+    local size, line = Get("Size") / 2, Get("TextSize") + GAP
+    return size, size, size + (Get("Icon") and Get("Size") * ICON_SHARE + GAP or 0), size + line * 2
 end
 
 local function Restyle(key)
@@ -266,5 +274,7 @@ S.OnChange(function(key)
     if key == "enabled" or key == "fontName" or key:find("^bar%u") or key:find("^bossCast") then Restyle(key) end
 end)
 ns.OnApply(Restyle)
-hooksecurefunc(ns, "ShowUnlockMode", Unlock)
+hooksecurefunc(ns, "ShowUnlockMode", function() Unlock() end)
 hooksecurefunc(ns, "HideUnlockMode", Lock)
+Reminders.Stage.Add("bossCast", { On = On, Show = Unlock, Hide = Lock, Frame = function() return anchor end,
+    Extent = Extent })

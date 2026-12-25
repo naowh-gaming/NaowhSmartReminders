@@ -20,6 +20,7 @@ local TICK = 0.1
 local EASE = 10
 local HELD_ALPHA = 0.5
 local ROLES = 2
+local NAME_LETTERS = 12
 local SAMPLE_LOOP = 24
 local SAMPLES = { { spellID = 116, time = 6, kind = "move" }, { spellID = 133, time = 12, kind = "tank" },
     { spellID = 2061, time = 12.5, kind = "group" }, { spellID = 6552, time = 19, kind = "stop" } }
@@ -203,8 +204,7 @@ local function Style()
         markColor = Get("MarkColor"), wait = 0 }
     view.step = vertical and size + GAP or size * 1.5
     anchor:SetSize(vertical and size or length, vertical and length or size)
-    anchor:ClearAllPoints()
-    anchor:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+    Reminders.Stage.Place(anchor, pos)
     local color, thickness = Get("Color"), Get("Thickness")
     anchor.track:SetColorTexture(color.r, color.g, color.b, 0.8)
     anchor.track:SetSize(vertical and thickness or length, vertical and length or thickness)
@@ -252,8 +252,8 @@ listener:SetScript("OnEvent", function(_, event, arg1)
     end
 end)
 
-local function Unlock()
-    if preview or not On() then return end
+local function Unlock(staged)
+    if preview or not (staged or On()) then return end
     preview = true
     Update()
     Build()
@@ -262,7 +262,7 @@ local function Unlock()
         icon.ends = GetTime() + sample.time
         Tint(icon, Reminders.AbilityColor(sample.spellID, sample.kind))
     end
-    anchor.mover:Show()
+    anchor.mover:SetShown(not staged)
 end
 
 local function Lock()
@@ -271,6 +271,17 @@ local function Lock()
     anchor.mover:Hide()
     Clear()
     Update()
+end
+
+local function Extent()
+    local side, length, name = Get("IconSize") / 2, Get("Length") / 2, Get("Name")
+    local before, after = name == "BEFORE", name == "AFTER"
+    if DIRECTIONS[Get("Direction")].x == 0 then
+        local room = GAP + Reminders.Stage.TextWidth(Get("TextSize"), NAME_LETTERS)
+        return side + (before and room or 0), side + (after and room or 0), length + side, length + side
+    end
+    local room = GAP + Get("TextSize") * 2
+    return length + side, length + side, side + (before and room or 0), side + (after and room or 0)
 end
 
 local function Restyle()
@@ -282,5 +293,7 @@ S.OnChange(function(key)
     if key == "enabled" or key == "fontName" or key:find("^bossTrack") then Restyle() end
 end)
 ns.OnApply(Restyle)
-hooksecurefunc(ns, "ShowUnlockMode", Unlock)
+hooksecurefunc(ns, "ShowUnlockMode", function() Unlock() end)
 hooksecurefunc(ns, "HideUnlockMode", Lock)
+Reminders.Stage.Add("bossTrack", { On = On, Show = Unlock, Hide = Lock, Frame = function() return anchor end,
+    Extent = Extent })

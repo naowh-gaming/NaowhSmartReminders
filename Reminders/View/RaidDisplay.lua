@@ -227,7 +227,7 @@ local function Release(a, r)
     if r.timer then r.timer:Cancel() end
     r.timer, r.entry, r.hideAfterCastID = nil, nil, nil
     a.pool[#a.pool + 1] = r
-    if #a.active == 0 then a:SetFrameStrata("HIGH") end
+    if #a.active == 0 and not a.staged then a:SetFrameStrata("HIGH") end
     Restack(a)
 end
 
@@ -246,13 +246,9 @@ end
 local function Place(a)
     local all = S.Get("raidReminderAnchorPos")
     local pos = all and all[a.kind]
-    a:ClearAllPoints()
-    if pos then
-        a:SetPoint(pos.point or "CENTER", UIParent, pos.relPoint or "CENTER", pos.x or 0, pos.y or 0)
-    else
-        local def = DEFAULT_POS[a.kind]
-        a:SetPoint("CENTER", UIParent, "CENTER", def.x, def.y)
-    end
+    pos = pos or DEFAULT_POS[a.kind]
+    Reminders.Stage.Place(a, { point = pos.point or "CENTER", relPoint = pos.relPoint or "CENTER", x = pos.x or 0,
+        y = pos.y or 0 })
 end
 
 local function SavePos(kind, pos)
@@ -405,7 +401,7 @@ function RaidDisplay.Show(entry, preview)
         if not a then return end
         if preview then
             while #a.active > 0 do Release(a, a.active[#a.active]) end
-            a:SetFrameStrata("FULLSCREEN_DIALOG")
+            if not a.staged then a:SetFrameStrata("FULLSCREEN_DIALOG") end
         end
         local r = Acquire(a)
         FILL[d.type](r, d, text, dur)
@@ -423,17 +419,17 @@ function RaidDisplay.Ability(text, spellID, dur)
     RaidDisplay.Show({ display = { type = "text", text = text, color = Reminders.AbilityColor(spellID), dur = dur } })
 end
 
-local function Preview()
-    for _, kind in ipairs(KINDS) do
-        RaidDisplay.Show({ display = { type = kind, text = ns.L(LABELS[kind]), spellID = PREVIEW_SPELL,
-            dur = PREVIEW_LOOP } }, true)
-    end
+local function Sample(kind)
+    RaidDisplay.Show({ display = { type = kind, text = ns.L(LABELS[kind]), spellID = PREVIEW_SPELL,
+        dur = PREVIEW_LOOP } }, true)
 end
 
-local function ReleaseAll()
-    for _, a in pairs(anchors) do
-        while #a.active > 0 do Release(a, a.active[#a.active]) end
-    end
+local function Preview()
+    for _, kind in ipairs(KINDS) do Sample(kind) end
+end
+
+local function ReleaseAll(a)
+    while #a.active > 0 do Release(a, a.active[#a.active]) end
 end
 
 local function Unlock()
@@ -447,8 +443,10 @@ local function Lock()
     if not previewTicker then return end
     previewTicker:Cancel()
     previewTicker = nil
-    for _, a in pairs(anchors) do a.mover:Hide() end
-    ReleaseAll()
+    for _, a in pairs(anchors) do
+        a.mover:Hide()
+        ReleaseAll(a)
+    end
 end
 
 local watch = CreateFrame("Frame")
@@ -479,3 +477,23 @@ ns.OnApply(function()
 end)
 hooksecurefunc(ns, "ShowUnlockMode", Unlock)
 hooksecurefunc(ns, "HideUnlockMode", Lock)
+
+for _, kind in ipairs(KINDS) do
+    local ticker
+    Reminders.Stage.Add("raid:" .. kind, {
+        On = function() return S.Get("enabled") end,
+        Show = function()
+            Sample(kind)
+            ticker = C_Timer.NewTicker(PREVIEW_LOOP, function() Sample(kind) end)
+        end,
+        Hide = function()
+            ticker:Cancel()
+            ReleaseAll(anchors[kind])
+        end,
+        Frame = function() return anchors[kind] end,
+        Extent = function()
+            local width, height = Size(kind)
+            return width / 2, width / 2, height / 2, height / 2
+        end,
+    })
+end
