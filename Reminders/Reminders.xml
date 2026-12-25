@@ -1,6 +1,8 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <!-- Reminders.xml: the reminders' settings, their pages, the on-screen callout, the engine and its boss data. -->
     <Script file="Settings.lua"/>
+    <Script file="Appearance.lua"/>
+    <Script file="Engine\Voice.lua"/>
     <Script file="Data\Timeline.lua"/>
     <Script file="Data\TankHits.lua"/>
     <Script file="Data\BossModIDs.lua"/>
@@ -15,6 +17,8 @@
     <Script file="View\TrashIcons.lua"/>
     <Script file="View\BossTrack.lua"/>
     <Script file="View\BarStack.lua"/>
+    <Script file="View\TrashBars.lua"/>
+    <Script file="View\BossCast.lua"/>
     <Script file="View\CastBars.lua"/>
     <Script file="Engine\Kick.lua"/>
     <Script file="View\Interrupts.lua"/>
@@ -29,8 +33,10 @@
     <Script file="Engine\TankSounds.lua"/>
     <Script file="Engine\SoundMute.lua"/>
     <Script file="Engine\Trash.lua"/>
+    <Script file="Engine\Dialogue.lua"/>
     <Script file="Engine\Integrations.lua"/>
     <Script file="UI\RaidEditor.lua"/>
     <Script file="UI\CustomPage.lua"/>
     <Script file="UI\IntegrationsPage.lua"/>
+    <Script file="UI\EditSeveral.lua"/>
 </Ui>

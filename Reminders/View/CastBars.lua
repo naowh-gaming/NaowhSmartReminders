@@ -86,9 +86,7 @@ local function FillPreview(bar, sample)
     Label(bar, C_Spell.GetSpellName(sample.spellID), sample.marker)
     if sample.aimed then Target(bar, UnitName("player"), UnitClassBase("player")) else Target(bar) end
     Aimed(bar, sample.aimed == true)
-    local duration = C_DurationUtil.CreateDuration()
-    duration:SetTimeFromStart(GetTime(), sample.time)
-    stack:Run(bar, duration, Enum.StatusBarTimerDirection.ElapsedTime)
+    stack:Run(bar, Reminders.Span(GetTime(), sample.time), Enum.StatusBarTimerDirection.ElapsedTime)
 end
 
 local function ReadKick() return S.Get("castBarKick") and Reminders.Kick.Down() end

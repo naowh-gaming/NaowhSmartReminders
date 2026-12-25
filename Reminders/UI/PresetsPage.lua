@@ -308,10 +308,6 @@ local function Candidates()
     return out
 end
 
-local function Speak(text)
-    C_VoiceChat.SpeakText(ns.TTSVoiceID(), text, C_TTSSettings.GetSpeechRate(), S.Get("voiceVol"), true)
-end
-
 local function CloseButton(panel, dimmer, x)
     local close = UI.KeepButton(panel, "cancel", "Close", 90, 26, function() dimmer:Hide() end)
     close:SetPoint("BOTTOM", panel, "BOTTOM", x, 16)
@@ -366,7 +362,7 @@ local function ShowCalloutEditor(title, sid, current, onAccept)
         onAccept(strtrim(box:GetText()))
     end
     local hear = UI.KeepButton(panel, "hear", "Hear It", 96, 26, function()
-        if state.speaking then Speak(box:GetText()) else UI._PlayLSMSound(paths[state.sound]) end
+        if state.speaking then Reminders.Speak(box:GetText()) else UI._PlayLSMSound(paths[state.sound]) end
     end)
     hear:SetPoint("BOTTOM", panel, "BOTTOM", -108, 16)
     UI.KeepButton(panel, "save", "Save", 96, 26, Save):SetPoint("BOTTOM", panel, "BOTTOM", 0, 16)

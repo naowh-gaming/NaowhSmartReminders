@@ -387,10 +387,6 @@ local function Glow(d, dur, entry)
     w.timer = C_Timer.NewTimer(dur, function() StopGlow(w) end)
 end
 
-local function Speak(text)
-    C_VoiceChat.SpeakText(ns.TTSVoiceID(), text, C_TTSSettings.GetSpeechRate(), S.Get("voiceVol"), true)
-end
-
 -- preview skips nothing the player would see; it replaces the last preview and sits above the editor.
 function RaidDisplay.Show(entry, preview)
     local d = entry.display
@@ -417,7 +413,7 @@ function RaidDisplay.Show(entry, preview)
         r.timer = C_Timer.NewTimer(dur, function() Release(a, r) end)
     end
     if d.sound and d.sound ~= "none" then UI.PlaySoundKey(d.sound) end
-    if d.tts and text and text ~= "" then Speak(text) end
+    if d.tts and text and text ~= "" then ns.Reminders.Speak(text) end
 end
 
 local function Preview()

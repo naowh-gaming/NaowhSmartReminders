@@ -141,8 +141,7 @@ function I.Display(rule, preview)
     local fired
     if d.text ~= "" then
         Reminders.Callout.Show(C_Spell.GetSpellTexture(d.spellID or rule.trigger.spellID), d.text, nil, d.dur)
-        if d.tts then C_VoiceChat.SpeakText(ns.TTSVoiceID(), d.text, C_TTSSettings.GetSpeechRate(),
-            S.Get("voiceVol"), true) end
+        if d.tts then Reminders.Speak(d.text) end
         fired = true
     else
         fired = Reminders.Alert.Fire((preview and "test:" or "trash:") .. rule.trigger.spellID, rule.preset, false,
@@ -374,7 +373,7 @@ function I.Refresh()
     for id in pairs(pending) do ClearPending(id) end
     local instanceID = select(8, GetInstanceInfo())
     local ours, watch = Reminders.TRASH[instanceID] ~= nil, false
-    local icons = ours and Reminders.TrashIcons.Enabled()
+    local shown = ours and (Reminders.TrashIcons.Enabled() or Reminders.TrashBars.Enabled())
     for _, rule in pairs(I.Rules(false) or {}) do
         if I.Eligible(rule, "exboss") then
             if not ours then
@@ -384,7 +383,7 @@ function I.Refresh()
             end
         end
     end
-    Reminders.Trash.Watch((watch or icons) and instanceID or nil)
+    Reminders.Trash.Watch((watch or shown) and instanceID or nil)
     if ours then
         I.trashStatus = watch and TEXT_CONNECTED or TEXT_NO_RULES
     elseif not Engine() then
@@ -398,13 +397,15 @@ function I.Refresh()
     if I.OnStatusChanged then I.OnStatusChanged() end
 end
 
+function I.NewKey(rules)
+    local index = 1
+    while rules["i" .. index] do index = index + 1 end
+    return "i" .. index
+end
+
 function I.Save(uid, rule)
     local rules = I.Rules(true)
-    if not uid then
-        local index = 1
-        while rules["i" .. index] do index = index + 1 end
-        uid = "i" .. index
-    end
+    uid = uid or I.NewKey(rules)
     rules[uid] = rule
     I.Refresh()
     return uid
@@ -487,7 +488,7 @@ events:SetScript("OnEvent", function(_, event, arg, state)
 end)
 
 S.OnChange(function(key)
-    if key == "enabled" or key == "trashIcons" then I.Refresh() end
+    if key == "enabled" or key == "trashIcons" or key == "trashBars" then I.Refresh() end
 end)
 ns.OnApply(I.Refresh)
 hooksecurefunc(Reminders, "SetHealerRemindersEnabled", I.Refresh)

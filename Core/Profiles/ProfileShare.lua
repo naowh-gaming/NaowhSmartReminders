@@ -95,6 +95,7 @@ end
 local function CollectSettings(root, budget)
     local settings = {}
     for key, values in pairs(root) do
+        if key == SR_KEY and type(values) == "table" then values = ns.Reminders.Appearance.Merged(values) end
         if type(values) == "table" and (key == SR_KEY or ns.ModuleDefaults(key)) then
             settings[key] = Plain(values, 1, budget)
         end
@@ -325,6 +326,7 @@ function ns.MergeProfile(payload, target, opts)
         end
     end
     if opts.settings then
+        tr.appearance = nil
         for k, default in pairs(ns.Reminders.DEFAULTS) do
             if type(src[k]) == type(default) then tr[k] = Copy(src[k]) end
         end

@@ -16,6 +16,7 @@ local DEFAULT_WARN, DEFAULT_LINGER = 5, 3
 local REMOVE_RED = { r = 1, g = 0.38, b = 0.38 }
 local ACTIVE_PRESET = "none"
 local OTHER_INSTANCE = "other"
+local EVERYWHERE = "all"
 local AURA_EVENTS = { Added = "Applied", ApplicationsIncreased = "Stack Increased", Removed = "Removed" }
 local AURA_EVENT_ORDER = { "Added", "ApplicationsIncreased", "Removed" }
 local UNITS = { player = "Me", party = "Party Members" }
@@ -133,13 +134,17 @@ local function ShowCopy(kind, noun)
     dimmer:Show()
 end
 
-local function CopyButton(parent, y, kind, noun)
-    if #I.SpecsWithRules(kind) == 0 then return y end
-    local button = UI.KeepButton(parent, "copySpec", "Copy From Spec", 160, 26, function() ShowCopy(kind, noun) end)
-    button:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
-    ns.Tooltip(button, "Copy From Spec", "Brings another spec's " .. noun .. " over to this one. They are saved "
-        .. "per spec, and anything already here is left alone.")
-    return y - 34
+local function NewTrashRule(ability, instanceID)
+    return { name = ability.name, enabled = true,
+        trigger = { type = "exboss", spellID = ability.spellID, mapID = instanceID, timeleft = DEFAULT_WARN },
+        display = { type = "icon", text = "", dur = DEFAULT_LINGER } }
+end
+
+local function PresetNames()
+    local values, order = Bosses.PresetChoices()
+    values[ACTIVE_PRESET] = ns.L("This Spec's Active Preset")
+    table.insert(order, 1, ACTIVE_PRESET)
+    return values, order
 end
 
 local function SoundChoices(racials)
@@ -158,6 +163,82 @@ local function DungeonNames(catalogue)
     local names = {}
     for _, dungeon in ipairs(catalogue) do names[dungeon.id] = dungeon.name end
     return names
+end
+
+local function Several(kind, scope, which, create)
+    local rules, out, have = I.Rules(create) or {}, {}, {}
+    for uid, rule in pairs(rules) do
+        if I.Valid(rule) and rule.trigger.type == kind and (scope == EVERYWHERE or rule.trigger.mapID == scope) then
+            have[rule.trigger.mapID .. ":" .. rule.trigger.spellID] = true
+            if which == "all" or which == "new" or (which == "on") == (rule.enabled ~= false) then
+                out[#out + 1] = { saved = rules, key = uid, alert = rule }
+            end
+        end
+    end
+    if which ~= "new" then return out end
+    for _, dungeon in ipairs(I.Catalogue()) do
+        for _, ability in ipairs(dungeon.abilities) do
+            if (scope == EVERYWHERE or scope == dungeon.id) and not have[dungeon.id .. ":" .. ability.spellID] then
+                out[#out + 1] = { saved = rules, alert = NewTrashRule(ability, dungeon.id) }
+            end
+        end
+    end
+    return out
+end
+
+local function ShowEditSeveral(kind)
+    local Edit = Reminders.EditSeveral
+    local trash = kind == "exboss"
+    local scopes, order = DungeonNames(I.Catalogue()), { EVERYWHERE }
+    for _, dungeon in ipairs(I.Catalogue()) do order[#order + 1] = dungeon.id end
+    scopes[EVERYWHERE] = ns.L("Everywhere")
+    if not trash then
+        scopes[0] = ns.L("Every Dungeon or Raid")
+        order[#order + 1] = 0
+    end
+    local names, soundOrder = SoundChoices(not trash)
+    local fields = {
+        Edit.Switch("Enabled", function(rule, v) rule.enabled = v end),
+        Edit.Switch("Healer Reminder", function(rule, v) rule.healerReminder = v or nil end),
+        { label = "Sound", values = names, order = soundOrder, Set = function(rule, v) rule.display.sound = v end },
+    }
+    if trash then
+        local presets, presetOrder = PresetNames()
+        fields[4] = Edit.Switch("Speak the Callout", function(rule, v) rule.display.tts = v end)
+        fields[5] = Edit.Seconds("Warn Before It Is Ready", 0, 30, function(rule, v) rule.trigger.timeleft = v end)
+        fields[6] = Edit.Seconds("Linger", 1, 15, function(rule, v) rule.display.dur = v end)
+        fields[7] = { label = "Cooldown Preset", values = presets, order = presetOrder,
+            Set = function(rule, v) rule.preset = v ~= ACTIVE_PRESET and v or nil end }
+    else
+        fields[4] = { label = "When", values = AURA_EVENTS, order = AURA_EVENT_ORDER,
+            Set = function(rule, v) rule.trigger.auraEvent = v end }
+        fields[5] = { label = "Unit", values = UNITS, order = UNIT_ORDER,
+            Set = function(rule, v) rule.trigger.target = v end }
+    end
+    Edit.Show({
+        title = trash and "Edit Several Trash Alerts" or "Edit Several Debuff Alerts",
+        scopes = scopes, scopeOrder = order,
+        scope = trash and scopes[selectedDungeon] and selectedDungeon or EVERYWHERE,
+        which = trash and { "all", "on", "off", "new" } or { "all", "on", "off" }, fields = fields,
+        Items = function(scope, which, create) return Several(kind, scope, which, create) end,
+        Valid = I.Valid, NewKey = I.NewKey,
+        Changed = function()
+            I.Refresh()
+            Refresh()
+        end,
+    })
+end
+
+local function ToolButtons(parent, y, kind, noun)
+    local edit = UI.KeepButton(parent, "editSeveral", "Edit Several", 160, 26, function() ShowEditSeveral(kind) end)
+    edit:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
+    ns.Tooltip(edit, "Edit Several", "Makes the same change to many " .. noun .. " at once.")
+    if #I.SpecsWithRules(kind) == 0 then return y - 34 end
+    local copy = UI.KeepButton(parent, "copySpec", "Copy From Spec", 160, 26, function() ShowCopy(kind, noun) end)
+    copy:SetPoint("LEFT", edit, "RIGHT", 8, 0)
+    ns.Tooltip(copy, "Copy From Spec", "Brings another spec's " .. noun .. " over to this one. They are saved "
+        .. "per spec, and anything already here is left alone.")
+    return y - 34
 end
 
 -- One editor for both kinds; state holds every field so a re-render keeps what was typed.
@@ -201,9 +282,7 @@ local function EditorBody(panel, state, y)
     local h
     y = Box(panel, "name", "Name", state, "name", NAME_LETTERS, y)
     if state.kind == "exboss" then
-        local values, order = Bosses.PresetChoices()
-        values[ACTIVE_PRESET] = ns.L("This Spec's Active Preset")
-        table.insert(order, 1, ACTIVE_PRESET)
+        local values, order = PresetNames()
         if not values[state.preset] then
             values[state.preset] = ns.L("Missing Preset: %s"):format(state.preset)
             order[#order + 1] = state.preset
@@ -344,7 +423,7 @@ function ns.BuildTrashPage(parent, y)
     status:SetText(I.trashStatus or "")
     I.OnStatusChanged = function() status:SetText(I.trashStatus or "") end
     y = y - 22
-    y = CopyButton(parent, y, "exboss", ns.L("trash alerts"))
+    y = ToolButtons(parent, y, "exboss", ns.L("trash alerts"))
 
     local catalogue = I.Catalogue()
     local rules = I.Rules(false) or {}
@@ -408,10 +487,7 @@ function ns.BuildTrashPage(parent, y)
             if not rule then
                 row.onToggle = function(v)
                     if not v then return end
-                    I.Save(nil, { name = ability.name, enabled = true,
-                        trigger = { type = "exboss", spellID = ability.spellID, mapID = dungeon.id,
-                            timeleft = DEFAULT_WARN },
-                        display = { type = "icon", text = "", dur = DEFAULT_LINGER } })
+                    I.Save(nil, NewTrashRule(ability, dungeon.id))
                     Refresh()
                 end
             end
@@ -442,7 +518,7 @@ function ns.BuildDebuffsPage(parent, y)
     end)
     add:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
     y = y - 34
-    y = CopyButton(parent, y, "auraSound", ns.L("debuff alerts"))
+    y = ToolButtons(parent, y, "auraSound", ns.L("debuff alerts"))
 
     local names = DungeonNames(I.Catalogue())
     local groups, byMap = {}, {}

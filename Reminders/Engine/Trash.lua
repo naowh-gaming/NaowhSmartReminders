@@ -63,6 +63,7 @@ local function Forget(unit)
     if not mob then return end
     for spellID in pairs(mob.timers) do Cancel(mob, spellID) end
     Reminders.TrashIcons.Clear(unit)
+    Reminders.TrashBars.Clear(unit)
     mobs[unit] = nil
 end
 
@@ -70,6 +71,7 @@ local function Predict(unit, mob, spell, at)
     Cancel(mob, spell.spellID)
     mob.due[spell.spellID] = at
     Reminders.TrashIcons.Set(unit, spell, at)
+    Reminders.TrashBars.Set(unit, spell, at)
     if at <= GetTime() then return end
     local I = Reminders.Integrations
     local timers = {}

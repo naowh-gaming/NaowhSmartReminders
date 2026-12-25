@@ -33,10 +33,6 @@ local function Muted(sid)
     return off and off[tostring(sid)] == true
 end
 
-local function Speak(text)
-    C_VoiceChat.SpeakText(ns.TTSVoiceID(), text, C_TTSSettings.GetSpeechRate(), S.Get("voiceVol"), true)
-end
-
 local function Announce(trigger, sid, text, speak)
     local now = GetTime()
     local gap = trigger == spoken.trigger and REPEAT_SAME_TRIGGER or REPEAT_OTHER_TRIGGER
@@ -48,7 +44,7 @@ local function Announce(trigger, sid, text, speak)
     if own and own ~= "none" then
         UI.PlaySoundKey(own)
     elseif S.Get("voiceOn") or speak then
-        Speak(text)
+        ns.Reminders.Speak(text)
     end
 end
 

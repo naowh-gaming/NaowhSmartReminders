@@ -1427,15 +1427,17 @@ function UI.ModuleSettings(key, defaults)
         if type(root[key]) ~= "table" then root[key] = {} end
         return root[key]
     end
+    -- Where a key is kept, for settings that do not all live in the profile.
+    function S.Table() return S.DB() end
     function S.Get(k)
-        local v = S.DB()[k]
+        local v = S.Table(k)[k]
         if v == nil then return defaults[k] end
         return v
     end
-    function S.Raw(k) return S.DB()[k] end
+    function S.Raw(k) return S.Table(k)[k] end
     function S.Default(k) return defaults[k] end
     function S.Set(k, v)
-        S.DB()[k] = v
+        S.Table(k)[k] = v
         for i = 1, #listeners do listeners[i](k, v) end
     end
     function S.OnChange(fn) listeners[#listeners + 1] = fn end

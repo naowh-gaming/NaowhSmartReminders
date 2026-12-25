@@ -1,6 +1,8 @@
 -- BarStack.lua: a movable stack of timer bars that runs in dungeons and previews itself in the HUD Editor.
 local ns = _G.NaowhSmartReminders
 
+local GetTime = GetTime
+
 local UI = ns.UI
 local T = ns.THEME
 local Reminders = ns.Reminders
@@ -16,6 +18,12 @@ local PREVIEW_LOOP = 8
 
 local Stack = {}
 Stack.__index = Stack
+
+function Reminders.Span(start, length)
+    local duration = C_DurationUtil.CreateDuration()
+    duration:SetTimeFromStart(start, length)
+    return duration
+end
 
 function Stack:Get(name) return S.Get(self.prefix .. name) end
 
@@ -82,6 +90,12 @@ function Stack:Run(bar, duration, direction)
     bar.fill:SetTimerDuration(duration, Enum.StatusBarInterpolation.Immediate, direction)
     bar.time:SetFormattedText("%.1f", duration:GetRemainingDuration())
     self.anchor:SetScript("OnUpdate", Tick)
+end
+
+-- A span that is already over keeps the bar full.
+function Stack:Full(bar)
+    self:Run(bar, Reminders.Span(GetTime() - 2, 1), Enum.StatusBarTimerDirection.ElapsedTime)
+    self:Run(bar)
 end
 
 -- The index can be secret; its type is not. rightOf is the text the name has to stop at.

@@ -9,6 +9,21 @@
   alert starts off. Turn them on in Trash & Debuffs > Trash.
 - Trash Cooldowns on Nameplates shows those casts as cooldown icons above each trash mob, with
   a border when a cast is due. It is off by default. Turn it on in Setup.
+- Trash Timers shows those casts as a stack of bars instead, soonest first, with the mob's raid marker.
+  A bar that runs out says Ready until the mob casts. It is off by default. Turn it on in Setup and
+  move it in the HUD Editor.
+- Boss Cast shows the cast a boss is making as a ring around your character or as a bar, in dungeons
+  and raids. It can change color while your own cast would finish too late. It is off by default. Turn
+  it on in Setup and move it in the HUD Editor.
+- Dungeon Dialogue picks dialogue options at dungeon NPCs for you: the ones you picked before, and if
+  you like, the only one there is. Hold Shift to choose yourself. It is off by default. Turn it on in
+  Setup.
+- Voice packs: an addon with recorded lines can speak the callouts in place of text to speech. Choose
+  one in Setup > Sounds and Voice.
+- Appearance saves how everything looks (sizes, colors, fonts and places) under a name, so several
+  profiles can share one look.
+- Edit Several changes many trash alerts, debuff alerts or boss abilities at once, and can undo it. It
+  can also set up every trash ability of a dungeon in one go.
 - Boss Timeline shows a boss's next abilities as icons that slide along a track and reach the end as
   they land, with the ability's name, a countdown and the game's role icons. It works on every boss
   the game has a timeline for, in dungeons and raids. It is off by default. Turn it on in Setup and

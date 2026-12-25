@@ -16,6 +16,7 @@ local ABILITY_ROW_H = 62
 local PICK_ROW_H = 28
 local CHOICE_ROW_H, CHOICE_LIST_H = 24, 120
 local LEAD_MIN, LEAD_MAX = -30, 10
+local DEFAULT = "_default"
 local REMOVE_RED = { r = 1, g = 0.38, b = 0.38 }
 
 -- Journal section icon flags, as the Adventure Guide labels them.
@@ -360,6 +361,67 @@ local function CopyFrom(from, enc, encSet)
         end
     end
     return copied, skipped
+end
+
+-- An ability our data lists has no saved settings until it is changed; it is on.
+local function Several(bosses, which, create)
+    local out = {}
+    for _, boss in ipairs(bosses) do
+        local enc = boss.encounterID
+        local saved = enc and Bindings(enc, create) or {}
+        local function Add(sid, binding)
+            if which == "all" or (which == "on") == (binding.enabled == true) then
+                out[#out + 1] = { saved = saved, key = sid, alert = binding }
+            end
+        end
+        for sid, binding in pairs(saved) do
+            if not binding.removed and binding.mode ~= "custom" then Add(sid, binding) end
+        end
+        local listed = {}
+        for _, list in pairs(Reminders.TIMELINE[enc] or {}) do
+            for _, ability in ipairs(list) do
+                if ability.listed ~= false and not saved[ability.spellID] then listed[ability.spellID] = true end
+            end
+        end
+        for sid in pairs(listed) do Add(sid, { enabled = true }) end
+    end
+    return out
+end
+
+local function ShowEditSeveral(isRaid, inst, boss)
+    local Edit = Reminders.EditSeveral
+    local every = {}
+    for _, each in ipairs(Scrape(false) or {}) do
+        if each.isRaid == isRaid then tAppendAll(every, each.bosses) end
+    end
+    local bosses = { boss = { boss }, instance = inst.bosses, all = every }
+    local presets, order = PresetChoices()
+    presets[DEFAULT] = ns.L("Each Boss's Own Preset")
+    table.insert(order, 1, DEFAULT)
+    local lead = Edit.Seconds("Warning Time", LEAD_MIN, LEAD_MAX,
+        function(binding, v) binding.leadTime = v ~= DEFAULT and v or nil end)
+    lead.values[DEFAULT] = ns.L("Same as Setup")
+    table.insert(lead.order, 1, DEFAULT)
+    Edit.Show({
+        title = "Edit Several Boss Abilities",
+        scopes = { boss = boss.name, instance = inst.name, all = ns.L(isRaid and "Every Raid" or "Every Dungeon") },
+        scopeOrder = { "boss", "instance", "all" }, scope = "boss", which = { "all", "on", "off" },
+        fields = {
+            Edit.Switch("Enabled", function(binding, v) binding.enabled = v end),
+            Edit.Switch("Healer Reminder", function(binding, v) binding.healerReminder = v or nil end),
+            lead,
+            { label = "Cooldown Preset", values = presets, order = order,
+              Set = function(binding, v) binding.preset = v ~= DEFAULT and v or nil end },
+            { label = "Call for an External", order = { DEFAULT, true, false },
+              values = { [DEFAULT] = ns.L("Same as Cooldown Presets"), [true] = ns.L("On"), [false] = ns.L("Off") },
+              Set = function(binding, v)
+                  if v == DEFAULT then v = nil end
+                  binding.external = v
+              end },
+        },
+        Items = function(scope, which, create) return Several(bosses[scope], which, create) end,
+        Changed = Refresh,
+    })
 end
 
 local function Test(enc, sid)
@@ -740,6 +802,11 @@ local function Detail(pane, inst, isRaid)
     copy:SetPoint("LEFT", add, "RIGHT", 8, 0)
     ns.Tooltip(copy, "Copy From Spec", "Brings another spec's abilities for this boss over to this one. Abilities are "
         .. "saved per spec, so a spec you have not set up yet starts empty. Anything already set up here is left alone.")
+    local several = UI.KeepButton(pane, "editSeveral", "Edit Several", 130, 24,
+        function() ShowEditSeveral(isRaid, inst, boss) end)
+    several:SetPoint("LEFT", copy, "RIGHT", 8, 0)
+    ns.Tooltip(several, "Edit Several", "Makes the same change to many abilities at once, on this boss or on all of "
+        .. "them.")
     y = y - 30
 
     local shown, stage = 0

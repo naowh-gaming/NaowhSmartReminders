@@ -60,6 +60,13 @@ def hole(x, y, size):
     return (255, 255, 255, int(round(255 * a)))
 
 
+def cast_ring(x, y, size):
+    c = size / 2.0
+    d = math.hypot(x - c, y - c)
+    a = smooth(c - 0.5, d) * (1.0 - smooth(c * 0.88, d))
+    return (255, 255, 255, int(round(255 * a)))
+
+
 def gear(x, y, size):
     c = size / 2.0
     dx, dy = x - c, y - c
@@ -109,5 +116,6 @@ os.makedirs(OUT, exist_ok=True)
 write_tga(os.path.join(OUT, "circle_mask.tga"), 128, disc)
 write_tga(os.path.join(OUT, "circle_half.tga"), 256, half_disc)
 write_tga(os.path.join(OUT, "circle_hole.tga"), 256, hole)
+write_tga(os.path.join(OUT, "cast_ring.tga"), 256, cast_ring)
 write_tga(os.path.join(OUT, "cog.tga"), 64, gear)
 write_tga(os.path.join(OUT, "icon.tga"), 64, icon)

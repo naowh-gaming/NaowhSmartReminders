@@ -88,6 +88,7 @@ function methods:SetText(t)
     self.text = tostring(t or "")
     if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, true) end
 end
+function methods:SetFormattedText(pattern, ...) self:SetText(pattern:format(...)) end
 function methods:GetText() return self.text or "" end
 function methods:GetStringWidth() return #(self.text or "") * (self.size or 12) * 0.52 end
 function methods:GetStringHeight() return self.size or 12 end
@@ -142,10 +143,14 @@ function methods:GetHighlightTexture() return New("Texture", nil, self) end
 function methods:GetPushedTexture() return New("Texture", nil, self) end
 function methods:GetStatusBarTexture() return self.bar or New("Texture", nil, self) end
 function methods:RegisterEvent(event) events[event] = events[event] or {}; events[event][self] = true end
-function methods:RegisterUnitEvent(event) self:RegisterEvent(event) end
+function methods:RegisterUnitEvent(event, ...)
+    self:RegisterEvent(event)
+    events[event][self] = {}
+    for _, unit in ipairs({ ... }) do events[event][self][unit] = true end
+end
 function methods:UnregisterEvent(event) if events[event] then events[event][self] = nil end end
 function methods:UnregisterAllEvents() for _, set in pairs(events) do set[self] = nil end end
-function methods:IsEventRegistered(event) return events[event] ~= nil and events[event][self] == true end
+function methods:IsEventRegistered(event) return events[event] ~= nil and events[event][self] ~= nil end
 local VERBS = { "^Set", "^Get", "^Register", "^Unregister", "^Enable", "^Disable", "^Clear", "^Update",
     "^Start", "^Stop", "^Add", "^Remove", "^Play", "^Lock", "^Unlock", "^Raise", "^Lower", "^Highlight",
     "^Is", "^Has", "^Can" }
@@ -167,7 +172,7 @@ env.C_Timer = { After = function(_, f) timers[#timers + 1] = f end,
     NewTicker = function() return { Cancel = function() end } end }
 env.C_AddOns = { GetAddOnMetadata = function() return "test" end, IsAddOnLoaded = function() return false end,
     DoesAddOnExist = function() return false end, GetAddOnEnableState = function() return 0 end,
-    LoadAddOn = function() return false end }
+    LoadAddOn = function() return false end, GetNumAddOns = function() return 0 end }
 env.SlashCmdList = {}
 env.StaticPopupDialogs = {}
 env.Enum = setmetatable({ UITextureSliceMode = { Stretched = 1 },
@@ -229,6 +234,7 @@ env.xpcall, env.geterrorhandler = xpcall, function() return function(e) error(e,
 env.canaccessvalue = function() return true end
 env.tContains = function(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end
 env.tDeleteItem = function(t, v) for i = #t, 1, -1 do if t[i] == v then table.remove(t, i) end end end
+env.tAppendAll = function(t, more) for _, v in ipairs(more) do t[#t + 1] = v end end
 env.CopyTable = function(t) local c = {} for k, v in pairs(t) do c[k] = type(v) == "table" and env.CopyTable(v) or v end return c end
 local instance = { "Preview", "none", 0, "", 5, 0, false, 0 }
 env.GetInstanceInfo = function() return unpack(instance) end
@@ -349,7 +355,9 @@ local function Flush()
 end
 local function Fire(event, ...)
     local list = {}
-    for f in pairs(events[event] or {}) do list[#list + 1] = f end
+    for f, units in pairs(events[event] or {}) do
+        if units == true or units[(...)] then list[#list + 1] = f end
+    end
     for _, f in ipairs(list) do
         if f.scripts.OnEvent then f.scripts.OnEvent(f, event, ...) end
     end
@@ -1753,6 +1761,7 @@ env.C_Spell.GetSpellCooldown, env.C_Spell.IsSpellUsable = realCooldown, realUsab
 
 -- Enemy cast bars: one per casting nameplate, dropped by the stop that matches the cast shown.
 do
+    local Reminders = ns.Reminders
     local function TestCastBars()
         local castFrame, kickFrame
         for _, f in ipairs(frames) do
@@ -2081,6 +2090,338 @@ do
         env.C_EncounterTimeline, env.Constants = real, nil
     end
     TestBossTrack()
+
+    local function FrameOf(file, script)
+        for _, f in ipairs(frames) do
+            local fn = f.scripts[script or "OnEvent"]
+            if fn and debug.getinfo(fn, "S").source:find("[/\\]" .. file .. "%.lua") then return f end
+        end
+    end
+
+    local function TestTrashBars()
+        local Trash, unitOne = Reminders.TrashBars, { spellID = 41, cd = 10 }
+        local once, other = { spellID = 42 }, { spellID = 43, cd = 30 }
+        env.GetRaidTargetIndex = function() return nil end
+        local function Bar(name)
+            local text = Text(name)
+            return text and text:GetParent():GetParent()
+        end
+        local function Offset(name) return Bar(name).points.TOPLEFT[4] end
+        local function Due()
+            for _, f in ipairs(frames) do
+                if f.fill and f.time and f.time.text == "Ready" and f:IsShown() then return true end
+            end
+        end
+        local built = #frames
+        instance[2], instance[8] = "party", 3062
+        ns.Apply()
+        Trash.Set("nameplate1", unitOne, clock + 10)
+        Check(#frames == built and not Listening(), "trash timers are off by default: no events, no frames")
+        RS.Set("trashBars", true)
+        Check(Listening(), "turning them on starts the watch without any alert")
+        Trash.Set("nameplate1", unitOne, clock + 10)
+        Trash.Set("nameplate1", once, clock + 5)
+        Trash.Set("nameplate2", unitOne, clock + 7)
+        Check(Bar("Sample 42") and Offset("Sample 42") == 0 and Offset("Sample 41") < 0, "the soonest cast is on top")
+        Trash.Set("nameplate1", once, clock)
+        Check(not Bar("Sample 42"), "a cast that only happens once leaves when it has been")
+        clock = clock + 8
+        local anchor = Bar("Sample 41").parent
+        anchor.scripts.OnUpdate(anchor, 1)
+        Check(Due(), "a cast that is due says so until the mob casts")
+        Trash.Set("nameplate2", unitOne, clock + 10)
+        Check(not Due(), "and counts down again once it has")
+        Trash.Set("nameplate2", other, clock + 30)
+        Trash.Clear("nameplate2")
+        Check(not Bar("Sample 43") and Bar("Sample 41"), "losing a nameplate drops only its own bars")
+        Trash.Clear("nameplate1")
+        Check(not Bar("Sample 41"), "and the last one empties the stack")
+        env.UnitShouldDisplaySpellTargetName = function() return plateAimed end
+        env.UnitPowerType = function() return 1 end
+        PlateCast("nameplate7", 3, false)
+        PlateCast("nameplate7", 4, true)
+        Check(Bar("Sample 1335086"), "casts seen on nameplates fill the stack")
+        Fire("NAME_PLATE_UNIT_REMOVED", "nameplate7")
+        Check(not Bar("Sample 1335086"), "until the nameplate goes")
+        ns.ShowUnlockMode()
+        Check(Bar("Sample 116") and Due(), "the HUD Editor previews the stack")
+        ns.HideUnlockMode()
+        RS.Set("trashBars", false)
+        Check(not Listening(), "turning them off stops the watch")
+        instance[2], instance[8] = "none", 1762
+        ns.Apply()
+    end
+    TestTrashBars()
+
+    local function TestBossCast()
+        local casts, left = {}, 5
+        local frame = FrameOf("BossCast")
+        local duration = { GetRemainingDuration = function() return left end, SetTimeFromStart = function() end,
+            EvaluateRemainingDuration = function(_, curve) return curve:At(left) end }
+        env.UnitCastingInfo = function(unit)
+            local c = casts[unit]
+            if c and not c.channel then return c.name, c.name, 1, 0, c.ends or 0 end
+        end
+        env.UnitChannelInfo = function(unit)
+            local c = casts[unit]
+            if c and c.channel then return c.name, c.name, 1, 0, 0 end
+        end
+        env.UnitCastingDuration, env.UnitChannelDuration = function() return duration end, function() return duration end
+        env.C_CurveUtil = { CreateColorCurve = function()
+            local points = {}
+            return { SetType = function() end, AddPoint = function(_, x, color) points[#points + 1] = { x, color } end,
+                At = function(_, x)
+                    local found = points[1][2]
+                    for _, p in ipairs(points) do if p[1] <= x then found = p[2] end end
+                    return found
+                end }
+        end }
+        local realColor = env.CreateColor
+        env.CreateColor = function(r, g, b) return { GetRGB = function() return r, g, b end } end
+        function methods:SetSwipeColor(r, g) self.green = g end
+        function methods:SetReverse(on) self.reversed = on end
+        local function Start(unit, name, channel)
+            casts[unit] = { name = name, channel = channel }
+            Fire(channel and "UNIT_SPELLCAST_CHANNEL_START" or "UNIT_SPELLCAST_START", unit)
+        end
+        local built = #frames
+        ns.Apply()
+        Check(frame and not frame:IsEventRegistered("ENCOUNTER_START") and #frames == built,
+            "the boss cast is off by default: no events, no frames")
+        RS.Set("bossCast", true)
+        Start("boss1", "Too Early")
+        Check(not Text("Too Early"), "nothing is watched outside a fight")
+        casts.boss1 = nil
+        Fire("ENCOUNTER_START", 3001, "Boss", 8, 5)
+        Start("boss1", "Smash")
+        local ring = Text("Smash") and Text("Smash"):GetParent()
+        Check(ring and ring.swipe.reversed == true and ring:GetWidth() == 170, "a boss's cast fills the ring")
+        Start("boss2", "Gaze", true)
+        Check(Text("Gaze") and not Text("Smash") and ring.swipe.reversed == false, "the newest cast shows, and a channel empties it")
+        local tick = FrameOf("BossCast", "OnUpdate")
+        casts.boss2 = nil
+        tick.scripts.OnUpdate(tick, 1)
+        Check(Text("Smash") and not Text("Gaze"), "when it ends one still going comes back")
+        local calm = ring.swipe.green
+        casts.player = { name = "Bolt", ends = (clock + 6) * 1000 }
+        Fire("UNIT_SPELLCAST_START", "player")
+        Start("boss1", "Smash")
+        Check(ring.swipe.green == calm, "your own cast changes nothing unless you ask for it")
+        RS.Set("bossCastWarn", true)
+        Check(ring.swipe.green ~= calm, "a cast of yours that ends after the boss's changes the color")
+        casts.player.ends = (clock + 3) * 1000
+        Fire("UNIT_SPELLCAST_START", "player")
+        Check(ring.swipe.green == calm, "one that ends before it does not")
+        casts.player = nil
+        RS.Set("bossCastShape", "BAR")
+        Check(Text("Smash"):GetParent() ~= ring and not ring:IsShown(), "it can be a bar instead")
+        Fire("ENCOUNTER_END", 3001, "Boss", 8, 5, 0)
+        Check(not Text("Smash"), "the end of the fight clears it")
+        Start("boss1", "Late")
+        Check(not Text("Late"), "and stops listening")
+        ns.ShowUnlockMode()
+        Check(Text("Sample 133"), "the HUD Editor previews it")
+        ns.HideUnlockMode()
+        Check(not Text("Sample 133"), "closing it clears the preview")
+        RS.Set("bossCast", false)
+        env.CreateColor = realColor
+    end
+    TestBossCast()
+
+    local function TestDialogue()
+        local list, quests, shift, chosen = {}, 0, false, {}
+        env.C_GossipInfo = { GetOptions = function() return list end,
+            GetNumActiveQuests = function() return quests end, GetNumAvailableQuests = function() return 0 end,
+            SelectOption = function(id) chosen[#chosen + 1] = id end, SelectOptionByIndex = function() end }
+        env.IsShiftKeyDown = function() return shift end
+        local function Option(id, status) return { gossipOptionID = id, orderIndex = id - 100, status = status or 0, name = "Option " .. id } end
+        local function Talk(...)
+            list, chosen = { ... }, {}
+            Fire("GOSSIP_SHOW")
+            return chosen[1]
+        end
+        local function Leave() Fire("GOSSIP_CLOSED", false) end
+        instance[2] = "party"
+        ns.Apply()
+        Check(not next(events.GOSSIP_SHOW or {}), "dungeon dialogue is off by default and listens to nothing")
+        RS.Set("dialogue", true)
+        Check(Talk(Option(101), Option(102)) == nil, "it does not guess between options it has not seen picked")
+        env.C_GossipInfo.SelectOptionByIndex(2)
+        Leave()
+        Check(Talk(Option(101), Option(102)) == 102, "an option you picked is picked for you the next time")
+        Fire("GOSSIP_CLOSED", true)
+        Check(Talk(Option(101), Option(102)) == nil, "but only once in the same conversation")
+        env.C_GossipInfo.SelectOption(101)
+        Leave()
+        Check(Talk(Option(101), Option(102)) == 101 and Reminders.Dialogue.Count() == 1, "picking another replaces it")
+        Leave()
+        shift = true
+        Check(Talk(Option(101), Option(102)) == nil, "holding Shift leaves the choice to you")
+        shift, quests = false, 1
+        Check(Talk(Option(101)) == nil, "an NPC with a quest is left alone")
+        quests = 0
+        Leave()
+        Check(Talk(Option(103)) == nil, "a lone option waits for you")
+        RS.Set("dialogueOnly", true)
+        Check(Talk(Option(103), Option(104, 1)) == 103, "unless it may pick the only choice")
+        Check(Reminders.Dialogue.Count() == 1, "which is not remembered as yours")
+        Leave()
+        Reminders.Dialogue.Forget()
+        Check(Talk(Option(101), Option(102)) == nil, "forgetting them starts over")
+        instance[2] = "none"
+        ns.Apply()
+        Check(not next(events.GOSSIP_SHOW or {}), "leaving the dungeon stops it")
+        env.C_GossipInfo.SelectOption(101)
+        Check(Reminders.Dialogue.Count() == 0, "and what you pick outside is not remembered")
+        RS.Set("dialogue", false)
+    end
+    TestDialogue()
+
+    local function TestVoice()
+        local played, said, files = nil, nil, { ["Interface\\AddOns\\MyPack\\Sounds\\anti_magic_shell.ogg"] = true }
+        local realPlay, realVoice, realAddOns = env.PlaySoundFile, env.C_VoiceChat, env.C_AddOns
+        env.PlaySoundFile = function(path) if files[path] then played = path return true end end
+        env.C_VoiceChat = setmetatable({ SpeakText = function(_, text) said = text end }, { __index = NOTHING })
+        env.C_AddOns = setmetatable({ GetNumAddOns = function() return 2 end,
+            GetAddOnInfo = function(i) return i == 2 and "MyPack" or "Other" end,
+            GetAddOnMetadata = function(i, field) if i == 2 and field == "X-SmartReminders-VoicePack" then return "My Voice" end end },
+            { __index = realAddOns })
+        Reminders.Speak("Anti-Magic Shell!")
+        Check(said == "Anti-Magic Shell!" and not played, "without a pack callouts use text to speech")
+        for i = 1, 20 do
+            local name, value = debug.getupvalue(Reminders.VoicePacks, i)
+            if name == "packs" and value then debug.setupvalue(Reminders.VoicePacks, i, nil) end
+        end
+        local values, order = Reminders.VoicePacks()
+        Check(values.MyPack == "My Voice" and #order == 2 and order[1] == "", "an addon that calls itself a voice pack is offered")
+        RS.Set("voicePack", "MyPack")
+        said = nil
+        Reminders.Speak("Anti-Magic Shell!")
+        Check(played and not said, "a line the pack has is played")
+        played = nil
+        Reminders.Speak("Icebound Fortitude")
+        Check(said == "Icebound Fortitude" and not played, "one it lacks is still spoken")
+        RS.Set("voicePack", "")
+        env.PlaySoundFile, env.C_VoiceChat, env.C_AddOns = realPlay, realVoice, realAddOns
+    end
+    TestVoice()
+
+    local function TestAppearance()
+        local Look, db, tables = Reminders.Appearance, ns.DB(), ns.ProfileTable
+        local first = ns.ActiveProfileName()
+        RS.Set("trashIconSize", 30)
+        RS.Set("leadTime", 4)
+        Look.Save("Big")
+        Check(RS.Get("appearance") == "Big" and RS.Get("trashIconSize") == 30, "saving a look keeps what is on screen")
+        RS.Set("trashIconSize", 50)
+        RS.Set("castBarPos", { point = "TOP", relPoint = "TOP", x = 1, y = 2 })
+        RS.Set("leadTime", 5)
+        Check(db.trashIconSize == 30 and db.castBarPos == nil and db.leadTime == 5, "changes to it go to the look, all else to the profile")
+        ns.CreateProfile("Second")
+        Flush()
+        Check(RS.Get("trashIconSize") == 24, "a new profile has its own look")
+        RS.Set("appearance", "Big")
+        Check(RS.Get("trashIconSize") == 50 and RS.Get("castBarPos").y == 2 and RS.Get("leadTime") == 3,
+            "until it uses the saved one, and then only the look is shared")
+        local shared = ns.Profiles.Collect(tables("Second")).settings.tankReminder
+        Check(shared.trashIconSize == 50 and shared.appearance == nil, "a shared profile string carries the look, not the link")
+        Look.Delete("Big")
+        Flush()
+        Check(RS.Get("trashIconSize") == 50 and not Look.Exists("Big"), "deleting a look leaves it with its profiles")
+        db = tables(first).tankReminder
+        Check(db.trashIconSize == 50 and db.appearance == nil, "in every profile that used it")
+        RS.Set("appearance", "Gone")
+        Check(RS.Get("trashIconSize") == 50, "a link to a look that is gone falls back to the profile's own")
+        ns.SwitchProfile(first)
+        ns.DeleteProfile("Second")
+        Flush()
+        RS.Set("trashIconSize", nil)
+        RS.Set("leadTime", nil)
+        RS.Set("castBarPos", nil)
+    end
+    TestAppearance()
+
+    local function TestEditSeveral()
+        local Edit, real = Reminders.EditSeveral, nil
+        local function Pick(label, value) Text(label):GetParent()._cfg.setValue(value) end
+        local function Press(label)
+            local parent = Text(label):GetParent()
+            parent._onClick()
+            Flush()
+        end
+        local function Trash()
+            local n, on, warn = 0, 0, 0
+            for _, rule in pairs(I.Rules(false) or {}) do
+                if rule.trigger.type == "exboss" then
+                    n = n + 1
+                    if rule.enabled ~= false then on = on + 1 end
+                    if rule.trigger.timeleft == 12 then warn = warn + 1 end
+                end
+            end
+            return n, on, warn
+        end
+        for uid, rule in pairs(I.Rules(true)) do if rule.trigger.type == "exboss" then I.Rules(true)[uid] = nil end end
+        ns.OpenOptionsWindow("Trash & Debuffs > Trash")
+        Flush()
+        Text("Dungeon"):GetParent()._cfg.setValue(3062)
+        Flush()
+        local inDungeon = 0
+        for _, d in ipairs(I.Catalogue()) do if d.id == 3062 then inDungeon = #d.abilities end end
+        Press("Edit Several")
+        Press("Apply")
+        Check(Text("Pick something to change first.") and Trash() == 0, "with nothing picked nothing is saved")
+        Pick("Which", "new")
+        Pick("Warn Before It Is Ready", 12)
+        Check(Trash() == 0, "nothing is saved before Apply")
+        Press("Apply")
+        local n, on, warn = Trash()
+        Check(inDungeon > 3 and n == inDungeon and on == n and warn == n, "it can set up every ability of a dungeon at once")
+        Press("Undo")
+        Check(Trash() == 0, "and undo it")
+        Press("Apply")
+        Pick("Warn Before It Is Ready", "_leave")
+        Pick("Where", "all")
+        Pick("Which", "all")
+        Pick("Enabled", false)
+        Press("Apply")
+        n, on, warn = Trash()
+        Check(n == inDungeon and on == 0 and warn == n, "a field left alone keeps its value")
+        local _, one = next(I.Rules(false))
+        one.enabled = true
+        Pick("Which", "off")
+        Pick("Enabled", true)
+        Pick("Warn Before It Is Ready", 20)
+        Press("Apply")
+        n, on, warn = Trash()
+        Check(on == n and warn == 1, "it can change only the ones that are off")
+        for uid, rule in pairs(I.Rules(true)) do if rule.trigger.type == "exboss" then I.Rules(true)[uid] = nil end end
+        Press("Close")
+
+        local realTimeline = Reminders.TIMELINE[3001]
+        Reminders.TIMELINE[3001] = { normal = { { spellID = 1111, durations = { 5 } } } }
+        ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
+        Flush()
+        Text("Test Dungeon"):GetParent().scripts.OnClick(Text("Test Dungeon"):GetParent())
+        Flush()
+        local function Saved() return ((ns.DB().abilityBindings or {})[tostring(ns.CurrentSpec())] or {})["3001"] end
+        real = Saved() and env.CopyTable(Saved())
+        if Saved() then env.wipe(Saved()) end
+        Press("Edit Several")
+        Pick("Warning Time", 7)
+        Press("Apply")
+        Check(Saved()[1111].leadTime == 7 and Saved()[1111].enabled == true, "a boss ability our data lists can be changed too")
+        Pick("Warning Time", "_default")
+        Pick("Call for an External", false)
+        Press("Apply")
+        Check(Saved()[1111].leadTime == nil and Saved()[1111].external == false, "and put back to the Setup page's setting")
+        Press("Undo")
+        Check(Saved()[1111].leadTime == 7 and Saved()[1111].external == nil, "undo brings back the last state")
+        Press("Close")
+        env.wipe(Saved())
+        for sid, binding in pairs(real or {}) do Saved()[sid] = binding end
+        Reminders.TIMELINE[3001] = realTimeline
+    end
+    TestEditSeveral()
 end
 
 local muteRow

@@ -15,6 +15,7 @@ local GROW = { { UP = "Up", DOWN = "Down" }, { "UP", "DOWN" } }
 local MOVES = { { DOWN = "Down", UP = "Up", LEFT = "Left", RIGHT = "Right" }, { "DOWN", "UP", "LEFT", "RIGHT" } }
 local NAME_SIDES = { { AFTER = "Right or Below", BEFORE = "Left or Above", NONE = "Hidden" },
     { "AFTER", "BEFORE", "NONE" } }
+local SHAPES = { { RING = "A Ring", BAR = "A Bar" }, { "RING", "BAR" } }
 local TEXT_ON = ns.L("On")
 local TEXT_OFF = ns.L("Off")
 local TEXT_SHOWN = ns.L("%s, %s")
@@ -121,12 +122,37 @@ page:Card({
         { key = "ttsVoiceID", label = "Voice", choice = ns.TTSVoiceChoices, needs = "voiceOn",
           help = "Game Default follows the game's Text to Speech options; any other voice is for these "
               .. "reminders only." },
+        { key = "voicePack", label = "Voice Pack", choice = Reminders.VoicePacks,
+          help = "Speaks with recorded lines from a voice pack addon. Anything the pack has no recording for is "
+              .. "said by the voice above. The game plays recordings at its own volume, so Voice Volume does "
+              .. "not change them." },
         { label = "Mute Game Sounds", toggle = true, always = true,
           get = Reminders.GameSoundsMuted, set = function(on) Reminders.SetGameSoundsMuted(on) end,
           help = "Mutes every sound the game plays: NPC dialogue, spell effects, music and ambience. Text to "
               .. "speech, pings and sounds that come with addons still play, so the game's Dialog channel can "
               .. "stay on for the voice. Muting and restoring take a while after you change it. For every "
               .. "character and profile." },
+    },
+})
+
+page:Card({
+    id = "trashBars", name = "Trash Timers", order = 34, switch = "trashBars",
+    help = "Shows a bar for each cast Smart Reminders times on the trash you are fighting, counting down to the "
+        .. "next one, soonest first. At zero the bar fills and says Ready until the mob casts. The bars appear once "
+        .. "a mob's first casts have told it which mob it is. Season 3 dungeons except Iron Docks. Move the stack in "
+        .. "the HUD Editor.",
+    summary = function(store) return store.Get("trashBars") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "trashBarMarker", label = "Show Raid Markers", toggle = true },
+        Settings.Group("Layout"),
+        { key = "trashBarMax", label = "Most Bars at Once", slider = { 1, 15, 1 } },
+        { key = "trashBarGrow", label = "Grow", choice = GROW },
+        { key = "trashBarWidth", label = "Width", slider = { 100, 600, 10 } },
+        { key = "trashBarHeight", label = "Height", slider = { 12, 60, 1 } },
+        { key = "trashBarTextSize", label = "Text Size", slider = { 8, 32, 1 } },
+        Settings.Group("Color"),
+        { key = "trashBarColor", label = "Counting Down", colour = true },
+        { key = "trashBarReadyColor", label = "Ready", colour = true },
     },
 })
 
@@ -238,8 +264,95 @@ page:Card({
     },
 })
 
+local function Ring() return S.Get("bossCastShape") == "RING" end
+local function Bar() return not Ring() end
+
 page:Card({
-    id = "raidDisplays", name = "Raid Reminder Displays", order = 40,
+    id = "bossCast", name = "Boss Cast", order = 40, switch = "bossCast",
+    help = "Shows the cast a boss is making right now as a ring around your character or as a bar, in dungeons and "
+        .. "raids. A cast fills it, a channel empties it. Move it in the HUD Editor.",
+    summary = function(store) return store.Get("bossCast") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "bossCastShape", label = "Show It As", choice = SHAPES },
+        { key = "bossCastIcon", label = "Show Icon", toggle = true },
+        { key = "bossCastName", label = "Show Ability Name", toggle = true },
+        { key = "bossCastTime", label = "Show Time Left", toggle = true },
+        { key = "bossCastWarn", label = "Warn If Your Own Cast Is Too Slow", toggle = true,
+          help = "Changes color while you are casting something that would finish after the boss does, for bosses "
+              .. "that interrupt or silence you." },
+        Settings.Group("Layout"),
+        { key = "bossCastSize", label = "Ring Size", slider = { 40, 500, 5 }, needs = Ring,
+          why = "Show It As is set to a bar." },
+        { key = "bossCastWidth", label = "Bar Width", slider = { 100, 800, 10 }, needs = Bar,
+          why = "Show It As is set to a ring." },
+        { key = "bossCastHeight", label = "Bar Height", slider = { 12, 80, 1 }, needs = Bar,
+          why = "Show It As is set to a ring." },
+        { key = "bossCastTextSize", label = "Text Size", slider = { 8, 40, 1 } },
+        Settings.Group("Color"),
+        { key = "bossCastColor", label = "Boss Cast", colour = true },
+        { key = "bossCastWarnColor", label = "Your Cast Is Too Slow", colour = true, needs = "bossCastWarn" },
+    },
+})
+
+local TEXT_FORGET = ns.L("Forget (%d)")
+local TEXT_FORGET_ASK = ns.L("Forget every dialogue option Smart Reminders remembers?")
+
+page:Card({
+    id = "dialogue", name = "Dungeon Dialogue", order = 41, switch = "dialogue",
+    help = "Picks dialogue options for you at NPCs and objects in dungeons. Hold Shift as you open one to choose "
+        .. "yourself. It leaves NPCs with quests alone.",
+    summary = function(store) return store.Get("dialogue") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "dialogueRemember", label = "Remember What I Pick", toggle = true,
+          help = "Pick an option once and it is picked for you from then on, on every character. Picking another "
+              .. "one at the same NPC replaces it." },
+        { key = "dialogueOnly", label = "Pick the Only Choice", toggle = true,
+          help = "Picks the option when there is just one. Some of these start a boss or an event right away." },
+        { label = "Remembered Options", always = true,
+          button = function()
+              if Reminders.Dialogue.Count() == 0 then return end
+              ns.Confirm(TEXT_FORGET_ASK, function()
+                  Reminders.Dialogue.Forget()
+                  ns.UI:RefreshPage(true)
+              end, nil, "Forget", "Cancel")
+          end,
+          buttonText = function() return TEXT_FORGET:format(Reminders.Dialogue.Count()) end },
+    },
+})
+
+local LOOK_LETTERS = 40
+local TEXT_LOOK_TAKEN = ns.L("There is already a look with that name.")
+local TEXT_LOOK_DELETE = ns.L("Delete the look |cff0091ed%s|r? Profiles that use it keep it as their own.")
+
+page:Card({
+    id = "appearance", name = "Appearance", order = 45,
+    help = "Save how everything looks (sizes, colors, fonts and where it sits) under a name and use it in several "
+        .. "profiles. Changing it in one of them changes it in all of them.",
+    summary = function(store) return Reminders.Appearance.Choices()[store.Get("appearance")] end,
+    rows = {
+        { key = "appearance", label = "Look", choice = Reminders.Appearance.Choices,
+          help = "Which look this profile uses. Give each of your specs its own profile to switch looks with your "
+              .. "spec." },
+        { label = "Save as a New Look", buttonText = "Save",
+          button = function()
+              ns.PromptText("Name This Look", "", LOOK_LETTERS, function(name)
+                  if Reminders.Appearance.Exists(name) then return ns.Print(TEXT_LOOK_TAKEN) end
+                  Reminders.Appearance.Save(name)
+              end, "Save")
+          end },
+        { label = "Delete This Look", buttonText = "Delete",
+          needs = function() return Reminders.Appearance.Exists(S.Get("appearance")) end,
+          why = "This profile does not use a saved look.",
+          button = function()
+              local name = S.Get("appearance")
+              ns.Confirm(TEXT_LOOK_DELETE:format(name), function() Reminders.Appearance.Delete(name) end, nil,
+                  "Delete", "Cancel")
+          end },
+    },
+})
+
+page:Card({
+    id = "raidDisplays", name = "Raid Reminder Displays", order = 50,
     help = "How big each raid and dungeon reminder display is. Move them in the HUD Editor.",
     rows = {
         Settings.Group("Message"),
