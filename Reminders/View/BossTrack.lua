@@ -103,7 +103,7 @@ end
 local function NewEntry(texture, name)
     local icon = table.remove(spare) or NewIcon()
     icons[#icons + 1] = icon
-    icon.at, icon.id, icon.ends = nil, nil, nil
+    icon.at, icon.id, icon.ends, icon.info, icon.sid, icon.hidden = nil, nil, nil, nil, nil, nil
     StyleIcon(icon)
     icon.texture:SetTexture(texture)
     icon.name:SetText(name)
@@ -134,7 +134,7 @@ end
 local function Add(info)
     if not Reminders.IsBossEvent(info) then return end
     local icon = NewEntry(info.iconFileID, info.spellName)
-    icon.id = info.id
+    icon.id, icon.info = info.id, info
     C_EncounterTimeline.SetEventIconTextures(info.id, Constants.EncounterTimelineIconMasks.EncounterTimelineAllIcons,
         icon.roles)
     Refresh(icon)
@@ -167,7 +167,10 @@ local function Slide(_, elapsed)
     table.sort(icons, Sooner)
     local free, way = 0, view.way
     for _, icon in ipairs(icons) do
-        local shown = icon.left <= view.seconds
+        if icon.info and (write or icon.hidden == nil) and Reminders.Timeline.Resolve(icon) then
+            icon.name:SetText(icon.label)
+        end
+        local shown = icon.left <= view.seconds and not icon.hidden
         if shown then
             local at = icon.left * view.perSecond
             if not icon.paused then

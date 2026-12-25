@@ -47,7 +47,7 @@ end
 local function Fill(bar, entry)
     local info = entry.info
     bar.icon:SetTexture(info.iconFileID)
-    stack:Label(bar, info.spellName)
+    stack:Label(bar, entry.label)
     bar.length = math.min(info.duration, S.Get("bossBarSeconds"))
     bar.fill:SetMinMaxValues(0, bar.length)
     for _, role in ipairs(bar.roles) do role:SetShown(S.Get("bossBarRoles")) end
@@ -80,10 +80,16 @@ local function Update()
     end
     table.sort(entries, Sooner)
     local keys, near, changed = stack.keys, {}, false
-    for i, entry in ipairs(entries) do
+    for _, entry in ipairs(entries) do
         if entry.left > S.Get("bossBarSeconds") then break end
-        near[i] = entry
-        changed = changed or keys[i] ~= entry
+        if Reminders.Timeline.Resolve(entry) and stack.bars[entry] then
+            stack:Drop(entry)
+            changed = true
+        end
+        if not entry.hidden then
+            near[#near + 1] = entry
+            changed = changed or keys[#near] ~= entry
+        end
     end
     if changed or #keys ~= #near then
         for _, key in ipairs(keys) do

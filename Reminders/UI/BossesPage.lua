@@ -251,7 +251,8 @@ local function SpecName(key)
 end
 
 -- profile.abilityBindings[spec][encounterID][spellID] = { enabled, preset, leadTime, external,
--- healerReminder, sound, text, countdown, countdownText, abilityType, mode }. mode "sound" only plays the sound.
+-- healerReminder, sound, text, countdown, countdownText, timer, abilityType, mode }. mode "sound" only plays the sound.
+-- countdownText is the short name on every timer.
 local function Bindings(enc, create)
     local db, spec, key = ns.DB(), SpecKey(), tostring(enc)
     if create then
@@ -431,6 +432,11 @@ local function CountChoices()
     return values, order
 end
 
+local function TimerChoices()
+    return { [DEFAULT] = ns.L("Same as Setup"), show = ns.L("Always Show"), hide = ns.L("Never Show") },
+        { DEFAULT, "show", "hide" }
+end
+
 -- An ability our data lists has no saved settings until it is changed; it is on. "sounds" are the ones we can time
 -- that are not on the boss and have one of Naowh's calls.
 local function Several(bosses, which, create)
@@ -456,7 +462,7 @@ local function Several(bosses, which, create)
                 end
             end
         end
-        for sid in pairs(listed) do Add(sid, { enabled = true }) end
+        for sid in pairs(listed) do Add(sid, { enabled = not Reminders.SkipsTank(sid) }) end
         for sid in pairs(which == "sounds" and timed or {}) do
             local pick = not listed[sid] and Reminders.NaowhPick(sid)
             if pick then
@@ -484,6 +490,7 @@ local function ShowEditSeveral(isRaid, inst, boss)
     table.insert(lead.order, 1, DEFAULT)
     local sounds, soundOrder = SoundChoices()
     local counts, countOrder = CountChoices()
+    local timers, timerOrder = TimerChoices()
     local kinds, kindOrder = Reminders.AbilityTypeChoices()
     Edit.Show({
         title = "Edit Several Boss Abilities",
@@ -499,6 +506,8 @@ local function ShowEditSeveral(isRaid, inst, boss)
             { label = "Countdown", values = counts, order = countOrder,
               Set = function(binding, v) binding.countdown = v ~= DEFAULT and v or nil end },
             Edit.Text(),
+            { label = "On the Timers", values = timers, order = timerOrder,
+              Set = function(binding, v) binding.timer = v ~= DEFAULT and v or nil end },
             { label = "Color", values = kinds, order = kindOrder, Set = Reminders.SetAbilityType },
             { label = "Cooldown Preset", values = presets, order = order,
               Set = function(binding, v) binding.preset = v ~= DEFAULT and v or nil end },
@@ -570,10 +579,12 @@ local function ShowAbilitySettings(enc, ability)
     local count, countText = binding.countdown or DEFAULT, binding.countdownText or ""
     local text = binding.text or ""
     local counts, countOrder = CountChoices()
+    local timer = binding.timer or DEFAULT
+    local timers, timerOrder = TimerChoices()
     local kind = binding.abilityType or "auto"
     local kinds, kindOrder = Reminders.AbilityTypeChoices(ability.spellID)
 
-    local dimmer, panel = ns.MakeModal(440, 590, "bossAbilitySettings")
+    local dimmer, panel = ns.MakeModal(440, 632, "bossAbilitySettings")
     local head = UI.KeepFont(panel, "head", 14, "OUTLINE")
     head:SetPoint("TOP", 0, -16)
     head:SetText(ability.title)
@@ -616,8 +627,16 @@ local function ShowAbilitySettings(enc, ability)
           getValue = function() return count end,
           setValue = function(v) count = v end })
     y = y - h
-    y = TextRow(panel, "countText", y, "Countdown Text", "Shown in place of the ability's name, such as Frontal or "
-        .. "Soak.", COUNT_LETTERS, countText, function(v) countText = v end)
+    _, h = W:DualRow(panel, y,
+        { type = "dropdown", text = ns.L("On the Timers"), values = timers, order = timerOrder,
+          tooltip = ns.L("Whether Boss Timers and Boss Timeline show it. Setup can hide the tank abilities for your "
+              .. "role."),
+          getValue = function() return timer end,
+          setValue = function(v) timer = v end })
+    y = y - h
+    y = TextRow(panel, "countText", y, "Short Name", "Shown in place of the ability's name on Boss Timers, Boss "
+        .. "Timeline and Ability Countdown, such as Frontal or Soak.", COUNT_LETTERS, countText,
+        function(v) countText = v end)
     _, h = W:DualRow(panel, y,
         { type = "dropdown", text = ns.L("Color"), values = kinds, order = kindOrder,
           tooltip = ns.L("What the ability counts as for its color. Ability Colors on the Setup page has to be on."),
@@ -649,6 +668,7 @@ local function ShowAbilitySettings(enc, ability)
         binding.countdown = count ~= DEFAULT and count or nil
         Reminders.SetAbilityType(binding, kind)
         binding.text = text ~= "" and text or nil
+        binding.timer = timer ~= DEFAULT and timer or nil
         binding.countdownText = countText ~= "" and countText or nil
         dimmer:Hide()
         Changed()
@@ -835,7 +855,11 @@ local function NewAbilityRow(pane)
     local row = CreateFrame("Frame", nil, pane)
     row:SetHeight(ABILITY_ROW_H)
     row.toggle = UI.BuildToggleControl(row, nil,
-        function() return row.enc ~= nil and (row.binding == nil or row.binding.enabled == true) end,
+        function()
+            if not row.enc then return false end
+            if row.binding then return row.binding.enabled == true end
+            return not Reminders.SkipsTank(row.ability.spellID)
+        end,
         function(v)
             row.binding = row.binding or AddAbility(row.enc, row.ability.spellID)
             row.binding.enabled = v
@@ -849,7 +873,7 @@ local function NewAbilityRow(pane)
 
     row.settings = ns.Button(row, "...", 30, 26, function() ShowAbilitySettings(row.enc, row.ability) end)
     row.settings:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, -4)
-    ns.Tooltip(row.settings, "Settings", "Its preset, warning time, sound, text, countdown, color and external call.")
+    ns.Tooltip(row.settings, "Settings", "Its preset, warning time, sound, text, timers, color and external call.")
     row.test = ns.Button(row, "Test", 44, 26, function() Test(row.enc, row.ability.spellID) end)
     row.test:SetPoint("TOPRIGHT", row.settings, "TOPLEFT", -4, 0)
     row.remove = ns.Button(row, "X", 26, 26, function()

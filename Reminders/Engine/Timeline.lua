@@ -68,11 +68,11 @@ local function BossOff()
     return off ~= nil and off[tostring(encounterID)] == true
 end
 
--- An ability fires when the player switched it on, or when it is in our data and they left it alone.
+-- An ability fires when the player switched it on, or when it is in our data, for their role, and they left it alone.
 function Timeline.Wanted(sid)
     if BossOff() then return false end
     local binding = Binding(sid)
-    if not binding then return Listed(sid), nil end
+    if not binding then return Listed(sid) and not Reminders.SkipsTank(sid), nil end
     if binding.enabled ~= true or binding.mode == "custom" then return false, binding end
     return not binding.healerReminder or Reminders.HealerRemindersEnabled(), binding
 end
@@ -110,6 +110,20 @@ function Timeline.Abilities()
     return abilities
 end
 
+-- Finds which ability an event's timer is for and how the player wants it shown: entry.label is what it reads, which
+-- can be secret, and entry.hidden keeps it off. Returns whether either may have changed.
+function Timeline.Resolve(entry)
+    local info = entry.info
+    local bar = bars[info.id]
+    local sid = Reminders.Rehearsal.Owns(info) and info.spellID or bar and bar.sid
+    if entry.hidden ~= nil and (not sid or sid == entry.sid) then return false end
+    local binding = sid and Binding(sid)
+    local timer = binding and binding.timer
+    entry.sid, entry.label = sid, binding and binding.countdownText or info.spellName
+    entry.hidden = timer == "hide" or (timer ~= "show" and sid ~= nil and Reminders.SkipsTank(sid))
+    return true
+end
+
 function Timeline.InEncounter()
     return encounterID ~= nil and not rehearsing
 end
@@ -134,9 +148,15 @@ local function Drop(id)
     pending[id] = nil
 end
 
+local function BossModTimes()
+    return not rehearsing and Reminders.BossModSource and Reminders.BossModSource() ~= nil
+end
+
 local function Start(id, sid, duration)
+    if BossModTimes() then return end
     local wanted, binding = Timeline.Wanted(sid)
-    Diag.Key("timeline", sid, wanted and "calls" or binding and "switched off for this boss" or "not on this boss")
+    Diag.Key("timeline", sid, wanted and "calls" or binding and "switched off for this boss"
+        or Reminders.SkipsTank(sid) and "left to the tanks" or "not on this boss")
     if not wanted then return end
     local lead = binding and binding.leadTime or S.Get("leadTime")
     local entry = { sid = sid, binding = binding, lead = lead }
@@ -162,7 +182,6 @@ end
 local function Added(info)
     if Reminders.Rehearsal.Owns(info) then return Start(info.id, info.spellID, info.duration) end
     if not abilities or info.source ~= ENCOUNTER then return end
-    if Reminders.BossModSource and Reminders.BossModSource() then return end
     local now = GetTime()
     local sid, inherited, reset = Timeline.Match(abilities, info.duration)
     for id, bar in pairs(bars) do
@@ -186,6 +205,7 @@ local function Added(info)
     bars[info.id] = { sid = sid, inherited = inherited ~= nil, added = now, ends = now + info.duration,
         duration = info.duration }
     if not sid then
+        if BossModTimes() then return end
         return Diag.Key("timeline", ("%.1fs bar"):format(info.duration), "no ability in our data has this length")
     end
     Start(info.id, sid, info.duration)

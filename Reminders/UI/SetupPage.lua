@@ -15,6 +15,8 @@ local GROW = { { UP = "Up", DOWN = "Down" }, { "UP", "DOWN" } }
 local MOVES = { { DOWN = "Down", UP = "Up", LEFT = "Left", RIGHT = "Right" }, { "DOWN", "UP", "LEFT", "RIGHT" } }
 local NAME_SIDES = { { AFTER = "Right or Below", BEFORE = "Left or Above", NONE = "Hidden" },
     { "AFTER", "BEFORE", "NONE" } }
+local TANK_HIDERS = { { NONE = "Never", DAMAGE = "When I Deal Damage", BOTH = "Unless I Tank" },
+    { "NONE", "DAMAGE", "BOTH" } }
 local SHAPES = { { RING = "A Ring", BAR = "A Bar" }, { "RING", "BAR" } }
 local ICON_SIDES = { { LEFT = "Left", RIGHT = "Right", NONE = "Hidden" }, { "LEFT", "RIGHT", "NONE" } }
 local FILLS = { { LEFT = "The Left", RIGHT = "The Right" }, { "LEFT", "RIGHT" } }
@@ -67,6 +69,9 @@ page:Card({
         { key = "coveredCastWindow", label = "Your Own Cast Covers You For", slider = { 0, 15, 1 },
           unit = SECONDS,
           help = "How long after you press a defensive the reminders stay quiet. 0 warns on every hit." },
+        { key = "hideTank", label = "Hide Tank Abilities", choice = TANK_HIDERS,
+          help = "Leaves tank hits out of the timers for bosses and trash, and makes no callout or countdown for one "
+              .. "unless you switched it on yourself. Follows the role of your spec." },
         { label = "Healer Reminders", toggle = true, always = true,
           get = Reminders.HealerRemindersEnabled, set = function(on) Reminders.SetHealerRemindersEnabled(on) end,
           help = "Shows reminders marked Healer Reminder. For every character and profile; imports leave it "

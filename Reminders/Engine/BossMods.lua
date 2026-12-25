@@ -82,7 +82,8 @@ local function Start(identity, sid, duration, retried)
         wanted, binding = Timeline.Wanted(sid)
     end
     Diag.Key(duration and "bar" or "message", sid,
-        wanted and "calls" or binding and "switched off for this boss" or "not on this boss")
+        wanted and "calls" or binding and "switched off for this boss"
+        or Reminders.SkipsTank(sid) and "left to the tanks" or "not on this boss")
     if not wanted then return end
     Cancel(identity)
     if not duration then return Timeline.Call("bossmod", sid, binding) end

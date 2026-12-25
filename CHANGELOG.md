@@ -53,6 +53,11 @@
 - Rehearse plays a boss's abilities out of combat, on the timings of real pulls, so you can try your
   timers, sounds, countdowns and callouts before the fight. Find it on the boss's page in Bosses. It
   stops when you press it again, type /nsr stop or enter combat.
+- Boss abilities can have a Short Name, such as "Soak", shown on Boss Timers, Boss Timeline and Ability
+  Countdown, and any ability can be kept off the timers. Both are in the ability's settings.
+- Hide Tank Abilities leaves tank hits out of the boss and trash timers and makes no callout for one you
+  have not switched on yourself. It is on for damage dealers. In Setup you can add healers or turn it
+  off.
 - Ability Colors gives each boss and trash ability a color for what it asks of you: a tank hit, group
   damage, something on a player, something to dodge, an interrupt or dispel, or adds. Abilities are
   sorted for you, and you can pick another type for any of them. The game's own boss timeline and

@@ -58,6 +58,7 @@ local DEFAULTS = {
     barBackColor = ns.THEME.bg,
     barBackOpacity = 80,
     barBorderColor = ns.THEME.line,
+    hideTank = "DAMAGE",
     abilityColors = false,
     abilityTankColor = { r = 0.94, g = 0.66, b = 0.19 },
     abilityGroupColor = { r = 0.3, g = 0.75, b = 0.45 },

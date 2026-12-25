@@ -27,7 +27,7 @@ local DISPLAY_FIELDS = { type = "string", text = "string", spellID = "number", d
 local ENTRY_FIELDS = { name = "string", enabled = "boolean", specID = "number", healerReminder = "boolean",
     preset = "string", mode = "string", defensive = "boolean", dur = "number",
     text = "string", sound = "string", abilitySpellID = "number",
-    countdown = "string", countdownText = "string", abilityType = "string" }
+    countdown = "string", countdownText = "string", abilityType = "string", timer = "string" }
 local AURA_TARGETS = { player = true, party = true, boss = true, enemy = true }
 local RACIALS = { ["voice:stoneform-ready"] = true, ["voice:shadowmeld-ready"] = true }
 local AURA_EVENTS = { Added = true, ApplicationsIncreased = true, Removed = true }

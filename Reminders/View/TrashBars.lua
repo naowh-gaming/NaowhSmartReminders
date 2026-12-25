@@ -63,7 +63,7 @@ end
 
 -- at: when the spell is next expected. A spell cast only once leaves the stack when it has been.
 function TrashBars.Set(unit, spell, at)
-    if not stack.live then return end
+    if not stack.live or Reminders.SkipsTank(spell.spellID) then return end
     local entry
     for _, key in ipairs(stack.keys) do
         if key.unit == unit and key.spell == spell then entry = key end

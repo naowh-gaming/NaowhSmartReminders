@@ -497,6 +497,10 @@ pack.data.abilityBindings["73"]["2902"][1234].abilityType = 5
 bad = env.NaowhSmartReminders_API:ImportProfile(PackString(pack), "Bad")
 Check(bad == false and sv.profiles.Bad == nil, "or an invalid ability type")
 pack.data.abilityBindings["73"]["2902"][1234].abilityType = nil
+pack.data.abilityBindings["73"]["2902"][1234].timer = 5
+bad = env.NaowhSmartReminders_API:ImportProfile(PackString(pack), "Bad")
+Check(bad == false and sv.profiles.Bad == nil, "or a timer choice that is not a word")
+pack.data.abilityBindings["73"]["2902"][1234].timer = nil
 bad, why = env.NaowhSmartReminders_API:ImportProfile(PackString(pack) .. ":LIC1:" .. LD:EncodeForPrint("\1\4abcd"),
     "Bad")
 Check(bad == false and why:find("license"), "a pack with a broken licence is refused")
@@ -3634,6 +3638,230 @@ do
 end
 
 do
+    local function TestTimerNames()
+        local Reminders, real, game = ns.Reminders, {}, {}
+        local Timeline = Reminders.Timeline
+        for _, key in ipairs({ "Enum", "C_EncounterEvents", "C_EncounterTimeline", "Constants",
+            "GetSpecializationInfoByID", "BigWigsLoader", "C_NamePlate" }) do
+            real[key] = env[key] or false
+        end
+        local db, spec, role = ns.DB(), tostring(ns.CurrentSpec()), "DAMAGER"
+        local bindings, plans, timeline = db.abilityBindings, db.raidReminders, Reminders.TIMELINE[3001]
+        local realTimer, waits, place = env.C_Timer.NewTimer, 0, instance[2]
+        env.C_Timer.NewTimer = function()
+            waits = waits + 1
+            return { Cancel = function() end }
+        end
+        env.Enum = setmetatable({ EncounterEventColorTrigger = { TimelineEvent = 1 },
+            EncounterEventIconmask = { MagicEffect = 8, DiseaseEffect = 16, CurseEffect = 32, PoisonEffect = 64,
+                TankRole = 128, HealerRole = 256 } },
+            { __index = real.Enum })
+        env.Constants = { EncounterTimelineIconMasks = { EncounterTimelineAllIcons = 1023 } }
+        env.GetSpecializationInfoByID = function(id) return id, "Spec", "", 1, role end
+        env.C_EncounterEvents = { GetEventList = function() return { 1 } end, SetEventColor = function() end,
+            GetEventInfo = function() return { spellID = 9203, icons = 128 } end }
+        env.C_EncounterTimeline = {
+            GetEventState = function(id) return game[id] and game[id].state end,
+            IsEventBlocked = function() return false end,
+            GetEventTimeRemaining = function(id) return game[id] and game[id].left end,
+            GetEventInfo = function(id) return game[id] and game[id].info end,
+            GetEventList = function() return {} end, SetEventIconTextures = function() end,
+        }
+        local function Event(id, name, length)
+            game[id] = { state = 0, left = length, info = { id = id, source = 0, spellName = name, iconFileID = 1,
+                duration = length } }
+            Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", game[id].info)
+        end
+        local function Views(elapsed)
+            local shown = {}
+            for _, f in ipairs(frames) do
+                local fn = f.scripts.OnUpdate
+                local source = fn and f:IsShown() and debug.getinfo(fn, "S").source or ""
+                if source:find("BossBars") or source:find("BossTrack") then fn(f, elapsed or 1) end
+            end
+            for _, f in ipairs(frames) do
+                local parent = f.text and f:IsShown() and f.parent
+                while parent and parent:IsShown() do parent = parent.parent end
+                if f.text and f:IsShown() and not parent then shown[f.text] = (shown[f.text] or 0) + 1 end
+            end
+            return shown
+        end
+        local function Pull()
+            game = {}
+            Fire("ENCOUNTER_END", 3001, "Boss", 8, 5, 1)
+            RS.Set("bossBars", false)
+            RS.Set("bossTrack", false)
+            RS.Set("bossBars", true)
+            RS.Set("bossTrack", true)
+            waits = 0
+            Fire("ENCOUNTER_START", 3001, "Boss", 8, 5)
+            Event(1, "Slam", 5)
+            Event(2, "Wave", 9)
+            Event(3, "Smash", 13)
+            Event(4, "Mystery", 17)
+            return Views()
+        end
+
+        Reminders.TANK_HITS[9201] = true
+        Reminders.TIMELINE[3001] = { [0] = { { spellID = 9201, durations = { 5 } },
+            { spellID = 9202, durations = { 9 } },
+            { spellID = 9203, durations = { 13 }, listed = false } } }
+        local own = {}
+        db.abilityBindings, db.raidReminders = { [spec] = { ["3001"] = own } }, nil
+        RS.Set("bossTrackSeconds", 30)
+        RS.Set("bossBarMax", 6)
+        Check(not Timeline.Wanted(9201), "a damage dealer gets no tank abilities unless they ask")
+        RS.Set("hideTank", "NONE")
+        local shown = Pull()
+        Check(shown.Slam == 2 and shown.Wave == 2 and shown.Smash == 2 and shown.Mystery == 2 and waits == 2,
+            "both boss displays show everything under the game's names to begin with")
+        own[9202] = { enabled = true, countdownText = "Soak" }
+        own[9203] = { enabled = false, timer = "hide" }
+        shown = Pull()
+        Check(shown.Soak == 2 and not shown.Wave, "a short name goes on both")
+        Check(not shown.Smash and shown.Mystery == 2, "an ability can be kept off both; one we cannot name stays")
+        env.BigWigsLoader = {}
+        RS.Set("bossSource", "bigwigs")
+        local realKey, noted = Reminders.Diagnostics.Key, 0
+        Reminders.Diagnostics.Key = function() noted = noted + 1 end
+        shown = Pull()
+        Reminders.Diagnostics.Key = realKey
+        Check(shown.Soak == 2 and not shown.Smash and waits == 0 and noted == 0,
+            "the same goes with BigWigs timing the callouts")
+        RS.Set("bossSource", "timeline")
+        for sid = 9201, 9203 do own[sid] = { enabled = true, timer = "hide" } end
+        Pull()
+        local data = Reminders.TIMELINE[3001]
+        Reminders.TIMELINE[3001] = {}
+        shown = Pull()
+        Check(shown.Slam == 2 and shown.Wave == 2 and shown.Smash == 2 and shown.Mystery == 2,
+            "a reused icon does not stay hidden")
+        Reminders.TIMELINE[3001] = data
+        own[9201], own[9203] = nil, nil
+        own[9202] = { enabled = true, countdownText = "Soak" }
+
+        Pull()
+        local late = { info = { id = 6, source = 0, spellName = "Wave", duration = 9 } }
+        Check(Timeline.Resolve(late) and late.label == "Wave",
+            "a timer seen before we know its ability reads as the game's")
+        clock = clock + 100
+        Event(6, "Wave", 9)
+        Check(Timeline.Resolve(late) and late.label == "Soak", "then takes its short name")
+        Check(not Timeline.Resolve(late), "and is settled")
+        local realResolve = Timeline.Resolve
+        Timeline.Resolve = function(entry)
+            entry.label, entry.hidden = "Renamed", false
+            return true
+        end
+        shown = Views()
+        Timeline.Resolve = realResolve
+        Check(shown.Renamed == 10, "a bar already up changes its name as well")
+
+        for i = 1, 20 do
+            local name, value = debug.getupvalue(Reminders.SkipsTank, i)
+            if name == "marks" then env.wipe(value) end
+        end
+        Check(Timeline.Wanted(9201), "a damage dealer can have them back")
+        role = "TANK"
+        RS.Set("hideTank", "DAMAGE")
+        Check(Timeline.Wanted(9201), "tanks keep their abilities whatever the setting")
+        role = "HEALER"
+        Check(Timeline.Wanted(9201), "healers do when only damage dealers hide them")
+        RS.Set("hideTank", "BOTH")
+        Check(not Timeline.Wanted(9201), "or leave them to the tanks too")
+        role = "DAMAGER"
+        RS.Set("hideTank", "DAMAGE")
+        own[9203] = nil
+        shown = Pull()
+        Check(not shown.Slam and not shown.Smash and shown.Soak == 2 and shown.Mystery == 2 and waits == 1,
+            "a damage dealer sees no tank hits, by our list or the game's marks, and gets no call for them")
+        clock = clock + 100
+        Event(7, "Slam", 5)
+        Check(not Views(0).Slam, "not even for a moment")
+        own[9201] = { enabled = true }
+        shown = Pull()
+        Check(not shown.Slam and waits == 2, "one they switched on calls again")
+        own[9201].timer = "show"
+        shown = Pull()
+        Check(shown.Slam == 2, "and can be put back on the timers")
+        own[9201] = { enabled = true, abilityType = "move" }
+        Check(not Reminders.SkipsTank(9201), "an ability typed as something else is not a tank's")
+        own[9201] = nil
+        Fire("ENCOUNTER_END", 3001, "Boss", 8, 5, 1)
+
+        db.abilityBindings = nil
+        Reminders.TIMELINE[3001] = { normal = { { spellID = 1111, durations = { 5 } } } }
+        Reminders.TANK_HITS[1111] = true
+        ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
+        Flush()
+        Text("Test Dungeon"):GetParent().scripts.OnClick(Text("Test Dungeon"):GetParent())
+        Flush()
+        local function Row()
+            for _, f in ipairs(frames) do
+                if f.settings and f.ability and f.ability.spellID == 1111 and f:IsShown() then return f end
+            end
+        end
+        local function Pick(label, value)
+            for _, f in ipairs(frames) do
+                local cfg = f.text == label and f:IsShown() and f.GetParent and f:GetParent()._cfg
+                if cfg then return cfg.setValue(value) end
+            end
+        end
+        local function Press(label)
+            Text(label):GetParent()._onClick()
+            Flush()
+        end
+        local function Saved() return db.abilityBindings[spec]["3001"][1111] end
+        Check(Row().toggle._get() == false, "a hidden tank ability's switch is off on its boss")
+        Press("Edit Several")
+        Pick("On the Timers", "show")
+        Press("Apply")
+        Check(Saved().timer == "show" and Saved().enabled == false, "Edit Several leaves it off")
+        Pick("On the Timers", "_default")
+        Press("Apply")
+        Check(Saved().timer == nil, "and can put the timers back to Setup's choice")
+        Press("Close")
+        Row().toggle._set(true)
+        Flush()
+        Check(Saved().enabled and Row().toggle._get(), "the switch turns it on for good")
+        Row().settings._onClick()
+        Pick("On the Timers", "hide")
+        Press("Save")
+        Check(Saved().timer == "hide", "an ability's settings keep it off the timers")
+        Row().settings._onClick()
+        Press("Save")
+        Check(Saved().timer == "hide", "and remember that")
+
+        instance[2] = "party"
+        RS.Set("trashBars", true)
+        Reminders.TrashBars.Set("nameplate1", { spellID = 9201, cd = 20 }, clock + 9)
+        Reminders.TrashBars.Set("nameplate1", { spellID = 9202, cd = 20 }, clock + 9)
+        Check(Text("Sample 9202") and not Text("Sample 9201"), "trash timers leave tank hits out too")
+        Reminders.TrashBars.Clear("nameplate1")
+        RS.Set("trashBars", false)
+        local plates = 0
+        env.C_NamePlate = { GetNamePlateForUnit = function() plates = plates + 1 end }
+        RS.Set("trashIcons", true)
+        Reminders.TrashIcons.Set("nameplate1", { spellID = 9201, cd = 20 }, clock + 9)
+        Check(plates == 0, "and so do the nameplate icons")
+        Reminders.TrashIcons.Set("nameplate1", { spellID = 9202, cd = 20 }, clock + 9)
+        Check(plates == 1, "which still show the rest")
+        RS.Set("trashIcons", false)
+        instance[2] = place
+
+        Reminders.TANK_HITS[9201], Reminders.TANK_HITS[1111] = nil, nil
+        for _, key in ipairs({ "bossBars", "bossTrack" }) do RS.Set(key, false) end
+        for _, key in ipairs({ "hideTank", "bossTrackSeconds" }) do RS.Set(key, nil) end
+        for key, value in pairs(real) do env[key] = value or nil end
+        env.C_Timer.NewTimer = realTimer
+        db.abilityBindings, db.raidReminders, Reminders.TIMELINE[3001] = bindings, plans, timeline
+        ns.Apply()
+        Flush()
+    end
+    TestTimerNames()
+end
+
+do
     local function TestRehearsal()
         local Reminders, real, game, waits, nextID = ns.Reminders, {}, {}, {}, 100
         local Rehearsal, Timeline, Alert = Reminders.Rehearsal, Reminders.Timeline, Reminders.Alert
@@ -3727,7 +3955,9 @@ do
             { spellID = 1332768, durations = { 38, 5 } }, { spellID = 1332768, durations = { 5.4 }, round = 0 },
             { spellID = 1335079, durations = { 12 }, listed = false },
             { spellID = 9, durations = { 3 }, listed = false } } }
-        db.abilityBindings, db.bossOff = { [spec] = {} }, nil
+        db.abilityBindings, db.bossOff = { [spec] = { ["7777"] = {
+            [1335079] = { enabled = false, countdownText = "Short" } } } }, nil
+        RS.Set("bossSource", "bigwigs")
         db.raidReminders = { ["7777"] = { a = { name = "Plan", trigger = { type = "pull", delay = 4 }, display = {} } } }
         RS.Set("leadTime", 3)
         RS.Set("bossBars", true)
@@ -3753,7 +3983,7 @@ do
             local fn = f.scripts.OnUpdate
             if fn and f:IsShown() and debug.getinfo(fn, "S").source:find("BossBars") then fn(f, 1) end
         end
-        Check(Text("Spell 1332768") and Text("Spell 1335079"), "both get a boss timer")
+        Check(Text("Spell 1332768") and Text("Short"), "both get a boss timer, under the name you gave it")
         game[id].tracked = nil
         RS.Set("bossTrack", true)
         Check(game[id].tracked, "and a place on the boss timeline")
@@ -3844,6 +4074,7 @@ do
         RS.Set("enabled", true)
 
         Reminders.TIMELINE[7777] = nil
+        RS.Set("bossSource", "timeline")
         RS.Set("bossTrack", false)
         RS.Set("bossBars", false)
         RS.Set("abilityColors", false)

@@ -69,7 +69,7 @@ end
 
 -- at: when the spell is next expected. A spell cast only once leaves the row when it has been.
 function TrashIcons.Set(unit, spell, at)
-    if not TrashIcons.Enabled() then return end
+    if not TrashIcons.Enabled() or Reminders.SkipsTank(spell.spellID) then return end
     local row = rows[unit]
     if not row then
         local plate = C_NamePlate.GetNamePlateForUnit(unit)
