@@ -210,7 +210,7 @@ local function EditorBody(panel, state, y)
         end
         _, h = W:DualRow(panel, y,
             { type = "slider", text = ns.L("Warn Before It Is Ready"), min = 0, max = 30, step = 1,
-              tooltip = ns.L("Seconds before ExBoss expects the ability ready again. It predicts readiness, "
+              tooltip = ns.L("Seconds before the ability is expected ready again. It predicts readiness, "
                   .. "not a confirmed cast."),
               getValue = function() return state.warn end,
               setValue = function(v) state.warn = v end },
@@ -240,7 +240,7 @@ local function EditorBody(panel, state, y)
         order[#order + 1] = OTHER_INSTANCE
         _, h = W:DualRow(panel, y,
             { type = "dropdown", text = ns.L("Dungeon"), values = values, order = order,
-              tooltip = ns.L("The list is the dungeons ExBoss has trash data for. Pick Another Instance to type "
+              tooltip = ns.L("The list is the dungeons that have trash alerts. Pick Another Instance to type "
                   .. "an instance ID; 0 is every dungeon or raid."),
               getValue = function() return state.mapID end,
               setValue = function(v)
@@ -335,8 +335,9 @@ end
 function ns.BuildTrashPage(parent, y)
     local W = UI.Widgets
     I.Refresh()
-    local _, h = W:Note(parent, "Calls a defensive a few seconds before a trash ability is ready again, timed off "
-        .. "ExBoss's trash timers. Switch an ability on to start from the defaults. Alerts are saved per spec.", y)
+    local _, h = W:Note(parent, "Calls a defensive a few seconds before a trash ability is ready again. Smart "
+        .. "Reminders times the Season 3 dungeons itself, except Iron Docks. ExBoss times that one and any older "
+        .. "dungeons. Switch an ability on to start from the defaults. Alerts are saved per spec.", y)
     y = y - h
     local status = UI.KeepFont(parent, "trashStatus", 11, nil, T.muted)
     status:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
@@ -371,11 +372,6 @@ function ns.BuildTrashPage(parent, y)
     if #loose > 0 then
         values.saved = ns.L("Saved (not in the list)")
         order[#order + 1] = "saved"
-    end
-    if #order == 0 then
-        _, h = W:Note(parent, "No trash abilities to show. The list comes from ExBoss: enable or update it, then "
-            .. "reopen this page.", y)
-        return y - h
     end
     if not values[selectedDungeon] then selectedDungeon = order[1] end
     _, h = W:DualRow(parent, y,

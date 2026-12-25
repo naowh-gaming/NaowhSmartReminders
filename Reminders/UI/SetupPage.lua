@@ -126,6 +126,17 @@ page:Card({
     },
 })
 
+page:Card({
+    id = "trashIcons", name = "Trash Cooldowns on Nameplates", order = 35, switch = "trashIcons",
+    help = "Shows an icon above a trash mob for each cast Smart Reminders times, counting down to the next one. "
+        .. "The icons appear once a mob's first casts have told it which mob it is, and get a border when the "
+        .. "cast is due. Season 3 dungeons except Iron Docks.",
+    summary = function(store) return store.Get("trashIcons") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "trashIconSize", label = "Icon Size", slider = { 12, 64, 1 } },
+    },
+})
+
 local TEXT_SIZES = { 8, 48, 1 }
 
 page:Card({

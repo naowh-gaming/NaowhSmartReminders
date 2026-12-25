@@ -1538,6 +1538,12 @@ RS.Set("enabled", true)
 
 ns.OpenOptionsWindow("Trash & Debuffs > Trash")
 Flush()
+Check(Text("Magisters' Terrace") and Starting("Devouring Tyrant, not set up"), "Trash lists the dungeons we time ourselves")
+local ownTrash = ns.Reminders.TRASH
+ns.Reminders.TRASH = {}
+ns.OpenOptionsWindow("Trash & Debuffs > Trash")
+Flush()
+ns.Reminders.TRASH = ownTrash
 local trashRow = Starting("Guard, not set up")
 Check(trashRow and Text("Test Dungeon") and Text("Spell 7001") and Text("Spell 7002"),
     "Trash lists ExBoss's trash abilities for the dungeon, with the mob that casts each")
@@ -1589,6 +1595,8 @@ Text("+ Add a Debuff Alert"):GetParent()._onClick()
 Flush()
 Field("Debuff Spell ID"):SetText("8001")
 Field("Name"):SetText("Rot")
+Text("Dungeon"):GetParent()._cfg.setValue(1762)
+Flush()
 Text("Sound"):GetParent()._cfg.setValue("voice:stoneform-ready")
 Text("Save"):GetParent()._onClick()
 Flush()
@@ -1637,6 +1645,110 @@ end
 Check(ns.DB().presets["73"].spare, "a preset a trash alert uses cannot be deleted")
 ns.DB().presets["73"].spare = nil
 I.Rules(false)[trashUid] = nil
+
+-- Trash we time ourselves: the plate's traits and casts name the mob, then its next casts are predicted.
+local plateAimed, plateDead = false, false
+env.UnitLevel = function() return 91 end
+env.UnitClassification = function() return "elite" end
+env.UnitPowerType = function() return 1 end
+env.UnitIsDead = function() return plateDead end
+env.UnitShouldDisplaySpellTargetName = function() return plateAimed end
+local function Listening() return next(events.NAME_PLATE_UNIT_REMOVED or {}) ~= nil end
+local function PlateCast(unit, length, aimed, stopped)
+    plateAimed = aimed
+    Fire("UNIT_SPELLCAST_START", unit)
+    clock = clock + length
+    if stopped then Fire("UNIT_SPELLCAST_INTERRUPTED", unit) end
+    Fire("UNIT_SPELLCAST_STOP", unit)
+end
+local function Near(i, want) return delays[i] and math.abs(delays[i].delay - want) < 0.001 end
+instance[8] = 3062
+I.Refresh()
+Check(not Listening(), "without an alert for the dungeon no nameplate is watched")
+local slamUid = I.Save(nil, { name = "Slam", enabled = true, display = { type = "icon", text = "", dur = 3 },
+    trigger = { type = "exboss", spellID = 1335086, mapID = 3062, timeleft = 5 } })
+Check(Listening() and I.trashStatus:find("connected"), "an alert in a dungeon we time starts the watch")
+fired, delays = {}, {}
+Alert.Fire = function(...) fired[#fired + 1] = { ... }; return true end
+PlateCast("nameplate1", 4, true)
+Check(#delays == 0, "a cast two kinds of mob share predicts nothing yet")
+clock = clock + 2
+PlateCast("nameplate1", 3, false)
+Check(#delays == 1 and Near(1, 0),
+    "the next cast tells them apart, and the earlier cast sets the timer")
+Run(1)
+Check(fired[1] and fired[1][1] == "trash:1335086", "the alert fires for the predicted cast")
+PlateCast("nameplate2", 3, false)
+PlateCast("nameplate2", 4, true, true)
+Check(#delays == 1, "an interrupted cast tells nothing")
+PlateCast("nameplate2", 4, true)
+Check(#delays == 2 and Near(2, 12.1 - 4 - 5), "a finished one times the next from its start")
+plateDead = true
+Run(2)
+Check(#fired == 1, "a dead mob's alert stays quiet")
+plateDead = false
+PlateCast("nameplate2", 4, true)
+Fire("NAME_PLATE_UNIT_REMOVED", "nameplate2")
+Check(delays[3].timer.cancelled, "losing the nameplate drops its alert")
+delays = {}
+PlateCast("nameplate3", 1, false)
+PlateCast("nameplate3", 4, true)
+PlateCast("nameplate3", 3, false)
+Check(#delays == 0, "a mob whose first cast is unknown is never named")
+I.Rules(false)[slamUid] = nil
+
+instance[8] = 3062
+I.Refresh()
+Check(not Listening(), "nameplate icons are off by default and watch nothing")
+local plate, iconRow = New("Frame")
+env.C_NamePlate = { GetNamePlateForUnit = function() return plate end }
+RS.Set("trashIcons", true)
+Check(Listening(), "turning nameplate icons on starts the watch without any alert")
+delays = {}
+PlateCast("nameplate7", 3, false)
+PlateCast("nameplate7", 4, true)
+for _, f in ipairs(frames) do if f.parent == plate then iconRow = f end end
+Check(iconRow and #iconRow.spells == 2 and #delays == 0
+    and math.abs(iconRow.due[1335086] - (clock - 4 + 12.1)) < 0.001, "a named mob gets an icon for each timed cast")
+Fire("NAME_PLATE_UNIT_REMOVED", "nameplate7")
+Check(iconRow.parent ~= plate and not iconRow.visible, "losing the nameplate takes its icons away")
+RS.Set("trashIcons", false)
+Check(not Listening(), "turning them off stops the watch")
+
+local function TrashRule(instanceID, spellID)
+    instance[8] = instanceID
+    local uid = I.Save(nil, { name = "T" .. spellID, enabled = true, display = { type = "icon", text = "", dur = 3 },
+        trigger = { type = "exboss", spellID = spellID, mapID = instanceID, timeleft = 5 } })
+    delays = {}
+    return uid
+end
+local stompUid = TrashRule(2451, 1328785)
+plateAimed = false
+Fire("UNIT_SPELLCAST_START", "nameplate4")
+clock = clock + 3
+Fire("UNIT_SPELLCAST_CHANNEL_START", "nameplate4")
+Check(#delays == 1 and Near(1, 31.6 - 3 - 5), "a cast that turns into a channel is told from one that does not")
+I.Rules(false)[stompUid] = nil
+local smashUid = TrashRule(725, 1326910)
+PlateCast("nameplate5", 4, false)
+Check(#delays == 0, "two mobs open with the same cast")
+clock = clock + 15.4
+PlateCast("nameplate5", 4, false)
+Check(#delays == 1 and Near(1, 19.4 - 4 - 5), "casting it again too soon for one of them names the other")
+I.Rules(false)[smashUid] = nil
+local slam2Uid = TrashRule(2811, 1283901)
+env.UnitPowerType = function() return 0 end
+PlateCast("nameplate6", 3, true)
+Check(#delays == 1 and Near(1, 0), "the first of two look-alike casts times the second")
+clock = clock + 3
+PlateCast("nameplate6", 3, true)
+Check(#delays == 2 and Near(2, 20.7 - 3 - 5), "and the next one counts as the second")
+slamUid = slam2Uid
+I.Rules(false)[slamUid] = nil
+I.Refresh()
+Check(not Listening(), "removing the last alert stops the watch")
+Alert.Fire = realFire
+instance[8] = 1762
 env.C_Spell.GetSpellCooldown, env.C_Spell.IsSpellUsable = realCooldown, realUsable
 
 local muteRow

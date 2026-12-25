@@ -41,6 +41,8 @@ local DEFAULTS = {
     raidReminderCircleSize = 56,
     raidReminderCircleThickness = 10,
     raidReminderCircleTextSize = 12,
+    trashIcons = false,
+    trashIconSize = 24,
 }
 
 local Reminders = {}

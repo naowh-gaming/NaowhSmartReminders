@@ -1,4 +1,4 @@
--- Integrations.lua: trash alerts off ExBoss's trash timers, and debuff sounds the game plays itself.
+-- Integrations.lua: trash alerts off our own or ExBoss's trash timers, and debuff sounds the game plays itself.
 local ns = _G.NaowhSmartReminders
 
 local GetTime = GetTime
@@ -9,8 +9,8 @@ local S = Reminders.Settings
 
 local MIN_DELAY = 0.01
 local PARTY = { "party1", "party2", "party3", "party4" }
-local TEXT_NO_ENGINE = ns.L("|cffff6060ExBoss is missing or too old, so no trash alert can fire.|r "
-    .. "The ability list needs it too.")
+local TEXT_NO_ENGINE = ns.L("|cffff6060ExBoss is missing or too old, "
+    .. "so only the dungeons listed here can fire trash alerts.|r")
 local TEXT_ENGINE_CHANGED = ns.L("The trash timer engine changed; reload before using trash alerts.")
 local TEXT_CONNECTED = ns.L("Trash timers connected. Alerts predict readiness, not a confirmed cast.")
 local TEXT_NO_RULES = ns.L("No enabled trash alerts for this instance and spec.")
@@ -63,11 +63,37 @@ function I.On(rule)
     return rule.enabled ~= false and (not rule.healerReminder or Reminders.HealerRemindersEnabled())
 end
 
+local function ByName(a, b)
+    if a.name == b.name then return a.spellID < b.spellID end
+    return a.name < b.name
+end
+
+local function OwnDungeons()
+    local out = {}
+    for instanceID, dungeon in pairs(Reminders.TRASH) do
+        local entry = { id = instanceID, name = dungeon.name, abilities = {} }
+        for _, mob in pairs(dungeon.mobs) do
+            for _, spell in ipairs(mob.spells) do
+                if spell.name then
+                    entry.abilities[#entry.abilities + 1] = { spellID = spell.spellID,
+                        name = C_Spell.GetSpellName(spell.spellID) or spell.name,
+                        icon = C_Spell.GetSpellTexture(spell.spellID), mob = mob.name }
+                end
+            end
+        end
+        table.sort(entry.abilities, ByName)
+        out[#out + 1] = entry
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    return out
+end
+
 -- ExBoss keys its trash data by challenge map and its encounter data by instance; the dungeon's name joins them.
 function I.Catalogue()
     local data, store = ExBoss and ExBoss.TrashCD and ExBoss.TrashCD.Data, _G.EXBossData
-    if not (data and data.GetTrashCDDataRoot and store and store.GetEncounterDataRoot) then return {} end
-    local byName, out = {}, {}
+    local out = OwnDungeons()
+    if not (data and data.GetTrashCDDataRoot and store and store.GetEncounterDataRoot) then return out end
+    local byName = {}
     for key, row in pairs(store.GetEncounterDataRoot()) do
         if type(row) == "table" and type(row.mapName) == "string" then
             local id = tonumber(row.instanceID or row.mapID or key)
@@ -78,7 +104,7 @@ function I.Catalogue()
     local locale = _G.EXBOSS_TRASH_CD_LOCALE or {}
     for key, dungeon in pairs(data.GetTrashCDDataRoot()) do
         local instanceID = type(dungeon) == "table" and byName[dungeon.mapName]
-        if instanceID then
+        if instanceID and not Reminders.TRASH[instanceID] then
             local entry = { id = instanceID, name = C_ChallengeMode.GetMapUIInfo(tonumber(key)) or dungeon.mapName,
                 abilities = {} }
             local seen = {}
@@ -94,10 +120,7 @@ function I.Catalogue()
                     end
                 end
             end
-            table.sort(entry.abilities, function(a, b)
-                if a.name == b.name then return a.spellID < b.spellID end
-                return a.name < b.name
-            end)
+            table.sort(entry.abilities, ByName)
             out[#out + 1] = entry
         end
     end
@@ -105,7 +128,7 @@ function I.Catalogue()
     return out
 end
 
-local function Eligible(rule, kind)
+function I.Eligible(rule, kind)
     if not (I.Valid(rule) and rule.trigger.type == kind and I.On(rule) and S.Get("enabled")) then return false end
     local _, instanceType, _, _, _, _, _, instanceID = GetInstanceInfo()
     return (instanceType == "party" or instanceType == "raid")
@@ -171,7 +194,7 @@ local function Observe(scheduler, id)
         local announced = prior and ((anchor ~= nil and prior.anchor == anchor)
             or (anchor == nil and (prior.at == at or GetTime() < prior.at)))
         if announced then prior.at = at end
-        if not announced and Eligible(rule, "exboss") and rule.trigger.spellID == timer.spellID then
+        if not announced and I.Eligible(rule, "exboss") and rule.trigger.spellID == timer.spellID then
             local old = pending[id] and pending[id][uid]
             if not old or old.at ~= at or old.anchor ~= anchor or old.rule ~= rule then
                 if old and old.handle then old.handle:Cancel() end
@@ -184,7 +207,7 @@ local function Observe(scheduler, id)
                             entry.handle = nil
                             local current = TimerAt(scheduler, id)
                             if not running or revision ~= generation or I.Rules(false) ~= rules or rules[uid] ~= rule
-                                or not Eligible(rule, "exboss") or not pending[id] or pending[id][uid] ~= entry
+                                or not I.Eligible(rule, "exboss") or not pending[id] or pending[id][uid] ~= entry
                                 or current ~= timer or current.castTime ~= at or current.source ~= "trash" then
                                 return
                             end
@@ -288,7 +311,7 @@ local function RefreshSounds()
     for key in pairs(RACIALS) do SetRacialEnabled(key, false) end
     local wanted, missing = {}, false
     for _, rule in pairs(I.Rules(false) or {}) do
-        if Eligible(rule, "auraSound") then
+        if I.Eligible(rule, "auraSound") then
             local t, path = rule.trigger, UI.SoundPathFor(rule.display.sound)
             local gated = RACIALS[rule.display.sound] and rule.display.sound or nil
             if type(path) == "string" and path ~= "" then
@@ -349,10 +372,22 @@ function I.Refresh()
     revision = revision + 1
     running = false
     for id in pairs(pending) do ClearPending(id) end
+    local instanceID = select(8, GetInstanceInfo())
+    local ours, watch = Reminders.TRASH[instanceID] ~= nil, false
+    local icons = ours and Reminders.TrashIcons.Enabled()
     for _, rule in pairs(I.Rules(false) or {}) do
-        if Eligible(rule, "exboss") then running = true end
+        if I.Eligible(rule, "exboss") then
+            if not ours then
+                running = true
+            elseif Reminders.Trash.Times(instanceID, rule.trigger.spellID) then
+                watch = true
+            end
+        end
     end
-    if not Engine() then
+    Reminders.Trash.Watch((watch or icons) and instanceID or nil)
+    if ours then
+        I.trashStatus = watch and TEXT_CONNECTED or TEXT_NO_RULES
+    elseif not Engine() then
         I.trashStatus = TEXT_NO_ENGINE
     elseif running then
         Connect()
@@ -452,7 +487,7 @@ events:SetScript("OnEvent", function(_, event, arg, state)
 end)
 
 S.OnChange(function(key)
-    if key == "enabled" then I.Refresh() end
+    if key == "enabled" or key == "trashIcons" then I.Refresh() end
 end)
 ns.OnApply(I.Refresh)
 hooksecurefunc(Reminders, "SetHealerRemindersEnabled", I.Refresh)

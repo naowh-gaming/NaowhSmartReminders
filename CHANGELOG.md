@@ -3,6 +3,12 @@
 ## Unreleased
 
 ### Added
+- Trash alerts that need no other addon, for seven of the eight Season 3 dungeons: 69 casts
+  from 40 mobs. The first casts of a pull tell Smart Reminders which mob is which, and it
+  warns before the next ones. The Underrot has one cast so far and Iron Docks none. Every
+  alert starts off. Turn them on in Trash & Debuffs > Trash.
+- Trash Cooldowns on Nameplates shows those casts as cooldown icons above each trash mob, with
+  a border when a cast is due. It is off by default. Turn it on in Setup.
 - Mute Game Sounds mutes every game sound (NPC dialogue, spell effects, music and ambience)
   and leaves text to speech, pings and sounds that come with addons playing. The game now
   plays text to speech on its Dialog channel, so turning that channel off also silenced
