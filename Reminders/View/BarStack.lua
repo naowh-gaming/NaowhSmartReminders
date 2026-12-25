@@ -4,15 +4,15 @@ local ns = _G.NaowhSmartReminders
 local GetTime = GetTime
 
 local UI = ns.UI
-local T = ns.THEME
 local Reminders = ns.Reminders
 local S = Reminders.Settings
+local Parts = ns.Shared.Parts
 
 local PAGE = "Smart Reminders/Setup"
 local BAR_TEXTURE = "Interface\\AddOns\\NaowhSmartReminders\\Core\\Media\\NaowhGradient.tga"
 local MARKER_TEXTURE = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"
-local GAP = 3
 local TEXT_INSET = 4
+local TIME_WIDTH = 3
 local TICK = 0.1
 local PREVIEW_LOOP = 8
 
@@ -25,30 +25,57 @@ function Reminders.Span(start, length)
     return duration
 end
 
+-- Bar Style's part of a bar's looks. The bar has icon, fill, back, border, name and time; size is the name's.
+-- Returns the width taken by the icon and the size of the time.
+function Reminders.StyleBar(bar, height, size, icon)
+    local side, fill = S.Get("barIconSide"), bar.fill
+    icon = icon and side ~= "NONE"
+    local taken = icon and height + 1 or 0
+    bar.icon:SetShown(icon)
+    bar.icon:SetSize(height, height)
+    bar.icon:ClearAllPoints()
+    side = side == "RIGHT" and side or "LEFT"
+    bar.icon:SetPoint(side, bar, side)
+    fill:ClearAllPoints()
+    fill:SetPoint("TOPLEFT", side == "RIGHT" and 0 or taken, 0)
+    fill:SetPoint("BOTTOMRIGHT", side == "RIGHT" and -taken or 0, 0)
+    fill:SetStatusBarTexture(UI.TexturePath(S.Get("barTexture"), BAR_TEXTURE))
+    fill:SetReverseFill(S.Get("barFillFrom") == "RIGHT")
+    local back, edge, pixels = S.Get("barBackColor"), S.Get("barBorderColor"), S.Get("barBorder")
+    bar.back:SetColorTexture(back.r, back.g, back.b, S.Get("barBackOpacity") / 100)
+    bar.border:SetColor(edge.r, edge.g, edge.b, edge.a)
+    bar.border:SetPixels(pixels)
+    bar.border._frame:SetShown(pixels > 0)
+    local timeSize = size * S.Get("barTimeSize") / 100
+    for _, text in ipairs(bar.texts or { bar.name, bar.time }) do
+        local isTime = text == bar.time
+        local font = S.Get(isTime and "barTimeFont" or "barNameFont")
+        Parts.HudFont(text, font ~= "" and font or S.Get("fontName"), isTime and timeSize or size, S.Get("barOutline"))
+    end
+    local name, time = S.Get("barNameColor"), S.Get("barTimeColor")
+    bar.name:SetTextColor(name.r, name.g, name.b)
+    bar.time:SetTextColor(time.r, time.g, time.b)
+    return taken, timeSize
+end
+
 function Stack:Get(name) return S.Get(self.prefix .. name) end
 
 local function Style(stack, bar)
     local width, height, size = stack:Get("Width"), stack:Get("Height"), stack:Get("TextSize")
     bar:SetSize(width, height)
-    bar.icon:SetSize(height, height)
     bar.marker:SetSize(height - 4, height - 4)
-    bar.time:SetWidth(size * 3)
-    for _, text in ipairs(bar.texts) do
-        text:SetFont(UI.FontPath(S.Get("fontName")), size, "OUTLINE")
-    end
-    if stack.Style then stack.Style(bar, width - height) end
+    local taken, timeSize = Reminders.StyleBar(bar, height, size, true)
+    bar.time:SetWidth(timeSize * (stack.timeWidth or TIME_WIDTH))
+    if stack.Style then stack.Style(bar, width - taken) end
 end
 
 local function NewBar(stack)
     local bar = CreateFrame("Frame", nil, stack.anchor)
     bar.icon = bar:CreateTexture(nil, "ARTWORK")
-    bar.icon:SetPoint("LEFT")
     bar.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     local fill = CreateFrame("StatusBar", nil, bar)
-    fill:SetPoint("TOPLEFT", bar.icon, "TOPRIGHT", 1, 0)
-    fill:SetPoint("BOTTOMRIGHT")
-    fill:SetStatusBarTexture(BAR_TEXTURE)
-    ns.Solid(fill, "BACKGROUND", T.bg, 0.8):SetAllPoints()
+    bar.back = fill:CreateTexture(nil, "BACKGROUND")
+    bar.back:SetAllPoints()
     bar.fill = fill
     local over = CreateFrame("Frame", nil, bar)
     over:SetAllPoints(fill)
@@ -65,7 +92,7 @@ local function NewBar(stack)
     bar.time:SetPoint("RIGHT", -TEXT_INSET, 0)
     bar.texts = { bar.name, bar.time }
     if stack.Decorate then stack.Decorate(bar) end
-    ns.Border(bar)
+    bar.border = ns.Border(bar)
     return bar
 end
 
@@ -90,6 +117,11 @@ function Stack:Run(bar, duration, direction)
     bar.fill:SetTimerDuration(duration, Enum.StatusBarInterpolation.Immediate, direction)
     bar.time:SetFormattedText("%.1f", duration:GetRemainingDuration())
     self.anchor:SetScript("OnUpdate", Tick)
+end
+
+function Stack:RunDown(bar, duration)
+    local way = Enum.StatusBarTimerDirection
+    self:Run(bar, duration, S.Get("barCountdown") == "FILL" and way.ElapsedTime or way.RemainingTime)
 end
 
 -- A span that is already over keeps the bar full.
@@ -121,7 +153,7 @@ end
 -- Keys past the limit wait without a bar until one ahead of them is removed.
 function Stack:Layout()
     local fill = self.preview and self.FillPreview or self.Fill
-    local step = self:Get("Height") + GAP
+    local step = self:Get("Height") + S.Get("barGap")
     if self:Get("Grow") ~= "UP" then step = -step end
     for i, key in ipairs(self.keys) do
         if i <= self:Get("Max") then
@@ -224,13 +256,16 @@ local function Restyle(stack)
 end
 
 -- Settings are read as prefix .. name, with prefix .. "s" as the switch.
+-- timeWidth is the room for the time, in multiples of its size.
 function Reminders.BarStack(stack)
     setmetatable(stack, Stack)
     stack.keys, stack.bars, stack.spare, stack.live = {}, {}, {}, false
     stack.listener = CreateFrame("Frame")
     stack.listener:SetScript("OnEvent", function(_, ...) stack.OnEvent(...) end)
     S.OnChange(function(key)
-        if key == "enabled" or key == "fontName" or key:find("^" .. stack.prefix) then Restyle(stack) end
+        if key == "enabled" or key == "fontName" or key:find("^bar%u") or key:find("^" .. stack.prefix) then
+            Restyle(stack)
+        end
     end)
     ns.OnApply(function() Restyle(stack) end)
     hooksecurefunc(ns, "ShowUnlockMode", function() Unlock(stack) end)

@@ -9,8 +9,6 @@ local EDGE = 0.001
 
 local stack
 
-local function Style(bar) bar.time:SetWidth(S.Get("phaseBarTextSize") * 3.5) end
-
 local function Label(bar, spellID)
     bar.icon:SetTexture(C_Spell.GetSpellTexture(spellID))
     stack:Label(bar, C_Spell.GetSpellName(spellID))
@@ -83,5 +81,5 @@ stack = Reminders.BarStack({
     pos = { point = "CENTER", relPoint = "CENTER", x = 0, y = 230 },
     events = { "ENCOUNTER_START", "ENCOUNTER_END" },
     samples = { { spellID = 368990 } },
-    Style = Style, Fill = Fill, FillPreview = FillPreview, OnEvent = OnEvent,
+    timeWidth = 3.5, Fill = Fill, FillPreview = FillPreview, OnEvent = OnEvent,
 })

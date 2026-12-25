@@ -5,13 +5,12 @@ local ns = _G.NaowhSmartReminders
 local GetTime = GetTime
 
 local UI = ns.UI
-local T = ns.THEME
 local Reminders = ns.Reminders
 local S = Reminders.Settings
 
 local PAGE = "Smart Reminders/Setup"
 local MEDIA = "Interface\\AddOns\\NaowhSmartReminders\\Core\\Media\\"
-local RING, BAR = MEDIA .. "cast_ring.tga", MEDIA .. "NaowhGradient.tga"
+local RING = MEDIA .. "cast_ring.tga"
 local DEFAULT_POS = { point = "CENTER", relPoint = "CENTER", x = 0, y = 0 }
 local BOSSES = { "boss1", "boss2", "boss3", "boss4", "boss5" }
 local BOSS_EVENTS = { "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_START",
@@ -76,19 +75,17 @@ local BUILD = {
     end,
     BAR = function(form)
         local fill = CreateFrame("StatusBar", nil, form)
-        fill:SetPoint("BOTTOMRIGHT")
-        fill:SetStatusBarTexture(BAR)
-        ns.Solid(fill, "BACKGROUND", T.bg, 0.8):SetAllPoints()
+        form.back = fill:CreateTexture(nil, "BACKGROUND")
+        form.back:SetAllPoints()
         form.fill = fill
         Texts(form, fill)
-        form.icon:SetPoint("LEFT", form, "LEFT", 0, 0)
         form.time:SetPoint("RIGHT", fill, "RIGHT", -GAP, 0)
         form.time:SetJustifyH("RIGHT")
         form.name:SetPoint("LEFT", fill, "LEFT", GAP, 0)
         form.name:SetPoint("RIGHT", form.time, "LEFT", -GAP, 0)
         form.name:SetJustifyH("LEFT")
         form.name:SetWordWrap(false)
-        ns.Border(form)
+        form.border = ns.Border(form)
     end,
 }
 
@@ -101,9 +98,8 @@ local STYLE = {
     BAR = function(form)
         local height = Get("Height")
         form:SetSize(Get("Width"), height)
-        form.icon:SetSize(height, height)
-        form.fill:SetPoint("TOPLEFT", Get("Icon") and height + 1 or 0, 0)
-        form.time:SetWidth(Get("Time") and Get("TextSize") * 3 or 1)
+        local _, timeSize = Reminders.StyleBar(form, height, Get("TextSize"), Get("Icon"))
+        form.time:SetWidth(Get("Time") and timeSize * 3 or 1)
     end,
 }
 
@@ -267,7 +263,7 @@ local function Restyle(key)
 end
 
 S.OnChange(function(key)
-    if key == "enabled" or key == "fontName" or key:find("^bossCast") then Restyle(key) end
+    if key == "enabled" or key == "fontName" or key:find("^bar%u") or key:find("^bossCast") then Restyle(key) end
 end)
 ns.OnApply(Restyle)
 hooksecurefunc(ns, "ShowUnlockMode", Unlock)

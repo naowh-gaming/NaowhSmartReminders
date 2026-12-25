@@ -16,7 +16,7 @@ local isLook = { pos = true, fontName = true, textSide = true, defensiveTextColo
 
 local function IsLook(key)
     if isLook[key] == nil then
-        isLook[key] = false
+        isLook[key] = key:find("^bar%u") ~= nil
         for _, ending in ipairs(ENDINGS) do
             if key:find(ending .. "$") then isLook[key] = true end
         end

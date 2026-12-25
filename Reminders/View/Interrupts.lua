@@ -21,25 +21,23 @@ local function Paint(bar, icon, name, class, marker)
     if color then bar.fill:SetStatusBarColor(color:GetRGB()) else bar.fill:SetStatusBarColor(0.6, 0.6, 0.6) end
 end
 
-local function RunDown(bar, duration) stack:Run(bar, duration, Enum.StatusBarTimerDirection.RemainingTime) end
-
 local function FillOwn(bar)
     ownSpell, ownDown = Kick.Spell(), Kick.Down()
     Paint(bar, C_Spell.GetSpellTexture(ownSpell), (UnitName("player")), (UnitClassBase("player")))
-    if ownDown then RunDown(bar, C_Spell.GetSpellCooldownDuration(ownSpell, true)) else stack:Full(bar) end
+    if ownDown then stack:RunDown(bar, C_Spell.GetSpellCooldownDuration(ownSpell, true)) else stack:Full(bar) end
 end
 
 local function Fill(bar, key)
     if key == OWN then return FillOwn(bar) end
     Paint(bar, C_Spell.GetSpellTexture(key.spellID), (UnitNameFromGUID(key.by)),
         (select(2, UnitClassFromGUID(key.by))), key.marker)
-    RunDown(bar, key.duration)
+    stack:RunDown(bar, key.duration)
 end
 
 local function FillPreview(bar, sample)
     Paint(bar, C_Spell.GetSpellTexture(sample.spellID), LOCALIZED_CLASS_NAMES_MALE[sample.class], sample.class,
         sample.marker)
-    if sample.time then RunDown(bar, Reminders.Span(GetTime(), sample.time)) else stack:Full(bar) end
+    if sample.time then stack:RunDown(bar, Reminders.Span(GetTime(), sample.time)) else stack:Full(bar) end
 end
 
 local function UpdateOwn()

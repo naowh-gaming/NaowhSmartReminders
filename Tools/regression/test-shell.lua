@@ -1945,6 +1945,10 @@ do
         StartCast("nameplate2", "Heal", 2, false, true)
         Check(Bar("Bolt") and Bar("Heal") and Text("Tankadin"), "each casting enemy gets a bar with its target")
         Check(Offset("Bolt") == 0 and Offset("Heal") == 25, "bars stack upwards from the oldest cast")
+        local room = Bar("Bolt").target:GetWidth()
+        RS.Set("barIconSide", "NONE")
+        Check(room > 0 and Bar("Bolt").target:GetWidth() > room, "without icons the target's name gets more room")
+        RS.Set("barIconSide", nil)
         Check(Bar("Bolt").aimed.alpha == 1 and Bar("Heal").aimed.alpha == 0, "only a cast aimed at you is outlined")
         StartCast("nameplate1", "Storm", 3, true)
         StopCast("nameplate1", 1)
@@ -2295,6 +2299,72 @@ do
         Check(Bar("Late").alpha == 1, "whose bar is not dimmed by the last one's")
         RS.Set("bossBarRoles", false)
         Check(Bar("Wave") and not Bar("Wave").roles[1]:IsShown(), "the role icons can be left out")
+        do
+            local wave, realTexture, realReverse, realColorTexture, realTextColor, realFont, realPath, realShadow = Bar("Wave"),
+                methods.SetStatusBarTexture, methods.SetReverseFill, methods.SetColorTexture, methods.SetTextColor,
+                ns.UI.FontPath, ns.UI.TexturePath, methods.SetShadowColor
+            function methods:SetStatusBarTexture(path) self.look = path end
+            function methods:SetReverseFill(on) self.reverse = on end
+            function methods:SetColorTexture(r, _, _, a) self.red, self.opacity = r, a end
+            function methods:SetTextColor(r) self.red = r end
+            function methods:SetShadowColor(_, _, _, a) self.shadow = a end
+            ns.UI.FontPath = function(name) return "font:" .. name end
+            ns.UI.TexturePath = function(name, fallback) return name ~= "" and "texture:" .. name or fallback end
+            local function Set(key, value) RS.Set(key, value); wave = Bar("Wave") end
+            Set("fontName", "Main")
+            Check(wave.fill.look:find("NaowhGradient") and wave.fill.reverse == false and wave.icon:IsShown()
+                and wave.icon.points.LEFT[1] == wave and wave.fill.points.TOPLEFT[3] == wave.icon:GetWidth() + 1
+                and wave.fill.points.BOTTOMRIGHT[3] == 0, "a bar has its icon on the left and fills from the left")
+            Check(wave.back.red == ns.THEME.bg.r and wave.back.opacity == 0.8 and wave.border._frame:IsShown()
+                and wave.border.pixels == 1, "with the theme's background and a thin border")
+            Check(wave.name.font == "font:Main" and wave.time.font == "font:Main" and wave.name.flags == "OUTLINE"
+                and wave.time.size == wave.name.size and wave.time:GetWidth() == wave.name.size * 2.5,
+                "and both texts in the reminders' font")
+            Set("barTexture", "Flat")
+            Set("barFillFrom", "RIGHT")
+            Check(wave.fill.look == "texture:Flat" and wave.fill.reverse == true, "Bar Style changes the texture and the side")
+            Set("barIconSide", "RIGHT")
+            Check(wave.icon.points.RIGHT[1] == wave and not wave.icon.points.LEFT and wave.fill.points.TOPLEFT[3] == 0
+                and wave.fill.points.BOTTOMRIGHT[3] == -wave.icon:GetWidth() - 1, "the icon can go on the right")
+            Set("barIconSide", "NONE")
+            Check(not wave.icon:IsShown() and wave.fill.points.TOPLEFT[3] == 0 and wave.fill.points.BOTTOMRIGHT[3] == 0,
+                "or away, leaving the bar its room")
+            Set("barNameFont", "Names")
+            Set("barTimeFont", "Times")
+            Set("barTimeSize", 200)
+            Check(wave.name.font == "font:Names" and wave.time.font == "font:Times" and wave.time.size == wave.name.size * 2
+                and wave.time:GetWidth() == wave.time.size * 2.5, "the name and the time have their own fonts, the time its own size")
+            Set("barNameColor", { r = 0.2, g = 0, b = 0 })
+            Set("barTimeColor", { r = 0.3, g = 0, b = 0 })
+            Check(wave.name.red == 0.2 and wave.time.red == 0.3, "and colors")
+            Set("barOutline", "NONE")
+            Check(wave.name.flags == "" and wave.name.shadow == 0, "None is no outline")
+            Set("barOutline", "")
+            Check(wave.name.flags == "" and wave.name.shadow > 0, "and Shadow a shadow")
+            Set("barBackColor", { r = 0.4, g = 0, b = 0 })
+            Set("barBackOpacity", 50)
+            Set("barBorder", 3)
+            Check(wave.back.red == 0.4 and wave.back.opacity == 0.5 and wave.border.pixels == 3, "so do the background and border")
+            Set("barBorder", 0)
+            Check(not wave.border._frame:IsShown(), "which can be hidden")
+            Set("barGap", 10)
+            Check(math.abs(Bar("Late").points.TOPLEFT[4] - wave.points.TOPLEFT[4]) == RS.Get("bossBarHeight") + 10,
+                "and the space between bars changes")
+            local left = wave.fill:GetValue()
+            Set("barCountdown", "FILL")
+            Check(left > 0 and wave.fill:GetValue() == wave.fill.to - left, "bars can fill up as they count down")
+            Reminders.Appearance.Save("Bars")
+            local look = ns.AccountSettings().appearances.Bars
+            Check(look.barTexture == "Flat" and look.barCountdown == "FILL" and look.barGap == 10, "a shared look holds all of it")
+            Reminders.Appearance.Delete("Bars")
+            for key in pairs(Reminders.DEFAULTS) do if key:find("^bar%u") then RS.DB()[key] = nil end end
+            RS.DB().fontName = nil
+            methods.SetStatusBarTexture, methods.SetReverseFill, methods.SetColorTexture, methods.SetTextColor,
+                ns.UI.FontPath, ns.UI.TexturePath, methods.SetShadowColor = realTexture, realReverse, realColorTexture,
+                realTextColor, realFont, realPath, realShadow
+            ns.Apply()
+            Tick()
+        end
         game[2] = nil
         Tick()
         Check(not Bar("Wave"), "an event the game no longer knows is dropped")
@@ -2353,6 +2423,15 @@ do
         Check(Due(), "a cast that is due says so until the mob casts")
         Trash.Set("nameplate2", unitOne, clock + 10)
         Check(not Due(), "and counts down again once it has")
+        local realEnum, way = env.Enum, nil
+        env.Enum = setmetatable({ StatusBarTimerDirection = { ElapsedTime = 1, RemainingTime = 2 } }, { __index = realEnum })
+        function methods:SetTimerDuration(_, _, direction) way = direction end
+        RS.Set("barCountdown", "EMPTY")
+        local emptied = way
+        RS.Set("barCountdown", "FILL")
+        Check(emptied == 2 and way == 1, "timed bars empty, or fill up if asked to")
+        RS.Set("barCountdown", nil)
+        methods.SetTimerDuration, env.Enum = nil, realEnum
         Trash.Set("nameplate2", other, clock + 30)
         Trash.Clear("nameplate2")
         Check(not Bar("Sample 43") and Bar("Sample 41"), "losing a nameplate drops only its own bars")
@@ -2437,6 +2516,17 @@ do
         casts.player = nil
         RS.Set("bossCastShape", "BAR")
         Check(Text("Smash"):GetParent() ~= ring and not ring:IsShown(), "it can be a bar instead")
+        do
+            local fill = Text("Smash"):GetParent()
+            local bar = fill:GetParent()
+            Check(bar.icon.points.LEFT[1] == bar and fill.points.TOPLEFT[3] == bar.icon:GetWidth() + 1, "with its icon beside it")
+            RS.Set("barIconSide", "RIGHT")
+            Check(bar.icon.points.RIGHT[1] == bar and fill.points.TOPLEFT[3] == 0, "Bar Style reaches it too")
+            RS.Set("bossCastIcon", false)
+            Check(not bar.icon:IsShown() and fill.points.BOTTOMRIGHT[3] == 0, "but its own icon switch still counts")
+            RS.Set("bossCastIcon", nil)
+            RS.Set("barIconSide", nil)
+        end
         Fire("ENCOUNTER_END", 3001, "Boss", 8, 5, 0)
         Check(not Text("Smash"), "the end of the fight clears it")
         Start("boss1", "Late")

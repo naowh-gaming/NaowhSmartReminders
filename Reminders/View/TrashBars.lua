@@ -6,15 +6,12 @@ local GetTime = GetTime
 local Reminders = ns.Reminders
 local S = Reminders.Settings
 
-local TIME_WIDTH = 4
 local TEXT_READY = ns.L("Ready")
 
 local TrashBars = {}
 Reminders.TrashBars = TrashBars
 
 local stack
-
-local function Style(bar) bar.time:SetWidth(S.Get("trashBarTextSize") * TIME_WIDTH) end
 
 local function Color(bar, key)
     local color = S.Get(key)
@@ -32,7 +29,7 @@ local function Paint(bar, spellID, marker, from, at)
     stack:Label(bar, C_Spell.GetSpellName(spellID), marker)
     if at <= GetTime() then return Ready(bar) end
     Color(bar, "trashBarColor")
-    stack:Run(bar, Reminders.Span(from, at - from), Enum.StatusBarTimerDirection.RemainingTime)
+    stack:RunDown(bar, Reminders.Span(from, at - from))
 end
 
 local function Fill(bar, entry)
@@ -95,5 +92,5 @@ stack = Reminders.BarStack({
         { spellID = 116, time = 5 },
         { spellID = 2061, time = 7, marker = 7 },
     },
-    Style = Style, Fill = Fill, FillPreview = FillPreview, OnTick = OnTick, OnEvent = OnEvent,
+    timeWidth = 4, Fill = Fill, FillPreview = FillPreview, OnTick = OnTick, OnEvent = OnEvent,
 })

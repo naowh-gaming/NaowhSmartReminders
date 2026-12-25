@@ -11,7 +11,6 @@ local TICK = 0.05
 local HELD_ALPHA = 0.5
 local ROLES = 2
 local ROLE_GAP = 2
-local TIME_WIDTH = 2.5
 
 local stack
 -- Every event the game has queued; stack.keys holds the ones close enough for a bar.
@@ -26,7 +25,6 @@ end
 
 local function Style(bar)
     local size = S.Get("bossBarHeight")
-    bar.time:SetWidth(S.Get("bossBarTextSize") * TIME_WIDTH)
     for i, role in ipairs(bar.roles) do
         role:SetSize(size, size)
         role:SetPoint("LEFT", bar, "RIGHT", ROLE_GAP + (i - 1) * size, 0)
@@ -36,7 +34,7 @@ end
 local function Paint(bar, left)
     local near = left <= S.Get("bossBarMark")
     local color = S.Get(near and "bossBarNearColor" or "bossBarColor")
-    bar.fill:SetValue(left)
+    bar.fill:SetValue(S.Get("barCountdown") == "FILL" and bar.length - left or left)
     bar.fill:SetStatusBarColor(color.r, color.g, color.b)
     bar.time:SetFormattedText(near and "%.1f" or "%.0f", left)
 end
@@ -50,7 +48,8 @@ local function Fill(bar, entry)
     local info = entry.info
     bar.icon:SetTexture(info.iconFileID)
     stack:Label(bar, info.spellName)
-    bar.fill:SetMinMaxValues(0, math.min(info.duration, S.Get("bossBarSeconds")))
+    bar.length = math.min(info.duration, S.Get("bossBarSeconds"))
+    bar.fill:SetMinMaxValues(0, bar.length)
     for _, role in ipairs(bar.roles) do role:SetShown(S.Get("bossBarRoles")) end
     C_EncounterTimeline.SetEventIconTextures(info.id, Constants.EncounterTimelineIconMasks.EncounterTimelineAllIcons,
         bar.roles)
@@ -61,7 +60,8 @@ end
 local function FillPreview(bar, sample)
     bar.icon:SetTexture(C_Spell.GetSpellTexture(sample.spellID))
     stack:Label(bar, C_Spell.GetSpellName(sample.spellID))
-    bar.fill:SetMinMaxValues(0, S.Get("bossBarSeconds"))
+    bar.length = S.Get("bossBarSeconds")
+    bar.fill:SetMinMaxValues(0, bar.length)
     for _, role in ipairs(bar.roles) do role:Hide() end
     bar:SetAlpha(1)
     Paint(bar, sample.time)
@@ -141,5 +141,6 @@ stack = Reminders.BarStack({
     events = { "ENCOUNTER_TIMELINE_EVENT_ADDED", "ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED",
         "ENCOUNTER_TIMELINE_EVENT_BLOCK_STATE_CHANGED" },
     samples = { { spellID = 116, time = 3 }, { spellID = 133, time = 12 }, { spellID = 2061, time = 24 } },
-    Decorate = Decorate, Style = Style, Fill = Fill, FillPreview = FillPreview, OnEvent = OnEvent, OnLive = OnLive,
+    timeWidth = 2.5, Decorate = Decorate, Style = Style,
+    Fill = Fill, FillPreview = FillPreview, OnEvent = OnEvent, OnLive = OnLive,
 })

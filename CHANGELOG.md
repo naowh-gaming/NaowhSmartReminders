@@ -37,6 +37,8 @@
   move it in the HUD Editor.
 - Boss Timers shows a boss's next abilities as a stack of bars that empty as they land, soonest first,
   with the game's role icons. It is off by default. Turn it on in Setup and move it in the HUD Editor.
+- Bar Style sets how every bar looks: texture, icon side, which way it fills, spacing, separate fonts,
+  sizes and colors for the name and the time, background and border. Find it in Setup.
 - Enemy Cast Bars shows a bar for every enemy casting near you in a dungeon, with who the cast
   targets, an outline when it is aimed at you, and different colors for casts that cannot be
   interrupted and for when your own interrupt is on cooldown. It is off by default. Turn it on in

@@ -16,6 +16,10 @@ local MOVES = { { DOWN = "Down", UP = "Up", LEFT = "Left", RIGHT = "Right" }, { 
 local NAME_SIDES = { { AFTER = "Right or Below", BEFORE = "Left or Above", NONE = "Hidden" },
     { "AFTER", "BEFORE", "NONE" } }
 local SHAPES = { { RING = "A Ring", BAR = "A Bar" }, { "RING", "BAR" } }
+local ICON_SIDES = { { LEFT = "Left", RIGHT = "Right", NONE = "Hidden" }, { "LEFT", "RIGHT", "NONE" } }
+local FILLS = { { LEFT = "The Left", RIGHT = "The Right" }, { "LEFT", "RIGHT" } }
+local COUNTDOWNS = { { EMPTY = "Empty", FILL = "Fill Up" }, { "EMPTY", "FILL" } }
+local TEXT_REMINDERS_FONT = ns.L("Same as the Reminders")
 local COUNTS = { { none = "Off", screen = "On Screen", voice = "Aloud", both = "On Screen and Aloud" },
     { "none", "screen", "voice", "both" } }
 local TEXT_ON = ns.L("On")
@@ -397,6 +401,33 @@ page:Card({
               ns.Confirm(TEXT_LOOK_DELETE:format(name), function() Reminders.Appearance.Delete(name) end, nil,
                   "Delete", "Cancel")
           end },
+    },
+})
+
+page:Card({
+    id = "barStyle", name = "Bar Style", order = 42,
+    help = "How every bar looks: Boss Timers, Trash Timers, Enemy Cast Bars, Party Interrupts, Phase Warnings and "
+        .. "Boss Cast as a bar. Size and bar colors are in each one's own settings.",
+    rows = {
+        { key = "barTexture", label = "Texture", texture = "Naowh Gradient" },
+        { key = "barFillFrom", label = "Bars Start From", choice = FILLS },
+        { key = "barCountdown", label = "Bars That Count Down", choice = COUNTDOWNS,
+          help = "For Boss Timers, Trash Timers and Party Interrupts. Cast bars follow the cast." },
+        { key = "barIconSide", label = "Icon", choice = ICON_SIDES },
+        { key = "barGap", label = "Space Between Bars", slider = { 0, 20, 1 } },
+        Settings.Group("Text"),
+        { key = "barNameFont", label = "Name Font", font = TEXT_REMINDERS_FONT },
+        { key = "barTimeFont", label = "Time Font", font = TEXT_REMINDERS_FONT },
+        { key = "barTimeSize", label = "Time Size", slider = { 50, 200, 5 }, unit = PERCENT,
+          help = "Compared to the name, whose size is each display's own Text Size." },
+        { key = "barOutline", label = "Outline", choice = ns.Shared.Parts.HUD_OUTLINES },
+        { key = "barNameColor", label = "Name Color", colour = true },
+        { key = "barTimeColor", label = "Time Color", colour = true },
+        Settings.Group("Background and Border"),
+        { key = "barBackColor", label = "Background", colour = true },
+        { key = "barBackOpacity", label = "Background Opacity", slider = { 0, 100, 5 }, unit = PERCENT },
+        { key = "barBorder", label = "Border Thickness", slider = { 0, 5, 1 }, help = "0 hides it." },
+        { key = "barBorderColor", label = "Border", colour = "alpha" },
     },
 })
 
