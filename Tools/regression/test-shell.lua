@@ -1989,6 +1989,30 @@ do
     env.UnitPowerType = function() return 1 end
     I.Rules(false)[curseUid] = nil
 end
+do
+    local avatarUid = TrashRule(725, 1325645)
+    env.UnitPowerType = function() return 0 end
+    PlateCast("nameplate10", 2, false)
+    Check(#delays == 1 and Near(1, 21.8 - 2 - 5), "a mob is not mixed up with one that never opens with that cast")
+    I.Rules(false)[avatarUid] = nil
+    local meteorUid = TrashRule(725, 1326038)
+    PlateCast("nameplate11", 2.5, true)
+    PlateCast("nameplate11", 1.5, false)
+    PlateCast("nameplate11", 4, false)
+    Check(#delays == 0, "two versions of one mob share their casts")
+    clock = clock + 3
+    PlateCast("nameplate11", 2, false)
+    Check(#delays == 1 and Near(1, 18.2 - 2 - 5), "until one makes a cast only it has")
+    I.Rules(false)[meteorUid] = nil
+    local hastenUid = TrashRule(2451, 377500)
+    env.UnitLevel, env.UnitPowerType = function() return 90 end, function() return 1 end
+    PlateCast("nameplate12", 3, false)
+    clock = clock + 14
+    PlateCast("nameplate12", 2.31, false)
+    Check(#delays == 2 and Near(1, 17 - 3 - 5) and Near(2, 17 - 2.31 - 5), "a cast that gets faster is still the same one")
+    env.UnitLevel = function() return 91 end
+    I.Rules(false)[hastenUid] = nil
+end
 local slam2Uid = TrashRule(2811, 1283901)
 env.UnitPowerType = function() return 0 end
 PlateCast("nameplate6", 3, true)

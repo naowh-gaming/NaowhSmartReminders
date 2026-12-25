@@ -52,6 +52,7 @@ local function Possible(kind, cast, casts)
     end
     if ready == 0 then return false end
     local spell = SpellFor(kind, cast, {})
+    if spell.opens == false and #casts == 0 then return false end
     for _, seen in ipairs(casts) do
         if spell.cd and Fits(spell, seen) and cast.at - seen.at < spell.cd - EARLY then ready = ready - 1 end
     end

@@ -2,7 +2,8 @@
 -- [instanceID] = { mobs = { [npcID] = { level, power, spells } } }. A spell is known by its cast time, by whether it
 -- is or turns into a channel, and by whether the game shows whom it is aimed at. first: seconds after the mob's
 -- opening cast. cd: seconds from one cast's start to the earliest usual next one, absent if it is cast once.
--- A spell without a name only helps tell mobs apart, or is a second look of the one above it.
+-- A spell without a name only helps tell mobs apart, or is another look of a named one.
+-- opens = false: never the first cast seen of a mob. An npcID with a decimal is that NPC with another set of spells.
 -- Cast times and cooldowns come from logged 12.2.0 keystones, levels, power types and aims from keystone recordings.
 local ns = _G.NaowhSmartReminders
 
@@ -163,6 +164,19 @@ ns.Reminders.TRASH = {
             { spellID = 1326637, name = "Mirror Images", cast = 1.5, aimed = false, first = 0, cd = 22.3 },
             { spellID = 1325304, name = "Arcane Orb", cast = 3, aimed = false, first = 10.9, cd = 22.3 },
         } },
+        [43391.1] = { name = "Millhouse Manastorm", level = 91, power = 0, spells = {
+            { channel = true, aimed = false, cd = 60 }, -- Blizzard, once before the fight
+            { cast = 2.5, aimed = true },
+            { spellID = 1326028, name = "Frost Nova", cast = 4, aimed = false, first = 0, cd = 23.2 },
+            { spellID = 1326637, cast = 1.5, aimed = false, first = 8.1, cd = 23.5 }, -- Mirror Images, logged as 1326040
+            { spellID = 1326032, name = "Cone of Cold", cast = 4, aimed = false, first = 13.1, cd = 23.4 },
+        } },
+        [43391.2] = { name = "Millhouse Manastorm", level = 91, power = 0, spells = {
+            { cast = 2.5, aimed = true },
+            { spellID = 1326637, cast = 1.5, aimed = false, first = 0, cd = 18.2 }, -- Mirror Images, logged as 1326040
+            { spellID = 1326037, name = "Flamestrike", cast = 4, aimed = false, first = 2.4, cd = 18.2 },
+            { spellID = 1326038, name = "Meteor", cast = 2, aimed = false, opens = false, first = 8.5, cd = 18.2 },
+        } },
         [43537] = { name = "Stonecore Earthshaper", level = 91, power = 0, spells = {
             { spellID = 1330575, name = "Earthquake", cast = 3, channel = true, aimed = false, first = 0, cd = 23.1 },
         } },
@@ -225,6 +239,14 @@ ns.Reminders.TRASH = {
         } },
         [184331] = { name = "Infinite Timereaver", level = 91, power = 1, spells = {
             { spellID = 1328785, name = "Epoch Stomps", cast = 3, channel = true, aimed = false, first = 0, cd = 31.6 },
+        } },
+        [184335] = { name = "Infinite Agent", level = 90, power = 1, spells = {
+            { spellID = 377500, name = "Hasten", cast = 3, aimed = false, first = 0, cd = 17 },
+            -- It speeds up its own casts, 30% a stack.
+            { spellID = 377500, cast = 2.31, aimed = false, first = 0, cd = 17 },
+            { spellID = 377500, cast = 1.88, aimed = false, first = 0, cd = 17 },
+            { spellID = 377500, cast = 1.58, aimed = false, first = 0, cd = 17 },
+            { spellID = 377500, cast = 1.36, aimed = false, first = 0, cd = 17 },
         } },
     } },
 }

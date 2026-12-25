@@ -15,7 +15,7 @@
 - Callouts, Timers, Casts & Interrupts and Warnings show their displays beside their settings, at the
   size they have on your screen, and follow every change as you make it. Open a card to see a display
   before you switch it on.
-- Trash alerts that need no other addon, for all eight Season 3 dungeons: 85 casts from 49 mobs.
+- Trash alerts that need no other addon, for all eight Season 3 dungeons: 90 casts from 50 mobs.
   The first casts of a pull tell Smart Reminders which mob is which, and it warns before the next
   ones. Every alert starts off. Turn them on in Trash & Debuffs > Trash.
 - Trash Cooldowns on Nameplates shows those casts as cooldown icons above each trash mob, with a
