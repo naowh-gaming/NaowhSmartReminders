@@ -232,8 +232,8 @@ def others(pull):
 
 
 def cluster(groups):
-    hits = sorted((bar["hit"], index, bar) for index, pull_bars in enumerate(groups)
-                  for bar in pull_bars if isinstance(bar.get("hit"), (int, float)))
+    hits = sorted(((bar["hit"], index, bar) for index, pull_bars in enumerate(groups)
+                   for bar in pull_bars if isinstance(bar.get("hit"), (int, float))), key=lambda hit: hit[:2])
     clusters, current = [], []
     for hit, index, bar in hits:
         if current and hit - current[-1][0] > CLUSTER_GAP:

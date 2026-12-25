@@ -158,6 +158,8 @@ def run(tmp, check):
     check("hit" not in first_bars[12] and first_bars[12]["outcome"] == "Canceled", "a canceled bar never lands")
     second_bars = {b["id"]: b for b in boss["pulls"][1]["bars"]}
     check(second_bars[21]["hit"] == 12.8, "an open bar lands at its start plus its length")
+    tied = [{"hit": 5.0, "duration": d, "paused": False} for d in (5, 3)]
+    check(read_probe.cluster([tied])[0]["durations"] == [3, 5], "two bars of one pull can land at the same moment")
     check(len(second_bars) == 2, "a bar with a secret id is left out")
 
     schedule = boss["schedule"]
