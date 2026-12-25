@@ -379,7 +379,7 @@ local function Several(bosses, which, create)
         local saved = enc and Bindings(enc, create) or {}
         local function Add(sid, binding)
             if which == "all" or (which == "on") == (binding.enabled == true) then
-                out[#out + 1] = { saved = saved, key = sid, alert = binding }
+                out[#out + 1] = { saved = saved, key = sid, alert = binding, spellID = sid }
             end
         end
         for sid, binding in pairs(saved) do
@@ -419,8 +419,7 @@ local function ShowEditSeveral(isRaid, inst, boss)
             Edit.Switch("Enabled", function(binding, v) binding.enabled = v end),
             Edit.Switch("Healer Reminder", function(binding, v) binding.healerReminder = v or nil end),
             lead,
-            { label = "Sound", values = sounds, order = soundOrder,
-              Set = function(binding, v) binding.sound = v ~= DEFAULT and v or nil end },
+            Edit.Sound(sounds, soundOrder, function(binding, v) binding.sound = v ~= DEFAULT and v or nil end),
             { label = "Cooldown Preset", values = presets, order = order,
               Set = function(binding, v) binding.preset = v ~= DEFAULT and v or nil end },
             { label = "Call for an External", order = { DEFAULT, true, false },

@@ -6,7 +6,7 @@ local T = ns.THEME
 local Reminders = ns.Reminders
 
 local PANEL_W = 480
-local LEAVE = "_leave"
+local LEAVE, PICKS = "_leave", "_picks"
 local TEXT_LEAVE = ns.L("Leave Alone")
 local TEXT_COUNT = ns.L("This changes |cff0091ed%d|r alerts.")
 local TEXT_DONE = ns.L("Changed |cff0091ed%d|r alerts.")
@@ -20,7 +20,7 @@ local WHICH = { all = "Every Alert", on = "Only Those Switched On", off = "Only 
 local EditSeveral = {}
 Reminders.EditSeveral = EditSeveral
 
--- A field's Set(alert, value) writes the picked value into the copy that is saved.
+-- A field's Set(alert, value, spellID) writes the picked value into the copy that is saved.
 function EditSeveral.Switch(label, Set)
     return { label = label, values = { [true] = ns.L("On"), [false] = ns.L("Off") }, order = { true, false },
         Set = Set }
@@ -33,6 +33,18 @@ function EditSeveral.Seconds(label, from, to, Set)
         order[#order + 1] = i
     end
     return { label = label, values = values, order = order, Set = Set }
+end
+
+-- Naowh's Picks gives each ability its own call; one without a pick keeps the sound it has.
+function EditSeveral.Sound(values, order, Set)
+    if Reminders.HasNaowhSounds() then
+        values[PICKS] = ns.L("Naowh's Picks")
+        table.insert(order, 1, PICKS)
+    end
+    return { label = "Sound", values = values, order = order, Set = function(alert, value, spellID)
+        if value == PICKS then value = Reminders.NaowhPick(spellID) end
+        if value then Set(alert, value) end
+    end }
 end
 
 local function Cfg(state, field)
@@ -58,7 +70,7 @@ local function Apply(spec, state)
     local undo = {}
     for _, item in ipairs(spec.Items(state.scope, state.which, true)) do
         local copy = CopyTable(item.alert)
-        for field, value in pairs(state.changes) do field.Set(copy, value) end
+        for field, value in pairs(state.changes) do field.Set(copy, value, item.spellID) end
         if not spec.Valid or spec.Valid(copy) then
             local key = item.key or spec.NewKey(item.saved)
             undo[#undo + 1] = { saved = item.saved, key = key, was = item.saved[key] }
@@ -131,8 +143,9 @@ local function Render(spec, state)
 end
 
 -- spec: { title, scopes, scopeOrder, scope, which = { keys of WHICH }, fields, Items(scope, which, create),
---     Valid(alert), NewKey(saved), Changed() }. An item is { saved = table it is kept in, key (nil for a new one), alert }; that
---     table is only created in the profile when Items gets a third argument.
+--     Valid(alert), NewKey(saved), Changed() }.
+-- An item is { saved = table it is kept in, key (nil for a new one), alert, spellID }; that table is only
+-- created in the profile when Items gets a third argument.
 function EditSeveral.Show(spec)
     Render(spec, { scope = spec.scope, which = spec.which[1], changes = {} })
 end

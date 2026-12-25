@@ -8,6 +8,7 @@
     <Script file="Data\BossModIDs.lua"/>
     <Script file="Data\Trash.lua"/>
     <Script file="Data\Phases.lua"/>
+    <Script file="Data\Sounds.lua"/>
     <Script file="UI\SetupPage.lua"/>
     <Script file="UI\PresetsPage.lua"/>
     <Script file="UI\BossesPage.lua"/>

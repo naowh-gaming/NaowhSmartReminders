@@ -2357,12 +2357,15 @@ do
         files = { ["TankHit.ogg"] = true, ["StopCast.ogg"] = true, ["External.ogg"] = true,
             ["Dispell.ogg"] = true }
         for i = 1, 20 do
-            local name, value = debug.getupvalue(Reminders.VoicePacks, i)
+            local name, value = debug.getupvalue(Reminders.HasNaowhSounds, i)
             if name == "NaowhSounds" then
                 for j = 1, 20 do
                     if debug.getupvalue(value, j) == "naowh" then debug.setupvalue(value, j, nil) end
                 end
             end
+        end
+        for i = 1, 20 do
+            if debug.getupvalue(ns.UI.SoundPathFor, i) == "soundPaths" then debug.setupvalue(ns.UI.SoundPathFor, i, nil) end
         end
         values, order = Reminders.VoicePacks()
         Check(values[order[2]] == "Naowh", "with its sounds registered Naowh's voice is ready")
@@ -2376,6 +2379,33 @@ do
         played, said = nil, nil
         Reminders.Speak("Icebound Fortitude")
         Check(said == "Icebound Fortitude" and not played, "and leaves a defensive's name to text to speech")
+        local realSounds, tankHit = Reminders.SOUNDS, "sm:|cff0091edTankHit -Naowh|r"
+        Reminders.SOUNDS = { [1] = "TankHit", [2] = "Soak" }
+        Reminders.DBM_TO_BIGWIGS[3] = 1
+        Check(Reminders.NaowhPick(1) == tankHit and Reminders.NaowhPick(3) == tankHit, "a picked call is found under either boss mod's ID")
+        Check(Reminders.NaowhPick(2) == nil and Reminders.NaowhPick(4) == nil, "one without a recording or a pick has none")
+        local field = Reminders.EditSeveral.Sound({ other = "Other" }, { "other" }, function(alert, v) alert.sound = v end)
+        local alert = { sound = "other" }
+        field.Set(alert, "_picks", 4)
+        Check(field.order[1] == "_picks" and alert.sound == "other", "Naowh's Picks leaves an ability without one as it was")
+        field.Set(alert, "_picks", 1)
+        Check(alert.sound == tankHit, "and gives the others their call")
+        field.Set(alert, "other", 1)
+        Check(alert.sound == "other", "picking one sound still works")
+        Reminders.SOUNDS, Reminders.DBM_TO_BIGWIGS[3] = realSounds, nil
+        local unpicked, untanked = {}, {}
+        for _, dungeon in pairs(Reminders.TRASH) do
+            for _, mob in pairs(dungeon.mobs) do
+                for _, spell in ipairs(mob.spells) do
+                    if spell.name and not realSounds[spell.spellID] then unpicked[#unpicked + 1] = spell.name end
+                end
+            end
+        end
+        for sid in pairs(Reminders.TANK_HITS) do
+            if realSounds[sid] and realSounds[sid] ~= "TankHit" then untanked[#untanked + 1] = sid end
+        end
+        Check(#unpicked == 0 and #untanked == 0, "every trash cast has a pick, and every tank hit says so: "
+            .. table.concat(unpicked, ", ") .. table.concat(untanked, ", "))
         LSM.HashTable = realTable
         env.PlaySoundFile, env.C_VoiceChat, env.C_AddOns = realPlay, realVoice, realAddOns
     end
@@ -2446,6 +2476,29 @@ do
         Press("Apply")
         Check(Text("Pick something to change first.") and Trash() == 0, "with nothing picked nothing is saved")
         Pick("Which", "new")
+        local realHas, realPick = Reminders.HasNaowhSounds, Reminders.NaowhPick
+        Reminders.HasNaowhSounds, Reminders.NaowhPick = function() return true end, function(sid) return "pick" .. sid end
+        Press("Close")
+        Press("Edit Several")
+        Pick("Which", "new")
+        Pick("Sound", "_picks")
+        Press("Apply")
+        local wrong = 0
+        for _, rule in pairs(I.Rules(false)) do
+            if rule.trigger.type == "exboss" and rule.display.sound ~= "pick" .. rule.trigger.spellID then wrong = wrong + 1 end
+        end
+        Check(Trash() > 3 and wrong == 0, "Naowh's Picks gives every trash alert its own sound")
+        Pick("Which", "all")
+        Reminders.NaowhPick = function(sid) return "again" .. sid end
+        Press("Apply")
+        local _, first = next(I.Rules(false))
+        Check(first.display.sound == "again" .. first.trigger.spellID, "ones already set up too")
+        Press("Undo")
+        for uid, rule in pairs(I.Rules(true)) do if rule.trigger.type == "exboss" then I.Rules(true)[uid] = nil end end
+        Reminders.HasNaowhSounds, Reminders.NaowhPick = realHas, realPick
+        Press("Close")
+        Press("Edit Several")
+        Pick("Which", "new")
         Pick("Warn Before It Is Ready", 12)
         Check(Trash() == 0, "nothing is saved before Apply")
         Press("Apply")
@@ -2481,6 +2534,16 @@ do
         local function Saved() return ((ns.DB().abilityBindings or {})[tostring(ns.CurrentSpec())] or {})["3001"] end
         real = Saved() and env.CopyTable(Saved())
         if Saved() then env.wipe(Saved()) end
+        Press("Edit Several")
+        Reminders.HasNaowhSounds, Reminders.NaowhPick = function() return true end, function(sid) return "pick" .. sid end
+        Press("Close")
+        Press("Edit Several")
+        Pick("Sound", "_picks")
+        Press("Apply")
+        Check(Saved()[1111].sound == "pick1111", "and every boss ability")
+        Press("Undo")
+        Reminders.HasNaowhSounds, Reminders.NaowhPick = realHas, realPick
+        Press("Close")
         Press("Edit Several")
         Pick("Warning Time", 7)
         Pick("Sound", "voice:move-out")

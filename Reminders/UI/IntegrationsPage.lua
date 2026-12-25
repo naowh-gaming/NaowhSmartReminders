@@ -171,7 +171,7 @@ local function Several(kind, scope, which, create)
         if I.Valid(rule) and rule.trigger.type == kind and (scope == EVERYWHERE or rule.trigger.mapID == scope) then
             have[rule.trigger.mapID .. ":" .. rule.trigger.spellID] = true
             if which == "all" or which == "new" or (which == "on") == (rule.enabled ~= false) then
-                out[#out + 1] = { saved = rules, key = uid, alert = rule }
+                out[#out + 1] = { saved = rules, key = uid, alert = rule, spellID = rule.trigger.spellID }
             end
         end
     end
@@ -179,7 +179,8 @@ local function Several(kind, scope, which, create)
     for _, dungeon in ipairs(I.Catalogue()) do
         for _, ability in ipairs(dungeon.abilities) do
             if (scope == EVERYWHERE or scope == dungeon.id) and not have[dungeon.id .. ":" .. ability.spellID] then
-                out[#out + 1] = { saved = rules, alert = NewTrashRule(ability, dungeon.id) }
+                out[#out + 1] = { saved = rules, alert = NewTrashRule(ability, dungeon.id),
+                    spellID = ability.spellID }
             end
         end
     end
@@ -203,6 +204,7 @@ local function ShowEditSeveral(kind)
         { label = "Sound", values = names, order = soundOrder, Set = function(rule, v) rule.display.sound = v end },
     }
     if trash then
+        fields[3] = Edit.Sound(names, soundOrder, fields[3].Set)
         local presets, presetOrder = PresetNames()
         fields[4] = Edit.Switch("Speak the Callout", function(rule, v) rule.display.tts = v end)
         fields[5] = Edit.Seconds("Warn Before It Is Ready", 0, 30, function(rule, v) rule.trigger.timeleft = v end)

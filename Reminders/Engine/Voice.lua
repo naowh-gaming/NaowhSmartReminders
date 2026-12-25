@@ -28,14 +28,24 @@ end
 local function NaowhSounds()
     if naowh then return naowh end
     naowh = {}
-    local paths, names = {}, {}
-    ns.UI.AppendSharedMediaSounds(paths, names, {})
+    local names = {}
+    ns.UI.AppendSharedMediaSounds({}, names, {})
     for key, name in pairs(names) do
         local word = name:match(NAOWH_SOUND)
-        if word then naowh[Word(word)] = paths[key] end
+        if word then naowh[Word(word)] = key end
     end
     naowh.callforexternal, naowh.dispel = naowh.external, naowh.dispell
     return naowh
+end
+
+function Reminders.HasNaowhSounds()
+    return next(NaowhSounds()) ~= nil
+end
+
+-- The sound key of the call picked for an ability in Data/Sounds.lua.
+function Reminders.NaowhPick(spellID)
+    local word = Reminders.SOUNDS[spellID] or Reminders.SOUNDS[Reminders.DBM_TO_BIGWIGS[spellID]]
+    return word and NaowhSounds()[Word(word)]
 end
 
 function Reminders.VoicePacks()
@@ -46,7 +56,8 @@ function Reminders.VoicePacks()
             if title and title ~= "" then packs[(C_AddOns.GetAddOnInfo(i))] = title end
         end
     end
-    local values, order = { [""] = TEXT_NO_PACK, [NAOWH] = next(NaowhSounds()) and "Naowh" or TEXT_NAOWH_MISSING }, {}
+    local order = {}
+    local values = { [""] = TEXT_NO_PACK, [NAOWH] = Reminders.HasNaowhSounds() and "Naowh" or TEXT_NAOWH_MISSING }
     for folder, title in pairs(packs) do
         values[folder] = title
         order[#order + 1] = folder
@@ -59,7 +70,7 @@ end
 
 local function Recording(text)
     local pack = S.Get("voicePack")
-    if pack == NAOWH then return NaowhSounds()[Word(text)] end
+    if pack == NAOWH then return ns.UI.SoundPathFor(NaowhSounds()[Word(text)]) end
     local file = FileName(text)
     return pack ~= "" and file ~= "" and LINE:format(pack, file)
 end
