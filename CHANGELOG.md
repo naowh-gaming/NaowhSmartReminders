@@ -7,6 +7,10 @@
   ability we have timed, when it lands, and the defensive you would press for each one. Defensives
   are round and gold, enemy abilities are square and take their type's color. Below it are the
   settings of the ability you pick, which save as you change them, and a preview of its callout.
+- A new callout: a round icon with a gold ring that runs out as the hit lands, the defensive's name
+  beside it and the ability it is for underneath. The countdown can also be a number, a bar or off, and
+  a framed background is there if you want one. Settings you changed yourself stay as they were. Trash
+  callouts count down too. Change it under Callouts > Icon and Text.
 - Boss timelines and Rehearse use the cast times of our own recordings for all 30 Season 3 dungeon
   bosses. Other bosses we have timings for get a best guess.
 - The menu is sorted into Fights, Your Defensives and Your Screen. The old Setup page is split over

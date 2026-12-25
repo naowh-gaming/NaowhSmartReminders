@@ -457,8 +457,8 @@ function ns.BuildTrashPage(parent, y)
     local W = UI.Widgets
     I.Refresh()
     local _, h = W:Note(parent, "Calls a defensive a few seconds before a trash ability is ready again. Smart "
-        .. "Reminders times the Season 3 dungeons itself, except Iron Docks. ExBoss times that one and any older "
-        .. "dungeons. Switch an ability on to start from the defaults. Alerts are saved per spec.", y)
+        .. "Reminders times the Season 3 dungeons itself; ExBoss can time older ones. "
+        .. "Switch an ability on to start from the defaults. Alerts are saved per spec.", y)
     y = y - h
     local status = UI.KeepFont(parent, "trashStatus", 11, nil, T.muted)
     status:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)

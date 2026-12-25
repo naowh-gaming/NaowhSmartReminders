@@ -750,7 +750,7 @@ itemCached = true
 Alert.Fire("trinket")
 local trinketText = Text("Spell 5555")
 Check(trinketText, "a worn on-use trinket on the preset is called like a spell once its item has loaded")
-Check(trinketText:GetParent().icon.texture:GetTexture() == "item13", "a trinket is shown with its item's icon")
+Check(trinketText:GetParent().icons[1].texture:GetTexture() == "item13", "a trinket is shown with its item's icon")
 trinketStart, trinketLength = clock, 90
 Check(Pick.Choose({ 5555, 871 }) == 871 and ns.DB().learned["5555"] == 90,
     "a readable trinket cooldown is respected and its length learned")
@@ -1060,20 +1060,87 @@ aimed = true
 Fire("UNIT_SPELLCAST_START", "boss1", "Cast-7", 1)
 Check(not named:IsShown(), "no target line without a reminder on screen")
 
-local callout = named:GetParent()
-clock = 300
-Alert.Fire("test", nil, nil, 3)
-Check(not callout.bar:IsShown(), "the countdown bar stays hidden while the option is off")
-RS.Set("hitBar", true)
-clock = 330
-Alert.Fire("test", nil, nil, 3)
-Check(callout.bar:IsShown(), "a reminder that knows when the hit lands shows the countdown bar")
-Flush()
-Check(not callout.bar:IsShown(), "the bar goes when the hit lands")
-clock = 360
-Alert.Fire("test")
-Check(not callout.bar:IsShown(), "a reminder with no hit time shows no bar")
-RS.Set("hitBar", false)
+do
+    local function TestCallout()
+        local callout, showIcon, countdown, hour = named:GetParent(), RS.Raw("showIcon"), nil, 300
+        function methods:SetCooldown(start, length) self.start, self.length = start, length end
+        local function Call(hitIn, ability)
+            hour = hour + 30
+            clock = hour
+            Alert.Fire("test", nil, nil, hitIn, nil, nil, nil, ability)
+            countdown = callout.icons[1]
+        end
+        RS.Set("showIcon", true)
+        Call(3, "Repulsing Slam")
+        Check(countdown.ring:IsShown() and countdown.ring.start == clock and countdown.ring.length == 3
+            and countdown.track:IsShown(), "a callout that knows when the hit lands counts down with a ring")
+        Check(not callout.bar:IsShown() and not countdown.number:IsShown(), "and with nothing else")
+        Check(callout.ability:IsShown() and callout.ability:GetText() == "Repulsing Slam"
+            and callout.ability.points.TOPLEFT[4] < callout.text.points.TOPLEFT[4], "the ability is under the defensive")
+        Check(callout.text.points.TOPLEFT[3] == RS.Get("iconSize") / 2 + 14, "both are to the right of the icon")
+        Flush()
+        Check(not callout.icons[1]:IsShown() and not callout.ability:IsShown(), "all of it goes with the callout")
+        Call()
+        Check(not countdown.ring:IsShown() and countdown.track:IsShown() and not callout.ability:IsShown(),
+            "a callout with no hit time and no ability leaves both out")
+
+        ns.Reminders.Callout.Show({ "a", "b" }, "Both", nil, 3)
+        Check(callout.icons[2]:IsShown() and callout.icons[2].ring:IsShown()
+            and callout.text.points.TOPLEFT[3] == RS.Get("iconSize") * 1.5 + 18, "the text makes room for a second defensive")
+        Call(3)
+        Check(not callout.icons[2]:IsShown(), "whose icon goes when just one is called")
+
+        RS.Set("calloutCountdown", "NUMBER")
+        Call(3)
+        Check(countdown.number:GetText() == "3" and countdown.number:IsShown() and not countdown.ring:IsShown()
+            and not countdown.track:IsShown(), "the countdown can be a number")
+        clock = clock + 1.5
+        countdown.scripts.OnUpdate(countdown)
+        Check(countdown.number:GetText() == "2", "which counts down")
+        ns.Reminders.Callout.Hide()
+        Check(countdown.scripts.OnUpdate == nil, "and stops with the callout")
+
+        RS.Set("calloutCountdown", "BAR")
+        Call(3)
+        Check(callout.bar:IsShown() and callout.bar.points.TOPLEFT[4] < callout.text.points.TOPLEFT[4]
+            and not countdown.number:IsShown(), "or a bar under the text")
+        Flush()
+        Check(not callout.bar:IsShown(), "the bar goes when the hit lands")
+        Call()
+        Check(not callout.bar:IsShown(), "and needs a hit time")
+        RS.Set("calloutCountdown", "NONE")
+        Call(3)
+        Check(not callout.bar:IsShown() and not countdown.ring:IsShown() and not countdown.number:IsShown(),
+            "or nothing at all")
+        RS.Set("calloutCountdown", nil)
+
+        Check(not callout.panel:IsShown() and not callout.panel.fill:IsShown(), "the background is clean by default")
+        RS.Set("calloutFramed", true)
+        Call(3, "Repulsing Slam")
+        local left, right = callout.panel.points.TOPLEFT[3], callout.panel.points.BOTTOMRIGHT[3]
+        Check(callout.panel:IsShown() and left < -RS.Get("iconSize") / 2
+            and right > callout.text.points.TOPLEFT[3] + callout.text:GetStringWidth(), "a frame goes around all of it")
+        ns.Reminders.Callout.Hide()
+        Check(not callout.panel:IsShown() and not callout.panel.fill:IsShown(), "and goes with the callout")
+        RS.Set("calloutFramed", nil)
+
+        for side, point in pairs({ LEFT = "TOPRIGHT", TOP = "TOP", BOTTOM = "TOP" }) do
+            RS.Set("textSide", side)
+            Call(3, "Repulsing Slam")
+            local at = callout.text.points[point]
+            Check(at and (side == "LEFT" and at[3] < 0 or side == "TOP" and at[4] > 0 or side == "BOTTOM" and at[4] < 0),
+                "the text can go to the " .. side)
+        end
+        RS.Set("textSide", nil)
+        RS.Set("showIcon", false)
+        Call(3)
+        Check(callout.text.points.TOP[3] == 0 and not countdown:IsShown(), "text alone is centered")
+        RS.Set("showIcon", showIcon)
+        ns.Reminders.Callout.Hide()
+        methods.SetCooldown = nil
+    end
+    TestCallout()
+end
 
 local cdm = {
     { spellID = 871, linkedSpellIDs = {}, isKnown = true, hasAura = false, selfAura = true },
@@ -3039,6 +3106,8 @@ do
         Pass(0.1)
         Check(not Text(sample) and not next(waits), "closing it clears the preview")
 
+        -- The callout has the ability's name on it too.
+        RS.Set("showText", false)
         RS.Set("bossSource", "timeline")
         Reminders.TIMELINE[3998] = { [0] = { { spellID = 7003, durations = { 30 } } } }
         local states = {}
@@ -3099,6 +3168,7 @@ do
         Reminders.TIMELINE[3998] = nil
         RS.Set("bossSource", "timeline")
         RS.Set("countdown", "none")
+        RS.Set("showText", true)
         env.C_Timer.NewTimer, Reminders.Speak = realTimer, realSpeak
     end
     TestCountdown()

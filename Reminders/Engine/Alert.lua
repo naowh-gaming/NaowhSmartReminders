@@ -71,10 +71,10 @@ local function ExternalChat()
 end
 
 -- external: true or false from the ability's own setting, nil to follow the profile's fallback switch.
--- hitIn: seconds until the hit lands, for the countdown bar. linger: seconds on screen, nil for the setting.
+-- hitIn: seconds until the hit lands, for the countdown. linger: seconds on screen, nil for the setting.
 -- speak: say the pick even with the voice switched off. sound: the ability's own, which names the mechanic. It plays
--- whatever your defensives are doing, in place of the Alert Sound and the voice.
-function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak, sound)
+-- whatever your defensives are doing, in place of the Alert Sound and the voice. ability: the name of what it is for.
+function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak, sound, ability)
     if not S.Get("enabled") then return false end
     if sound then UI.PlaySoundKey(sound) end
     local list, together = Pick.List(ns.CurrentSpec(), presetKey)
@@ -90,7 +90,7 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak, sound)
         for i, member in ipairs(members) do textures[i] = Pick.Texture(member) end
         local text, said = Lines(members)
         shown = members
-        Callout.Show(textures, text, hitIn, linger)
+        Callout.Show(textures, text, ability, hitIn, linger)
         if S.Get("cdmGlow") then Callout.Glow(members) end
         if speak or not sound then Announce(trigger, sid, said, speak) end
         Diag.Note(trigger .. ": called " .. text)
@@ -103,7 +103,7 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak, sound)
     end
     local line = S.Get("voiceNone")
     shown = nil
-    Callout.Show(nil, line, hitIn, linger)
+    Callout.Show({}, line, ability, hitIn, linger)
     if speak or not sound then Announce(trigger, EXTERNAL, line, speak) end
     if S.Get("externalChat") and not ns.Reminders.Rehearsal.Boss() then ExternalChat() end
     Diag.Note(trigger .. ": called for an external")

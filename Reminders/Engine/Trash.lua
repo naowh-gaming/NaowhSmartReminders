@@ -87,7 +87,7 @@ local function Predict(unit, mob, spell, at)
             timers[#timers + 1] = C_Timer.NewTimer(math.max(0, at - rule.trigger.timeleft - GetTime()), function()
                 local rules = I.Rules(false)
                 if rules and rules[uid] == rule and I.Eligible(rule, "exboss") and not UnitIsDead(unit) then
-                    I.Display(rule)
+                    I.Display(rule, at - GetTime())
                 end
             end)
         end

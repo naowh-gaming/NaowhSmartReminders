@@ -164,18 +164,19 @@ function I.Eligible(rule, kind)
 end
 
 -- rule.text shows on top of the call. A display.text from 1.x takes the place of the defensive.
-function I.Display(rule, preview)
-    local d = rule.display
-    if rule.text then Reminders.RaidDisplay.Ability(rule.text, rule.trigger.spellID, d.dur) end
+function I.Display(rule, hitIn, preview)
+    local d, t = rule.display, rule.trigger
+    if rule.text then Reminders.RaidDisplay.Ability(rule.text, t.spellID, d.dur) end
     local sound = d.sound ~= "none" and d.sound or nil
     if d.text ~= "" then
-        Reminders.Callout.Show(C_Spell.GetSpellTexture(d.spellID or rule.trigger.spellID), d.text, nil, d.dur)
+        Reminders.Callout.Show({ C_Spell.GetSpellTexture(d.spellID or t.spellID) }, d.text,
+            C_Spell.GetSpellName(t.spellID), hitIn, d.dur)
         if d.tts then Reminders.Speak(d.text) end
         if sound then UI.PlaySoundKey(sound) end
         return true
     end
-    return Reminders.Alert.Fire((preview and "test:" or "trash:") .. rule.trigger.spellID, rule.preset, false, nil,
-        d.dur, d.tts, sound)
+    return Reminders.Alert.Fire((preview and "test:" or "trash:") .. t.spellID, rule.preset, false, hitIn,
+        d.dur, d.tts, sound, C_Spell.GetSpellName(t.spellID))
 end
 
 function I.Preview(rule)
@@ -183,7 +184,7 @@ function I.Preview(rule)
         local racial = RACIALS[rule.display.sound]
         UI.PlaySoundKey(racial and racial.preview or rule.display.sound)
     else
-        I.Display(rule, true)
+        I.Display(rule, rule.trigger.timeleft, true)
     end
 end
 
@@ -239,7 +240,7 @@ local function Observe(scheduler, id)
                             end
                             delivered[timer] = delivered[timer] or setmetatable({}, { __mode = "k" })
                             delivered[timer][rule] = { at = at, anchor = anchor }
-                            I.Display(rule)
+                            I.Display(rule, at - GetTime())
                         end)
                 end
             end

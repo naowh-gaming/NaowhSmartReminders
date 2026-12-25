@@ -15,7 +15,7 @@ local GAP, PAD = 14, 16
 local HEADER = { sub = 42, tabs = 66, tabH = 44, tabGap = 6, portraitW = 72, portraitH = 36, tabRoom = 26, tight = 150 }
 local TILE_W, TILE_H, TILE_GAP = 236, 74, 8
 local DETAIL_SHARE, DETAIL_H, DETAIL_ICON, ROWS_TOP = 0.56, 312, 38, 104
-local PREVIEW_ICON_MAX, PREVIEW_TEXT_MAX = 72, 30
+local PREVIEW_ROOM = 60
 local PORTRAIT_FALLBACK = "Interface\\EncounterJournal\\UI-EJ-BOSS-Default"
 local PICK_ROW_H = 28
 local CHOICE_ROW_H, CHOICE_LIST_H = 24, 120
@@ -1125,28 +1125,15 @@ local function Preview(panel, inst, enc, ability, view)
     if not (showIcon or showText) then
         return Note("The callout has no icon or text. Turn on Show Icon or Show Text under Callouts.")
     end
-    local size = math.min(S.Get("iconSize"), PREVIEW_ICON_MAX)
-    local icon = UI.Keep(panel, "callout", function(p) return ns.Shared.Parts.ItemIcon(p, size) end)
-    icon:SetSize(size, size)
-    icon:SetPoint("CENTER", 0, 0)
-    icon.texture:SetTexture(Reminders.Pick.Texture(pick))
-    icon:SetAlpha(showIcon and 1 or 0)
-    if not showText then return end
     local callouts = ns.DB().callouts
-    local color = S.Get("defensiveTextColorOn") and S.Get("defensiveTextColor") or nil
-    local text = UI.KeepFont(panel, "calloutText", 16, "OUTLINE", color)
-    text:SetFont(UI.FontPath(S.Get("fontName")), math.min(S.Get("textSize"), PREVIEW_TEXT_MAX), "OUTLINE")
-    local side = S.Get("textSide")
-    if side == "TOP" then
-        text:SetPoint("BOTTOM", icon, "TOP", 0, 6)
-    elseif side == "LEFT" then
-        text:SetPoint("RIGHT", icon, "LEFT", -6, 0)
-    elseif side == "RIGHT" then
-        text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
-    else
-        text:SetPoint("TOP", icon, "BOTTOM", 0, -6)
-    end
-    text:SetText(callouts and callouts[pick] or C_Spell.GetSpellName(pick))
+    local callout = UI.Keep(panel, "callout", Reminders.Callout.New)
+    callout:SetSize(1, 1)
+    local box = Reminders.Callout.Draw(callout, { Reminders.Pick.Texture(pick) },
+        callouts and callouts[pick] or C_Spell.GetSpellName(pick),
+        binding.countdownText or C_Spell.GetSpellName(ability.spellID), math.abs(lead), true)
+    local scale = math.min(1, (panel:GetWidth() - PREVIEW_ROOM) / (box.right - box.left))
+    callout:SetScale(scale)
+    callout:SetPoint("CENTER", -(box.left + box.right) / 2, -(box.top + box.bottom) / 2)
 end
 
 local function NewBossTab(slot)

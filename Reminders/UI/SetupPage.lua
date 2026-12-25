@@ -22,6 +22,8 @@ local ICON_SIDES = { { LEFT = "Left", RIGHT = "Right", NONE = "Hidden" }, { "LEF
 local FILLS = { { LEFT = "The Left", RIGHT = "The Right" }, { "LEFT", "RIGHT" } }
 local COUNTDOWNS = { { EMPTY = "Empty", FILL = "Fill Up" }, { "EMPTY", "FILL" } }
 local TEXT_REMINDERS_FONT = ns.L("Same as the Reminders")
+local CALLOUT_COUNTS = { { RING = "A Ring", NUMBER = "A Number", BAR = "A Bar", NONE = "Off" },
+    { "RING", "NUMBER", "BAR", "NONE" } }
 local COUNTS = { { none = "Off", screen = "On Screen", voice = "Aloud", both = "On Screen and Aloud" },
     { "none", "screen", "voice", "both" } }
 local TEXT_ON = ns.L("On")
@@ -86,7 +88,8 @@ page:Card({
     rows = {
         { key = "showIcon", label = "Show Icon", toggle = true, help = "The icon of the defensive to press." },
         { key = "showText", label = "Show Text Call Out", toggle = true,
-          help = "Writes the defensive's name on screen, or your fallback line when nothing is up." },
+          help = "Writes the defensive's name on screen, or your fallback line when nothing is up, with the ability "
+              .. "it is for underneath." },
         { key = "cdmGlow", label = "Glow It on the Cooldown Manager", toggle = true,
           help = "Also glows the defensive on the game's Cooldown Manager, when it is placed there." },
         { key = "lingerSec", label = "Display Duration", slider = { 1, 15, 1 }, unit = SECONDS,
@@ -96,18 +99,20 @@ page:Card({
         { key = "castTargetBoss", label = "Show Who a Boss Cast Targets", toggle = true,
           help = "While a reminder is up and a boss starts a cast aimed at a player, writes that player's "
               .. "name beside it in their class colour. Only for casts the game names a target for." },
-        { key = "hitBar", label = "Show Countdown Bar", toggle = true,
-          help = "Shows a bar under the icon that runs out as the boss hit lands." },
+        { key = "calloutCountdown", label = "Countdown", choice = CALLOUT_COUNTS,
+          help = "Runs out as the hit lands. The ring and the number are on the icon, so they need Show Icon." },
+        { key = "calloutFramed", label = "Framed Background", toggle = true,
+          help = "Puts a dark panel with a gold edge behind the callout." },
         Settings.Group("Size"),
         { key = "iconSize", label = "Icon Size", slider = { 32, 128, 1 }, needs = "showIcon" },
         { key = "textSize", label = "Text Size", slider = { 10, 40, 1 }, needs = "showText" },
         { key = "textSide", label = "Text Position", choice = TEXT_SIDES, needs = "showText",
-          help = "Which side of the icon the text sits on." },
+          help = "Which side of the icon the text sits on. Without the icon, the text takes its place." },
         { key = "fontName", label = "Font", font = true, needs = "showText" },
-        Settings.Group("Text Color"),
-        { key = "defensiveTextColorOn", label = "Color the Text", toggle = true, needs = "showText",
-          help = "Colors the defensive's name. Off leaves it white." },
-        { key = "defensiveTextColor", label = "Text Color", colour = true, needs = "defensiveTextColorOn" },
+        Settings.Group("Color"),
+        { key = "defensiveTextColorOn", label = "Pick My Own Color", toggle = true,
+          help = "Colors the defensive's name and the countdown. Off leaves them gold." },
+        { key = "defensiveTextColor", label = "Color", colour = true, needs = "defensiveTextColorOn" },
     },
 })
 
@@ -197,8 +202,8 @@ page:Card({
     id = "trashBars", name = "Trash Timers", order = 34, switch = "trashBars",
     help = "Shows a bar for each cast Smart Reminders times on the trash you are fighting, counting down to the "
         .. "next one, soonest first. At zero the bar fills and says Ready until the mob casts. The bars appear once "
-        .. "a mob's first casts have told it which mob it is. Season 3 dungeons except Iron Docks. Move the stack in "
-        .. "the HUD Editor.",
+        .. "a mob's first casts have told it which mob it is. Season 3 dungeons only. Move the stack in the "
+        .. "HUD Editor.",
     summary = function(store) return store.Get("trashBars") and TEXT_ON or TEXT_OFF end,
     rows = {
         { key = "trashBarMarker", label = "Show Raid Markers", toggle = true },
@@ -218,7 +223,7 @@ page:Card({
     id = "trashIcons", name = "Trash Cooldowns on Nameplates", order = 35, switch = "trashIcons",
     help = "Shows an icon above a trash mob for each cast Smart Reminders times, counting down to the next one. "
         .. "The icons appear once a mob's first casts have told it which mob it is, and get a border when the "
-        .. "cast is due. Season 3 dungeons except Iron Docks.",
+        .. "cast is due. Season 3 dungeons only.",
     summary = function(store) return store.Get("trashIcons") and TEXT_ON or TEXT_OFF end,
     rows = {
         { key = "trashIconSize", label = "Icon Size", slider = { 12, 64, 1 } },

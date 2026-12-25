@@ -101,7 +101,7 @@ function Timeline.Call(source, sid, binding, hitIn, enc)
         return Reminders.Alert.Sound(trigger, binding.sound or S.Get("soundKey")) or text
     end
     return Reminders.Alert.Fire(trigger, Timeline.Preset(binding, enc), binding and binding.external, hitIn, nil, nil,
-        binding and binding.sound) or text
+        binding and binding.sound, binding and binding.countdownText or C_Spell.GetSpellName(sid)) or text
 end
 
 local function Requeues(sid)
