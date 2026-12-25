@@ -161,6 +161,30 @@ page:Card({
 })
 
 page:Card({
+    id = "bossBars", name = "Boss Timers", order = 33, switch = "bossBars",
+    help = "Shows a boss's next abilities as a stack of bars that empty as they land, soonest first. Works on every "
+        .. "boss the game has a timeline for. Boss Timeline shows the same abilities as sliding icons. Move the stack "
+        .. "in the HUD Editor.",
+    summary = function(store) return store.Get("bossBars") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "bossBarSeconds", label = "Look Ahead", slider = { 5, 60, 1 }, unit = SECONDS,
+          help = "An ability gets a bar when it is this close." },
+        { key = "bossBarMark", label = "Change Color When This Close", slider = { 0, 15, 1 }, unit = SECONDS },
+        { key = "bossBarRoles", label = "Show Role and Danger Icons", toggle = true,
+          help = "The game's own icons for who an ability concerns, such as tanks or healers, beside the bar." },
+        Settings.Group("Layout"),
+        { key = "bossBarMax", label = "Most Bars at Once", slider = { 1, 10, 1 } },
+        { key = "bossBarGrow", label = "Grow", choice = GROW },
+        { key = "bossBarWidth", label = "Width", slider = { 100, 600, 10 } },
+        { key = "bossBarHeight", label = "Height", slider = { 12, 60, 1 } },
+        { key = "bossBarTextSize", label = "Text Size", slider = { 8, 32, 1 } },
+        Settings.Group("Color"),
+        { key = "bossBarColor", label = "Bar", colour = true },
+        { key = "bossBarNearColor", label = "About to Land", colour = true },
+    },
+})
+
+page:Card({
     id = "trashBars", name = "Trash Timers", order = 34, switch = "trashBars",
     help = "Shows a bar for each cast Smart Reminders times on the trash you are fighting, counting down to the "
         .. "next one, soonest first. At zero the bar fills and says Ready until the mob casts. The bars appear once "

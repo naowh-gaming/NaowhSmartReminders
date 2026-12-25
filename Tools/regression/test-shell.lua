@@ -2213,6 +2213,106 @@ do
     end
     TestBossTrack()
 
+    do
+    local function TestBossBars()
+        local real, realConstants, game, listener, watcher = env.C_EncounterTimeline, env.Constants, {}, nil, nil
+        for _, f in ipairs(frames) do
+            local fn = f.scripts.OnUpdate
+            if fn and debug.getinfo(fn, "S").source:find("BossBars") then watcher = f end
+            if type(f.scripts.OnEvent) == "function" then
+                local _, stack = debug.getupvalue(f.scripts.OnEvent, 1)
+                if type(stack) == "table" and stack.prefix == "bossBar" then listener = f end
+            end
+        end
+        env.Constants = { EncounterTimelineIconMasks = { EncounterTimelineAllIcons = 1023 } }
+        env.C_EncounterTimeline = {
+            GetEventState = function(id) return game[id].state end,
+            IsEventBlocked = function(id) return game[id].blocked == true end,
+            GetEventTimeRemaining = function(id) if game[id] then return game[id].left end end,
+            GetEventInfo = function(id) return game[id].info end,
+            GetEventList = function()
+                local ids = {}
+                for id in pairs(game) do ids[#ids + 1] = id end
+                return ids
+            end,
+            SetEventIconTextures = function(id, _, textures) game[id].roles = #textures end,
+        }
+        local function Put(id, name, left, source, duration)
+            game[id] = { left = left, state = 0, info = { id = id, source = source or 0, spellName = name, iconFileID = 5,
+                duration = duration or left } }
+        end
+        local function Event(...)
+            Put(...)
+            Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", game[(...)].info)
+        end
+        local function Bar(name)
+            local text = Text(name)
+            return text and text:GetParent():GetParent()
+        end
+        local function Tick() if watcher:IsShown() then watcher.scripts.OnUpdate(watcher, 1) end end
+        local function State(id, state)
+            game[id].state = state
+            Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", id)
+        end
+        local place, realMinMax = instance[2], methods.SetMinMaxValues
+        function methods:SetMinMaxValues(from, to) self.from, self.to = from, to end
+        instance[2] = "raid"
+        local built = #frames
+        ns.Apply()
+        Check(listener and not listener:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED") and not watcher:IsShown() and #frames == built,
+            "boss timers are off by default: no events, no frames")
+        Put(1, "Slam", 10, 0, 60)
+        RS.Set("bossBars", true)
+        Tick()
+        local slam = Bar("Slam")
+        Check(slam and slam.fill.to == 30 and slam.fill:GetValue() == 10 and slam.time:GetText() == "10" and game[1].roles == 2,
+            "turning them on mid-fight, in a raid too, picks up the abilities under way")
+        Event(2, "Wave", 5.5)
+        Event(3, "Late", 40)
+        Event(4, "Addon", 8, 1)
+        Tick()
+        Check(Bar("Wave").points.TOPLEFT[4] == 0 and Bar("Slam").points.TOPLEFT[4] == -25, "the soonest is first")
+        Check(Bar("Wave").fill.to == 5.5, "a short one starts full")
+        Check(not Bar("Late") and not Bar("Addon"), "far away abilities and other addons' events get no bar")
+        game[1].left = 4.2
+        Tick()
+        Check(Bar("Slam") == slam and slam.points.TOPLEFT[4] == 0 and slam.time:GetText() == "4.2",
+            "they change places as the times do, and the last seconds show tenths")
+        game[3].left = 30
+        Tick()
+        Check(Bar("Late"), "an ability gets its bar when it is close enough")
+        RS.Set("bossBarMax", 2)
+        Check(not Bar("Late") and Bar("Wave"), "past the limit the later ones wait")
+        State(1, 1)
+        Check(Bar("Slam").alpha == 0.5, "a paused one dims")
+        State(1, 0)
+        Check(Bar("Slam").alpha == 1, "and comes back")
+        game[1].blocked = true
+        Fire("ENCOUNTER_TIMELINE_EVENT_BLOCK_STATE_CHANGED", 1)
+        Check(Bar("Slam").alpha == 0.5, "one that may not happen dims too")
+        State(1, 2)
+        Check(not Bar("Slam") and Bar("Late"), "one that landed makes room for the next")
+        Check(Bar("Late").alpha == 1, "whose bar is not dimmed by the last one's")
+        RS.Set("bossBarRoles", false)
+        Check(Bar("Wave") and not Bar("Wave").roles[1]:IsShown(), "the role icons can be left out")
+        game[2] = nil
+        Tick()
+        Check(not Bar("Wave"), "an event the game no longer knows is dropped")
+        ns.ShowUnlockMode()
+        Check(Bar("Sample 133") and not Bar("Late") and not listener:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED"), "the HUD Editor previews them")
+        ns.HideUnlockMode()
+        Tick()
+        Check(not Bar("Sample 133") and Bar("Late"), "closing it goes back to the fight")
+        State(3, 3)
+        Check(not Bar("Late") and not watcher:IsShown(), "with nothing coming up it stops counting")
+        RS.Set("bossBars", false)
+        Check(not listener:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED"), "turning them off stops listening")
+        methods.SetMinMaxValues, instance[2] = realMinMax, place
+        env.C_EncounterTimeline, env.Constants = real, realConstants
+    end
+    TestBossBars()
+    end
+
     local function FrameOf(file, script)
         for _, f in ipairs(frames) do
             local fn = f.scripts[script or "OnEvent"]
