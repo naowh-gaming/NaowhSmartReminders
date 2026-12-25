@@ -110,6 +110,185 @@
    ]
   },
   {
+   "encounterID": 3071,
+   "difficultyID": 8,
+   "boss": "Arcanotron Custos",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Refueling Protocol",
+     "spellID": 474345
+    },
+    {
+     "title": "Arcane Expulsion",
+     "spellID": 1214081
+    },
+    {
+     "title": "Ethereal Shackles",
+     "spellID": 1214038
+    },
+    {
+     "title": "Repulsing Slam",
+     "spellID": 474496
+    },
+    {
+     "title": "Arcane Residue",
+     "spellID": 1214089
+    },
+    {
+     "title": "Energy Orb",
+     "spellID": 474308
+    },
+    {
+     "title": "Arcane Residue",
+     "spellID": 1214089
+    },
+    {
+     "title": "Unstable Energy",
+     "spellID": 1243905
+    },
+    {
+     "title": "Arcane Empowerment",
+     "spellID": 474407
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      6.066,
+      75.295,
+      144.483
+     ],
+     "spellID": 474496,
+     "name": "Repulsing Slam"
+    },
+    {
+     "duration": 5.51,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 15,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      15.772,
+      85.017,
+      154.217
+     ],
+     "spellID": 1214081,
+     "name": "Arcane Expulsion",
+     "listed": false
+    },
+    {
+     "duration": 15.71,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 22,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      23.042,
+      92.297,
+      161.517
+     ],
+     "spellID": 1214032,
+     "name": "Ethereal Shackles",
+     "listed": false
+    },
+    {
+     "duration": 22.5,
+     "seen": 5,
+     "pulls": 1,
+     "firstHits": [
+      29.128,
+      98.358,
+      166.983
+     ],
+     "spellID": 474496,
+     "name": "Repulsing Slam"
+    },
+    {
+     "duration": 23,
+     "seen": 5,
+     "pulls": 1,
+     "firstHits": [
+      38.817,
+      108.047,
+      177.217
+     ],
+     "spellID": 1214081,
+     "name": "Arcane Expulsion",
+     "listed": false
+    },
+    {
+     "duration": 45,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      183.35
+     ],
+     "spellID": 474345,
+     "name": "Refueling Protocol",
+     "listed": false
+    },
+    {
+     "duration": 48,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": 474345,
+     "name": "Refueling Protocol",
+     "listed": false
+    },
+    {
+     "duration": 975.9350000000001,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 999,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      1160.517
+     ],
+     "spellID": null,
+     "name": ""
+    }
+   ]
+  },
+  {
    "encounterID": 3286,
    "difficultyID": 0,
    "boss": "Atroxus",
@@ -740,6 +919,149 @@
      "spellID": 369703,
      "name": "Thundering Slam",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2556,
+   "difficultyID": 8,
+   "boss": "Bromach",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Chieftain's Call",
+     "spellID": 369605
+    },
+    {
+     "title": "Shocking Relic",
+     "spellID": 382303
+    },
+    {
+     "title": "Shocking Relic",
+     "spellID": 382303
+    },
+    {
+     "title": "Quaking Slam",
+     "spellID": 369703
+    },
+    {
+     "title": "Cave In",
+     "spellID": 1329350
+    },
+    {
+     "title": "Megashock",
+     "spellID": 1329395
+    },
+    {
+     "title": "Megashock",
+     "spellID": 1329395
+    },
+    {
+     "title": "Leaping Ambusher",
+     "spellID": null
+    },
+    {
+     "title": "Stalwart Geomancer",
+     "spellID": null
+    },
+    {
+     "title": "Geovolley",
+     "spellID": 1327861
+    },
+    {
+     "title": "Grounding Brand",
+     "spellID": 1329322
+    },
+    {
+     "title": "Ambush",
+     "spellID": 369697
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 9,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      9.017
+     ],
+     "spellID": 369703,
+     "name": "Quaking Slam",
+     "listed": false
+    },
+    {
+     "duration": 19.999,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      20.017
+     ],
+     "spellID": 369605,
+     "name": "Chieftain's Call",
+     "listed": false
+    },
+    {
+     "duration": 22,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      57.054,
+      107.093,
+      157.09
+     ],
+     "spellID": 369703,
+     "name": "Quaking Slam",
+     "listed": false
+    },
+    {
+     "duration": 35,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      35.025,
+      70.021,
+      120.073,
+      170.09
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 50,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      85.054,
+      135.09,
+      185.09
+     ],
+     "spellID": 382306,
+     "name": "Shocking Relic",
+     "listed": false
     }
    ]
   },
@@ -1412,6 +1734,199 @@
      "spellID": 376208,
      "name": "Rewind Timeflow",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2559,
+   "difficultyID": 8,
+   "boss": "Chrono-Lord Deios",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Rewind Timeflow",
+     "spellID": 376209
+    },
+    {
+     "title": "Temporal Implosion",
+     "spellID": 377405
+    },
+    {
+     "title": "Temporal Implosion",
+     "spellID": 377405
+    },
+    {
+     "title": "Wing Buffet",
+     "spellID": 376049
+    },
+    {
+     "title": "Sand Breath",
+     "spellID": 375727
+    },
+    {
+     "title": "Buffeted Sand",
+     "spellID": 1333121
+    },
+    {
+     "title": "Time Sink",
+     "spellID": 1330639
+    },
+    {
+     "title": "Eternity Orbs",
+     "spellID": 376292
+    },
+    {
+     "title": "Eternity Zones",
+     "spellID": 376325
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 6,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      6
+     ],
+     "spellID": 376292,
+     "name": "Eternity Orbs",
+     "listed": false
+    },
+    {
+     "duration": 7,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      12.985,
+      93.039,
+      163.042,
+      233.062
+     ],
+     "spellID": 376292,
+     "name": "Eternity Orbs",
+     "listed": false
+    },
+    {
+     "duration": 20,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      19.996
+     ],
+     "spellID": 377405,
+     "name": "Temporal Implosion",
+     "listed": false
+    },
+    {
+     "duration": 25.5,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      65.516,
+      135.541,
+      205.561
+     ],
+     "spellID": 376049,
+     "name": "Wing Buffet",
+     "listed": false
+    },
+    {
+     "duration": 30,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      30.019
+     ],
+     "spellID": 1330606,
+     "name": "Sand Breath",
+     "listed": false
+    },
+    {
+     "duration": 34,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      74.034,
+      144.042,
+      214.046
+     ],
+     "spellID": 377405,
+     "name": "Temporal Implosion",
+     "listed": false
+    },
+    {
+     "duration": 40,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      40.019
+     ],
+     "spellID": 376208,
+     "name": "Rewind Timeflow",
+     "listed": false
+    },
+    {
+     "duration": 46,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      86.039,
+      156.043,
+      226.062
+     ],
+     "spellID": 376292,
+     "name": "Eternity Orbs",
+     "listed": false
+    },
+    {
+     "duration": 60,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      100.039,
+      170.026,
+      240.044
+     ],
+     "spellID": 1330606,
+     "name": "Sand Breath",
+     "listed": false
+    },
+    {
+     "duration": 70,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      110.023,
+      180.044,
+      250.044
+     ],
+     "spellID": 376208,
+     "name": "Rewind Timeflow",
+     "listed": false
     }
    ]
   },
@@ -3181,6 +3696,167 @@
    ]
   },
   {
+   "encounterID": 3074,
+   "difficultyID": 8,
+   "boss": "Degentrius",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Void Torrent",
+     "spellID": 1214714
+    },
+    {
+     "title": "Unstable Void Essence",
+     "spellID": 1215087
+    },
+    {
+     "title": "Hulking Fragment",
+     "spellID": 1280113
+    },
+    {
+     "title": "Void Ray",
+     "spellID": 1269631
+    },
+    {
+     "title": "Devouring Entropy",
+     "spellID": 1332819
+    },
+    {
+     "title": "Entropy Blast",
+     "spellID": 1271066
+    },
+    {
+     "title": "Void Destruction",
+     "spellID": 1215161
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 3,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      69.002,
+      98.068,
+      127.069,
+      156.071
+     ],
+     "spellID": 1215067,
+     "name": "Unstable Void Essence",
+     "listed": false
+    },
+    {
+     "duration": 6,
+     "seen": 12,
+     "pulls": 1,
+     "firstHits": [
+      49.016,
+      55.032,
+      72.01,
+      78.017,
+      84.035
+     ],
+     "spellID": 1332555,
+     "name": "Void Ray",
+     "listed": false
+    },
+    {
+     "duration": 14,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      31.999
+     ],
+     "spellID": 1280106,
+     "name": "Hulking Fragment"
+    },
+    {
+     "duration": 15,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      43.032
+     ],
+     "spellID": 1332555,
+     "name": "Void Ray",
+     "listed": false
+    },
+    {
+     "duration": 16,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      16.033
+     ],
+     "spellID": 1215067,
+     "name": "Unstable Void Essence",
+     "listed": false
+    },
+    {
+     "duration": 18,
+     "seen": 5,
+     "pulls": 1,
+     "firstHits": [
+      18.034,
+      84.035,
+      113.068,
+      142.071,
+      171.071
+     ],
+     "spellID": 1280106,
+     "name": "Hulking Fragment"
+    },
+    {
+     "duration": 23,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      55.032
+     ],
+     "spellID": 1280106,
+     "name": "Hulking Fragment"
+    },
+    {
+     "duration": 24,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      40.037
+     ],
+     "spellID": 1215067,
+     "name": "Unstable Void Essence",
+     "listed": false
+    },
+    {
+     "duration": 28,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      28.001
+     ],
+     "spellID": 1332555,
+     "name": "Void Ray",
+     "listed": false
+    }
+   ]
+  },
+  {
    "encounterID": 3057,
    "difficultyID": 0,
    "boss": "Derelict Duo",
@@ -3483,6 +4159,152 @@
      "spellID": 1330252,
      "name": "",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 2558,
+   "difficultyID": 8,
+   "boss": "Emberon",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Purging Flames",
+     "spellID": 368990
+    },
+    {
+     "title": "Activate Keepers",
+     "spellID": 369033
+    },
+    {
+     "title": "Activate Keepers",
+     "spellID": 369033
+    },
+    {
+     "title": "Scorching Embers",
+     "spellID": 369110
+    },
+    {
+     "title": "Searing Clap",
+     "spellID": 369061
+    },
+    {
+     "title": "Searing Nova",
+     "spellID": 1330540
+    },
+    {
+     "title": "Traveling Flames",
+     "spellID": 369052
+    },
+    {
+     "title": "Traveling Flames",
+     "spellID": 369052
+    },
+    {
+     "title": "Blazing Flares",
+     "spellID": 369025
+    },
+    {
+     "title": "Inferno Barrier",
+     "spellID": 369029
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 6.808,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      74.971
+     ],
+     "spellID": 1330252,
+     "name": "Scorching Embers",
+     "listed": false
+    },
+    {
+     "duration": 8,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      8.034
+     ],
+     "spellID": 369061,
+     "name": "Searing Clap",
+     "listed": false
+    },
+    {
+     "duration": 12.461,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      165.526
+     ],
+     "spellID": 369061,
+     "name": "Searing Clap",
+     "listed": false
+    },
+    {
+     "duration": 13,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      31.035,
+      87.971,
+      188.526
+     ],
+     "spellID": 369061,
+     "name": "Searing Clap",
+     "listed": false
+    },
+    {
+     "duration": 18,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      18.018
+     ],
+     "spellID": 1330252,
+     "name": "Scorching Embers",
+     "listed": false
+    },
+    {
+     "duration": 22.461,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      175.526
+     ],
+     "spellID": 1330252,
+     "name": "Scorching Embers",
+     "listed": false
+    },
+    {
+     "duration": 23,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      97.972,
+      198.526
+     ],
+     "spellID": 1330252,
+     "name": "Scorching Embers",
+     "listed": false
     }
    ]
   },
@@ -4068,6 +4890,176 @@
      "spellID": 1224299,
      "name": "Astral Grasp",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3073,
+   "difficultyID": 8,
+   "boss": "Gemellus",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Triplicate",
+     "spellID": 1223847
+    },
+    {
+     "title": "Neural Link",
+     "spellID": 1253707
+    },
+    {
+     "title": "Triplicate",
+     "spellID": 1223847
+    },
+    {
+     "title": "Astral Grasp",
+     "spellID": 1224299
+    },
+    {
+     "title": "Cosmic Sting",
+     "spellID": 1284958
+    },
+    {
+     "title": "Void Secretions",
+     "spellID": 1224100
+    },
+    {
+     "title": "Cosmic Radiation",
+     "spellID": 1224401
+    },
+    {
+     "title": "Synaptic Nexus",
+     "spellID": 1223936
+    },
+    {
+     "title": "Synaptic Nexus",
+     "spellID": 1223936
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 5,
+     "pulls": 1,
+     "firstHits": [
+      6.133,
+      15.853,
+      57.072,
+      99.571,
+      140.84
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 16,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      26.741,
+      68.003,
+      110.505,
+      150.64
+     ],
+     "spellID": 1253709,
+     "name": "Neural Link",
+     "listed": false
+    },
+    {
+     "duration": 29,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      39.668,
+      81.353,
+      122.622,
+      163.64
+     ],
+     "spellID": 1224299,
+     "name": "Astral Grasp",
+     "listed": false
+    },
+    {
+     "duration": 68.647,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 79.58800000000001,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 92.931,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 99,
+     "seen": 16,
+     "pulls": 1,
+     "firstHits": [
+      239.84
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 101.5,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
     }
    ]
   },
@@ -8666,6 +9658,254 @@
    ]
   },
   {
+   "encounterID": 2557,
+   "difficultyID": 8,
+   "boss": "Sentinel Talondras",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Unstable Dynamo",
+     "spellID": 1329758
+    },
+    {
+     "title": "Unstable Dynamo",
+     "spellID": 1329758
+    },
+    {
+     "title": "Resonating Orbs",
+     "spellID": 372623
+    },
+    {
+     "title": "Radiant Ejection",
+     "spellID": 1329831
+    },
+    {
+     "title": "Crushing Stomp",
+     "spellID": 372701
+    },
+    {
+     "title": "Sanitizing Pulses",
+     "spellID": 1329761
+    },
+    {
+     "title": "Titanic Residue",
+     "spellID": 1336756
+    },
+    {
+     "title": "Rising Instability",
+     "spellID": 1335656
+    },
+    {
+     "title": "Shattered Defense",
+     "spellID": 1329756
+    },
+    {
+     "title": "Rising Instability",
+     "spellID": 1335656
+    },
+    {
+     "title": "Shattered Defense",
+     "spellID": 1329756
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 3.485,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      58.037
+     ],
+     "spellID": 372701,
+     "name": "Crushing Stomp",
+     "listed": false
+    },
+    {
+     "duration": 5.219,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      130.059
+     ],
+     "spellID": 372701,
+     "name": "Crushing Stomp",
+     "listed": false
+    },
+    {
+     "duration": 6,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      5.985
+     ],
+     "spellID": 372623,
+     "name": "Resonating Orbs",
+     "listed": false
+    },
+    {
+     "duration": 13,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      13.018
+     ],
+     "spellID": 1329833,
+     "name": "Radiant Ejection",
+     "listed": false
+    },
+    {
+     "duration": 13.485,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      68.055
+     ],
+     "spellID": 372623,
+     "name": "Resonating Orbs",
+     "listed": false
+    },
+    {
+     "duration": 15.219,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      140.06
+     ],
+     "spellID": 372623,
+     "name": "Resonating Orbs",
+     "listed": false
+    },
+    {
+     "duration": 20.485,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      75.056
+     ],
+     "spellID": 1329833,
+     "name": "Radiant Ejection",
+     "listed": false
+    },
+    {
+     "duration": 22.219,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      147.076
+     ],
+     "spellID": 1329833,
+     "name": "Radiant Ejection",
+     "listed": false
+    },
+    {
+     "duration": 23,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      23.02
+     ],
+     "spellID": 1329758,
+     "name": "Unstable Dynamo",
+     "listed": false
+    },
+    {
+     "duration": 25,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      192.078
+     ],
+     "spellID": 372701,
+     "name": "Crushing Stomp",
+     "listed": false
+    },
+    {
+     "duration": 27,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      85.041,
+      157.061,
+      219.078
+     ],
+     "spellID": 372701,
+     "name": "Crushing Stomp",
+     "listed": false
+    },
+    {
+     "duration": 35,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      202.062
+     ],
+     "spellID": 372623,
+     "name": "Resonating Orbs",
+     "listed": false
+    },
+    {
+     "duration": 40.485,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      95.04
+     ],
+     "spellID": 1329758,
+     "name": "Unstable Dynamo",
+     "listed": false
+    },
+    {
+     "duration": 42,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      209.062
+     ],
+     "spellID": 1329833,
+     "name": "Radiant Ejection",
+     "listed": false
+    },
+    {
+     "duration": 42.219,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [
+      167.062
+     ],
+     "spellID": 1329758,
+     "name": "Unstable Dynamo",
+     "listed": false
+    },
+    {
+     "duration": 62,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      229.062
+     ],
+     "spellID": 1329758,
+     "name": "Unstable Dynamo",
+     "listed": false
+    }
+   ]
+  },
+  {
    "encounterID": 3072,
    "difficultyID": 0,
    "boss": "Seranel Sunlash",
@@ -8692,6 +9932,157 @@
      "spellID": 1225193,
      "name": "Wave of Silence",
      "source": "seed"
+    }
+   ]
+  },
+  {
+   "encounterID": 3072,
+   "difficultyID": 8,
+   "boss": "Seranel Sunlash",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Suppression Zone",
+     "spellID": 1224903
+    },
+    {
+     "title": "Suppression Zone",
+     "spellID": 1224903
+    },
+    {
+     "title": "Wave of Silence",
+     "spellID": 1225193
+    },
+    {
+     "title": "Runic Mark",
+     "spellID": 1225792
+    },
+    {
+     "title": "Hastening Ward",
+     "spellID": 1248689
+    },
+    {
+     "title": "Feedback",
+     "spellID": 1225135
+    },
+    {
+     "title": "Null Reaction",
+     "spellID": 1246446
+    },
+    {
+     "title": "Feedback",
+     "spellID": 1225135
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 7,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      7.301,
+      63.137,
+      120.124
+     ],
+     "spellID": 1225787,
+     "name": "Runic Mark",
+     "listed": false
+    },
+    {
+     "duration": 17,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      18.219,
+      74.038,
+      131.042
+     ],
+     "spellID": 1224903,
+     "name": "Suppression Zone",
+     "listed": false
+    },
+    {
+     "duration": 26,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      26.719,
+      82.52,
+      139.575
+     ],
+     "spellID": 1248689,
+     "name": "Hastening Ward",
+     "listed": false
+    },
+    {
+     "duration": 29,
+     "seen": 7,
+     "pulls": 1,
+     "firstHits": [
+      36.437,
+      92.206,
+      149.124
+     ],
+     "spellID": 1225787,
+     "name": "Runic Mark",
+     "listed": false
+    },
+    {
+     "duration": 51,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      51.019,
+      107.99,
+      164.007
+     ],
+     "spellID": 1225193,
+     "name": "Wave of Silence",
+     "listed": false
+    },
+    {
+     "duration": 99,
+     "seen": 5,
+     "pulls": 1,
+     "firstHits": [
+      238.575
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 102,
+     "seen": 5,
+     "pulls": 1,
+     "firstHits": [
+      233.042
+     ],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 104,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
     }
    ]
   },

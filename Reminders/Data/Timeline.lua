@@ -269,6 +269,12 @@ ns.Reminders.TIMELINE = {
         [0] = { -- Any
             { spellID = 369703, durations = { 9, 22 }, round = 0, listed = false }, -- Thundering Slam
         },
+        [8] = { -- Mythic Keystone
+            { spellID = 369703, durations = { 9, 22 }, listed = false }, -- Quaking Slam
+            { spellID = 369703, durations = { 9, 22 }, round = 0, listed = false }, -- Thundering Slam
+            { spellID = 369605, durations = { 19.999 }, listed = false }, -- Chieftain's Call
+            { spellID = 382306, durations = { 50 }, listed = false }, -- Shocking Relic
+        },
     },
     [2557] = { -- Sentinel Talondras
         [0] = { -- Any
@@ -276,9 +282,24 @@ ns.Reminders.TIMELINE = {
             { spellID = 372701, durations = { 20, 27 }, round = 0, listed = false }, -- Crushing Stomp
             { spellID = 1329758, durations = { 23, 57 }, round = 0, listed = false },
         },
+        [8] = { -- Mythic Keystone
+            { spellID = 372701, durations = { 3.485, 5.219, 25, 27 }, listed = false }, -- Crushing Stomp
+            { spellID = 372623, durations = { 6, 13.485, 15.219, 35 }, listed = false }, -- Resonating Orbs
+            { spellID = 1329833, durations = { 13, 20.485, 22.219, 42 }, listed = false }, -- Radiant Ejection
+            { spellID = 1329758, durations = { 23, 40.485, 42.219, 62 }, listed = false }, -- Unstable Dynamo
+            { spellID = 1329758, durations = { 23, 57 }, round = 0, listed = false },
+            { spellID = 372701, durations = { 27 }, round = 0, listed = false }, -- Crushing Stomp
+            { spellID = 1329833, durations = { 37 }, round = 0, listed = false },
+        },
     },
     [2558] = { -- Emberon
         [0] = { -- Any
+            { spellID = 369061, durations = { 8, 13 }, round = 0, listed = false }, -- Searing Clap
+            { spellID = 1330252, durations = { 18, 23 }, round = 0, listed = false },
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 1330252, durations = { 6.808, 18, 22.461, 23 }, listed = false }, -- Scorching Embers
+            { spellID = 369061, durations = { 8, 12.461, 13 }, listed = false }, -- Searing Clap
             { spellID = 369061, durations = { 8, 13 }, round = 0, listed = false }, -- Searing Clap
             { spellID = 1330252, durations = { 18, 23 }, round = 0, listed = false },
         },
@@ -289,6 +310,18 @@ ns.Reminders.TIMELINE = {
             { spellID = 377405, durations = { 20, 34 }, round = 0, listed = false }, -- Time Sink
             { spellID = 376049, durations = { 22 }, round = 0, listed = false }, -- Wing Buffet
             { spellID = 1330606, durations = { 30, 60 }, round = 0, listed = false },
+            { spellID = 376208, durations = { 40, 70 }, round = 0, listed = false }, -- Rewind Timeflow
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 376292, durations = { 6, 7, 46 }, listed = false }, -- Eternity Orbs
+            { spellID = 376292, durations = { 6, 7, 46 }, round = 0, listed = false },
+            { spellID = 377405, durations = { 20, 34 }, listed = false }, -- Temporal Implosion
+            { spellID = 377405, durations = { 20, 34 }, round = 0, listed = false }, -- Time Sink
+            { spellID = 376049, durations = { 22 }, round = 0, listed = false }, -- Wing Buffet
+            { spellID = 376049, durations = { 25.5 }, listed = false }, -- Wing Buffet
+            { spellID = 1330606, durations = { 30, 60 }, listed = false }, -- Sand Breath
+            { spellID = 1330606, durations = { 30, 60 }, round = 0, listed = false },
+            { spellID = 376208, durations = { 40, 70 }, listed = false }, -- Rewind Timeflow
             { spellID = 376208, durations = { 40, 70 }, round = 0, listed = false }, -- Rewind Timeflow
         },
     },
@@ -359,6 +392,16 @@ ns.Reminders.TIMELINE = {
             { spellID = 1214032, durations = { 22 }, round = 1, listed = false }, -- Ethereal Shackles
             { spellID = 474345, durations = { 45, 48 }, round = 1, listed = false }, -- Refueling Protocol
         },
+        [8] = { -- Mythic Keystone
+            { spellID = 474496, durations = { 5, 22.5 } }, -- Repulsing Slam
+            { spellID = 474496, durations = { 5, 22.5 }, round = 1 }, -- Repulsing Slam
+            { spellID = 1214081, durations = { 15, 23 }, listed = false }, -- Arcane Expulsion
+            { spellID = 1214081, durations = { 15, 23 }, round = 1, listed = false }, -- Arcane Expulsion
+            { spellID = 1214032, durations = { 22 }, listed = false }, -- Ethereal Shackles
+            { spellID = 1214032, durations = { 22 }, round = 1, listed = false }, -- Ethereal Shackles
+            { spellID = 474345, durations = { 45, 48 }, listed = false }, -- Refueling Protocol
+            { spellID = 474345, durations = { 45, 48 }, round = 1, listed = false }, -- Refueling Protocol
+        },
     },
     [3072] = { -- Seranel Sunlash
         [0] = { -- Any
@@ -366,10 +409,25 @@ ns.Reminders.TIMELINE = {
             { spellID = 1248689, durations = { 26 }, round = 0, listed = false }, -- Hastening Ward
             { spellID = 1225193, durations = { 51 }, round = 0, listed = false }, -- Wave of Silence
         },
+        [8] = { -- Mythic Keystone
+            { spellID = 1225787, durations = { 7, 29 }, listed = false }, -- Runic Mark
+            { spellID = 1224903, durations = { 17 }, listed = false }, -- Suppression Zone
+            { spellID = 1224903, durations = { 17 }, round = 0, listed = false }, -- Suppression Zone
+            { spellID = 1248689, durations = { 26 }, listed = false }, -- Hastening Ward
+            { spellID = 1248689, durations = { 26 }, round = 0, listed = false }, -- Hastening Ward
+            { spellID = 1225193, durations = { 51 }, listed = false }, -- Wave of Silence
+            { spellID = 1225193, durations = { 51 }, round = 0, listed = false }, -- Wave of Silence
+        },
     },
     [3073] = { -- Gemellus
         [0] = { -- Any
             { spellID = 1253709, durations = { 16 }, round = 1, listed = false }, -- Neural Link
+            { spellID = 1224299, durations = { 29 }, round = 1, listed = false }, -- Astral Grasp
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 1253709, durations = { 16 }, listed = false }, -- Neural Link
+            { spellID = 1253709, durations = { 16 }, round = 1, listed = false }, -- Neural Link
+            { spellID = 1224299, durations = { 29 }, listed = false }, -- Astral Grasp
             { spellID = 1224299, durations = { 29 }, round = 1, listed = false }, -- Astral Grasp
         },
     },
@@ -379,6 +437,15 @@ ns.Reminders.TIMELINE = {
             { spellID = 1332555, durations = { 6, 28 }, round = 0, listed = false }, -- Void Ray
             { spellID = 1280106, durations = { 7, 14, 18, 23 }, round = 0, listed = false }, -- Hulking Fragment
             { spellID = 1215893, durations = { 13, 20 }, round = 0, listed = false }, -- Devouring Entropy
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 1215067, durations = { 3, 16, 24 }, listed = false }, -- Unstable Void Essence
+            { spellID = 1215067, durations = { 3, 16, 24, 31 }, round = 0, listed = false }, -- Unstable Void Essence
+            { spellID = 1332555, durations = { 6, 15, 28 }, listed = false }, -- Void Ray
+            { spellID = 1332555, durations = { 6, 15, 28 }, round = 0, listed = false }, -- Void Ray
+            { spellID = 1280106, durations = { 7, 14, 18, 23 }, round = 0, listed = false }, -- Hulking Fragment
+            { spellID = 1215893, durations = { 13, 20 }, round = 0, listed = false }, -- Devouring Entropy
+            { spellID = 1280106, durations = { 14, 18, 23 } }, -- Hulking Fragment
         },
     },
     [3102] = { -- Zaen Bladesorrow
