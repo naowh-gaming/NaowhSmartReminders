@@ -7,18 +7,17 @@
   ability we have timed, when it lands, and the defensive you would press for each one. Defensives
   are round and gold, enemy abilities are square and take their type's color. Below it are the
   settings of the ability you pick, which save as you change them, and a preview of its callout.
-- Boss timelines and Rehearse use the cast times of our own recordings for 23 dungeon bosses. Other
-  bosses we have timings for get a best guess.
+- Boss timelines and Rehearse use the cast times of our own recordings for all 30 Season 3 dungeon
+  bosses. Other bosses we have timings for get a best guess.
 - The menu is sorted into Fights, Your Defensives and Your Screen. The old Setup page is split over
   General, Callouts, Timers, Casts & Interrupts, Warnings and Sound, and the HUD Editor opens the
   right one.
 - Callouts, Timers, Casts & Interrupts and Warnings show their displays beside their settings, at the
   size they have on your screen, and follow every change as you make it. Open a card to see a display
   before you switch it on.
-- Trash alerts that need no other addon, for seven of the eight Season 3 dungeons: 69 casts
-  from 40 mobs. The first casts of a pull tell Smart Reminders which mob is which, and it
-  warns before the next ones. The Underrot has one cast so far and Iron Docks none. Every
-  alert starts off. Turn them on in Trash & Debuffs > Trash.
+- Trash alerts that need no other addon, for all eight Season 3 dungeons: 85 casts from 49 mobs.
+  The first casts of a pull tell Smart Reminders which mob is which, and it warns before the next
+  ones. Every alert starts off. Turn them on in Trash & Debuffs > Trash.
 - Trash Cooldowns on Nameplates shows those casts as cooldown icons above each trash mob, with a
   border when a cast is due. It is off by default. Turn it on under Timers.
 - Trash Timers shows those casts as a stack of bars instead, soonest first, with the mob's raid

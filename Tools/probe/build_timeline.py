@@ -17,6 +17,8 @@ import re
 import sys
 
 MATCH = 0.05
+# The engine's own limit for a bar added as another lands, see Recast in Reminders/Engine/Timeline.lua.
+RECAST = 0.1
 FIRST_HITS = 40
 # Entries read before FIRST_HITS was raised stop at their fifth cast.
 OLD_FIRST_HITS = 5
@@ -74,20 +76,36 @@ def find(bars, duration):
             return bar
 
 
+def opening_lengths(bars):
+    """The length each bar's ability opened its rotation with: a bar added alone as another lands is its recast."""
+    openings = []
+    for index, bar in enumerate(bars):
+        added = bar.get("added")
+        landed = set()
+        if number(added) and sum(other.get("added") == added for other in bars) == 1:
+            landed = {openings[i] for i, other in enumerate(bars[:index])
+                      if min(abs(other["added"] + other["duration"] - added),
+                             abs(other.get("hit", math.inf) - added)) < RECAST}
+        openings.append(landed.pop() if len(landed) == 1 else bar["duration"])
+    return openings
+
+
 def lengths(boss):
     bars = []
     for index, pull in enumerate(boss["pulls"]):
-        for bar in pull["bars"]:
-            if not number(bar.get("duration")):
-                continue
+        # A bar already up at the pull that never ends is left over from the pull before.
+        shown = [b for b in pull["bars"] if number(b.get("duration"))
+                 and not (b.get("atPull") and b.get("outcome") == "open")]
+        for bar, opening in zip(shown, opening_lengths(shown)):
             entry = find(bars, bar["duration"])
             if not entry:
                 entry = {"duration": bar["duration"], "seen": 0, "pulls": set(), "firstHits": []}
                 bars.append(entry)
             entry["seen"] += 1
             entry["pulls"].add(index)
-            if number(bar.get("hit")) and len(entry["firstHits"]) < FIRST_HITS:
-                entry["firstHits"].append(bar["hit"])
+            hits = find(bars, opening)["firstHits"]
+            if number(bar.get("hit")) and bar["hit"] <= pull.get("length", math.inf) and len(hits) < FIRST_HITS:
+                hits.append(bar["hit"])
     for entry in bars:
         entry["pulls"] = len(entry["pulls"])
         entry["firstHits"].sort()
@@ -118,6 +136,9 @@ def names(bosses_path, names_path):
                      "boss": boss["name"], "difficulty": boss["difficulty"],
                      "guide": [{"title": a["title"], "spellID": a["spellID"]} for a in boss["abilities"]],
                      "bars": sorted(bars, key=lambda b: b["duration"])}
+        recorded_for = [p["length"] for p in boss["pulls"] if number(p.get("length"))]
+        if recorded_for:
+            kept[key]["length"] = max(recorded_for)
     out = sorted(kept.values(), key=lambda b: (str(b["boss"]), b["difficultyID"]))
     with open(names_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump({"bosses": out}, f, indent=1, ensure_ascii=False)
@@ -340,9 +361,10 @@ def seconds(v):
     return ("%.3f" % v).rstrip("0").rstrip(".")
 
 
-def recorded_casts(recorded, named):
-    """When each ability was cast, up to the last cast every bar length was still being counted at."""
-    hits, length, last = {}, None, 0
+def recorded_casts(recorded, named, length=None):
+    """When each ability was cast, up to length: how long the recording ran, else the last cast every bar length was
+    still being counted at."""
+    hits, last, whole = {}, 0, length is not None
     for bar in recorded:
         times = bar.get("firstHits")
         if not times:
@@ -355,7 +377,7 @@ def recorded_casts(recorded, named):
             sid = found.pop()
         hits.setdefault(sid, []).extend(times)
         last = max(last, times[-1])
-        if len(times) >= OLD_FIRST_HITS and bar["seen"] > len(times):
+        if not whole and len(times) >= OLD_FIRST_HITS and bar["seen"] > len(times):
             length = min(length or times[-1], times[-1])
     length = length or last
     casts = {}
@@ -433,7 +455,7 @@ def build(names_path, out_path, tank_hits_path=TANK_HITS_FILE):
     for boss in bosses:
         encounter = boss["encounterID"]
         known = merged.get((encounter, boss["difficultyID"])) or merged.get((encounter, 0), [])
-        length, spells = recorded_casts(boss["bars"], known)
+        length, spells = recorded_casts(boss["bars"], known, boss.get("length"))
         if spells:
             casts[encounter] = (boss["boss"], length, spells)
     lines = HEADER + ["ns.Reminders.TIMELINE = {"]

@@ -1770,7 +1770,7 @@ RS.Set("enabled", true)
 
 ns.OpenOptionsWindow("Trash & Debuffs > Trash")
 Flush()
-Check(Text("Magisters' Terrace") and Starting("Devouring Tyrant, not set up"), "Trash lists the dungeons we time ourselves")
+Check(Text("Iron Docks") and Starting("Ogron Laborer, not set up"), "Trash lists the dungeons we time ourselves")
 local ownTrash = ns.Reminders.TRASH
 ns.Reminders.TRASH = {}
 ns.OpenOptionsWindow("Trash & Debuffs > Trash")
@@ -1973,6 +1973,22 @@ clock = clock + 15.4
 PlateCast("nameplate5", 4, false)
 Check(#delays == 1 and Near(1, 19.4 - 4 - 5), "casting it again too soon for one of them names the other")
 I.Rules(false)[smashUid] = nil
+do
+    local curseUid = TrashRule(1841, 1328049)
+    env.UnitPowerType = function() return 0 end
+    PlateCast("nameplate8", 3, false)
+    clock = clock + 3
+    Check(#delays == 0, "a boss's adds can share a trash mob's cast")
+    PlateCast("nameplate8", 3, false)
+    Check(#delays == 1 and Near(1, 27.9 - 9 - 5), "a mob with two casts that look the same is told apart by the second")
+    delays = {}
+    PlateCast("nameplate9", 3, false)
+    clock = clock + 14.5
+    PlateCast("nameplate9", 3, false)
+    Check(#delays == 0, "and a mob that takes longer to cast again is not taken for it")
+    env.UnitPowerType = function() return 1 end
+    I.Rules(false)[curseUid] = nil
+end
 local slam2Uid = TrashRule(2811, 1283901)
 env.UnitPowerType = function() return 0 end
 PlateCast("nameplate6", 3, true)
@@ -4184,7 +4200,7 @@ do
         combat = true
         Rehearsal.Start(7777, "Boss")
         Check(not Rehearsal.Boss() and not next(game), "but not in combat")
-        combat = false
+        combat, clock = false, math.ceil(clock)
         local start = clock
         Rehearsal.Start(7777, "Boss")
         Tell()

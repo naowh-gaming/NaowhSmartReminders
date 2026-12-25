@@ -58,6 +58,19 @@ ns.Reminders.SOUNDS = {
     [334324] = "Buff", -- Motivational Clubbing
     [1322961] = "TankHit", -- Bludgeoning Bashes
     [1322506] = "Frontal", -- Dust Sweep
+    -- Iron Docks: trash
+    [173135] = "AoE", -- Thundering Stomp
+    [1322844] = "Frontal", -- Ground Pound
+    [1327305] = "Bleed", -- Gushing Wound
+    [1327304] = "Knock", -- Raging Stomp
+    [1322687] = "TankHit", -- Brutal Slash
+    [1331323] = "Run", -- Bladestorm
+    [1322758] = "Out", -- Explosive Shot
+    [1322855] = "Dispell", -- Numbing Spear
+    [1324135] = "AoE", -- Bestial Roar
+    [1322860] = "Spread", -- Lava Spit
+    [1324627] = "Frontal", -- Flame Breath
+    [1336497] = "Shield", -- Earthen Bulwark
     -- The Stonecore: trash
     [1326910] = "Out", -- Surging Smash
     [1325439] = "Knock", -- Quaking Stomp
@@ -69,6 +82,10 @@ ns.Reminders.SOUNDS = {
     [1330611] = "AoE", -- Blazing Shadowflame
     -- The Underrot: trash
     [265568] = "Out", -- Dark Omen
+    [1328049] = "Dispell", -- Withering Curse
+    [1331524] = "Bomb", -- Defiled Blood Bomb
+    [1328159] = "Debuff", -- Corrupt
+    [1328166] = "Dodge", -- Abyssal Reach
     -- Uldaman: Legacy of Tyr: trash
     [369811] = "AoE", -- Ground Slam
     [1328025] = "TankHit", -- Brutal Clubbing
@@ -167,10 +184,12 @@ ns.Reminders.SOUNDS = {
     [259830] = "Dodge", -- Boundless Rot
     [272457] = "Frontal", -- Shockwave
     [259720] = "Out", -- Upheaval
+    [259717] = "Out", -- Upheaval
     -- The Underrot: Unbound Abomination
     [1331874] = "Stack", -- Cleansing Light
     [1331900] = "+Damage", -- Purification Beam
     [269843] = "Frontal", -- Vile Expulsion
+    [269842] = "Frontal", -- Vile Expulsion
     [1331889] = "AoE", -- Wave of Decay
     [269301] = "AoE", -- Putrid Blood
     [1331891] = "Adds", -- Rotting Spore
@@ -202,6 +221,7 @@ ns.Reminders.SOUNDS = {
     [1321895] = "Leap", -- Savage Leap
     [164632] = "Dodge", -- Burning Arrows
     [1321878] = "Frontal", -- Massive Cleave
+    [1321875] = "Frontal", -- Massive Cleave
     [1321891] = "Knock", -- Vicious Swing
     [1321893] = "Leap", -- Savage Leap
     [164635] = "Dodge", -- Burning Arrows
@@ -218,7 +238,9 @@ ns.Reminders.SOUNDS = {
     -- Iron Docks: Oshir
     [178124] = "Adds", -- Breakout
     [1327309] = "Frontal", -- Erupting Stomp
+    [1327307] = "Frontal", -- Erupting Stomp
     [1327317] = "Spread", -- Rupturing Pounce
+    [1327315] = "Spread", -- Rupturing Pounce
     [1322330] = "Stop Cast", -- Deafening Roar
     [178155] = "Out", -- Acid Spit
     [178139] = "Fixate", -- Fixate

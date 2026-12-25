@@ -222,6 +222,11 @@ def bars(pull):
             bar["hit"] = bar["end"]
         elif bar["outcome"] == "open" and not bar["atPull"] and isinstance(bar["duration"], (int, float)):
             bar["hit"] = round(bar["added"] + bar["duration"], 3)
+        elif bar["outcome"] == "Canceled" and isinstance(bar["duration"], (int, float)):
+            # A queued cast holds its bar at zero, then cancels it.
+            held = bar["end"] - bar["added"] - bar["duration"]
+            if 0 <= round(held, 1) <= (bar["queue"] or 0):
+                bar["hit"] = round(bar["added"] + bar["duration"], 3)
         bar["paused"] = any(s == 1 for _, s in bar["states"])
         out.append(bar)
     return out

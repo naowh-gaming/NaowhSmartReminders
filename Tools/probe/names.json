@@ -175,7 +175,9 @@
      "pulls": 1,
      "firstHits": [
       6.066,
+      29.128,
       75.295,
+      98.358,
       144.483
      ],
      "spellID": 474496,
@@ -195,7 +197,9 @@
      "pulls": 1,
      "firstHits": [
       15.772,
+      38.817,
       85.017,
+      108.047,
       154.217
      ],
      "spellID": 1214081,
@@ -206,7 +210,10 @@
      "duration": 15.71,
      "seen": 2,
      "pulls": 1,
-     "firstHits": [],
+     "firstHits": [
+      64.822,
+      134.066
+     ],
      "spellID": null,
      "name": ""
     },
@@ -227,11 +234,7 @@
      "duration": 22.5,
      "seen": 5,
      "pulls": 1,
-     "firstHits": [
-      29.128,
-      98.358,
-      166.983
-     ],
+     "firstHits": [],
      "spellID": 474496,
      "name": "Repulsing Slam"
     },
@@ -239,11 +242,7 @@
      "duration": 23,
      "seen": 5,
      "pulls": 1,
-     "firstHits": [
-      38.817,
-      108.047,
-      177.217
-     ],
+     "firstHits": [],
      "spellID": 1214081,
      "name": "Arcane Expulsion",
      "listed": false
@@ -253,7 +252,8 @@
      "seen": 3,
      "pulls": 1,
      "firstHits": [
-      183.35
+      45,
+      114.112
      ],
      "spellID": 474345,
      "name": "Refueling Protocol",
@@ -280,13 +280,12 @@
      "duration": 999,
      "seen": 3,
      "pulls": 1,
-     "firstHits": [
-      1160.517
-     ],
+     "firstHits": [],
      "spellID": null,
      "name": ""
     }
-   ]
+   ],
+   "length": 164.234
   },
   {
    "encounterID": 3286,
@@ -1030,8 +1029,7 @@
      "pulls": 1,
      "firstHits": [
       57.054,
-      107.093,
-      157.09
+      107.093
      ],
      "spellID": 369703,
      "name": "Quaking Slam",
@@ -1044,8 +1042,7 @@
      "firstHits": [
       35.025,
       70.021,
-      120.073,
-      170.09
+      120.073
      ],
      "spellID": null,
      "name": ""
@@ -1056,14 +1053,14 @@
      "pulls": 1,
      "firstHits": [
       85.054,
-      135.09,
-      185.09
+      135.09
      ],
      "spellID": 382306,
      "name": "Shocking Relic",
      "listed": false
     }
-   ]
+   ],
+   "length": 147.791
   },
   {
    "encounterID": 3287,
@@ -1810,7 +1807,8 @@
      "seen": 1,
      "pulls": 1,
      "firstHits": [
-      6
+      6,
+      12.985
      ],
      "spellID": 376292,
      "name": "Eternity Orbs",
@@ -1820,12 +1818,7 @@
      "duration": 7,
      "seen": 4,
      "pulls": 1,
-     "firstHits": [
-      12.985,
-      93.039,
-      163.042,
-      233.062
-     ],
+     "firstHits": [],
      "spellID": 376292,
      "name": "Eternity Orbs",
      "listed": false
@@ -1895,7 +1888,9 @@
      "pulls": 1,
      "firstHits": [
       86.039,
+      93.039,
       156.043,
+      163.042,
       226.062
      ],
      "spellID": 376292,
@@ -1908,8 +1903,7 @@
      "pulls": 1,
      "firstHits": [
       100.039,
-      170.026,
-      240.044
+      170.026
      ],
      "spellID": 1330606,
      "name": "Sand Breath",
@@ -1921,14 +1915,14 @@
      "pulls": 1,
      "firstHits": [
       110.023,
-      180.044,
-      250.044
+      180.044
      ],
      "spellID": 376208,
      "name": "Rewind Timeflow",
      "listed": false
     }
-   ]
+   ],
+   "length": 230.862
   },
   {
    "encounterID": 1056,
@@ -1988,6 +1982,10 @@
    "difficulty": "Mythic Keystone",
    "guide": [
     {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
      "title": "Burrow",
      "spellID": 1229316
     },
@@ -2018,19 +2016,31 @@
     {
      "title": "Shattering Bite",
      "spellID": 1229338
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
     }
    ],
    "bars": [
     {
      "duration": 5,
-     "seen": 6,
-     "pulls": 2,
+     "seen": 3,
+     "pulls": 1,
      "firstHits": [
-      5.009,
-      5.017,
-      73,
-      73.021,
-      141.025
+      5.034,
+      43.05,
+      73.022,
+      111.023,
+      141.043
      ],
      "spellID": 1228462,
      "name": "Rock Blast",
@@ -2038,14 +2048,13 @@
     },
     {
      "duration": 15,
-     "seen": 6,
-     "pulls": 2,
+     "seen": 3,
+     "pulls": 1,
      "firstHits": [
-      15.005,
-      15.01,
-      83.014,
-      83.037,
-      151.057
+      15.034,
+      38.028,
+      83.024,
+      106.03
      ],
      "spellID": 1326174,
      "name": "Tail Swipe",
@@ -2053,29 +2062,20 @@
     },
     {
      "duration": 23,
-     "seen": 6,
-     "pulls": 2,
-     "firstHits": [
-      37.987,
-      38.028,
-      106.031,
-      106.04,
-      174.042
-     ],
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [],
      "spellID": 1326174,
      "name": "Tail Swipe",
      "listed": false
     },
     {
      "duration": 25,
-     "seen": 6,
-     "pulls": 2,
+     "seen": 3,
+     "pulls": 1,
      "firstHits": [
-      24.994,
-      25.002,
-      93.014,
-      93.038,
-      161.042
+      25.019,
+      93.023
      ],
      "spellID": 1229316,
      "name": "Burrow",
@@ -2083,35 +2083,27 @@
     },
     {
      "duration": 38,
-     "seen": 6,
-     "pulls": 2,
-     "firstHits": [
-      43.011,
-      43.018,
-      111.024,
-      111.035,
-      179.03
-     ],
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [],
      "spellID": 1228462,
      "name": "Rock Blast",
      "listed": false
     },
     {
      "duration": 58,
-     "seen": 6,
-     "pulls": 2,
+     "seen": 3,
+     "pulls": 1,
      "firstHits": [
-      57.995,
-      58.019,
-      126.016,
-      126.023,
-      194.025
+      58.004,
+      126.024
      ],
      "spellID": 1229342,
      "name": "Quake",
      "listed": false
     }
-   ]
+   ],
+   "length": 150.261
   },
   {
    "encounterID": 2118,
@@ -2149,6 +2141,120 @@
      "source": "seed"
     }
    ]
+  },
+  {
+   "encounterID": 2118,
+   "difficultyID": 8,
+   "boss": "Cragmaw the Infested",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Tantrum",
+     "spellID": 260333
+    },
+    {
+     "title": "Infested",
+     "spellID": 260477
+    },
+    {
+     "title": "Indigestion",
+     "spellID": 260793
+    },
+    {
+     "title": "Charge",
+     "spellID": 260292
+    },
+    {
+     "title": "Blood Tick Larva",
+     "spellID": null
+    },
+    {
+     "title": "Metamorphosis",
+     "spellID": 260416
+    },
+    {
+     "title": "Blood Tick",
+     "spellID": null
+    },
+    {
+     "title": "Serrated Fangs",
+     "spellID": 260455
+    },
+    {
+     "title": "Blood Burst",
+     "spellID": 278641
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 8,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      8.021,
+      30.034,
+      66.052,
+      88.053,
+      124.071,
+      146.073
+     ],
+     "spellID": 260290,
+     "name": "Charge",
+     "listed": false
+    },
+    {
+     "duration": 18,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      18.033,
+      76.069,
+      134.055
+     ],
+     "spellID": 260793,
+     "name": "Indigestion",
+     "listed": false
+    },
+    {
+     "duration": 22,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": 260290,
+     "name": "Charge",
+     "listed": false
+    },
+    {
+     "duration": 46,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      46.035,
+      104.054,
+      162.073
+     ],
+     "spellID": 260333,
+     "name": "Tantrum",
+     "listed": false
+    }
+   ],
+   "length": 172.774
   },
   {
    "encounterID": 2564,
@@ -3754,8 +3860,7 @@
      "firstHits": [
       69.002,
       98.068,
-      127.069,
-      156.071
+      127.069
      ],
      "spellID": 1215067,
      "name": "Unstable Void Essence",
@@ -3766,8 +3871,6 @@
      "seen": 12,
      "pulls": 1,
      "firstHits": [
-      49.016,
-      55.032,
       72.01,
       78.017,
       84.035,
@@ -3776,8 +3879,7 @@
       113.068,
       130.071,
       136.072,
-      142.071,
-      159.071
+      142.071
      ],
      "spellID": 1332555,
      "name": "Void Ray",
@@ -3787,9 +3889,7 @@
      "duration": 14,
      "seen": 1,
      "pulls": 1,
-     "firstHits": [
-      31.999
-     ],
+     "firstHits": [],
      "spellID": 1280106,
      "name": "Hulking Fragment"
     },
@@ -3797,9 +3897,7 @@
      "duration": 15,
      "seen": 1,
      "pulls": 1,
-     "firstHits": [
-      43.032
-     ],
+     "firstHits": [],
      "spellID": 1332555,
      "name": "Void Ray",
      "listed": false
@@ -3809,7 +3907,8 @@
      "seen": 1,
      "pulls": 1,
      "firstHits": [
-      16.033
+      16.033,
+      40.037
      ],
      "spellID": 1215067,
      "name": "Unstable Void Essence",
@@ -3821,10 +3920,11 @@
      "pulls": 1,
      "firstHits": [
       18.034,
+      31.999,
+      55.032,
       84.035,
       113.068,
-      142.071,
-      171.071
+      142.071
      ],
      "spellID": 1280106,
      "name": "Hulking Fragment"
@@ -3833,9 +3933,7 @@
      "duration": 23,
      "seen": 1,
      "pulls": 1,
-     "firstHits": [
-      55.032
-     ],
+     "firstHits": [],
      "spellID": 1280106,
      "name": "Hulking Fragment"
     },
@@ -3843,9 +3941,7 @@
      "duration": 24,
      "seen": 1,
      "pulls": 1,
-     "firstHits": [
-      40.037
-     ],
+     "firstHits": [],
      "spellID": 1215067,
      "name": "Unstable Void Essence",
      "listed": false
@@ -3855,13 +3951,17 @@
      "seen": 1,
      "pulls": 1,
      "firstHits": [
-      28.001
+      28.001,
+      43.032,
+      49.016,
+      55.032
      ],
      "spellID": 1332555,
      "name": "Void Ray",
      "listed": false
     }
-   ]
+   ],
+   "length": 154.988
   },
   {
    "encounterID": 3057,
@@ -4013,28 +4113,16 @@
      "spellID": null
     },
     {
+     "title": "Blood Mirror",
+     "spellID": 264603
+    },
+    {
      "title": "Taint of G'huun",
      "spellID": 1328533
     },
     {
      "title": "Corrupted Blood Pool",
      "spellID": 1328538
-    },
-    {
-     "title": "Sanguine Feast",
-     "spellID": 264757
-    },
-    {
-     "title": "Blood Mirror",
-     "spellID": 264603
-    },
-    {
-     "title": "Blood Effigy",
-     "spellID": null
-    },
-    {
-     "title": "Piercing Blood",
-     "spellID": 1335550
     },
     {
      "title": "Sanguine Feast",
@@ -4053,6 +4141,18 @@
      "spellID": 1328540
     },
     {
+     "title": "Blood Effigy",
+     "spellID": null
+    },
+    {
+     "title": "Piercing Blood",
+     "spellID": 1335550
+    },
+    {
+     "title": "Sanguine Feast",
+     "spellID": 264757
+    },
+    {
      "title": "Healers",
      "spellID": null
     },
@@ -4068,59 +4168,57 @@
    "bars": [
     {
      "duration": 5,
-     "seen": 9,
-     "pulls": 2,
+     "seen": 3,
+     "pulls": 1,
      "firstHits": [
-      5.002,
-      5.033,
-      45.019,
-      45.036,
-      85.037
+      5.036,
+      28.01,
+      45.038,
+      68.057,
+      85.075,
+      108.075
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 1328533,
+     "name": "Taint of G'huun",
+     "listed": false
     },
     {
      "duration": 15,
-     "seen": 17,
-     "pulls": 2,
+     "seen": 6,
+     "pulls": 1,
      "firstHits": [
-      15,
-      35.019,
-      55.036,
-      75.019,
-      95.02
+      15.036,
+      55.022,
+      95.057
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 264603,
+     "name": "Blood Mirror",
+     "listed": false
     },
     {
      "duration": 20,
-     "seen": 10,
-     "pulls": 2,
+     "seen": 3,
+     "pulls": 1,
      "firstHits": [
-      20.001,
-      20.035,
-      60.003,
-      60.053,
-      100.02
+      20.036,
+      35.021,
+      60.039,
+      75.04,
+      100.075,
+      115.077
      ],
-     "spellID": null,
-     "name": ""
+     "spellID": 264747,
+     "name": "Sanguine Feast",
+     "listed": false
     },
     {
      "duration": 23,
-     "seen": 10,
-     "pulls": 2,
-     "firstHits": [
-      28.011,
-      28.019,
-      68.021,
-      68.054,
-      108.037
-     ],
-     "spellID": null,
-     "name": ""
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": 1328533,
+     "name": "Taint of G'huun",
+     "listed": false
     },
     {
      "duration": 25,
@@ -4130,7 +4228,8 @@
      "spellID": null,
      "name": ""
     }
-   ]
+   ],
+   "length": 115.959
   },
   {
    "encounterID": 2558,
@@ -4272,8 +4371,7 @@
      "pulls": 1,
      "firstHits": [
       31.035,
-      87.971,
-      188.526
+      87.971
      ],
      "spellID": 369061,
      "name": "Searing Clap",
@@ -4306,14 +4404,14 @@
      "seen": 4,
      "pulls": 1,
      "firstHits": [
-      97.972,
-      198.526
+      97.972
      ],
      "spellID": 1330252,
      "name": "Scorching Embers",
      "listed": false
     }
-   ]
+   ],
+   "length": 187.477
   },
   {
    "encounterID": 2361,
@@ -4369,10 +4467,19 @@
    "bars": [
     {
      "duration": 6,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 3,
+     "pulls": 3,
      "firstHits": [
-      7.066
+      6.067,
+      7.066,
+      7.202,
+      37.435,
+      37.557,
+      67.819,
+      67.87,
+      98.155,
+      98.256,
+      128.957
      ],
      "spellID": 1321786,
      "name": "Castigate",
@@ -4380,10 +4487,18 @@
     },
     {
      "duration": 18,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 3,
+     "pulls": 3,
      "firstHits": [
-      19.201
+      18.136,
+      18.216,
+      19.201,
+      48.441,
+      49.604,
+      78.828,
+      79.965,
+      110.306,
+      141.091
      ],
      "spellID": 1331437,
      "name": "Coalesce Manifestation",
@@ -4391,25 +4506,15 @@
     },
     {
      "duration": 30,
-     "seen": 10,
-     "pulls": 1,
-     "firstHits": [
-      37.435,
-      49.604,
-      67.819,
-      79.965,
-      98.155,
-      110.306,
-      128.957,
-      141.091,
-      158.957,
-      171.091
-     ],
+     "seen": 19,
+     "pulls": 3,
+     "firstHits": [],
      "spellID": 1321786,
      "name": "Castigate",
      "listed": false
     }
-   ]
+   ],
+   "length": 150.542
   },
   {
    "encounterID": 3179,
@@ -4793,6 +4898,182 @@
    ]
   },
   {
+   "encounterID": 1749,
+   "difficultyID": 8,
+   "boss": "Fleshrender Nok'gar",
+   "difficulty": "Mythic",
+   "guide": [
+    {
+     "title": "Fleshrender Nok'gar",
+     "spellID": null
+    },
+    {
+     "title": "Fleshrender Nok'gar",
+     "spellID": null
+    },
+    {
+     "title": "Dreadfang",
+     "spellID": null
+    },
+    {
+     "title": "Ferocious Howl",
+     "spellID": 1321898
+    },
+    {
+     "title": "Savage Leap",
+     "spellID": 1321895
+    },
+    {
+     "title": "Burning Arrows",
+     "spellID": 164632
+    },
+    {
+     "title": "Massive Cleave",
+     "spellID": 1321878
+    },
+    {
+     "title": "Vicious Swing",
+     "spellID": 1321891
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 4,
+     "pulls": 2,
+     "firstHits": [
+      5.017,
+      30.051,
+      55.02
+     ],
+     "spellID": 164635,
+     "name": "Burning Arrows",
+     "listed": false
+    },
+    {
+     "duration": 7,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      66.826,
+      77.805,
+      106.81,
+      117.824
+     ],
+     "spellID": 164635,
+     "name": "Burning Arrows",
+     "listed": false
+    },
+    {
+     "duration": 8,
+     "seen": 4,
+     "pulls": 2,
+     "firstHits": [
+      8.016,
+      33.018
+     ],
+     "spellID": 1321898,
+     "name": "Ferocious Howl",
+     "listed": false
+    },
+    {
+     "duration": 9,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      68.821,
+      108.84
+     ],
+     "spellID": 1321875,
+     "name": "Massive Cleave",
+     "listed": false
+    },
+    {
+     "duration": 11,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": 164635,
+     "name": "Burning Arrows",
+     "listed": false
+    },
+    {
+     "duration": 12,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      71.837,
+      86.825,
+      111.825
+     ],
+     "spellID": 1321898,
+     "name": "Ferocious Howl",
+     "listed": false
+    },
+    {
+     "duration": 15,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [
+      15.001,
+      40.036
+     ],
+     "spellID": 1321891,
+     "name": "Vicious Swing",
+     "listed": false
+    },
+    {
+     "duration": 18,
+     "seen": 4,
+     "pulls": 2,
+     "firstHits": [
+      18.017,
+      43.018
+     ],
+     "spellID": 1321893,
+     "name": "Savage Leap",
+     "listed": false
+    },
+    {
+     "duration": 22,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      81.824,
+      121.84
+     ],
+     "spellID": 1321893,
+     "name": "Savage Leap",
+     "listed": false
+    },
+    {
+     "duration": 35,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      94.826,
+      134.808
+     ],
+     "spellID": 1321891,
+     "name": "Vicious Swing",
+     "listed": false
+    }
+   ],
+   "length": 142.108
+  },
+  {
    "encounterID": 3542,
    "difficultyID": 15,
    "boss": "Forgewatcher Eccutus",
@@ -5010,8 +5291,7 @@
      "firstHits": [
       26.741,
       68.003,
-      110.505,
-      150.64
+      110.505
      ],
      "spellID": 1253709,
      "name": "Neural Link",
@@ -5024,8 +5304,7 @@
      "firstHits": [
       39.668,
       81.353,
-      122.622,
-      163.64
+      122.622
      ],
      "spellID": 1224299,
      "name": "Astral Grasp",
@@ -5059,9 +5338,7 @@
      "duration": 99,
      "seen": 16,
      "pulls": 1,
-     "firstHits": [
-      239.84
-     ],
+     "firstHits": [],
      "spellID": null,
      "name": ""
     },
@@ -5073,7 +5350,8 @@
      "spellID": null,
      "name": ""
     }
-   ]
+   ],
+   "length": 149.307
   },
   {
    "encounterID": 2363,
@@ -5172,9 +5450,10 @@
    "bars": [
     {
      "duration": 7,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
+      7.002,
       7.018
      ],
      "spellID": 1321573,
@@ -5183,27 +5462,21 @@
     },
     {
      "duration": 14,
-     "seen": 5,
-     "pulls": 1,
+     "seen": 8,
+     "pulls": 2,
      "firstHits": [
+      47.02,
       47.036,
-      89.055,
-      131.058,
-      173.059,
-      215.078
-     ],
-     "spellID": 1321573,
-     "name": "Wicked Rush",
-     "listed": false
-    },
-    {
-     "duration": 16.5,
-     "seen": 4,
-     "pulls": 1,
-     "firstHits": [
       63.521,
+      63.524,
+      89.039,
+      89.055,
       105.558,
+      105.577,
+      131.058,
+      131.073,
       147.543,
+      173.059,
       189.579
      ],
      "spellID": 1321573,
@@ -5211,11 +5484,21 @@
      "listed": false
     },
     {
+     "duration": 16.5,
+     "seen": 7,
+     "pulls": 2,
+     "firstHits": [],
+     "spellID": 1321573,
+     "name": "Wicked Rush",
+     "listed": false
+    },
+    {
      "duration": 17,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
-      17.018
+      17.018,
+      17.019
      ],
      "spellID": 323821,
      "name": "Piercing Blur",
@@ -5223,14 +5506,15 @@
     },
     {
      "duration": 25,
-     "seen": 5,
-     "pulls": 1,
+     "seen": 8,
+     "pulls": 2,
      "firstHits": [
+      58.023,
       58.037,
       100.056,
+      100.073,
       142.042,
-      184.077,
-      226.078
+      184.077
      ],
      "spellID": 323821,
      "name": "Piercing Blur",
@@ -5238,9 +5522,10 @@
     },
     {
      "duration": 33,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
+      33.004,
       33.018
      ],
      "spellID": 322895,
@@ -5249,20 +5534,22 @@
     },
     {
      "duration": 42,
-     "seen": 5,
-     "pulls": 1,
+     "seen": 8,
+     "pulls": 2,
      "firstHits": [
       75.02,
+      75.037,
       117.04,
+      117.074,
       159.061,
-      201.078,
-      243.078
+      201.078
      ],
      "spellID": 322895,
      "name": "Gloom Squall",
      "listed": false
     }
-   ]
+   ],
+   "length": 210.399
   },
   {
    "encounterID": 2362,
@@ -5366,9 +5653,10 @@
    "bars": [
     {
      "duration": 5,
-     "seen": 2,
-     "pulls": 2,
+     "seen": 3,
+     "pulls": 3,
      "firstHits": [
+      5.017,
       5.017,
       5.034
      ],
@@ -5378,10 +5666,11 @@
     },
     {
      "duration": 14,
-     "seen": 2,
-     "pulls": 2,
+     "seen": 3,
+     "pulls": 3,
      "firstHits": [
       14,
+      14.018,
       14.018
      ],
      "spellID": 326039,
@@ -5390,12 +5679,15 @@
     },
     {
      "duration": 20,
-     "seen": 5,
-     "pulls": 2,
+     "seen": 7,
+     "pulls": 3,
      "firstHits": [
+      56.02,
       56.02,
       56.053,
       107.039,
+      107.055,
+      158.058,
       158.059
      ],
      "spellID": 325254,
@@ -5405,8 +5697,9 @@
     {
      "duration": 28,
      "seen": 3,
-     "pulls": 2,
+     "pulls": 3,
      "firstHits": [
+      28.018,
       28.018,
       28.019
      ],
@@ -5416,11 +5709,13 @@
     },
     {
      "duration": 29,
-     "seen": 5,
-     "pulls": 2,
+     "seen": 7,
+     "pulls": 3,
      "firstHits": [
+      65.003,
       65.021,
       65.037,
+      116.022,
       116.039,
       167.026
      ],
@@ -5439,9 +5734,10 @@
     {
      "duration": 36,
      "seen": 3,
-     "pulls": 2,
+     "pulls": 3,
      "firstHits": [
       36.001,
+      36.002,
       36.019
      ],
      "spellID": 325791,
@@ -5450,13 +5746,13 @@
     },
     {
      "duration": 43,
-     "seen": 5,
-     "pulls": 2,
+     "seen": 7,
+     "pulls": 3,
      "firstHits": [
       79.004,
-      79.019,
+      79.037,
       130.04,
-      181.024
+      130.056
      ],
      "spellID": 328593,
      "name": "Agonize",
@@ -5464,19 +5760,20 @@
     },
     {
      "duration": 51,
-     "seen": 5,
-     "pulls": 2,
+     "seen": 7,
+     "pulls": 3,
      "firstHits": [
-      87.019,
       87.021,
+      87.038,
       138.024,
-      189.024
+      138.04
      ],
      "spellID": 325791,
      "name": "Rite of Supremacy",
      "listed": false
     }
-   ]
+   ],
+   "length": 173.01
   },
   {
    "encounterID": 1748,
@@ -5551,6 +5848,171 @@
    ]
   },
   {
+   "encounterID": 1748,
+   "difficultyID": 8,
+   "boss": "Grimrail Enforcers",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Grimrail Enforcers",
+     "spellID": null
+    },
+    {
+     "title": "Empowered",
+     "spellID": 1324121
+    },
+    {
+     "title": "Ahri'ok Dugru",
+     "spellID": null
+    },
+    {
+     "title": "Makogg Emberblade",
+     "spellID": null
+    },
+    {
+     "title": "Neesa Nox",
+     "spellID": null
+    },
+    {
+     "title": "Malfunctioning Jumper Cables 9000-XL",
+     "spellID": 163376
+    },
+    {
+     "title": "Bombsquad",
+     "spellID": 1322002
+    },
+    {
+     "title": "Bombsquad",
+     "spellID": null
+    },
+    {
+     "title": "Targeted Destruction",
+     "spellID": 1321997
+    },
+    {
+     "title": "Flaming Slash",
+     "spellID": 1321966
+    },
+    {
+     "title": "Burning Blade",
+     "spellID": 1321947
+    },
+    {
+     "title": "Fiery Cyclone",
+     "spellID": 1321987
+    },
+    {
+     "title": "Sanguine Sphere",
+     "spellID": 1322053
+    },
+    {
+     "title": "Tainted Blood",
+     "spellID": 163740
+    },
+    {
+     "title": "Blood Bolt",
+     "spellID": 165122
+    },
+    {
+     "title": "Blood Teleport",
+     "spellID": 1327301
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      4.996,
+      55.015,
+      105.021,
+      127.802
+     ],
+     "spellID": 1321957,
+     "name": "Flaming Slash",
+     "listed": false
+    },
+    {
+     "duration": 6,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": 1322002,
+     "name": "Bombsquad",
+     "listed": false
+    },
+    {
+     "duration": 12,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": 1321947,
+     "name": "Burning Blade",
+     "listed": false
+    },
+    {
+     "duration": 14,
+     "seen": 1,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": 1322002,
+     "name": "Bombsquad",
+     "listed": false
+    },
+    {
+     "duration": 18,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      18.015,
+      68.017,
+      118.04
+     ],
+     "spellID": 1321947,
+     "name": "Burning Blade",
+     "listed": false
+    },
+    {
+     "duration": 24,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      24.059,
+      74.067
+     ],
+     "spellID": 1322002,
+     "name": "Bombsquad",
+     "listed": false
+    },
+    {
+     "duration": 34,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      33.98,
+      86
+     ],
+     "spellID": 1327301,
+     "name": "Blood Teleport",
+     "listed": false
+    }
+   ],
+   "length": 132.137
+  },
+  {
    "encounterID": 1057,
    "difficultyID": 0,
    "boss": "High Priestess Azil",
@@ -5587,6 +6049,10 @@
    "difficulty": "Mythic Keystone",
    "guide": [
     {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
      "title": "High Priestess Azil",
      "spellID": null
     },
@@ -5601,6 +6067,14 @@
     {
      "title": "Twilight Barrier",
      "spellID": 1324784
+    },
+    {
+     "title": "Burning Essence",
+     "spellID": 1323470
+    },
+    {
+     "title": "Essence Eruption",
+     "spellID": 1326282
     },
     {
      "title": "Scorching Heat",
@@ -5637,16 +6111,35 @@
     {
      "title": "Searing Shards",
      "spellID": 1323344
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
     }
    ],
    "bars": [
     {
      "duration": 8,
-     "seen": 2,
+     "seen": 3,
      "pulls": 1,
      "firstHits": [
-      8.02,
-      71.02
+      8.003,
+      23.017,
+      35.022,
+      53.019,
+      71.039,
+      86.039,
+      98.027,
+      116.017,
+      134.04
      ],
      "spellID": 1323573,
      "name": "Searing Curse",
@@ -5654,25 +6147,21 @@
     },
     {
      "duration": 12,
-     "seen": 4,
+     "seen": 5,
      "pulls": 1,
      "firstHits": [
-      12.035,
-      35.018,
-      75.054,
-      98.037
+      11.986,
+      75.037,
+      138.057
      ],
      "spellID": null,
      "name": ""
     },
     {
      "duration": 15,
-     "seen": 2,
+     "seen": 3,
      "pulls": 1,
-     "firstHits": [
-      23.031,
-      86.038
-     ],
+     "firstHits": [],
      "spellID": 1323573,
      "name": "Searing Curse",
      "listed": false
@@ -5681,21 +6170,18 @@
      "duration": 18,
      "seen": 2,
      "pulls": 1,
-     "firstHits": [
-      53.036,
-      116.037
-     ],
+     "firstHits": [],
      "spellID": 1323573,
      "name": "Searing Curse",
      "listed": false
     },
     {
      "duration": 40,
-     "seen": 2,
+     "seen": 3,
      "pulls": 1,
      "firstHits": [
-      40.035,
-      103.059
+      40.003,
+      103.041
      ],
      "spellID": 1323323,
      "name": "Molten Meteor",
@@ -5703,16 +6189,18 @@
     },
     {
      "duration": 60,
-     "seen": 2,
+     "seen": 3,
      "pulls": 1,
      "firstHits": [
-      123.059
+      60,
+      123.009
      ],
      "spellID": 1323704,
      "name": "Flames of Ascension",
      "listed": false
     }
-   ]
+   ],
+   "length": 143.142
   },
   {
    "encounterID": 1701,
@@ -6904,10 +7392,11 @@
    "bars": [
     {
      "duration": 8,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
-      8.017
+      8.017,
+      8.035
      ],
      "spellID": 319685,
      "name": "Severing Smash",
@@ -6915,9 +7404,10 @@
     },
     {
      "duration": 14,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
+      14.021,
       14.035
      ],
      "spellID": 319650,
@@ -6926,13 +7416,19 @@
     },
     {
      "duration": 18.5,
-     "seen": 4,
-     "pulls": 1,
+     "seen": 7,
+     "pulls": 2,
      "firstHits": [
       40.536,
+      40.536,
+      65.037,
+      65.038,
+      91.524,
       91.556,
+      116.056,
+      116.058,
       142.592,
-      193.577
+      167.061
      ],
      "spellID": 319650,
      "name": "Vicious Headbutt",
@@ -6940,9 +7436,10 @@
     },
     {
      "duration": 22,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
+      22.018,
       22.019
      ],
      "spellID": 1320573,
@@ -6951,13 +7448,14 @@
     },
     {
      "duration": 24,
-     "seen": 4,
-     "pulls": 1,
+     "seen": 7,
+     "pulls": 2,
      "firstHits": [
       46.037,
+      46.038,
       97.055,
-      148.092,
-      199.077
+      97.056,
+      148.092
      ],
      "spellID": 1320391,
      "name": "Juggernaut Shockwave",
@@ -6965,26 +7463,23 @@
     },
     {
      "duration": 24.5,
-     "seen": 3,
-     "pulls": 1,
-     "firstHits": [
-      65.037,
-      116.058,
-      167.061
-     ],
+     "seen": 5,
+     "pulls": 2,
+     "firstHits": [],
      "spellID": 319650,
      "name": "Vicious Headbutt",
      "listed": false
     },
     {
      "duration": 36,
-     "seen": 4,
-     "pulls": 1,
+     "seen": 7,
+     "pulls": 2,
      "firstHits": [
       58.036,
+      58.037,
+      109.04,
       109.056,
-      160.075,
-      211.077
+      160.075
      ],
      "spellID": 319685,
      "name": "Severing Smash",
@@ -6992,19 +7487,21 @@
     },
     {
      "duration": 51,
-     "seen": 4,
-     "pulls": 1,
+     "seen": 7,
+     "pulls": 2,
      "firstHits": [
+      73.022,
       73.055,
       124.057,
-      175.077,
-      226.077
+      124.057,
+      175.077
      ],
      "spellID": 1320573,
      "name": "Devour Essence",
      "listed": false
     }
-   ]
+   ],
+   "length": 187.212
   },
   {
    "encounterID": 2623,
@@ -8405,20 +8902,34 @@
    "bars": [
     {
      "duration": 5,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
-      5.266
+      5.251,
+      5.701,
+      50.103,
+      50.736,
+      95.305,
+      95.522,
+      140.091,
+      140.724
      ],
      "spellID": 1266480,
      "name": "Flanking Spear"
     },
     {
      "duration": 12,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
-      12.017
+      12.017,
+      12.018,
+      57.003,
+      57.02,
+      102.006,
+      102.006,
+      146.991,
+      147.025
      ],
      "spellID": 1246666,
      "name": "Infected Pinions",
@@ -8426,21 +8937,35 @@
     },
     {
      "duration": 20,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
-      20.017
+      20.001,
+      20.02,
+      65.02,
+      65.037,
+      110.006,
+      110.008,
+      155.008,
+      155.018
      ],
      "spellID": 1260731,
      "name": "Freezing Trap",
      "listed": false
     },
     {
-     "duration": 27.999,
-     "seen": 1,
-     "pulls": 1,
+     "duration": 28,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
-      28.351
+      28.035,
+      28.569,
+      73.004,
+      73.021,
+      117.99,
+      118.023,
+      163.009,
+      163.325
      ],
      "spellID": 1243900,
      "name": "Fetid Quillstorm",
@@ -8448,10 +8973,15 @@
     },
     {
      "duration": 35,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
-      35.019
+      35.004,
+      35.007,
+      80.004,
+      80.005,
+      125.007,
+      125.024
      ],
      "spellID": 1260643,
      "name": "Barrage",
@@ -8459,10 +8989,15 @@
     },
     {
      "duration": 41,
-     "seen": 1,
-     "pulls": 1,
+     "seen": 2,
+     "pulls": 2,
      "firstHits": [
-      41.011
+      40.986,
+      41.028,
+      85.993,
+      86.005,
+      131.008,
+      131.024
      ],
      "spellID": 1249479,
      "name": "Carrion Swoop",
@@ -8470,19 +9005,14 @@
     },
     {
      "duration": 45,
-     "seen": 30,
-     "pulls": 1,
-     "firstHits": [
-      50.136,
-      57.018,
-      65.02,
-      73.337,
-      80.039
-     ],
+     "seen": 44,
+     "pulls": 2,
+     "firstHits": [],
      "spellID": null,
      "name": ""
     }
-   ]
+   ],
+   "length": 175.909
   },
   {
    "encounterID": 3209,
@@ -8967,6 +9497,137 @@
    ]
   },
   {
+   "encounterID": 1750,
+   "difficultyID": 8,
+   "boss": "Oshir",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Breakout",
+     "spellID": 178124
+    },
+    {
+     "title": "Erupting Stomp",
+     "spellID": 1327309
+    },
+    {
+     "title": "Rupturing Pounce",
+     "spellID": 1327317
+    },
+    {
+     "title": "Deafening Roar",
+     "spellID": 1322330
+    },
+    {
+     "title": "Ravenous Wolf",
+     "spellID": null
+    },
+    {
+     "title": "Rylak Skyterror",
+     "spellID": null
+    },
+    {
+     "title": "Acid Spit",
+     "spellID": 178155
+    },
+    {
+     "title": "Acid Splash",
+     "spellID": 178156
+    },
+    {
+     "title": "Ravenous",
+     "spellID": 1322367
+    },
+    {
+     "title": "Fixate",
+     "spellID": 178139
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 5,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      5.017,
+      34.003,
+      67.214,
+      96.207,
+      129.142,
+      158.142
+     ],
+     "spellID": 1327315,
+     "name": "Rupturing Pounce",
+     "listed": false
+    },
+    {
+     "duration": 12,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      12.017,
+      41.027,
+      74.205,
+      103.206,
+      136.125
+     ],
+     "spellID": 1327307,
+     "name": "Erupting Stomp",
+     "listed": false
+    },
+    {
+     "duration": 24,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      24.018,
+      86.188,
+      148.108
+     ],
+     "spellID": 1322330,
+     "name": "Deafening Roar",
+     "listed": false
+    },
+    {
+     "duration": 29,
+     "seen": 6,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 53,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      53.003,
+      115.207
+     ],
+     "spellID": 1322377,
+     "name": "Breakout",
+     "listed": false
+    }
+   ],
+   "length": 162.876
+  },
+  {
    "encounterID": 2563,
    "difficultyID": 0,
    "boss": "Overgrown Ancient",
@@ -9075,6 +9736,10 @@
    "difficulty": "Mythic Keystone",
    "guide": [
     {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
      "title": "Elementium Bulwark",
      "spellID": 1323840
     },
@@ -9105,6 +9770,18 @@
     {
      "title": "Falling Boulder",
      "spellID": 1324807
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
     }
    ],
    "bars": [
@@ -9114,9 +9791,9 @@
      "pulls": 1,
      "firstHits": [
       5.033,
-      55.069,
-      106.055,
-      157.074
+      56.24,
+      107.236,
+      158.239
      ],
      "spellID": 1230565,
      "name": "Petrifying Aura",
@@ -9127,10 +9804,13 @@
      "seen": 4,
      "pulls": 1,
      "firstHits": [
-      10.02,
-      60.085,
-      111.071,
-      162.057
+      10.032,
+      24.018,
+      61.218,
+      75.224,
+      112.237,
+      126.245,
+      163.257
      ],
      "spellID": 1323957,
      "name": "Tectonic Stomp",
@@ -9140,12 +9820,7 @@
      "duration": 14,
      "seen": 4,
      "pulls": 1,
-     "firstHits": [
-      24.017,
-      74.086,
-      125.055,
-      176.057
-     ],
+     "firstHits": [],
      "spellID": 1323957,
      "name": "Tectonic Stomp",
      "listed": false
@@ -9155,10 +9830,9 @@
      "seen": 4,
      "pulls": 1,
      "firstHits": [
-      20.034,
-      70.071,
-      121.055,
-      172.057
+      20.032,
+      71.245,
+      122.238
      ],
      "spellID": 1324942,
      "name": "Shattering Slam",
@@ -9169,16 +9843,16 @@
      "seen": 4,
      "pulls": 1,
      "firstHits": [
-      32.001,
-      82.07,
-      133.055,
-      184.057
+      31.999,
+      83.22,
+      134.221
      ],
      "spellID": 1323840,
      "name": "Elementium Bulwark",
      "listed": false
     }
-   ]
+   ],
+   "length": 168.374
   },
   {
    "encounterID": 3214,
@@ -9297,8 +9971,10 @@
      "seen": 2,
      "pulls": 1,
      "firstHits": [
-      4.002,
-      124.027
+      4,
+      30.419,
+      56.804,
+      124.023
      ],
      "spellID": 1251023,
      "name": "Spiritbreaker"
@@ -9308,24 +9984,19 @@
      "seen": 2,
      "pulls": 1,
      "firstHits": [
-      17.185,
-      137.242
+      17.217,
+      43.602,
+      137.257
      ],
      "spellID": 1252676,
      "name": "Crush Souls",
      "listed": false
     },
     {
-     "duration": 26.399,
-     "seen": 6,
+     "duration": 26.4,
+     "seen": 5,
      "pulls": 1,
-     "firstHits": [
-      30.398,
-      43.603,
-      56.823,
-      150.426,
-      163.626
-     ],
+     "firstHits": [],
      "spellID": null,
      "name": ""
     },
@@ -9333,12 +10004,15 @@
      "duration": 70,
      "seen": 2,
      "pulls": 1,
-     "firstHits": [],
+     "firstHits": [
+      70
+     ],
      "spellID": 1253788,
      "name": "Soulrending Roar",
      "listed": false
     }
-   ]
+   ],
+   "length": 137.958
   },
   {
    "encounterID": 1698,
@@ -9853,8 +10527,7 @@
      "pulls": 1,
      "firstHits": [
       85.041,
-      157.061,
-      219.078
+      157.061
      ],
      "spellID": 372701,
      "name": "Crushing Stomp",
@@ -9864,9 +10537,7 @@
      "duration": 35,
      "seen": 3,
      "pulls": 1,
-     "firstHits": [
-      202.062
-     ],
+     "firstHits": [],
      "spellID": 372623,
      "name": "Resonating Orbs",
      "listed": false
@@ -9886,9 +10557,7 @@
      "duration": 42,
      "seen": 3,
      "pulls": 1,
-     "firstHits": [
-      209.062
-     ],
+     "firstHits": [],
      "spellID": 1329833,
      "name": "Radiant Ejection",
      "listed": false
@@ -9908,14 +10577,13 @@
      "duration": 62,
      "seen": 3,
      "pulls": 1,
-     "firstHits": [
-      229.062
-     ],
+     "firstHits": [],
      "spellID": 1329758,
      "name": "Unstable Dynamo",
      "listed": false
     }
-   ]
+   ],
+   "length": 198.73
   },
   {
    "encounterID": 3072,
@@ -10009,7 +10677,9 @@
      "pulls": 1,
      "firstHits": [
       7.301,
+      36.437,
       63.137,
+      92.206,
       120.124
      ],
      "spellID": 1225787,
@@ -10046,11 +10716,7 @@
      "duration": 29,
      "seen": 7,
      "pulls": 1,
-     "firstHits": [
-      36.437,
-      92.206,
-      149.124
-     ],
+     "firstHits": [],
      "spellID": 1225787,
      "name": "Runic Mark",
      "listed": false
@@ -10061,8 +10727,7 @@
      "pulls": 1,
      "firstHits": [
       51.019,
-      107.99,
-      164.007
+      107.99
      ],
      "spellID": 1225193,
      "name": "Wave of Silence",
@@ -10072,9 +10737,7 @@
      "duration": 99,
      "seen": 5,
      "pulls": 1,
-     "firstHits": [
-      238.575
-     ],
+     "firstHits": [],
      "spellID": null,
      "name": ""
     },
@@ -10082,9 +10745,7 @@
      "duration": 102,
      "seen": 5,
      "pulls": 1,
-     "firstHits": [
-      233.042
-     ],
+     "firstHits": [],
      "spellID": null,
      "name": ""
     },
@@ -10096,7 +10757,8 @@
      "spellID": null,
      "name": ""
     }
-   ]
+   ],
+   "length": 143.258
   },
   {
    "encounterID": 1754,
@@ -10150,6 +10812,153 @@
    ]
   },
   {
+   "encounterID": 1754,
+   "difficultyID": 8,
+   "boss": "Skulloc",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Siege Cannon",
+     "spellID": null
+    },
+    {
+     "title": "Skulloc",
+     "spellID": null
+    },
+    {
+     "title": "Koramar",
+     "spellID": null
+    },
+    {
+     "title": "Zoggosh",
+     "spellID": null
+    },
+    {
+     "title": "Focused Fire",
+     "spellID": 168348
+    },
+    {
+     "title": "Rive",
+     "spellID": 1322566
+    },
+    {
+     "title": "Crushing Slam",
+     "spellID": 1324724
+    },
+    {
+     "title": "Frenzy",
+     "spellID": 1322584
+    },
+    {
+     "title": "Cannon Barrage",
+     "spellID": 168929
+    },
+    {
+     "title": "Massive Fists",
+     "spellID": 1322479
+    },
+    {
+     "title": "Backdraft",
+     "spellID": 169129
+    },
+    {
+     "title": "Iron Siege Bomb",
+     "spellID": 1324699
+    },
+    {
+     "title": "Triggered Explosion",
+     "spellID": 1324703
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 4,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      4.018,
+      37.036,
+      89.022,
+      122.024
+     ],
+     "spellID": 1322566,
+     "name": "Rive",
+     "listed": false
+    },
+    {
+     "duration": 8,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [
+      8.034,
+      31.019,
+      75.022,
+      93.039,
+      116.041
+     ],
+     "spellID": 1327396,
+     "name": "Crushing Slam",
+     "listed": false
+    },
+    {
+     "duration": 23,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": 1327396,
+     "name": "Crushing Slam",
+     "listed": false
+    },
+    {
+     "duration": 33,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": 1322566,
+     "name": "Rive",
+     "listed": false
+    },
+    {
+     "duration": 44,
+     "seen": 2,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": 1327396,
+     "name": "Crushing Slam",
+     "listed": false
+    },
+    {
+     "duration": 68,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [
+      68.021,
+      153.042
+     ],
+     "spellID": 168927,
+     "name": "Cannon Barrage",
+     "listed": false
+    }
+   ],
+   "length": 183.627
+  },
+  {
    "encounterID": 1059,
    "difficultyID": 0,
    "boss": "Slabhide",
@@ -10193,6 +11002,10 @@
    "difficulty": "Mythic Keystone",
    "guide": [
     {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
      "title": "Crystalline Fracture",
      "spellID": 1324993
     },
@@ -10219,19 +11032,31 @@
     {
      "title": "Rupture",
      "spellID": 1325001
+    },
+    {
+     "title": "Tank",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    },
+    {
+     "title": "Healers",
+     "spellID": null
     }
    ],
    "bars": [
     {
      "duration": 5,
-     "seen": 6,
+     "seen": 5,
      "pulls": 1,
      "firstHits": [
-      5.033,
-      38.038,
-      71.071,
-      104.073,
-      137.074
+      5,
+      38.039,
+      71.07,
+      104.088,
+      137.057
      ],
      "spellID": 1324988,
      "name": "Erupting Roar",
@@ -10239,14 +11064,13 @@
     },
     {
      "duration": 10,
-     "seen": 6,
+     "seen": 5,
      "pulls": 1,
      "firstHits": [
-      10.069,
-      43.052,
-      76.054,
-      109.073,
-      142.09
+      10.018,
+      43.035,
+      76.037,
+      109.089
      ],
      "spellID": 1324993,
      "name": "Crystalline Fracture",
@@ -10254,14 +11078,13 @@
     },
     {
      "duration": 18,
-     "seen": 6,
+     "seen": 5,
      "pulls": 1,
      "firstHits": [
-      18.005,
+      18,
       51.035,
-      84.055,
-      117.057,
-      150.077
+      84.071,
+      117.056
      ],
      "spellID": 1329823,
      "name": "Stone Breath",
@@ -10269,20 +11092,152 @@
     },
     {
      "duration": 25,
-     "seen": 6,
+     "seen": 5,
      "pulls": 1,
      "firstHits": [
-      25.003,
-      58.07,
-      91.055,
-      124.091,
-      157.059
+      25.018,
+      58.053,
+      91.054,
+      124.073
      ],
      "spellID": 1326268,
      "name": "Wings of Ruin",
      "listed": false
     }
-   ]
+   ],
+   "length": 140.074
+  },
+  {
+   "encounterID": 2112,
+   "difficultyID": 8,
+   "boss": "Sporecaller Zancha",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Volatile Pods",
+     "spellID": 273271
+    },
+    {
+     "title": "Decaying Spores",
+     "spellID": 273226
+    },
+    {
+     "title": "Festering Harvest",
+     "spellID": 259732
+    },
+    {
+     "title": "Boundless Rot",
+     "spellID": 259830
+    },
+    {
+     "title": "Shockwave",
+     "spellID": 272457
+    },
+    {
+     "title": "Upheaval",
+     "spellID": 259720
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 10,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      10.002,
+      27.02,
+      63.038,
+      80.022,
+      116.024,
+      133.041
+     ],
+     "spellID": 272457,
+     "name": "Shockwave",
+     "listed": false
+    },
+    {
+     "duration": 13,
+     "seen": 3,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": 273271,
+     "name": "Volatile Pods",
+     "listed": false
+    },
+    {
+     "duration": 14,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      14.019,
+      31.019,
+      67.03,
+      84.039,
+      120.04,
+      137.042
+     ],
+     "spellID": 259717,
+     "name": "Upheaval",
+     "listed": false
+    },
+    {
+     "duration": 16,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      16.019,
+      33.026,
+      46.004,
+      69.026,
+      86.057,
+      99.04,
+      122.057,
+      139.047,
+      152.059
+     ],
+     "spellID": 273271,
+     "name": "Volatile Pods",
+     "listed": false
+    },
+    {
+     "duration": 17,
+     "seen": 9,
+     "pulls": 1,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 46,
+     "seen": 4,
+     "pulls": 1,
+     "firstHits": [
+      46,
+      99.022,
+      152.024
+     ],
+     "spellID": 259732,
+     "name": "Festering Harvest",
+     "listed": false
+    }
+   ],
+   "length": 166.616
   },
   {
    "encounterID": 3420,
@@ -11878,6 +12833,173 @@
    ]
   },
   {
+   "encounterID": 2123,
+   "difficultyID": 8,
+   "boss": "Unbound Abomination",
+   "difficulty": "Mythic Keystone",
+   "guide": [
+    {
+     "title": "Overview",
+     "spellID": null
+    },
+    {
+     "title": "Unbound Abomination",
+     "spellID": null
+    },
+    {
+     "title": "Titan Keeper Hezrel",
+     "spellID": null
+    },
+    {
+     "title": "Cleansing Light",
+     "spellID": 1331874
+    },
+    {
+     "title": "Purification Protocol",
+     "spellID": null
+    },
+    {
+     "title": "Purging Wave",
+     "spellID": 1331894
+    },
+    {
+     "title": "Purification Beam",
+     "spellID": 1331900
+    },
+    {
+     "title": "Vile Expulsion",
+     "spellID": 269843
+    },
+    {
+     "title": "Wave of Decay",
+     "spellID": 1331889
+    },
+    {
+     "title": "Wave of Decay",
+     "spellID": 1331889
+    },
+    {
+     "title": "Putrid Blood",
+     "spellID": 269301
+    },
+    {
+     "title": "Rotting Spore",
+     "spellID": 1331891
+    },
+    {
+     "title": "Rot Eruption",
+     "spellID": 1331886
+    },
+    {
+     "title": "Lingering Corruption",
+     "spellID": 269838
+    },
+    {
+     "title": "Healers",
+     "spellID": null
+    },
+    {
+     "title": "Tanks",
+     "spellID": null
+    },
+    {
+     "title": "Damage Dealers",
+     "spellID": null
+    }
+   ],
+   "bars": [
+    {
+     "duration": 7,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [
+      7.001,
+      7.016,
+      31.017,
+      31.036,
+      58.004,
+      58.043,
+      87.024,
+      87.025,
+      127.176,
+      151.161,
+      178.179,
+      207.182
+     ],
+     "spellID": 1331874,
+     "name": "Cleansing Light",
+     "listed": false
+    },
+    {
+     "duration": 9,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [
+      8.999,
+      9.019,
+      36.001,
+      36.038,
+      64.005,
+      64.039,
+      89.024,
+      89.031,
+      129.154,
+      156.178,
+      184.163,
+      209.199
+     ],
+     "spellID": 269842,
+     "name": "Vile Expulsion",
+     "listed": false
+    },
+    {
+     "duration": 19,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [
+      19.017,
+      19.035,
+      46.021,
+      46.037,
+      74.023,
+      74.025,
+      139.16,
+      166.161,
+      194.164
+     ],
+     "spellID": 1331889,
+     "name": "Wave of Decay",
+     "listed": false
+    },
+    {
+     "duration": 24,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [],
+     "spellID": 1331874,
+     "name": "Cleansing Light",
+     "listed": false
+    },
+    {
+     "duration": 27,
+     "seen": 12,
+     "pulls": 2,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    },
+    {
+     "duration": 28,
+     "seen": 6,
+     "pulls": 2,
+     "firstHits": [],
+     "spellID": null,
+     "name": ""
+    }
+   ],
+   "length": 211.304
+  },
+  {
    "encounterID": 3178,
    "difficultyID": 14,
    "boss": "Vaelgor & Ezzorak",
@@ -13142,24 +14264,26 @@
    "bars": [
     {
      "duration": 3,
-     "seen": 3,
+     "seen": 2,
      "pulls": 1,
      "firstHits": [
       3.017,
-      89.605,
-      171.542
+      36.518,
+      89.989,
+      123.491
      ],
      "spellID": 1251554,
      "name": "Drain Soul"
     },
     {
      "duration": 14.166,
-     "seen": 3,
+     "seen": 2,
      "pulls": 1,
      "firstHits": [
       14.167,
-      100.754,
-      182.677
+      47.703,
+      101.139,
+      134.641
      ],
      "spellID": 1251204,
      "name": "Wrest Phantoms",
@@ -13167,12 +14291,13 @@
     },
     {
      "duration": 25.333,
-     "seen": 3,
+     "seen": 2,
      "pulls": 1,
      "firstHits": [
-      25.335,
-      111.939,
-      193.877
+      25.369,
+      58.871,
+      112.307,
+      145.816
      ],
      "spellID": 1252054,
      "name": "Unmake",
@@ -13180,29 +14305,24 @@
     },
     {
      "duration": 33.5,
-     "seen": 9,
+     "seen": 6,
      "pulls": 1,
-     "firstHits": [
-      36.501,
-      47.686,
-      58.836,
-      123.074,
-      134.256
-     ],
+     "firstHits": [],
      "spellID": null,
      "name": ""
     },
     {
      "duration": 70,
-     "seen": 3,
+     "seen": 2,
      "pulls": 1,
      "firstHits": [
-      238.527
+      70
      ],
      "spellID": null,
      "name": ""
     }
-   ]
+   ],
+   "length": 149.559
   },
   {
    "encounterID": 3103,

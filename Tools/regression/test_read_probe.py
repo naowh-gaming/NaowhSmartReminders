@@ -161,6 +161,11 @@ def run(tmp, check):
     tied = [{"hit": 5.0, "duration": d, "paused": False} for d in (5, 3)]
     check(read_probe.cluster([tied])[0]["durations"] == [3, 5], "two bars of one pull can land at the same moment")
     check(len(second_bars) == 2, "a bar with a secret id is left out")
+    held = read_probe.bars({"rows": dict(enumerate([
+        {"k": "add", "t": 20.0, "id": 1, "duration": 10.0, "queue": 6}, {"k": "state", "t": 36.0, "id": 1, "state": 3},
+        {"k": "add", "t": 20.0, "id": 2, "duration": 5.0, "queue": 6}, {"k": "state", "t": 36.0, "id": 2, "state": 3}], 1))})
+    check(held[0]["hit"] == 30.0 and "hit" not in held[1],
+          "a canceled bar landed when it was held no longer than its cast can queue")
 
     schedule = boss["schedule"]
     check(len(schedule) == 2 and schedule[0]["pulls"] == 2 and schedule[0]["at"] == 12.4,

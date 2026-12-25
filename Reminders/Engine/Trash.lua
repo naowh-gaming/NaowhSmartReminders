@@ -44,13 +44,18 @@ local function SpellFor(kind, cast, due)
     return best
 end
 
+-- A mob with two spells that look the same can cast that look twice within one cooldown.
 local function Possible(kind, cast, casts)
-    local spell = SpellFor(kind, cast, {})
-    if not spell then return false end
-    for _, seen in ipairs(casts) do
-        if spell.cd and Fits(spell, seen) and cast.at - seen.at < spell.cd - EARLY then return false end
+    local ready = 0
+    for _, spell in ipairs(kind.spells) do
+        if Fits(spell, cast) then ready = ready + 1 end
     end
-    return true
+    if ready == 0 then return false end
+    local spell = SpellFor(kind, cast, {})
+    for _, seen in ipairs(casts) do
+        if spell.cd and Fits(spell, seen) and cast.at - seen.at < spell.cd - EARLY then ready = ready - 1 end
+    end
+    return ready > 0
 end
 
 local function Cancel(mob, spellID)

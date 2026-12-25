@@ -103,6 +103,32 @@ with tempfile.TemporaryDirectory() as tmp:
         refused = "not a number" in str(e)
     check(refused, "a spellID typed as text is refused")
 
+with tempfile.TemporaryDirectory() as tmp:
+    recorded, names, out = (os.path.join(tmp, n) for n in ("bosses.json", "names.json", "Timeline.lua"))
+    entry = boss([[{"added": 0, "duration": 9.0, "atPull": True, "outcome": "open"},
+                   {"added": 0, "duration": 5.0, "hit": 5.0}, {"added": 0, "duration": 12.0, "hit": 12.0},
+                   {"added": 5.0, "duration": 29.0, "hit": 34.0}, {"added": 12.02, "duration": 29.0, "hit": 41.0},
+                   {"added": 34.0, "duration": 29.0, "hit": 63.0}, {"added": 41.0, "duration": 5.0, "hit": 46.0},
+                   {"added": 41.0, "duration": 12.0, "hit": 53.0}]])
+    entry["pulls"][0]["length"] = 60.5
+    bosses(recorded, entry)
+    build_timeline.main(["names", recorded, "--names", names])
+    check(bar(names, 9.0) is None, "a bar left over from the pull before is not a length of this boss")
+    check(bar(names, 5.0)["firstHits"] == [5.0, 34.0, 46.0] and bar(names, 12.0)["firstHits"] == [12.0, 41.0, 53.0]
+          and bar(names, 29.0)["firstHits"] == [],
+          "a recast lands under the length its ability opened with, a rotation reset under its own, and nothing after the"
+          " pull ended")
+    data = load(names)
+    for duration, sid in ((5.0, 459627), (12.0, 459700)):
+        build_timeline.find(data["bosses"][0]["bars"], duration)["spellID"] = sid
+    with open(names, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    build_timeline.main(["build", names, "--out", out])
+    with open(os.path.join(tmp, "Casts.lua"), encoding="utf-8") as f:
+        text = f.read()
+    check("length = 61," in text and "[459627] = { 5, 34, 46 }" in text and "[459700] = { 12, 41, 53 }" in text,
+          "cast times cover the whole recording, the recasts two abilities share a length for included")
+
 MODULE = """local mod, CL = BigWigs:NewBoss("Vexie", 2769, 2639)
 mod:SetEncounterID(3009)
 function mod:GetOptions()

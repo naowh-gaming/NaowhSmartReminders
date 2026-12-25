@@ -107,6 +107,16 @@ ns.Reminders.TIMELINE = {
             { spellID = 1321947, durations = { 12, 18 }, round = 0, listed = false },
             { spellID = 1327301, durations = { 15, 16, 34 }, round = 0, listed = false },
         },
+        [8] = { -- Mythic Keystone
+            { spellID = 1321957, durations = { 5 }, listed = false }, -- Flaming Slash
+            { spellID = 1321957, durations = { 5 }, round = 0, listed = false },
+            { spellID = 1322002, durations = { 6, 14, 24 }, listed = false }, -- Bombsquad
+            { spellID = 1322002, durations = { 6, 14, 24 }, round = 0, listed = false },
+            { spellID = 1321947, durations = { 12, 18 }, listed = false }, -- Burning Blade
+            { spellID = 1321947, durations = { 12, 18 }, round = 0, listed = false },
+            { spellID = 1327301, durations = { 15, 16, 34 }, round = 0, listed = false },
+            { spellID = 1327301, durations = { 34 }, listed = false }, -- Blood Teleport
+        },
     },
     [1749] = { -- Fleshrender Nok'gar
         [0] = { -- Any
@@ -115,10 +125,29 @@ ns.Reminders.TIMELINE = {
             { spellID = 1321891, durations = { 15 }, round = 0, listed = false },
             { spellID = 1321893, durations = { 18 }, round = 0, listed = false },
         },
+        [8] = { -- Mythic
+            { spellID = 164635, durations = { 5, 7, 11 }, listed = false }, -- Burning Arrows
+            { spellID = 164635, durations = { 5 }, round = 0, listed = false },
+            { spellID = 1321898, durations = { 8, 12 }, listed = false }, -- Ferocious Howl
+            { spellID = 1321898, durations = { 8 }, round = 0, listed = false },
+            { spellID = 1321875, durations = { 9 }, listed = false }, -- Massive Cleave
+            { spellID = 1321891, durations = { 15, 35 }, listed = false }, -- Vicious Swing
+            { spellID = 1321891, durations = { 15 }, round = 0, listed = false },
+            { spellID = 1321893, durations = { 18, 22 }, listed = false }, -- Savage Leap
+            { spellID = 1321893, durations = { 18 }, round = 0, listed = false },
+        },
     },
     [1750] = { -- Oshir
         [0] = { -- Any
             { spellID = 1322330, durations = { 24 }, round = 0, listed = false },
+            { spellID = 1322377, durations = { 53 }, round = 0, listed = false },
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 1327315, durations = { 5 }, listed = false }, -- Rupturing Pounce
+            { spellID = 1327307, durations = { 12 }, listed = false }, -- Erupting Stomp
+            { spellID = 1322330, durations = { 24 }, listed = false }, -- Deafening Roar
+            { spellID = 1322330, durations = { 24 }, round = 0, listed = false },
+            { spellID = 1322377, durations = { 53 }, listed = false }, -- Breakout
             { spellID = 1322377, durations = { 53 }, round = 0, listed = false },
         },
     },
@@ -126,6 +155,14 @@ ns.Reminders.TIMELINE = {
         [0] = { -- Any
             { spellID = 1322566, durations = { 4, 33 }, round = 0, listed = false },
             { spellID = 1327396, durations = { 8, 23, 44 }, round = 0, listed = false },
+            { spellID = 168927, durations = { 68 }, round = 0, listed = false },
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 1322566, durations = { 4, 33 }, listed = false }, -- Rive
+            { spellID = 1322566, durations = { 4, 33 }, round = 0, listed = false },
+            { spellID = 1327396, durations = { 8, 23, 44 }, listed = false }, -- Crushing Slam
+            { spellID = 1327396, durations = { 8, 23, 44 }, round = 0, listed = false },
+            { spellID = 168927, durations = { 68 }, listed = false }, -- Cannon Barrage
             { spellID = 168927, durations = { 68 }, round = 0, listed = false },
         },
     },
@@ -156,12 +193,42 @@ ns.Reminders.TIMELINE = {
             { spellID = 1328533, durations = { 5, 23 }, round = 0, listed = false },
             { spellID = 264747, durations = { 15, 20 }, round = 0, listed = false },
         },
+        [8] = { -- Mythic Keystone
+            { spellID = 1328533, durations = { 5, 23 }, listed = false }, -- Taint of G'huun
+            { spellID = 1328533, durations = { 5, 23 }, round = 0, listed = false },
+            { spellID = 264603, durations = { 15 }, listed = false }, -- Blood Mirror
+            { spellID = 264747, durations = { 20 }, listed = false }, -- Sanguine Feast
+            { spellID = 264747, durations = { 20 }, round = 0, listed = false },
+        },
+    },
+    [2112] = { -- Sporecaller Zancha
+        [8] = { -- Mythic Keystone
+            { spellID = 272457, durations = { 10 }, listed = false }, -- Shockwave
+            { spellID = 273271, durations = { 13, 16 }, listed = false }, -- Volatile Pods
+            { spellID = 259717, durations = { 14 }, listed = false }, -- Upheaval
+            { spellID = 259732, durations = { 46 }, listed = false }, -- Festering Harvest
+        },
     },
     [2118] = { -- Cragmaw the Infested
         [0] = { -- Any
             { spellID = 260290, durations = { 8, 22 }, round = 0, listed = false },
             { spellID = 260793, durations = { 18 }, round = 0, listed = false }, -- Indigestion
             { spellID = 260333, durations = { 46 }, round = 0, listed = false }, -- Tantrum
+        },
+        [8] = { -- Mythic Keystone
+            { spellID = 260290, durations = { 8, 22 }, listed = false }, -- Charge
+            { spellID = 260290, durations = { 8, 22 }, round = 0, listed = false },
+            { spellID = 260793, durations = { 18 }, listed = false }, -- Indigestion
+            { spellID = 260793, durations = { 18 }, round = 0, listed = false }, -- Indigestion
+            { spellID = 260333, durations = { 46 }, listed = false }, -- Tantrum
+            { spellID = 260333, durations = { 46 }, round = 0, listed = false }, -- Tantrum
+        },
+    },
+    [2123] = { -- Unbound Abomination
+        [8] = { -- Mythic Keystone
+            { spellID = 1331874, durations = { 7, 24 }, listed = false }, -- Cleansing Light
+            { spellID = 269842, durations = { 9 }, listed = false }, -- Vile Expulsion
+            { spellID = 1331889, durations = { 19 }, listed = false }, -- Wave of Decay
         },
     },
     [2125] = { -- Merektha
@@ -798,7 +865,7 @@ ns.Reminders.TIMELINE = {
             { spellID = 1266480, durations = { 5 } }, -- Flanking Spear
             { spellID = 1246666, durations = { 12 }, listed = false }, -- Infected Pinions
             { spellID = 1260731, durations = { 20 }, listed = false }, -- Freezing Trap
-            { spellID = 1243900, durations = { 27.999 }, listed = false }, -- Fetid Quillstorm
+            { spellID = 1243900, durations = { 28 }, listed = false }, -- Fetid Quillstorm
             { spellID = 1260643, durations = { 35 }, listed = false }, -- Barrage
             { spellID = 1249479, durations = { 41 }, listed = false }, -- Carrion Swoop
         },
