@@ -19,7 +19,14 @@
   you like, the only one there is. Hold Shift to choose yourself. It is off by default. Turn it on in
   Setup.
 - Voice packs: an addon with recorded lines can speak the callouts in place of text to speech. Choose
-  one in Setup > Sounds and Voice.
+  one in Setup > Sounds and Voice. Naowh's voice from NaowhUI_Media is the default.
+- Boss abilities can have their own sound, such as a word that names the mechanic. It plays even with no
+  defensive ready. Edit Several can give every ability and trash alert the call Naowh would use for it.
+- Sound Only makes a boss ability play its sound without calling a defensive. Edit Several can add every
+  ability a boss is timed for this way.
+- Ability Countdown counts the last seconds before a boss ability lands, with its name on screen, with the
+  numbers said aloud, or both. It is off by default. Turn it on for every ability in Setup or for single
+  ones in their settings, where you can also change what it says. Move it in the HUD Editor.
 - Appearance saves how everything looks (sizes, colors, fonts and places) under a name, so several
   profiles can share one look.
 - Edit Several changes many trash alerts, debuff alerts or boss abilities at once, and can undo it. It

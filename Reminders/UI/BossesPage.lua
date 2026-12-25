@@ -34,6 +34,9 @@ local TEXT_SWITCH_ON = ns.L("switch Smart Reminders on first.")
 local TEXT_TOGGLED_OFF = ns.L("this ability is switched off for this boss, so it will not call out.")
 local TEXT_NOTHING_TO_CALL = ns.L("nothing on that preset is talented and ready, so there is nothing to call.")
 local TEXT_NO_SOUND = ns.L("this ability is sound only, but has no sound, and Setup's Alert Sound is None.")
+local COUNTS = { none = "Off", screen = "On Screen", voice = "Aloud", both = "On Screen and Aloud" }
+local COUNT_ORDER = { "none", "screen", "voice", "both" }
+local COUNT_LETTERS = 40
 local TEXT_COPIED = ns.L("copied |cff0091ed%d|r abilities from %s%s.")
 local TEXT_LEFT_ALONE = ns.L(", left %d already here alone")
 
@@ -243,7 +246,7 @@ local function SpecName(key)
 end
 
 -- profile.abilityBindings[spec][encounterID][spellID] = { enabled, preset, leadTime, external,
--- healerReminder, sound, mode }. mode "sound" plays the sound and calls nothing.
+-- healerReminder, sound, countdown, countdownText, mode }. mode "sound" plays the sound and calls nothing.
 local function Bindings(enc, create)
     local db, spec, key = ns.DB(), SpecKey(), tostring(enc)
     if create then
@@ -417,6 +420,12 @@ local function SoundChoices(selected)
     return UI.KeepMissing(names, order, selected)
 end
 
+local function CountChoices()
+    local values, order = { [DEFAULT] = ns.L("Same as Setup") }, { DEFAULT }
+    for i, mode in ipairs(COUNT_ORDER) do values[mode], order[i + 1] = ns.L(COUNTS[mode]), mode end
+    return values, order
+end
+
 -- An ability our data lists has no saved settings until it is changed; it is on. "sounds" are the ones we can time
 -- that are not on the boss and have one of Naowh's calls.
 local function Several(bosses, which, create)
@@ -469,6 +478,7 @@ local function ShowEditSeveral(isRaid, inst, boss)
     lead.values[DEFAULT] = ns.L("Same as Setup")
     table.insert(lead.order, 1, DEFAULT)
     local sounds, soundOrder = SoundChoices()
+    local counts, countOrder = CountChoices()
     Edit.Show({
         title = "Edit Several Boss Abilities",
         scopes = { boss = boss.name, instance = inst.name, all = ns.L(isRaid and "Every Raid" or "Every Dungeon") },
@@ -480,6 +490,8 @@ local function ShowEditSeveral(isRaid, inst, boss)
             lead,
             Edit.Sound(sounds, soundOrder, function(binding, v) binding.sound = v ~= DEFAULT and v or nil end),
             Edit.Switch("Sound Only", function(binding, v) binding.mode = v and "sound" or nil end),
+            { label = "Countdown", values = counts, order = countOrder,
+              Set = function(binding, v) binding.countdown = v ~= DEFAULT and v or nil end },
             { label = "Cooldown Preset", values = presets, order = order,
               Set = function(binding, v) binding.preset = v ~= DEFAULT and v or nil end },
             { label = "Call for an External", order = { DEFAULT, true, false },
@@ -498,9 +510,15 @@ local function Test(enc, sid)
     if not S.Get("enabled") then return ns.Print(TEXT_SWITCH_ON) end
     local binding = Binding(enc, sid)
     if binding and not binding.enabled then return ns.Print(TEXT_TOGGLED_OFF) end
-    if not Reminders.Timeline.Call("test", sid, binding, binding and binding.leadTime or S.Get("leadTime"), enc) then
-        ns.Print(binding and binding.mode == "sound" and TEXT_NO_SOUND or TEXT_NOTHING_TO_CALL)
+    local lead = binding and binding.leadTime or S.Get("leadTime")
+    local function Call()
+        if not Reminders.Timeline.Call("test", sid, binding, lead, enc) then
+            ns.Print(binding and binding.mode == "sound" and TEXT_NO_SOUND or TEXT_NOTHING_TO_CALL)
+        end
     end
+    local length = math.max(lead, S.Get("countdownFrom"))
+    if not Reminders.Countdown.Start("test", sid, binding, length, lead) then return Call() end
+    C_Timer.After(length - lead, Call)
 end
 
 local function RoleTags(ability)
@@ -527,8 +545,10 @@ local function ShowAbilitySettings(enc, ability)
     if external == nil then external = fallbackOn end
     local sound, soundOnly = binding.sound or DEFAULT, binding.mode == "sound"
     local sounds, soundOrder = SoundChoices(sound)
+    local count, countText = binding.countdown or DEFAULT, binding.countdownText or ""
+    local counts, countOrder = CountChoices()
 
-    local dimmer, panel = ns.MakeModal(440, 400, "bossAbilitySettings")
+    local dimmer, panel = ns.MakeModal(440, 500, "bossAbilitySettings")
     local head = UI.KeepFont(panel, "head", 14, "OUTLINE")
     head:SetPoint("TOP", 0, -16)
     head:SetText(ability.title)
@@ -555,12 +575,29 @@ local function ShowAbilitySettings(enc, ability)
     y = y - h
     _, h = W:DualRow(panel, y,
         { type = "toggle", text = ns.L("Sound Only"),
-          tooltip = ns.L("Plays the sound and nothing else: no defensive is called and nothing shows on screen. For "
-              .. "a mechanic you want named but do not press anything for. With no sound of its own it plays the "
-              .. "Alert Sound."),
+          tooltip = ns.L("Plays the sound, and its countdown if it has one, but calls no defensive. For a mechanic "
+              .. "you want named but do not press anything for. With no sound of its own it plays the Alert Sound."),
           getValue = function() return soundOnly end,
           setValue = function(v) soundOnly = v end })
     y = y - h
+    _, h = W:DualRow(panel, y,
+        { type = "dropdown", text = ns.L("Countdown"), values = counts, order = countOrder,
+          tooltip = ns.L("Counts the last seconds before it lands. The Ability Countdown card on the Setup page sets "
+              .. "where it starts and how it looks."),
+          getValue = function() return count end,
+          setValue = function(v) count = v end })
+    y = y - h
+    local countLabel = UI.KeepFont(panel, "countLabel", 14)
+    countLabel:SetPoint("TOPLEFT", 40, y - 12)
+    countLabel:SetText(ns.L("Countdown Text"))
+    local box = UI.Keep(panel, "countText", ns.NewEditBox)
+    box:SetPoint("TOPRIGHT", -40, y - 6)
+    box:SetSize(190, 26)
+    box:SetMaxLetters(COUNT_LETTERS)
+    box:SetText(countText)
+    box:SetScript("OnTextChanged", function(self) countText = self:GetText() end)
+    ns.Tooltip(box, "Countdown Text", "Shown in place of the ability's name, such as Frontal or Soak.")
+    y = y - 40
     _, h = W:DualRow(panel, y,
         { type = "toggle", text = ns.L("Healer Reminder"),
           tooltip = ns.L("Marks this callout for the Healer Reminders switch on the Setup page."),
@@ -583,6 +620,9 @@ local function ShowAbilitySettings(enc, ability)
         if external == fallbackOn then binding.external = nil else binding.external = external end
         binding.healerReminder = healer or nil
         binding.sound = sound ~= DEFAULT and sound or nil
+        binding.countdown = count ~= DEFAULT and count or nil
+        countText = strtrim(countText)
+        binding.countdownText = countText ~= "" and countText or nil
         dimmer:Hide()
         Refresh()
     end):SetPoint("BOTTOM", panel, "BOTTOM", -50, 16)
@@ -782,7 +822,7 @@ local function NewAbilityRow(pane)
 
     row.settings = ns.Button(row, "...", 30, 26, function() ShowAbilitySettings(row.enc, row.ability) end)
     row.settings:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, -4)
-    ns.Tooltip(row.settings, "Settings", "Its preset, warning time, sound and external call.")
+    ns.Tooltip(row.settings, "Settings", "Its preset, warning time, sound, countdown and external call.")
     row.test = ns.Button(row, "Test", 44, 26, function() Test(row.enc, row.ability.spellID) end)
     row.test:SetPoint("TOPRIGHT", row.settings, "TOPLEFT", -4, 0)
     row.remove = ns.Button(row, "X", 26, 26, function()

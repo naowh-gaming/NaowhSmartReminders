@@ -489,6 +489,10 @@ pack.data.integrationRules["73"].i1.display.dur = 99
 bad = env.NaowhSmartReminders_API:ImportProfile(PackString(pack), "Bad")
 Check(bad == false and sv.profiles.Bad == nil, "a pack with an invalid trash rule is refused whole")
 pack.data.integrationRules = nil
+pack.data.abilityBindings["73"]["2902"][1234].countdown = 5
+bad = env.NaowhSmartReminders_API:ImportProfile(PackString(pack), "Bad")
+Check(bad == false and sv.profiles.Bad == nil, "and so is one with an invalid countdown")
+pack.data.abilityBindings["73"]["2902"][1234].countdown = nil
 bad, why = env.NaowhSmartReminders_API:ImportProfile(PackString(pack) .. ":LIC1:" .. LD:EncodeForPrint("\1\4abcd"),
     "Bad")
 Check(bad == false and why:find("license"), "a pack with a broken licence is refused")
@@ -1218,6 +1222,33 @@ do
     bossBindings["73"]["3001"][1111].sound = nil
     abilityRow.test._onClick()
     Check(said and said:find("has no sound"), "and says so when it has none")
+    abilityRow.settings._onClick()
+    Text("Countdown"):GetParent()._cfg.setValue("both")
+    local box
+    for _, f in ipairs(frames) do
+        if f.scripts.OnTextChanged and f:IsShown() and f:GetWidth() == 190 then box = f end
+    end
+    box:SetText(" Frontal ")
+    box.scripts.OnTextChanged(box)
+    Text("Save"):GetParent()._onClick()
+    Flush()
+    local saved = bossBindings["73"]["3001"][1111]
+    Check(saved.countdown == "both" and saved.countdownText == "Frontal", "an ability's countdown and its text are saved")
+    said = nil
+    abilityRow.test._onClick()
+    Check(said == nil, "Test starts with the countdown")
+    Flush()
+    Check(said and said:find("has no sound"), "and makes the call at its warning time")
+    ns.Reminders.Countdown.StopAll()
+    abilityRow.settings._onClick()
+    Check(Text("Countdown"):GetParent()._cfg.getValue() == "both", "its settings show the countdown")
+    Text("Countdown"):GetParent()._cfg.setValue("_default")
+    box:SetText("")
+    box.scripts.OnTextChanged(box)
+    Text("Save"):GetParent()._onClick()
+    Flush()
+    saved = bossBindings["73"]["3001"][1111]
+    Check(saved.countdown == nil and saved.countdownText == nil, "and it can go back to following Setup")
     ns.Print = realPrint
 end
 abilityRow.remove._onClick()
@@ -2319,6 +2350,168 @@ do
     end
     TestBossCast()
 
+    do
+    local function TestCountdown()
+        local Countdown, waits, said, realTimer, realSpeak = Reminders.Countdown, {}, {}, env.C_Timer.NewTimer, Reminders.Speak
+        env.C_Timer.NewTimer = function(delay, fn)
+            local t = { at = clock + delay, fn = fn, Cancel = function(self) self.off = true end }
+            waits[#waits + 1] = t
+            return t
+        end
+        Reminders.Speak = function(text) said[#said + 1] = text end
+        local function Pass(seconds)
+            for _ = 1, seconds * 10 do
+                clock = clock + 0.1
+                for i = #waits, 1, -1 do
+                    local t = waits[i]
+                    if t.off or t.at <= clock + 0.001 then
+                        table.remove(waits, i)
+                        if not t.off then t.fn() end
+                    end
+                end
+                local f = FrameOf("Countdown", "OnUpdate")
+                if f and f:IsShown() then f.scripts.OnUpdate(f, 0.1) end
+            end
+        end
+        local function Said()
+            local line = table.concat(said, " ")
+            said = {}
+            return line
+        end
+        RS.Set("soundOn", false)
+        RS.Set("voiceOn", false)
+        local built = #frames
+        Check(not Countdown.Start("a", 7001, nil, 20, 3) and #waits == 0 and #frames == built,
+            "abilities do not count down by default: no timers, no frames")
+        RS.Set("countdown", "both")
+        Countdown.Start("a", 7001, nil, 20, 3)
+        Pass(14.5)
+        Check(not Text("Sample 7001") and #frames == built, "nothing shows until it is close")
+        Pass(1)
+        local row = Text("Sample 7001") and Text("Sample 7001"):GetParent()
+        Check(row and row.number:GetText() == "5", "then its name and the seconds left do")
+        Pass(5)
+        Check(Said() == "5 4 3 2 1" and not Text("Sample 7001"), "every number is said, and it goes as the ability lands")
+        Countdown.Start("a", 7001, { sound = "voice:move-out" }, 5, 3)
+        Pass(6)
+        Check(Said() == "5 4 2 1", "the number due with the ability's own sound is left out")
+        Countdown.Start("a", 7001, { countdown = "voice" }, 5, 3)
+        Pass(0.5)
+        Check(Said() == "5" and not Text("Sample 7001"), "an ability can be counted aloud only")
+        Countdown.Start("a", 7001, { countdown = "screen", countdownText = "Frontal" }, 5, 3)
+        Pass(1)
+        Check(Said() == "" and Text("Frontal"), "or shown only, with its own text")
+        Countdown.Start("a", 7001, { countdown = "none" }, 5, 3)
+        Check(not Text("Frontal") and #waits == 0, "or left out")
+        Countdown.Start("a", 7001, nil, 10, 3)
+        Countdown.Start("b", 7002, nil, 9.6, 3)
+        Pass(5.5)
+        Check(Text("Sample 7002") and Text("Sample 7001"), "two abilities count side by side")
+        Check(Said() == "5", "and the later one does not talk over the sooner one")
+        RS.Set("countdownMax", 1)
+        Check(Text("Sample 7002") and not Text("Sample 7001"), "past the limit only the soonest shows")
+        RS.Set("countdownMax", 3)
+        Countdown.Start("a", 7001, nil, 4, 3)
+        Pass(0.1)
+        Countdown.Start("b", 7002, nil, 3, 3)
+        Pass(0.1)
+        RS.Set("countdownMax", 1)
+        Check(Text("Sample 7002") and not Text("Sample 7001"), "whichever of them started first")
+        RS.Set("countdownMax", 3)
+        Said()
+        Countdown.Start("a", 7001, nil, 4.5, 3)
+        Pass(0.1)
+        Countdown.Pause("a")
+        Countdown.Stop("b")
+        Check(not Text("Sample 7001") and not Text("Sample 7002"), "a paused or cancelled ability is taken off")
+        Pass(30)
+        Check(Said() == "", "and is quiet")
+        Countdown.Resume("a")
+        Pass(0.1)
+        Check(Text("Sample 7001"):GetParent().number:GetText() == "5", "a paused one carries on where it stopped")
+        RS.Set("enabled", false)
+        Check(not Text("Sample 7001") and not Countdown.Start("a", 7001, nil, 5, 3), "Smart Reminders off means no countdown")
+        RS.Set("enabled", true)
+        RS.Set("countdown", "none")
+        ns.ShowUnlockMode()
+        Check(not Text("Sample 133"), "with nothing shown on screen the HUD Editor has nothing to move")
+        ns.HideUnlockMode()
+        RS.Set("countdown", "screen")
+        ns.ShowUnlockMode()
+        Pass(1)
+        local sample = env.C_Spell.GetSpellName(133)
+        Check(Text(sample) and not Countdown.Start("a", 7001, nil, 5, 3), "the HUD Editor previews it")
+        Pass(6)
+        Check(Text(sample), "over and over")
+        ns.HideUnlockMode()
+        Pass(0.1)
+        Check(not Text(sample) and not next(waits), "closing it clears the preview")
+
+        RS.Set("bossSource", "timeline")
+        Reminders.TIMELINE[3998] = { [0] = { { spellID = 7003, durations = { 30 } } } }
+        local states = {}
+        env.C_EncounterTimeline = { GetEventState = function(id) return states[id] end }
+        local function State(id, state)
+            states[id] = state
+            Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", id)
+        end
+        local STATE = env.Enum.EncounterTimelineEventState
+        Fire("ENCOUNTER_START", 3998, "Boss", 8, 5)
+        Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 41, source = 0, duration = 30 })
+        Pass(28)
+        local name = env.C_Spell.GetSpellName(7003)
+        Check(Text(name), "a bar on the game's timeline counts down, also once its warning has gone out")
+        State(41, STATE.Paused)
+        Check(not Text(name), "it pauses with the bar")
+        State(41, STATE.Active)
+        Pass(0.1)
+        Check(Text(name), "resumes with it")
+        State(41, STATE.Canceled)
+        Check(not Text(name), "and stops when the bar is cancelled")
+        Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 42, source = 0, duration = 30 })
+        Pass(28)
+        Fire("ENCOUNTER_TIMELINE_EVENT_REMOVED", 42)
+        Check(not Text(name), "or removed")
+        Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 44, source = 0, duration = 30 })
+        Pass(28)
+        State(44, STATE.Finished)
+        Check(not Text(name), "or the ability comes early")
+        Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 43, source = 0, duration = 30 })
+        Pass(28)
+        Fire("ENCOUNTER_END", 3998, "Boss", 8, 5, 0)
+        Check(not Text(name), "or the fight ends")
+        RS.Set("bossSource", "bigwigs")
+        Fire("ENCOUNTER_START", 3998, "Boss", 8, 5)
+        local function BigWigs(message, ...) bwHandlers[message](message, {}, ...) end
+        BigWigs("BigWigs_Timer", 7003, 30, nil, "Bar")
+        Pass(28)
+        Check(Text(name), "a boss mod's bar counts down too")
+        BigWigs("BigWigs_PauseBar", "Bar")
+        Check(not Text(name), "pauses")
+        BigWigs("BigWigs_ResumeBar", "Bar")
+        Pass(0.1)
+        Check(Text(name), "resumes")
+        BigWigs("BigWigs_StopBar", "Bar")
+        Check(not Text(name), "and stops")
+        BigWigs("BigWigs_Timer", 7003, 30, nil, "Bar")
+        Pass(28)
+        BigWigs("BigWigs_OnBossDisable")
+        Check(not Text(name), "all of them when the boss mod stops its bars")
+        RS.Set("bossSource", "dbm")
+        dbmHandlers.DBM_TimerBegin("DBM_TimerBegin", "T1", "Bar", 30, nil, nil, 7003)
+        Pass(28)
+        Check(Text(name), "and with DBM")
+        dbmHandlers.DBM_TimerStop("DBM_TimerStop", "T1")
+        Check(not Text(name), "until its timer stops")
+        Fire("ENCOUNTER_END", 3998, "Boss", 8, 5, 0)
+        Reminders.TIMELINE[3998] = nil
+        RS.Set("bossSource", "timeline")
+        RS.Set("countdown", "none")
+        env.C_Timer.NewTimer, Reminders.Speak = realTimer, realSpeak
+    end
+    TestCountdown()
+    end
+
     local function TestDialogue()
         local list, quests, shift, chosen = {}, 0, false, {}
         env.C_GossipInfo = { GetOptions = function() return list end,
@@ -2614,6 +2807,11 @@ do
         Pick("Sound Only", true)
         Press("Apply")
         Check(Saved()[1111].mode == "sound", "Sound Only can be set on many")
+        Press("Undo")
+        Pick("Sound Only", "_leave")
+        Pick("Countdown", "voice")
+        Press("Apply")
+        Check(Saved()[1111].countdown == "voice", "and so can the countdown")
         Press("Undo")
         for i = 2, 4 do Reminders.TIMELINE[3001].normal[i] = nil end
         do

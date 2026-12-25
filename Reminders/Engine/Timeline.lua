@@ -6,6 +6,7 @@ local GetTime = GetTime
 local Reminders = ns.Reminders
 local S = Reminders.Settings
 local Diag = Reminders.Diagnostics
+local Countdown = Reminders.Countdown
 
 local MATCH = 0.05
 local RECAST = 0.1
@@ -120,6 +121,7 @@ local function Schedule(id, entry, delay)
 end
 
 local function Drop(id)
+    Countdown.Stop(id)
     local entry = pending[id]
     if not entry then return end
     if entry.timer then entry.timer:Cancel() end
@@ -134,6 +136,7 @@ local function Start(id, sid, duration)
     local entry = { sid = sid, binding = binding, lead = lead }
     pending[id] = entry
     Schedule(id, entry, duration - lead)
+    Countdown.Start(id, sid, binding, duration, lead)
 end
 
 -- A recast's bar is added as the previous bar's timer runs out, or in the frame that bar lands, just before it
@@ -212,7 +215,16 @@ local function StateChanged(id)
             bar.ends = nil
         end
     end
-    if state == STATE.Finished then Landed(id) end
+    if state == STATE.Paused then
+        Countdown.Pause(id)
+    elseif state == STATE.Active then
+        Countdown.Resume(id)
+    elseif state == STATE.Finished then
+        Countdown.Stop(id)
+        Landed(id)
+    elseif state == STATE.Canceled then
+        Drop(id)
+    end
     local entry = pending[id]
     if not entry then return end
     if state == STATE.Paused and entry.timer then
@@ -222,8 +234,6 @@ local function StateChanged(id)
         Schedule(id, entry, entry.left)
     elseif state == STATE.Finished then
         entry.finished = true
-    elseif state == STATE.Canceled then
-        Drop(id)
     end
 end
 
@@ -251,6 +261,6 @@ watch:SetScript("OnEvent", function(_, event, arg1, _, difficultyID)
         StateChanged(arg1)
     else
         if bars[arg1] then bars[arg1].ends = nil end
-        if pending[arg1] and not pending[arg1].finished then Drop(arg1) end
+        if not (pending[arg1] and pending[arg1].finished) then Drop(arg1) end
     end
 end)

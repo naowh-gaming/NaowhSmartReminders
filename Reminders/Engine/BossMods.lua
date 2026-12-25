@@ -6,6 +6,7 @@ local S = Reminders.Settings
 local Timeline = Reminders.Timeline
 local Raid = Reminders.Raid
 local Diag = Reminders.Diagnostics
+local Countdown = Reminders.Countdown
 
 local MOD_GLOBAL = { bigwigs = "BigWigsLoader", dbm = "DBM" }
 
@@ -35,6 +36,7 @@ end
 local function CancelAll()
     for identity in pairs(pending) do Cancel(identity) end
     wipe(paused)
+    Countdown.StopAll()
 end
 
 local function Arm(identity, delay, fire)
@@ -45,7 +47,13 @@ local function Arm(identity, delay, fire)
     end)
 end
 
+local function Stop(identity)
+    Cancel(identity)
+    Countdown.Stop(identity)
+end
+
 local function Pause(identity)
+    Countdown.Pause(identity)
     local at = armed[identity]
     if not at then return end
     Cancel(identity)
@@ -53,6 +61,7 @@ local function Pause(identity)
 end
 
 local function Resume(identity)
+    Countdown.Resume(identity)
     local held = paused[identity]
     if not held then return end
     paused[identity] = nil
@@ -81,6 +90,7 @@ local function Start(identity, sid, duration, retried)
     Arm(identity, math.max(0, duration - lead), function()
         Timeline.Call("bossmod", sid, binding, math.min(lead, duration))
     end)
+    Countdown.Start(identity, sid, binding, duration, lead)
 end
 
 -- Custom reminders listen to either boss mod; the ability callouts only to the chosen source.
@@ -127,7 +137,7 @@ local function OnBigWigs(event, ...)
         else
             Reminders.Custom.Stop("bigwigs", text)
             if not source then return end
-            Cancel(text)
+            Stop(text)
             Raid.Stop(text)
         end
     elseif event == "BigWigs_SetStage" then
@@ -166,7 +176,7 @@ local function OnDBM(event, ...)
             if source then Resume(id) end
         else
             Reminders.Custom.Stop("dbm", id)
-            if source then Cancel(id) end
+            if source then Stop(id) end
         end
     end
 end

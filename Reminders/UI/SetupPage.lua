@@ -16,6 +16,8 @@ local MOVES = { { DOWN = "Down", UP = "Up", LEFT = "Left", RIGHT = "Right" }, { 
 local NAME_SIDES = { { AFTER = "Right or Below", BEFORE = "Left or Above", NONE = "Hidden" },
     { "AFTER", "BEFORE", "NONE" } }
 local SHAPES = { { RING = "A Ring", BAR = "A Bar" }, { "RING", "BAR" } }
+local COUNTS = { { none = "Off", screen = "On Screen", voice = "Aloud", both = "On Screen and Aloud" },
+    { "none", "screen", "voice", "both" } }
 local TEXT_ON = ns.L("On")
 local TEXT_OFF = ns.L("Off")
 local TEXT_SHOWN = ns.L("%s, %s")
@@ -133,6 +135,28 @@ page:Card({
               .. "speech, pings and sounds that come with addons still play, so the game's Dialog channel can "
               .. "stay on for the voice. Muting and restoring take a while after you change it. For every "
               .. "character and profile." },
+    },
+})
+
+page:Card({
+    id = "countdown", name = "Ability Countdown", order = 32,
+    help = "Counts down the last seconds before a boss ability lands, with its name on screen or the numbers said "
+        .. "aloud in your Voice Pack. Move it in the HUD Editor.",
+    summary = function(store) return ns.L(COUNTS[1][store.Get("countdown")]) end,
+    rows = {
+        { key = "countdown", label = "Count Down", choice = COUNTS,
+          help = "For every boss ability that calls out. An ability's own settings can pick something else for it, "
+              .. "and what its countdown says." },
+        { key = "countdownFrom", label = "Count From", slider = { 3, 10, 1 }, unit = SECONDS,
+          help = "The number that would be said over the ability's own sound or voice is left out." },
+        Settings.Group("Layout"),
+        { key = "countdownIcon", label = "Show Icon", toggle = true },
+        { key = "countdownMax", label = "Most at Once", slider = { 1, 6, 1 } },
+        { key = "countdownGrow", label = "Grow", choice = GROW },
+        { key = "countdownTextSize", label = "Text Size", slider = { 12, 80, 1 } },
+        Settings.Group("Color"),
+        { key = "countdownNameColor", label = "Ability Name", colour = true },
+        { key = "countdownNumberColor", label = "Number", colour = true },
     },
 })
 

@@ -20,6 +20,7 @@
     <Script file="View\BarStack.lua"/>
     <Script file="View\TrashBars.lua"/>
     <Script file="View\BossCast.lua"/>
+    <Script file="View\Countdown.lua"/>
     <Script file="View\CastBars.lua"/>
     <Script file="Engine\Kick.lua"/>
     <Script file="View\Interrupts.lua"/>

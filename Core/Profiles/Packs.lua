@@ -26,7 +26,8 @@ local DISPLAY_FIELDS = { type = "string", text = "string", spellID = "number", d
     sound = "string", tts = "boolean", glowTarget = "string", hideAfterCastID = "number" }
 local ENTRY_FIELDS = { name = "string", enabled = "boolean", specID = "number", healerReminder = "boolean",
     preset = "string", mode = "string", defensive = "boolean", dur = "number",
-    text = "string", sound = "string", abilitySpellID = "number" }
+    text = "string", sound = "string", abilitySpellID = "number",
+    countdown = "string", countdownText = "string" }
 local RACIALS = { ["voice:stoneform-ready"] = true, ["voice:shadowmeld-ready"] = true }
 local AURA_EVENTS = { Added = true, ApplicationsIncreased = true, Removed = true }
 local TEXT_NO_LIBRARIES = ns.L("The serializer libraries are missing from this build.")
