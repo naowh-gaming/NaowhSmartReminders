@@ -2541,6 +2541,104 @@ do
     TestBossCast()
 
     do
+    local function TestOnYou()
+        local casts, aimed, mine, encounters, bosses, anchor = {}, {}, {}, nil, nil, nil
+        local realShows, realMine, realAlpha = env.UnitShouldDisplaySpellTargetName, env.PlayerIsSpellTarget,
+            methods.SetAlphaFromBoolean
+        env.UnitCastingInfo = function(unit)
+            local c = casts[unit]
+            if c and not c.channel then return c.name, c.name, 1, 0, 0 end
+        end
+        env.UnitChannelInfo = function(unit)
+            local c = casts[unit]
+            if c and c.channel then return c.name, c.name, 1, 0, 0 end
+        end
+        env.UnitShouldDisplaySpellTargetName = function(unit) return casts[unit] ~= nil and aimed[unit] == true end
+        env.PlayerIsSpellTarget = function(unit) return mine[unit] == true end
+        function methods:SetAlphaFromBoolean(v, on, off) self.alpha = v and on or off end
+        for _, f in ipairs(frames) do
+            local fn = f.scripts.OnEvent
+            if type(fn) == "function" and debug.getinfo(fn, "S").source:find("OnYou") then
+                if encounters then bosses = f else encounters = f end
+            end
+        end
+        local function Start(unit, name, channel)
+            casts[unit] = { name = name, channel = channel }
+            Fire(channel and "UNIT_SPELLCAST_CHANNEL_START" or "UNIT_SPELLCAST_START", unit)
+        end
+        local function Alert(name) return Text(name) and Text(name):GetParent() end
+        local function Pass() if anchor:IsShown() then anchor.scripts.OnUpdate(anchor, 1) end end
+        local built = #frames
+        ns.Apply()
+        Check(bosses and not encounters:IsEventRegistered("ENCOUNTER_START") and #frames == built,
+            "On You is off by default: no events, no frames")
+        RS.Set("onYou", true)
+        Check(encounters:IsEventRegistered("ENCOUNTER_START") and not bosses:IsEventRegistered("UNIT_SPELLCAST_START"),
+            "turning it on waits for a boss")
+        casts.boss3, aimed.boss3, mine.boss3 = { name = "Early" }, true, true
+        Fire("ENCOUNTER_START", 3001, "Boss", 8, 5)
+        Check(Alert("Early") and Alert("Early").alpha == 1, "a cast under way at the pull is picked up")
+        anchor = Alert("Early"):GetParent()
+        casts.boss3 = nil
+        Pass()
+        Check(not Text("Early"), "and goes when it ends")
+        Pass()
+        Check(not anchor:IsShown(), "with nothing left to show it stops ticking")
+        Start("boss1", "Wave")
+        Check(not Text("Wave") and not anchor:IsShown(), "a cast at nobody shows nothing")
+        aimed.boss1 = true
+        Start("boss1", "Lance")
+        Check(Alert("Lance").alpha == 0, "one at somebody else stays hidden")
+        mine.boss1 = true
+        Pass()
+        Check(Alert("Lance").alpha == 1, "until the boss turns it on you")
+        aimed.boss2 = true
+        Start("boss2", "Beam", true)
+        Check(Alert("Beam") ~= Alert("Lance") and Alert("Beam").alpha == 0 and Alert("Lance").alpha == 1,
+            "a second boss's channel at somebody else does not cover yours")
+        RS.Set("onYouSize", 80)
+        RS.Set("onYouName", false)
+        Check(not Text("Lance") and Text("ON YOU"):GetParent():GetWidth() == 80, "size and name can be changed on the spot")
+        RS.Set("onYouName", true)
+        RS.Set("onYouSize", 56)
+        Check(Alert("Lance").time:IsShown(), "the time left shows")
+        RS.Set("onYouTime", false)
+        Check(not Alert("Lance").time:IsShown(), "and can be left out")
+        RS.Set("onYouTime", true)
+        RS.Set("onYou", false)
+        Check(not Text("Lance"), "turning it off mid-fight clears it")
+        RS.Set("onYou", true)
+        Check(Text("Lance") and bosses:IsEventRegistered("UNIT_SPELLCAST_START"), "turning it on mid-fight joins in")
+        Fire("ENCOUNTER_END", 3001, "Boss", 8, 5, 0)
+        Check(not Text("Lance") and not Text("Beam") and not anchor:IsShown(), "the end of the fight clears it")
+        Start("boss1", "Late")
+        Check(not Text("Late"), "and stops listening")
+        local realSpan, spans, left = Reminders.Span, 0, 4
+        Reminders.Span = function(...)
+            spans = spans + 1
+            return { GetRemainingDuration = function() return left end }, realSpan(...)
+        end
+        ns.ShowUnlockMode()
+        Check(Alert("Sample 133") and Alert("Sample 133").alpha == 1 and not encounters:IsEventRegistered("ENCOUNTER_START"),
+            "the HUD Editor previews it")
+        left, spans = 3.5, 0
+        Pass()
+        Check(Alert("Sample 133").time:GetText() == "3.5" and spans == 0, "counting down")
+        clock = clock + 4
+        Pass()
+        Check(Alert("Sample 133") and spans == 1, "again and again for as long as it is open")
+        Reminders.Span = realSpan
+        ns.HideUnlockMode()
+        Check(not Text("Sample 133") and encounters:IsEventRegistered("ENCOUNTER_START"), "closing it goes back to waiting")
+        RS.Set("onYou", false)
+        Check(not encounters:IsEventRegistered("ENCOUNTER_START"), "turning it off stops listening")
+        env.UnitShouldDisplaySpellTargetName, env.PlayerIsSpellTarget, methods.SetAlphaFromBoolean = realShows, realMine,
+            realAlpha
+    end
+    TestOnYou()
+    end
+
+    do
     local function TestCountdown()
         local Countdown, waits, said, realTimer, realSpeak = Reminders.Countdown, {}, {}, env.C_Timer.NewTimer, Reminders.Speak
         env.C_Timer.NewTimer = function(delay, fn)

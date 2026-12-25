@@ -30,7 +30,7 @@ local live, preview = false, false
 
 local function Get(name) return S.Get("bossCast" .. name) end
 
-local function Read(unit)
+function Reminders.ReadCast(unit)
     local name, _, icon = UnitCastingInfo(unit)
     if type(name) ~= "nil" then
         return { unit = unit, name = name, icon = icon, duration = UnitCastingDuration(unit) }
@@ -148,7 +148,7 @@ end
 
 local function Next()
     for _, unit in ipairs(BOSSES) do
-        local cast = Read(unit)
+        local cast = Reminders.ReadCast(unit)
         if cast then return Show(cast) end
     end
     Show(nil)
@@ -160,7 +160,7 @@ local function Tick(_, elapsed)
     anchor.wait = TICK
     if preview then
         if GetTime() >= shown.ends then return Show(Sample()) end
-    elseif not Read(shown.unit) then
+    elseif not Reminders.ReadCast(shown.unit) then
         return Next()
     end
     shown.form.time:SetFormattedText("%.1f", shown.duration:GetRemainingDuration())
@@ -236,7 +236,7 @@ end
 encounters:SetScript("OnEvent", function(_, event)
     if event == "ENCOUNTER_START" then Engage() else Disengage() end
 end)
-bosses:SetScript("OnEvent", function(_, _, unit) Show(Read(unit)) end)
+bosses:SetScript("OnEvent", function(_, _, unit) Show(Reminders.ReadCast(unit)) end)
 player:SetScript("OnEvent", function() if shown then Paint() end end)
 
 local function Unlock()

@@ -347,11 +347,25 @@ page:Card({
     },
 })
 
+page:Card({
+    id = "onYou", name = "On You", order = 41, switch = "onYou",
+    help = "Shows a boss's cast near your character when it is aimed at you, on any boss in dungeons and raids. The "
+        .. "game keeps the target hidden from addons, so this cannot play a sound. Move it in the HUD Editor.",
+    summary = function(store) return store.Get("onYou") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "onYouName", label = "Show Ability Name", toggle = true },
+        { key = "onYouTime", label = "Show Time Left", toggle = true },
+        { key = "onYouSize", label = "Icon Size", slider = { 24, 160, 2 } },
+        { key = "onYouTextSize", label = "Text Size", slider = { 8, 48, 1 } },
+        { key = "onYouColor", label = "Color", colour = true },
+    },
+})
+
 local TEXT_FORGET = ns.L("Forget (%d)")
 local TEXT_FORGET_ASK = ns.L("Forget every dialogue option Smart Reminders remembers?")
 
 page:Card({
-    id = "dialogue", name = "Dungeon Dialogue", order = 41, switch = "dialogue",
+    id = "dialogue", name = "Dungeon Dialogue", order = 42, switch = "dialogue",
     help = "Picks dialogue options for you at NPCs and objects in dungeons. Hold Shift as you open one to choose "
         .. "yourself. It leaves NPCs with quests alone.",
     summary = function(store) return store.Get("dialogue") and TEXT_ON or TEXT_OFF end,
@@ -405,7 +419,7 @@ page:Card({
 })
 
 page:Card({
-    id = "barStyle", name = "Bar Style", order = 42,
+    id = "barStyle", name = "Bar Style", order = 43,
     help = "How every bar looks: Boss Timers, Trash Timers, Enemy Cast Bars, Party Interrupts, Phase Warnings and "
         .. "Boss Cast as a bar. Size and bar colors are in each one's own settings.",
     rows = {

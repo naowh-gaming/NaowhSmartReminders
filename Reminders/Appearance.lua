@@ -12,7 +12,8 @@ local Appearance = {}
 Reminders.Appearance = Appearance
 
 local isLook = { pos = true, fontName = true, textSide = true, defensiveTextColorOn = true, bossTrackName = true,
-    bossCastIcon = true, bossCastName = true, bossCastTime = true, countdownIcon = true }
+    bossCastIcon = true, bossCastName = true, bossCastTime = true, countdownIcon = true, onYouName = true,
+    onYouTime = true }
 
 local function IsLook(key)
     if isLook[key] == nil then
