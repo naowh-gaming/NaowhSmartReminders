@@ -104,7 +104,7 @@ ns.Reminders.TIMELINE = {
         [0] = { -- Any
             { spellID = 1321957, durations = { 5 }, round = 0, listed = false },
             { spellID = 1322002, durations = { 6, 14, 24 }, round = 0, listed = false },
-            { spellID = 1321947, durations = { 12, 18 }, round = 0, listed = false },
+            { spellID = 1321947, durations = { 12, 18 }, round = 0 },
             { spellID = 1327301, durations = { 15, 16, 34 }, round = 0, listed = false },
         },
         [8] = { -- Mythic Keystone
@@ -112,8 +112,8 @@ ns.Reminders.TIMELINE = {
             { spellID = 1321957, durations = { 5 }, round = 0, listed = false },
             { spellID = 1322002, durations = { 6, 14, 24 }, listed = false }, -- Bombsquad
             { spellID = 1322002, durations = { 6, 14, 24 }, round = 0, listed = false },
-            { spellID = 1321947, durations = { 12, 18 }, listed = false }, -- Burning Blade
-            { spellID = 1321947, durations = { 12, 18 }, round = 0, listed = false },
+            { spellID = 1321947, durations = { 12, 18 } }, -- Burning Blade
+            { spellID = 1321947, durations = { 12, 18 }, round = 0 },
             { spellID = 1327301, durations = { 15, 16, 34 }, round = 0, listed = false },
             { spellID = 1327301, durations = { 34 }, listed = false }, -- Blood Teleport
         },
@@ -153,13 +153,13 @@ ns.Reminders.TIMELINE = {
     },
     [1754] = { -- Skulloc
         [0] = { -- Any
-            { spellID = 1322566, durations = { 4, 33 }, round = 0, listed = false },
+            { spellID = 1322566, durations = { 4, 33 }, round = 0 },
             { spellID = 1327396, durations = { 8, 23, 44 }, round = 0, listed = false },
             { spellID = 168927, durations = { 68 }, round = 0, listed = false },
         },
         [8] = { -- Mythic Keystone
-            { spellID = 1322566, durations = { 4, 33 }, listed = false }, -- Rive
-            { spellID = 1322566, durations = { 4, 33 }, round = 0, listed = false },
+            { spellID = 1322566, durations = { 4, 33 } }, -- Rive
+            { spellID = 1322566, durations = { 4, 33 }, round = 0 },
             { spellID = 1327396, durations = { 8, 23, 44 }, listed = false }, -- Crushing Slam
             { spellID = 1327396, durations = { 8, 23, 44 }, round = 0, listed = false },
             { spellID = 168927, durations = { 68 }, listed = false }, -- Cannon Barrage
@@ -203,7 +203,7 @@ ns.Reminders.TIMELINE = {
     },
     [2112] = { -- Sporecaller Zancha
         [8] = { -- Mythic Keystone
-            { spellID = 272457, durations = { 10 }, listed = false }, -- Shockwave
+            { spellID = 272457, durations = { 10 } }, -- Shockwave
             { spellID = 273271, durations = { 13, 16 }, listed = false }, -- Volatile Pods
             { spellID = 259717, durations = { 14 }, listed = false }, -- Upheaval
             { spellID = 259732, durations = { 46 }, listed = false }, -- Festering Harvest
@@ -212,14 +212,14 @@ ns.Reminders.TIMELINE = {
     [2118] = { -- Cragmaw the Infested
         [0] = { -- Any
             { spellID = 260290, durations = { 8, 22 }, round = 0, listed = false },
-            { spellID = 260793, durations = { 18 }, round = 0, listed = false }, -- Indigestion
+            { spellID = 260793, durations = { 18 }, round = 0 }, -- Indigestion
             { spellID = 260333, durations = { 46 }, round = 0, listed = false }, -- Tantrum
         },
         [8] = { -- Mythic Keystone
             { spellID = 260290, durations = { 8, 22 }, listed = false }, -- Charge
             { spellID = 260290, durations = { 8, 22 }, round = 0, listed = false },
-            { spellID = 260793, durations = { 18 }, listed = false }, -- Indigestion
-            { spellID = 260793, durations = { 18 }, round = 0, listed = false }, -- Indigestion
+            { spellID = 260793, durations = { 18 } }, -- Indigestion
+            { spellID = 260793, durations = { 18 }, round = 0 }, -- Indigestion
             { spellID = 260333, durations = { 46 }, listed = false }, -- Tantrum
             { spellID = 260333, durations = { 46 }, round = 0, listed = false }, -- Tantrum
         },

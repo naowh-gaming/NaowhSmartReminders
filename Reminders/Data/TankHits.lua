@@ -1,4 +1,4 @@
--- TankHits.lua: boss tank hits the game's own data does not flag, marked [tank hit] in Add Ability.
+-- TankHits.lua: boss tank hits called for by default, marked [tank hit] in Add Ability.
 -- [spellID] = damage type. Classified from a public Season 2 dungeon sheet and community boss research.
 -- Left out on purpose: ids no boss mod ever sends (Frigid Shard 372808, Chaos Barrage 1230298, Warden's Wrath
 -- 1239821, Forceful Slam 1297797, Heart Attack 268007, Tainted Strike 1303446, Searing Beak's aura 466091);
@@ -61,4 +61,8 @@ ns.Reminders.TANK_HITS = {
     [1266480] = "Unknown", -- Murojin and Nekraxx: Flanking Spear
     [1280113] = "Unknown", -- Degentrius: Hulking Fragment
     [1298367] = "Unknown", -- Ula'tek: Mother's Wrath
+    [260793] = "Magical", -- Cragmaw the Infested: Indigestion
+    [272457] = "Physical", -- Sporecaller Zancha: Shockwave
+    [1321947] = "Mixed", -- Grimrail Enforcers: Burning Blade
+    [1322566] = "Physical", -- Skulloc: Rive
 }

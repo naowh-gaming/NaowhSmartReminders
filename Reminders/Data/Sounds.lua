@@ -175,14 +175,14 @@ ns.Reminders.SOUNDS = {
     [264747] = "Out", -- Sanguine Feast
     -- The Underrot: Cragmaw the Infested
     [260333] = "AoE", -- Tantrum
-    [260793] = "Frontal", -- Indigestion
+    [260793] = "TankHit", -- Indigestion
     [260292] = "Charge", -- Charge
     [260290] = "Charge", -- Charge
     -- The Underrot: Sporecaller Zancha
     [273271] = "Dodge", -- Volatile Pods
     [259732] = "AoE", -- Festering Harvest
     [259830] = "Dodge", -- Boundless Rot
-    [272457] = "Frontal", -- Shockwave
+    [272457] = "TankHit", -- Shockwave
     [259720] = "Out", -- Upheaval
     [259717] = "Out", -- Upheaval
     -- The Underrot: Unbound Abomination
