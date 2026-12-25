@@ -1754,11 +1754,12 @@ env.C_Spell.GetSpellCooldown, env.C_Spell.IsSpellUsable = realCooldown, realUsab
 -- Enemy cast bars: one per casting nameplate, dropped by the stop that matches the cast shown.
 do
     local function TestCastBars()
-        local barFile = "View[/\\]CastBars%.lua"
-        local castFrame
+        local castFrame, kickFrame
         for _, f in ipairs(frames) do
             local fn = f.scripts.OnEvent
-            if fn and debug.getinfo(fn, "S").source:find(barFile) then castFrame = f end
+            local _, stack = debug.getupvalue(fn or print, 1)
+            if type(stack) == "table" and stack.prefix == "castBar" then castFrame = f end
+            if type(stack) == "table" and stack.prefix == "kickBar" then kickFrame = f end
         end
         local units = {}
         local function CastID(unit) return units[unit] and units[unit].id end
@@ -1844,10 +1845,62 @@ do
             "the HUD Editor shows sample bars in place of live ones")
         ns.HideUnlockMode()
         Check(not Bar("Sample 116") and castFrame:IsEventRegistered("UNIT_SPELLCAST_START"), "closing it goes back to live casts")
+        local kickOut, knows = false, 6552
+        env.UnitClassBase = function() return "WARRIOR", 1 end
+        env.C_SpellBook.IsSpellKnown = function(id) return id == knows end
+        env.C_Spell.GetSpellCooldown = function() return { isActive = kickOut, isOnGCD = false } end
+        env.C_Spell.GetSpellCooldownDuration = function() return duration end
+        units = {}
+        Fire("NAME_PLATE_UNIT_REMOVED", "nameplate4")
+        StartCast("nameplate1", "Zap", 11)
+        local function Fill() return Bar("Zap").fill.bar.vertex end
+        Bar("Zap").fill.bar = New("Texture")
+        RS.Set("castBarKickColor", { r = 0, g = 0, b = 1 })
+        Check(Fill().b < 1, "a cast you can interrupt has its own color while your interrupt is ready")
+        kickOut = true
+        local anchor = Bar("Zap").parent
+        anchor.scripts.OnUpdate(anchor, 1)
+        Check(Fill().b == 1, "and another while it is on cooldown")
+        StopCast("nameplate1", 11)
+
+        kickOut = false
+        Check(not kickFrame:IsEventRegistered("UNIT_SPELLCAST_INTERRUPTED"), "party interrupts are off by default")
+        env.UnitNameFromGUID = function(guid) return guid ~= "" and "Kicker " .. guid or "" end
+        env.UnitClassFromGUID = function() return "Mage", "MAGE", 8 end
+        env.LOCALIZED_CLASS_NAMES_MALE = { WARRIOR = "Warrior", MAGE = "Mage", SHAMAN = "Shaman" }
+        RS.Set("kickBars", true)
+        Check(Bar("Preview") and not Bar("Preview").duration, "your own interrupt has a full bar while it is ready")
+        kickOut = true
+        Fire("SPELL_UPDATE_COOLDOWN")
+        Check(Bar("Preview").duration, "it runs down while the interrupt is on cooldown")
+        anchor = Bar("Preview").parent
+        kickOut = false
+        anchor.scripts.OnUpdate(anchor, 1)
+        Check(not Bar("Preview").duration, "and is full again once it is back")
+        timers = {}
+        Fire("UNIT_SPELLCAST_INTERRUPTED", "nameplate1", "guid", 1, "A", 12)
+        Fire("UNIT_SPELLCAST_CHANNEL_STOP", "nameplate2", "guid", 1, "B", 13)
+        Fire("UNIT_SPELLCAST_INTERRUPTED", "target", "guid", 1, "C", 14)
+        Fire("UNIT_SPELLCAST_CHANNEL_STOP", "nameplate3", "guid", 1, "", 15)
+        Fire("UNIT_SPELLCAST_CHANNEL_STOP", "nameplate3", "guid", 1, nil, 16)
+        Check(Bar("Kicker A") and Bar("Kicker B") and not Bar("Kicker C") and not Bar("Kicker ") and #timers == 2,
+            "each interrupt on a nameplate gets a bar, a cast that just ended does not")
+        Check(Offset("Preview") == 0 and Offset("Kicker B") == -23 and Offset("Kicker A") == -46,
+            "yours stays on top, the newest interrupt next")
+        Flush()
+        Check(Bar("Preview") and not Bar("Kicker A") and not Bar("Kicker B"), "their bars leave when their time is up")
+        knows = nil
+        Fire("SPELLS_CHANGED")
+        Check(not Bar("Preview"), "a spec without an interrupt has no bar of its own")
+        ns.ShowUnlockMode()
+        Check(Bar("Shaman") and Bar("Sample 116"), "the HUD Editor previews both stacks")
+        ns.HideUnlockMode()
         instance[2] = "none"
         ns.Apply()
-        Check(not castFrame:IsEventRegistered("UNIT_SPELLCAST_START"), "leaving the dungeon stops listening")
+        Check(not castFrame:IsEventRegistered("UNIT_SPELLCAST_START")
+            and not kickFrame:IsEventRegistered("UNIT_SPELLCAST_INTERRUPTED"), "leaving the dungeon stops listening")
         RS.Set("castBars", false)
+        RS.Set("kickBars", false)
     end
     TestCastBars()
 end

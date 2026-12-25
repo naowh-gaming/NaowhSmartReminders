@@ -162,6 +162,29 @@ page:Card({
         Settings.Group("Color"),
         { key = "castBarColor", label = "Can Be Interrupted", colour = true },
         { key = "castBarLockedColor", label = "Cannot Be Interrupted", colour = true },
+        { key = "castBarKick", label = "Show When Your Interrupt Is Down", toggle = true,
+          help = "Colors the casts you could interrupt differently while your own interrupt is on cooldown." },
+        { key = "castBarKickColor", label = "Your Interrupt Is Down", colour = true, needs = "castBarKick" },
+    },
+})
+
+page:Card({
+    id = "kickBars", name = "Party Interrupts", order = 38, switch = "kickBars",
+    help = "Shows who just interrupted what in a dungeon, for 15 seconds each, with your own interrupt's "
+        .. "cooldown on top. The game does not say when a group member's interrupt is ready, or that one "
+        .. "missed. Move the stack in the HUD Editor.",
+    summary = function(store) return store.Get("kickBars") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "kickBarOwn", label = "Show Your Own Interrupt", toggle = true,
+          help = "Keeps a bar for your interrupt that is full when it is ready." },
+        { key = "kickBarMarker", label = "Show Raid Markers", toggle = true,
+          help = "The marker of the mob that was interrupted." },
+        Settings.Group("Layout"),
+        { key = "kickBarMax", label = "Most Bars at Once", slider = { 1, 10, 1 } },
+        { key = "kickBarGrow", label = "Grow", choice = GROW },
+        { key = "kickBarWidth", label = "Width", slider = { 100, 600, 10 } },
+        { key = "kickBarHeight", label = "Height", slider = { 12, 60, 1 } },
+        { key = "kickBarTextSize", label = "Text Size", slider = { 8, 32, 1 } },
     },
 })
 

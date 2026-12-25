@@ -10,8 +10,12 @@
 - Trash Cooldowns on Nameplates shows those casts as cooldown icons above each trash mob, with
   a border when a cast is due. It is off by default. Turn it on in Setup.
 - Enemy Cast Bars shows a bar for every enemy casting near you in a dungeon, with who the cast
-  targets, an outline when it is aimed at you, and a different color for casts that cannot be
-  interrupted. It is off by default. Turn it on in Setup and move it in the HUD Editor.
+  targets, an outline when it is aimed at you, and different colors for casts that cannot be
+  interrupted and for when your own interrupt is on cooldown. It is off by default. Turn it on in
+  Setup and move it in the HUD Editor.
+- Party Interrupts shows who just interrupted what in a dungeon, with the raid marker of the mob,
+  and your own interrupt's cooldown on top. It is off by default. Turn it on in Setup and move it
+  in the HUD Editor.
 - Mute Game Sounds mutes every game sound (NPC dialogue, spell effects, music and ambience)
   and leaves text to speech, pings and sounds that come with addons playing. The game now
   plays text to speech on its Dialog channel, so turning that channel off also silenced

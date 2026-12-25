@@ -56,6 +56,16 @@ local DEFAULTS = {
     castBarBosses = true,
     castBarColor = { r = 0.85, g = 0.55, b = 0.15 },
     castBarLockedColor = { r = 0.5, g = 0.5, b = 0.5 },
+    castBarKick = true,
+    castBarKickColor = { r = 0.35, g = 0.45, b = 0.8 },
+    kickBars = false,
+    kickBarWidth = 200,
+    kickBarHeight = 20,
+    kickBarTextSize = 12,
+    kickBarMax = 6,
+    kickBarGrow = "DOWN",
+    kickBarOwn = true,
+    kickBarMarker = true,
 }
 
 local Reminders = {}
