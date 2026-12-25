@@ -34,6 +34,11 @@
   ones in their settings, where you can also change what it says. Move it in the HUD Editor.
 - Appearance saves how everything looks (sizes, colors, fonts and places) under a name, so several
   profiles can share one look.
+- Debuffs lists 152 debuffs and enemy buffs worth a sound, for all eight Season 3 dungeons, so you no
+  longer need their spell IDs. Switch one on to hear Naowh's call for it, or pick your own sound. All of
+  them start off. Find them in Trash & Debuffs > Debuffs.
+- A debuff alert can also listen for a buff on a boss or on any enemy with a nameplate, such as an
+  enrage or a shield.
 - Edit Several changes many trash alerts, debuff alerts or boss abilities at once, and can undo it. It
   can also set up every trash ability of a dungeon in one go.
 - Boss Timeline shows a boss's next abilities as icons that slide along a track and reach the end as

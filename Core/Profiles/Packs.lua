@@ -28,6 +28,7 @@ local ENTRY_FIELDS = { name = "string", enabled = "boolean", specID = "number", 
     preset = "string", mode = "string", defensive = "boolean", dur = "number",
     text = "string", sound = "string", abilitySpellID = "number",
     countdown = "string", countdownText = "string" }
+local AURA_TARGETS = { player = true, party = true, boss = true, enemy = true }
 local RACIALS = { ["voice:stoneform-ready"] = true, ["voice:shadowmeld-ready"] = true }
 local AURA_EVENTS = { Added = true, ApplicationsIncreased = true, Removed = true }
 local TEXT_NO_LIBRARIES = ns.L("The serializer libraries are missing from this build.")
@@ -144,7 +145,7 @@ local function ValidRule(r)
     if r.preset ~= nil and (type(r.preset) ~= "string" or #r.preset > MAX_NAME) then return false end
     if RACIALS[d.sound] and (t.type ~= "auraSound" or t.target ~= "player") then return false end
     if t.type == "exboss" then return Between(t.timeleft, 0, 30) end
-    return (t.target == "player" or t.target == "party") and AURA_EVENTS[t.auraEvent] == true
+    return AURA_TARGETS[t.target] == true and AURA_EVENTS[t.auraEvent] == true
         and type(d.sound) == "string" and d.sound ~= "none" and d.sound ~= ""
 end
 

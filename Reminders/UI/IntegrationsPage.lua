@@ -1,4 +1,4 @@
--- IntegrationsPage.lua: Trash & Debuffs > Trash and Debuffs, the trash alerts and debuff sounds saved per spec.
+-- IntegrationsPage.lua: Trash & Debuffs > Trash and Debuffs, the trash alerts and debuff or buff sounds saved per spec.
 local ns = _G.NaowhSmartReminders
 
 local UI = ns.UI
@@ -17,10 +17,12 @@ local REMOVE_RED = { r = 1, g = 0.38, b = 0.38 }
 local ACTIVE_PRESET = "none"
 local OTHER_INSTANCE = "other"
 local EVERYWHERE = "all"
+local ELSEWHERE = "saved"
 local AURA_EVENTS = { Added = "Applied", ApplicationsIncreased = "Stack Increased", Removed = "Removed" }
 local AURA_EVENT_ORDER = { "Added", "ApplicationsIncreased", "Removed" }
-local UNITS = { player = "Me", party = "Party Members" }
-local UNIT_ORDER = { "player", "party" }
+local UNITS = { player = "Me", party = "Party Members", boss = "Bosses", enemy = "Any Enemy" }
+local UNIT_ORDER = { "player", "party", "boss", "enemy" }
+local ON_UNIT = { player = "you", party = "a party member", boss = "a boss", enemy = "an enemy" }
 local RACIAL_NAMES = { ["voice:stoneform-ready"] = "Stoneform - Naowh",
     ["voice:shadowmeld-ready"] = "Shadowmeld - Naowh" }
 
@@ -28,7 +30,7 @@ local TEXT_BAD_RULE = ns.L("|cffff6060Check the spell ID, instance and sound. A 
 local TEXT_COPIED = ns.L("copied |cff0091ed%d|r %s from %s.")
 local TEXT_COPY_SKIPPED = ns.L("copied |cff0091ed%d|r %s from %s, and left %d already here alone.")
 
-local selectedDungeon
+local selectedDungeon, selectedAuras
 
 local function Refresh()
     UI:RefreshPage(true)
@@ -140,6 +142,13 @@ local function NewTrashRule(ability, instanceID)
         display = { type = "icon", text = "", dur = DEFAULT_LINGER } }
 end
 
+local function NewAuraRule(aura, instanceID)
+    return { name = aura.name, enabled = true,
+        trigger = { type = "auraSound", spellID = aura.spellID, mapID = instanceID, auraEvent = "Added",
+            target = aura.on },
+        display = { type = "icon", text = "", sound = I.AuraPick(aura.spellID), dur = DEFAULT_LINGER } }
+end
+
 local function PresetNames()
     local values, order = Bosses.PresetChoices()
     values[ACTIVE_PRESET] = ns.L("This Spec's Active Preset")
@@ -165,6 +174,15 @@ local function DungeonNames(catalogue)
     return names
 end
 
+-- Every dungeon either page lists; ExBoss can add older ones to the trash list.
+local function AuraDungeonNames()
+    local names, order = DungeonNames(I.Catalogue()), {}
+    for id, name in pairs(DungeonNames(I.AuraCatalogue())) do names[id] = name end
+    for id in pairs(names) do order[#order + 1] = id end
+    table.sort(order, function(a, b) return names[a] < names[b] end)
+    return names, order
+end
+
 local function Several(kind, scope, which, create)
     local rules, out, have = I.Rules(create) or {}, {}, {}
     for uid, rule in pairs(rules) do
@@ -176,10 +194,11 @@ local function Several(kind, scope, which, create)
         end
     end
     if which ~= "new" then return out end
-    for _, dungeon in ipairs(I.Catalogue()) do
+    local trash = kind == "exboss"
+    for _, dungeon in ipairs(trash and I.Catalogue() or I.AuraCatalogue()) do
         for _, ability in ipairs(dungeon.abilities) do
             if (scope == EVERYWHERE or scope == dungeon.id) and not have[dungeon.id .. ":" .. ability.spellID] then
-                out[#out + 1] = { saved = rules, alert = NewTrashRule(ability, dungeon.id),
+                out[#out + 1] = { saved = rules, alert = (trash and NewTrashRule or NewAuraRule)(ability, dungeon.id),
                     spellID = ability.spellID }
             end
         end
@@ -190,8 +209,14 @@ end
 local function ShowEditSeveral(kind)
     local Edit = Reminders.EditSeveral
     local trash = kind == "exboss"
-    local scopes, order = DungeonNames(I.Catalogue()), { EVERYWHERE }
-    for _, dungeon in ipairs(I.Catalogue()) do order[#order + 1] = dungeon.id end
+    local scopes, order
+    if trash then
+        scopes, order = DungeonNames(I.Catalogue()), {}
+        for _, dungeon in ipairs(I.Catalogue()) do order[#order + 1] = dungeon.id end
+    else
+        scopes, order = AuraDungeonNames()
+    end
+    table.insert(order, 1, EVERYWHERE)
     scopes[EVERYWHERE] = ns.L("Everywhere")
     if not trash then
         scopes[0] = ns.L("Every Dungeon or Raid")
@@ -201,10 +226,9 @@ local function ShowEditSeveral(kind)
     local fields = {
         Edit.Switch("Enabled", function(rule, v) rule.enabled = v end),
         Edit.Switch("Healer Reminder", function(rule, v) rule.healerReminder = v or nil end),
-        { label = "Sound", values = names, order = soundOrder, Set = function(rule, v) rule.display.sound = v end },
+        Edit.Sound(names, soundOrder, function(rule, v) rule.display.sound = v end, not trash and I.AuraPick or nil),
     }
     if trash then
-        fields[3] = Edit.Sound(names, soundOrder, fields[3].Set)
         local presets, presetOrder = PresetNames()
         fields[4] = Edit.Switch("Speak the Callout", function(rule, v) rule.display.tts = v end)
         fields[5] = Edit.Seconds("Warn Before It Is Ready", 0, 30, function(rule, v) rule.trigger.timeleft = v end)
@@ -220,8 +244,9 @@ local function ShowEditSeveral(kind)
     Edit.Show({
         title = trash and "Edit Several Trash Alerts" or "Edit Several Debuff Alerts",
         scopes = scopes, scopeOrder = order,
-        scope = trash and scopes[selectedDungeon] and selectedDungeon or EVERYWHERE,
-        which = trash and { "all", "on", "off", "new" } or { "all", "on", "off" }, fields = fields,
+        scope = trash and scopes[selectedDungeon] and selectedDungeon or scopes[selectedAuras] and not trash
+            and selectedAuras or EVERYWHERE,
+        which = { "all", "on", "off", "new" }, fields = fields,
         Items = function(scope, which, create) return Several(kind, scope, which, create) end,
         Valid = I.Valid, NewKey = I.NewKey,
         Changed = function()
@@ -306,12 +331,8 @@ local function EditorBody(panel, state, y)
               setValue = function(v) state.preset = v end })
         y = y - h
     else
-        y = Box(panel, "spell", "Debuff Spell ID", state, "spellID", ID_LETTERS, y)
-        local values, order = {}, {}
-        for _, dungeon in ipairs(I.Catalogue()) do
-            values[dungeon.id] = dungeon.name
-            order[#order + 1] = dungeon.id
-        end
+        y = Box(panel, "spell", "Aura Spell ID", state, "spellID", ID_LETTERS, y)
+        local values, order = AuraDungeonNames()
         if state.mapID ~= OTHER_INSTANCE and not values[state.mapID] then
             values[state.mapID] = state.mapID == 0 and ns.L("Every Dungeon or Raid")
                 or ns.L("Instance %d"):format(state.mapID)
@@ -321,7 +342,7 @@ local function EditorBody(panel, state, y)
         order[#order + 1] = OTHER_INSTANCE
         _, h = W:DualRow(panel, y,
             { type = "dropdown", text = ns.L("Dungeon"), values = values, order = order,
-              tooltip = ns.L("The list is the dungeons that have trash alerts. Pick Another Instance to type "
+              tooltip = ns.L("The list is the dungeons that have trash or debuff alerts. Pick Another Instance to type "
                   .. "an instance ID; 0 is every dungeon or raid."),
               getValue = function() return state.mapID end,
               setValue = function(v)
@@ -337,6 +358,8 @@ local function EditorBody(panel, state, y)
               getValue = function() return state.auraEvent end,
               setValue = function(v) state.auraEvent = v end },
             { type = "dropdown", text = ns.L("Unit"), values = UNITS, order = UNIT_ORDER,
+              tooltip = ns.L("Any Enemy needs enemy nameplates switched on, and hears a buff on any mob or boss "
+                  .. "that has one."),
               getValue = function() return state.target end,
               setValue = function(v) state.target = v end })
         y = y - h
@@ -385,6 +408,9 @@ Render = function(state)
         local rule = Rule(state)
         if not I.Valid(rule) then return ns.Print(TEXT_BAD_RULE) end
         I.Save(state.uid, rule)
+        if state.kind == "auraSound" then
+            selectedAuras = Reminders.AURAS[rule.trigger.mapID] and rule.trigger.mapID or ELSEWHERE
+        end
         dimmer:Hide()
         Refresh()
     end):SetPoint("BOTTOM", panel, "BOTTOM", 0, 16)
@@ -393,22 +419,23 @@ Render = function(state)
     dimmer:Show()
 end
 
--- rule nil starts a new alert, from ability (trash) or blank (debuff).
+-- rule nil starts a new alert, from the ability or aura listed, or blank.
 local function ShowEditor(kind, uid, rule, ability, mapID)
     local t, d = rule and rule.trigger or {}, rule and rule.display or {}
-    local catalogue = kind == "auraSound" and I.Catalogue() or {}
+    local _, dungeons = AuraDungeonNames()
     Render({
         kind = kind, uid = uid, display = d,
         subtitle = ability and ("%s  |  %s"):format(ability.mob, ns.L("Spell %d"):format(ability.spellID))
             or ns.L("Saved for this profile and spec."),
         name = rule and rule.name or ability and ability.name or "",
         spellID = tostring(t.spellID or ability and ability.spellID or ""),
-        mapID = t.mapID or mapID or (catalogue[1] and catalogue[1].id) or 0,
+        mapID = t.mapID or mapID or selectedAuras ~= ELSEWHERE and selectedAuras or dungeons[1],
         instanceID = tostring(t.mapID or 0),
         warn = t.timeleft or DEFAULT_WARN, dur = d.dur or DEFAULT_LINGER,
         preset = rule and rule.preset or ACTIVE_PRESET,
-        auraEvent = t.auraEvent or "Added", target = t.target or "player",
-        sound = d.sound or "none", tts = d.tts == true,
+        auraEvent = t.auraEvent or "Added", target = t.target or ability and ability.on or "player",
+        sound = d.sound or kind == "auraSound" and ability and I.AuraPick(ability.spellID) or "none",
+        tts = d.tts == true,
         enabled = not rule or rule.enabled ~= false, healer = rule ~= nil and rule.healerReminder == true,
     })
 end
@@ -502,8 +529,9 @@ end
 function ns.BuildDebuffsPage(parent, y)
     local W = UI.Widgets
     I.Refresh()
-    local _, h = W:Note(parent, "The game plays a sound when a debuff is applied, stacks or falls off you or your "
-        .. "party. Use the debuff's own aura spell ID. Alerts are saved per spec.", y)
+    local _, h = W:Note(parent, "The game plays a sound when a debuff lands on you or your party, or when a boss or "
+        .. "mob gains a buff. Switch one on to start with Naowh's call for it, or add any other by its aura spell "
+        .. "ID. Alerts are saved per spec.", y)
     y = y - h
     local status = UI.KeepFont(parent, "auraStatus", 11, nil, T.muted)
     status:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
@@ -522,46 +550,100 @@ function ns.BuildDebuffsPage(parent, y)
     y = y - 34
     y = ToolButtons(parent, y, "auraSound", ns.L("debuff alerts"))
 
+    local catalogue = I.AuraCatalogue()
+    local values, order = DungeonNames(catalogue), {}
+    for _, dungeon in ipairs(catalogue) do order[#order + 1] = dungeon.id end
+    local rules, uids, elsewhere = I.Rules(false) or {}, {}, false
+    for uid, rule in pairs(rules) do
+        if I.Valid(rule) and rule.trigger.type == "auraSound" then
+            uids[#uids + 1] = uid
+            elsewhere = elsewhere or not values[rule.trigger.mapID]
+        end
+    end
+    table.sort(uids)
+    if elsewhere then
+        values[ELSEWHERE] = ns.L("Saved for Other Instances")
+        order[#order + 1] = ELSEWHERE
+    end
+    if not values[selectedAuras] then selectedAuras = values[ELSEWHERE] and ELSEWHERE or order[1] end
+    _, h = W:DualRow(parent, y,
+        { type = "dropdown", text = ns.L("Dungeon"), width = 220, values = values, order = order,
+          getValue = function() return selectedAuras end,
+          setValue = function(v)
+              selectedAuras = v
+              Refresh()
+          end })
+    y = y - h - 6
+
+    local pane = Pane(parent, y)
+    local py = 0
+    local function AuraRow(uid, rule, aura, mapID)
+        local t = rule and rule.trigger
+        local row = Row(pane, py, uid, rule, C_Spell.GetSpellTexture((aura or t).spellID),
+            rule and rule.name or aura.name, rule
+            and ns.L("Aura %d on %s, when %s"):format(t.spellID, ns.L(ON_UNIT[t.target]),
+                ns.L(AURA_EVENTS[t.auraEvent]):lower())
+            or ns.L("%s, on %s, not set up"):format(aura.mob, ns.L(ON_UNIT[aura.on])))
+        row.onEdit = function() ShowEditor("auraSound", uid, rule, aura, mapID) end
+        if not rule then
+            row.onToggle = function(v)
+                if not v then return end
+                local new = NewAuraRule(aura, mapID)
+                if I.Valid(new) then
+                    I.Save(nil, new)
+                else
+                    ShowEditor("auraSound", nil, nil, aura, mapID)
+                end
+                Refresh()
+            end
+        end
+        py = py - ROW_H
+    end
+
+    if selectedAuras ~= ELSEWHERE then
+        local claimed = {}
+        for _, dungeon in ipairs(catalogue) do
+            for _, aura in ipairs(dungeon.id == selectedAuras and dungeon.abilities or {}) do
+                local mine
+                for _, uid in ipairs(uids) do
+                    local t = rules[uid].trigger
+                    if not mine and t.spellID == aura.spellID and t.mapID == dungeon.id then mine = uid end
+                end
+                if mine then claimed[mine] = true end
+                AuraRow(mine, rules[mine], aura, dungeon.id)
+            end
+        end
+        for _, uid in ipairs(uids) do
+            if rules[uid].trigger.mapID == selectedAuras and not claimed[uid] then AuraRow(uid, rules[uid]) end
+        end
+        return y + py - 12
+    end
+
     local names = DungeonNames(I.Catalogue())
     local groups, byMap = {}, {}
-    for uid, rule in pairs(I.Rules(false) or {}) do
-        if I.Valid(rule) and rule.trigger.type == "auraSound" then
-            local mapID = rule.trigger.mapID
+    for _, uid in ipairs(uids) do
+        local mapID = rules[uid].trigger.mapID
+        if not Reminders.AURAS[mapID] then
             local group = byMap[mapID]
             if not group then
-                group = { mapID = mapID, entries = {}, name = mapID == 0 and ns.L("Every Dungeon or Raid")
+                group = { mapID = mapID, uids = {}, name = mapID == 0 and ns.L("Every Dungeon or Raid")
                     or names[mapID] or ns.L("Instance %d"):format(mapID) }
                 byMap[mapID] = group
                 groups[#groups + 1] = group
             end
-            group.entries[#group.entries + 1] = { uid = uid, rule = rule }
+            group.uids[#group.uids + 1] = uid
         end
     end
     table.sort(groups, function(a, b)
         if (a.mapID == 0) ~= (b.mapID == 0) then return b.mapID == 0 end
         return a.name < b.name
     end)
-    if #groups == 0 then
-        _, h = W:Note(parent, "None yet. Add one with the button above.", y)
-        return y - h
-    end
-
-    local pane = Pane(parent, y)
-    local py = 0
     for _, group in ipairs(groups) do
         local heading = UI.KeepFont(pane, "group", 13, nil, T.accent)
         heading:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, py - 4)
         heading:SetText(group.name)
         py = py - 26
-        table.sort(group.entries, function(a, b) return a.uid < b.uid end)
-        for _, entry in ipairs(group.entries) do
-            local rule, t = entry.rule, entry.rule.trigger
-            local row = Row(pane, py, entry.uid, rule, C_Spell.GetSpellTexture(t.spellID), rule.name,
-                ns.L("Aura %d on %s, when %s"):format(t.spellID, t.target == "party" and ns.L("a party member")
-                    or ns.L("you"), ns.L(AURA_EVENTS[t.auraEvent]):lower()))
-            row.onEdit = function() ShowEditor("auraSound", entry.uid, rule) end
-            py = py - ROW_H
-        end
+        for _, uid in ipairs(group.uids) do AuraRow(uid, rules[uid]) end
     end
     return y + py - 12
 end

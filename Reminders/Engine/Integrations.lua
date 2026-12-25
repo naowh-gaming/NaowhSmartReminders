@@ -1,4 +1,4 @@
--- Integrations.lua: trash alerts off our own or ExBoss's trash timers, and debuff sounds the game plays itself.
+-- Integrations.lua: trash alerts off our own or ExBoss's trash timers, and aura sounds the game plays itself.
 local ns = _G.NaowhSmartReminders
 
 local GetTime = GetTime
@@ -8,7 +8,10 @@ local Reminders = ns.Reminders
 local S = Reminders.Settings
 
 local MIN_DELAY = 0.01
-local PARTY = { "party1", "party2", "party3", "party4" }
+local PLATES = 40
+local UNITS = { player = { "player" }, party = { "party1", "party2", "party3", "party4" },
+    boss = { "boss1", "boss2", "boss3", "boss4", "boss5" }, enemy = {} }
+for i = 1, PLATES do UNITS.enemy[i] = "nameplate" .. i end
 local TEXT_NO_ENGINE = ns.L("|cffff6060ExBoss is missing or too old, "
     .. "so only the dungeons listed here can fire trash alerts.|r")
 local TEXT_ENGINE_CHANGED = ns.L("The trash timer engine changed; reload before using trash alerts.")
@@ -43,7 +46,8 @@ local revision = 0
 local events
 
 -- profile.integrationRules[specID][uid] = { name, enabled, healerReminder, preset,
---     trigger = { type = "exboss"|"auraSound", spellID, mapID (0 = anywhere), timeleft, auraEvent, target },
+--     trigger = { type = "exboss"|"auraSound", spellID, mapID (0 = anywhere), timeleft, auraEvent,
+--         target = "player"|"party"|"boss"|"enemy" },
 --     display = { type, text, sound, tts, spellID, dur } }, the shape 1.x saved.
 function I.Rules(create, spec)
     local db, key = ns.DB(), tostring(spec or ns.CurrentSpec())
@@ -126,6 +130,30 @@ function I.Catalogue()
     end
     table.sort(out, function(a, b) return a.name < b.name end)
     return out
+end
+
+-- The Season 3 dungeons whose debuffs and enemy buffs Data/Auras.lua lists.
+function I.AuraCatalogue()
+    local out = {}
+    for instanceID, dungeon in pairs(Reminders.AURAS) do
+        local entry = { id = instanceID, name = dungeon.name, abilities = {} }
+        for _, aura in ipairs(dungeon.auras) do
+            entry.abilities[#entry.abilities + 1] = { spellID = aura.spellID, mob = aura.by, on = aura.on,
+                name = C_Spell.GetSpellName(aura.spellID) or aura.name }
+        end
+        out[#out + 1] = entry
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    return out
+end
+
+-- The sound key of the call listed for an aura.
+function I.AuraPick(spellID)
+    for _, dungeon in pairs(Reminders.AURAS) do
+        for _, aura in ipairs(dungeon.auras) do
+            if aura.spellID == spellID then return Reminders.NaowhCall(aura.call) end
+        end
+    end
 end
 
 function I.Eligible(rule, kind)
@@ -312,9 +340,9 @@ local function RefreshSounds()
             local t, path = rule.trigger, UI.SoundPathFor(rule.display.sound)
             local gated = RACIALS[rule.display.sound] and rule.display.sound or nil
             if type(path) == "string" and path ~= "" then
-                for _, unit in ipairs(t.target == "party" and PARTY or { "player" }) do
+                for _, unit in ipairs(UNITS[t.target]) do
                     wanted[unit .. ":" .. t.spellID .. ":" .. t.auraEvent .. ":" .. path] = {
-                        trigger = Enum.UnitAuraSoundTrigger[t.auraEvent], gated = gated,
+                        trigger = Enum.UnitAuraSoundTrigger[t.auraEvent], gated = gated, rule = rule,
                         info = { unitToken = unit, spellID = t.spellID, soundFileName = path,
                             outputChannel = "Master" } }
                 end
@@ -342,11 +370,15 @@ local function RefreshSounds()
             sounds[key], gatedSounds[key] = nil, nil
         end
     end
-    local count, refused, live = 0, false, {}
+    local count, refused, live, counted = 0, false, {}, {}
     for key, request in pairs(wanted) do
         if request.gated then racialState[request.gated].owned = true end
         sounds[key] = sounds[key] or C_UnitAuras.AddAuraSound(request.trigger, request.info)
-        if sounds[key] then count = count + 1 else refused = true end
+        if not sounds[key] then
+            refused = true
+        elseif not counted[request.rule] then
+            counted[request.rule], count = true, count + 1
+        end
         if sounds[key] and request.gated then
             live[request.gated] = true
             gatedSounds[key] = request.gated

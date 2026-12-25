@@ -1723,9 +1723,14 @@ ns.OpenOptionsWindow("Trash & Debuffs > Debuffs")
 Flush()
 Text("+ Add a Debuff Alert"):GetParent()._onClick()
 Flush()
-Field("Debuff Spell ID"):SetText("8001")
+Field("Aura Spell ID"):SetText("8001")
 Field("Name"):SetText("Rot")
-Text("Dungeon"):GetParent()._cfg.setValue(1762)
+for _, f in ipairs(frames) do
+    if f._cfg and f._cfg.text == "Dungeon" and f._cfg.values.other and f:IsShown() then
+        f._cfg.setValue(1762)
+        break
+    end
+end
 Flush()
 Text("Sound"):GetParent()._cfg.setValue("voice:stoneform-ready")
 Text("Save"):GetParent()._onClick()
@@ -2012,13 +2017,15 @@ do
         kickOut = false
         anchor.scripts.OnUpdate(anchor, 1)
         Check(not Bar("Preview").duration, "and is full again once it is back")
-        timers = {}
+        Flush()
+        local queued = #timers
         Fire("UNIT_SPELLCAST_INTERRUPTED", "nameplate1", "guid", 1, "A", 12)
         Fire("UNIT_SPELLCAST_CHANNEL_STOP", "nameplate2", "guid", 1, "B", 13)
         Fire("UNIT_SPELLCAST_INTERRUPTED", "target", "guid", 1, "C", 14)
         Fire("UNIT_SPELLCAST_CHANNEL_STOP", "nameplate3", "guid", 1, "", 15)
         Fire("UNIT_SPELLCAST_CHANNEL_STOP", "nameplate3", "guid", 1, nil, 16)
-        Check(Bar("Kicker A") and Bar("Kicker B") and not Bar("Kicker C") and not Bar("Kicker ") and #timers == 2,
+        Check(Bar("Kicker A") and Bar("Kicker B") and not Bar("Kicker C") and not Bar("Kicker ")
+            and #timers == queued + 2,
             "each interrupt on a nameplate gets a bar, a cast that just ended does not")
         Check(Offset("Preview") == 0 and Offset("Kicker B") == -23 and Offset("Kicker A") == -46,
             "yours stays on top, the newest interrupt next")
@@ -3142,6 +3149,148 @@ do
         Reminders.TIMELINE[3001] = realTimeline
     end
     TestEditSeveral()
+end
+
+do
+    local function TestAuras()
+        local Reminders = ns.Reminders
+        local realCall, realHas, saved = Reminders.NaowhCall, Reminders.HasNaowhSounds, I.Rules(true)
+        local kind, map, realSound = instance[2], instance[8], ns.UI.SoundPathFor
+        ns.DB().integrationRules[tostring(ns.CurrentSpec())] = {}
+        local function Find(sid)
+            for uid, rule in pairs(I.Rules(true)) do if rule.trigger.spellID == sid then return rule, uid end end
+        end
+        local function Registered(sid)
+            local n, units = 0, {}
+            for _, sound in pairs(auraSounds) do
+                if sound.info.spellID == sid then n = n + 1; units[sound.info.unitToken] = true end
+            end
+            return n, units
+        end
+        local function Toggle(text)
+            local label = Starting(text)
+            for _, f in ipairs(frames) do
+                if f.desc == label and f.toggle then f.toggle._set(true) end
+            end
+            Flush()
+        end
+
+        local seen, bad, dungeons = {}, {}, 0
+        for _, dungeon in pairs(Reminders.AURAS) do
+            dungeons = dungeons + 1
+            for _, aura in ipairs(dungeon.auras) do
+                local rule = { name = aura.name, trigger = { type = "auraSound", spellID = aura.spellID, mapID = 1,
+                    auraEvent = "Added", target = aura.on }, display = { type = "icon", text = "", sound = "x", dur = 3 } }
+                if seen[aura.spellID] or not I.Valid(rule) or not aura.call or not aura.by then
+                    bad[#bad + 1] = aura.spellID
+                end
+                seen[aura.spellID] = true
+            end
+        end
+        Check(dungeons == 8 and #bad == 0, "every Season 3 dungeon lists auras, each once: " .. table.concat(bad, ", "))
+        Check(not I.Valid({ name = "x", trigger = { type = "auraSound", spellID = 1, mapID = 1, auraEvent = "Added",
+            target = "raid" }, display = { type = "icon", text = "", sound = "x", dur = 3 } }), "an unknown unit is refused")
+
+        ns.UI.SoundPathFor = function(key) return key ~= "none" and key or nil end
+        Reminders.NaowhCall = function(word) return "call:" .. word end
+        ns.OpenOptionsWindow("Trash & Debuffs > Debuffs")
+        Flush()
+        Text("Dungeon"):GetParent()._cfg.setValue(1195)
+        Flush()
+        Check(not Text("Dungeon"):GetParent()._cfg.values.saved and Starting("Oshir, on you, not set up"),
+            "Debuffs lists a dungeon's auras with who casts them, and nothing saved means no list of others")
+        instance[2], instance[8] = "party", 1195
+        Toggle("Ravenous Wolf, on you, not set up")
+        local rule = Find(178139)
+        Check(rule and rule.enabled and rule.trigger.mapID == 1195 and rule.trigger.target == "player"
+            and rule.trigger.auraEvent == "Added" and rule.display.sound == "call:Fixate", "switching one on uses its own call")
+        Check(Registered(178139) == 1 and Starting("Aura 178139 on you, when applied")
+            and not Text("Dungeon"):GetParent()._cfg.values.saved, "and registers it with the game")
+        Toggle("Skulloc, on a boss, not set up")
+        local n, units = Registered(1322584)
+        Check(n == 5 and units.boss1 and units.boss5, "a buff on a boss listens to every boss")
+        Toggle("Fervent Shaman, on an enemy, not set up")
+        n, units = Registered(1336497)
+        Check(n == 40 and units.nameplate1 and units.nameplate40, "one on any enemy listens to every nameplate")
+        Check(I.auraStatus:find("^3 "), "the count is of alerts, not of units")
+        instance[8] = 2811
+        I.Refresh()
+        Check(Registered(1336497) == 0 and Registered(178139) == 0, "none of them listen in another dungeon")
+
+        Reminders.NaowhCall = function() end
+        Toggle("Makogg Emberblade, on you, not set up")
+        Check(not Find(1321957) and Text("Save") and Field("Aura Spell ID").text == "1321957",
+            "without Naowh's sounds the editor opens to pick one")
+        for _, f in ipairs(frames) do
+            if f._cfg and f._cfg.text == "Dungeon" and f._cfg.values.other and f:IsShown() then
+                f._cfg.setValue(2811)
+                break
+            end
+        end
+        Flush()
+        Text("Sound"):GetParent()._cfg.setValue("x")
+        Text("Save"):GetParent()._onClick()
+        Flush()
+        Check(Find(1321957) and Text("Dungeon"):GetParent()._cfg.getValue() == 2811, "saving one shows its dungeon")
+        Text("Dungeon"):GetParent()._cfg.setValue(1195)
+        Flush()
+        Toggle("Grom'kar Battlemaster, on an enemy, not set up")
+        Check(Text("Unit"):GetParent()._cfg.getValue() == "enemy", "and the editor starts on the aura's unit")
+        Text("Cancel"):GetParent()._onClick()
+
+        I.Rules(true).ix = { name = "Extra", enabled = true, trigger = { type = "auraSound", spellID = 178139,
+            mapID = 1195, auraEvent = "Removed", target = "party" },
+            display = { type = "icon", text = "", sound = "x", dur = 3 } }
+        ns.OpenOptionsWindow("Trash & Debuffs > Debuffs")
+        Flush()
+        Check(Starting("Aura 178139 on you, when applied") and Starting("Aura 178139 on a party member, when removed"),
+            "a second alert for a listed aura shows too")
+        local rows = 0
+        for _, f in ipairs(frames) do
+            if f.toggle and f.desc and f:IsShown() and f.desc.text == "Aura 178139 on you, when applied" then
+                rows = rows + 1
+            end
+        end
+        Check(rows == 1, "and each alert shows once")
+        I.Rules(true).iy = { name = "Old", enabled = true, trigger = { type = "auraSound", spellID = 1331323,
+            mapID = 0, auraEvent = "Added", target = "player" },
+            display = { type = "icon", text = "", sound = "x", dur = 3 } }
+        ns.OpenOptionsWindow("Trash & Debuffs > Debuffs")
+        Flush()
+        Check(not Starting("Aura 1331323") and Starting("Grom'kar Battlemaster, on you, not set up"),
+            "an alert for every dungeon is not mixed into one dungeon's list")
+        Text("Dungeon"):GetParent()._cfg.setValue("saved")
+        Flush()
+        Check(Text("Every Dungeon or Raid") and Starting("Aura 1331323 on you") and not Starting("Aura 178139"),
+            "it has a list of its own")
+
+        env.wipe(I.Rules(true))
+        Reminders.NaowhCall, Reminders.HasNaowhSounds = function(word) return "call:" .. word end, function() return true end
+        ns.OpenOptionsWindow("Trash & Debuffs > Debuffs")
+        Flush()
+        Check(Text("Dungeon"):GetParent()._cfg.getValue() ~= "saved", "that list goes with its last alert")
+        Text("Dungeon"):GetParent()._cfg.setValue(725)
+        Flush()
+        Text("Edit Several"):GetParent()._onClick()
+        Flush()
+        Text("Which"):GetParent()._cfg.setValue("new")
+        Text("Sound"):GetParent()._cfg.setValue("_picks")
+        Text("Apply"):GetParent()._onClick()
+        Flush()
+        local made, wrong = 0, 0
+        for _, r in pairs(I.Rules(true)) do
+            made = made + 1
+            if r.trigger.type ~= "auraSound" or r.trigger.mapID ~= 725 or not r.display.sound:find("^call:") then wrong = wrong + 1 end
+        end
+        Check(made == #Reminders.AURAS[725].auras and wrong == 0, "Edit Several can switch on a whole dungeon's auras")
+        Text("Close"):GetParent()._onClick()
+        ns.DB().integrationRules[tostring(ns.CurrentSpec())] = saved
+        Reminders.NaowhCall, Reminders.HasNaowhSounds = realCall, realHas
+        instance[2], instance[8] = kind, map
+        ns.UI.SoundPathFor = realSound
+        I.Refresh()
+    end
+    TestAuras()
 end
 
 do

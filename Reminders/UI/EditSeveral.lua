@@ -35,14 +35,14 @@ function EditSeveral.Seconds(label, from, to, Set)
     return { label = label, values = values, order = order, Set = Set }
 end
 
--- Naowh's Picks gives each ability its own call; one without a pick keeps the sound it has.
-function EditSeveral.Sound(values, order, Set)
+-- Naowh's Picks gives each ability its own call through Pick(spellID); one without a pick keeps the sound it has.
+function EditSeveral.Sound(values, order, Set, Pick)
     if Reminders.HasNaowhSounds() then
         values[PICKS] = ns.L("Naowh's Picks")
         table.insert(order, 1, PICKS)
     end
     return { label = "Sound", values = values, order = order, Set = function(alert, value, spellID)
-        if value == PICKS then value = Reminders.NaowhPick(spellID) end
+        if value == PICKS then value = (Pick or Reminders.NaowhPick)(spellID) end
         if value then Set(alert, value) end
     end }
 end
