@@ -189,6 +189,25 @@ page:Card({
 })
 
 page:Card({
+    id = "phaseBars", name = "Phase Warnings", order = 39, switch = "phaseBars",
+    help = "Counts a dungeon boss's health down to its next phase ability, for the bosses that have one: "
+        .. "Emberon, Gemellus and Fleshrender Nok'gar. The game hides boss health from addons, so this can "
+        .. "be shown but cannot play a sound. Move the bar in the HUD Editor.",
+    summary = function(store) return store.Get("phaseBars") and TEXT_ON or TEXT_OFF end,
+    rows = {
+        { key = "phaseBarLead", label = "Show This Much Health Early", slider = { 2, 15, 1 }, unit = PERCENT,
+          help = "How much health the boss still has to lose before the phase when the bar appears." },
+        Settings.Group("Layout"),
+        { key = "phaseBarWidth", label = "Width", slider = { 100, 600, 10 } },
+        { key = "phaseBarHeight", label = "Height", slider = { 12, 60, 1 } },
+        { key = "phaseBarTextSize", label = "Text Size", slider = { 8, 32, 1 } },
+        Settings.Group("Color"),
+        { key = "phaseBarColor", label = "When It Appears", colour = true },
+        { key = "phaseBarNearColor", label = "When the Phase Starts", colour = true },
+    },
+})
+
+page:Card({
     id = "raidDisplays", name = "Raid Reminder Displays", order = 40,
     help = "How big each raid and dungeon reminder display is. Move them in the HUD Editor.",
     rows = {

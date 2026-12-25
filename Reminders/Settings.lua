@@ -66,6 +66,15 @@ local DEFAULTS = {
     kickBarGrow = "DOWN",
     kickBarOwn = true,
     kickBarMarker = true,
+    phaseBars = false,
+    phaseBarLead = 5,
+    phaseBarWidth = 240,
+    phaseBarHeight = 24,
+    phaseBarTextSize = 13,
+    phaseBarMax = 1,
+    phaseBarMarker = false,
+    phaseBarColor = { r = 0.9, g = 0.7, b = 0.15 },
+    phaseBarNearColor = { r = 0.85, g = 0.2, b = 0.15 },
 }
 
 local Reminders = {}

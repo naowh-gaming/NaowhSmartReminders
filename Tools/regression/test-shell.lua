@@ -1903,6 +1903,90 @@ do
         RS.Set("kickBars", false)
     end
     TestCastBars()
+
+    local function TestPhases()
+        local frame, health
+        for _, f in ipairs(frames) do
+            local _, stack = debug.getupvalue(f.scripts.OnEvent or print, 1)
+            if type(stack) == "table" and stack.prefix == "phaseBar" then frame = f end
+        end
+        local function NewCurve()
+            local points = {}
+            return { SetType = function() end, AddPoint = function(_, x, y)
+                assert(not points[1] or x > points[#points][1], "curve points go up")
+                points[#points + 1] = { x, y }
+            end, At = function(_, x)
+                for i, p in ipairs(points) do
+                    if x <= p[1] then
+                        local before = points[i - 1]
+                        if not before or type(p[2]) == "table" then return p[2] end
+                        return before[2] + (p[2] - before[2]) * (x - before[1]) / (p[1] - before[1])
+                    end
+                end
+                return points[#points][2]
+            end }
+        end
+        local asked
+        env.C_CurveUtil = { CreateCurve = NewCurve, CreateColorCurve = NewCurve }
+        env.UnitHealthPercent = function(unit, _, curve)
+            asked = unit
+            return curve:At(health / 100)
+        end
+        local realColor = env.CreateColor
+        env.CreateColor = function(r, g, b) return { GetRGB = function() return r, g, b end } end
+        function methods:SetStatusBarColor(r) self.red = r end
+        local function Bar(name)
+            local text = Text(name)
+            return text and text:GetParent():GetParent()
+        end
+        local function Health(unit, percent)
+            health = percent
+            Fire("UNIT_HEALTH", unit)
+        end
+        local function Pull(id) Fire("ENCOUNTER_START", id, "Boss", 8, 5) end
+        local function Wipe(id) Fire("ENCOUNTER_END", id, "Boss", 8, 5, 0) end
+        local built = #frames
+        instance[2] = "party"
+        ns.Apply()
+        Check(frame and not frame:IsEventRegistered("ENCOUNTER_START") and #frames == built,
+            "phase warnings are off by default: no events, no frames")
+        RS.Set("phaseBars", true)
+        Pull(3001)
+        Check(not frame:IsEventRegistered("UNIT_HEALTH"), "a boss without a health phase is not watched")
+        Wipe(3001)
+        Pull(2558)
+        local bar = Bar("Sample 368990")
+        Check(bar and bar.alpha == 0 and frame:IsEventRegistered("UNIT_HEALTH"), "a boss with one is, hidden at first")
+        Health("boss1", 80)
+        Check(bar.alpha == 0, "far from the phase the bar stays hidden")
+        Health("boss1", 69)
+        Check(bar.alpha == 1 and math.abs(bar.fill.value - 2) < 0.001 and bar.fill.max == 5,
+            "close to it the bar shows how much health is left to go")
+        Health("boss1", 66)
+        Check(bar.alpha == 0, "once it starts the bar hides")
+        Health("boss1", 37)
+        Check(bar.alpha == 1 and math.abs(bar.fill.value - 4) < 0.001, "and comes back for the next one")
+        RS.Set("phaseBarLead", 10)
+        Health("boss1", 42)
+        Check(Bar("Sample 368990").alpha == 1 and Bar("Sample 368990").fill.max == 10, "it can be shown earlier")
+        Wipe(2558)
+        Check(not Bar("Sample 368990") and not frame:IsEventRegistered("UNIT_HEALTH"), "the end of the fight clears it")
+        Pull(1749)
+        Health("boss2", 62)
+        Check(asked == "boss2" and Bar("Sample 175755").alpha == 1, "each boss is read from its own frame")
+        ns.ShowUnlockMode()
+        Check(Bar("Sample 368990").alpha == 1 and not Bar("Sample 175755")
+            and not frame:IsEventRegistered("UNIT_HEALTH"), "the HUD Editor previews the bar")
+        ns.HideUnlockMode()
+        Wipe(1749)
+        Check(not Bar("Sample 368990"), "closing it clears the preview")
+        instance[2] = "none"
+        ns.Apply()
+        Check(not frame:IsEventRegistered("ENCOUNTER_START"), "leaving the dungeon stops listening")
+        RS.Set("phaseBars", false)
+        env.CreateColor = realColor
+    end
+    TestPhases()
 end
 
 local muteRow

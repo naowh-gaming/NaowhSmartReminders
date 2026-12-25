@@ -16,6 +16,10 @@
 - Party Interrupts shows who just interrupted what in a dungeon, with the raid marker of the mob,
   and your own interrupt's cooldown on top. It is off by default. Turn it on in Setup and move it
   in the HUD Editor.
+- Phase Warnings counts a dungeon boss's health down to its next phase ability: Emberon's Purging
+  Flames, Gemellus's Triplicate and Fleshrender Nok'gar's Dismount. It names the ability and shows
+  how much health is left to go. It is off by default. Turn it on in Setup and move it in the HUD
+  Editor.
 - Mute Game Sounds mutes every game sound (NPC dialogue, spell effects, music and ambience)
   and leaves text to speech, pings and sounds that come with addons playing. The game now
   plays text to speech on its Dialog channel, so turning that channel off also silenced

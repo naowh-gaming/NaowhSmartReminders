@@ -5,6 +5,7 @@
     <Script file="Data\TankHits.lua"/>
     <Script file="Data\BossModIDs.lua"/>
     <Script file="Data\Trash.lua"/>
+    <Script file="Data\Phases.lua"/>
     <Script file="UI\SetupPage.lua"/>
     <Script file="UI\PresetsPage.lua"/>
     <Script file="UI\BossesPage.lua"/>
@@ -16,6 +17,7 @@
     <Script file="View\CastBars.lua"/>
     <Script file="Engine\Kick.lua"/>
     <Script file="View\Interrupts.lua"/>
+    <Script file="View\Phases.lua"/>
     <Script file="Engine\Charges.lua"/>
     <Script file="Engine\Pick.lua"/>
     <Script file="Engine\Alert.lua"/>
