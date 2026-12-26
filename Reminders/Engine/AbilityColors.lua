@@ -32,7 +32,7 @@ end
 
 -- The game's own marks for a boss ability, by spell.
 local marks = {}
-local given, generation = false, 0
+local marked, given, generation = false, false, 0
 
 local function On() return S.Get("enabled") and S.Get("abilityColors") end
 
@@ -65,11 +65,12 @@ local function TypeOf(spellID)
 end
 
 local function LoadMarks()
-    if next(marks) then return end
+    if marked then return end
     for _, id in ipairs(C_EncounterEvents.GetEventList()) do
         local info = C_EncounterEvents.GetEventInfo(id)
         if info then marks[info.spellID] = info.icons end
     end
+    marked = next(marks) ~= nil
 end
 
 function Reminders.IsTankHit(spellID)
@@ -117,9 +118,11 @@ function Reminders.SetAbilityType(alert, kind)
     alert.abilityType = kind ~= AUTO and kind or nil
 end
 
+-- Also reads the marks ahead of the first pull, a few at a time, so asking for one mid-fight does not read them all.
 function Reminders.RefreshAbilityColors()
     local on = On()
-    if not (on or given) then return end
+    if not (on or given or (S.Get("enabled") and not marked)) then return end
+    local paint = on or given
     given = on
     generation = generation + 1
     local mine, i, ids, colors = generation, 1, nil, {}
@@ -136,13 +139,13 @@ function Reminders.RefreshAbilityColors()
             local info = C_EncounterEvents.GetEventInfo(ids[n])
             if info then
                 marks[info.spellID] = info.icons
-                for _, trigger in pairs(Enum.EncounterEventColorTrigger) do
+                for _, trigger in pairs(paint and Enum.EncounterEventColorTrigger or {}) do
                     C_EncounterEvents.SetEventColor(ids[n], trigger, colors[TypeOf(info.spellID)])
                 end
             end
         end
         i = i + CHUNK
-        if i <= #ids then C_Timer.After(0, Step) end
+        if i <= #ids then C_Timer.After(0, Step) else marked = next(marks) ~= nil end
     end
     C_Timer.After(0, Step)
 end

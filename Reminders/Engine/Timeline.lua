@@ -18,7 +18,7 @@ local Timeline = {}
 Reminders.Timeline = Timeline
 
 local encounterID, abilities
-local rehearsing = false
+local rehearsing, bossModNames = false, false
 local pending, bars = {}, {}
 
 -- A bar's spell is secret in combat; its length is not, so the length names the ability.
@@ -59,6 +59,16 @@ function Timeline.Lists(enc, sid)
     for _, list in pairs(Reminders.TIMELINE[enc] or {}) do
         for _, ability in ipairs(list) do
             if ability.spellID == sid and ability.listed ~= false then return true end
+        end
+    end
+    return false
+end
+
+-- Whether our data has a time for this ability on the boss, in any difficulty.
+function Timeline.Timed(enc, sid)
+    for _, list in pairs(Reminders.TIMELINE[enc] or {}) do
+        for _, ability in ipairs(list) do
+            if ability.spellID == sid then return true end
         end
     end
     return false
@@ -142,11 +152,14 @@ function Timeline.Encounter()
     return encounterID
 end
 
+-- The player may have changed the ability or the boss since the bar started.
 local function Schedule(id, entry, delay)
     entry.fireAt = GetTime() + delay
     entry.timer = C_Timer.NewTimer(math.max(0, delay), function()
         pending[id] = nil
-        Timeline.Call("timeline", entry.sid, entry.binding, entry.lead + math.min(0, delay))
+        local wanted, binding = Timeline.Wanted(entry.sid)
+        if not wanted then return Countdown.Stop(id) end
+        Timeline.Call("timeline", entry.sid, binding, entry.lead + math.min(0, delay))
     end)
 end
 
@@ -158,8 +171,16 @@ local function Drop(id)
     pending[id] = nil
 end
 
+-- Many boss modules start bars without saying which ability they are for, so the chosen boss mod only takes over once it
+-- has named one this pull.
 local function BossModTimes()
-    return not rehearsing and Reminders.BossModSource and Reminders.BossModSource() ~= nil
+    return bossModNames and Reminders.BossModSource() ~= nil
+end
+
+function Timeline.BossModNames()
+    if bossModNames then return end
+    bossModNames = true
+    for id in pairs(bars) do Drop(id) end
 end
 
 local function Start(id, sid, duration)
@@ -169,7 +190,7 @@ local function Start(id, sid, duration)
         or Reminders.SkipsTank(sid) and "left to the tanks" or "not on this boss")
     if not wanted then return end
     local lead = binding and binding.leadTime or S.Get("leadTime")
-    local entry = { sid = sid, binding = binding, lead = lead }
+    local entry = { sid = sid, lead = lead }
     pending[id] = entry
     Schedule(id, entry, duration - lead)
     Countdown.Start(id, sid, binding, duration, lead)
@@ -278,7 +299,8 @@ end
 
 local function Clear()
     for id in pairs(pending) do Drop(id) end
-    encounterID, abilities, bars, rehearsing = nil, nil, {}, false
+    encounterID, abilities, bars, rehearsing, bossModNames = nil, nil, {}, false, false
+    Tanking.Reset()
 end
 
 -- Stands in for the boss while it is rehearsed; nil ends it.

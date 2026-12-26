@@ -12,7 +12,7 @@ local Diag = ns.Reminders.Diagnostics
 local EXTERNAL = 0
 local REPEAT_SAME_TRIGGER, REPEAT_OTHER_TRIGGER = 12, 3
 local CHAT_GAP = 3
-local BOSS_UNIT = "^boss%d$"
+local BOSSES = { "boss1", "boss2", "boss3", "boss4", "boss5" }
 local TEXT_EXTERNAL_CHAT = "EXTERNAL!"
 local TEXT_AND = ns.L(" and ")
 
@@ -125,16 +125,22 @@ function Alert.Sound(trigger, sound)
     return UI.SoundPathFor(sound) ~= nil
 end
 
+local bosses = CreateFrame("Frame")
+bosses:SetScript("OnEvent", function(_, _, unit) Callout.ShowTarget(unit) end)
+
+local function WatchBosses()
+    if S.Get("enabled") and S.Get("castTargetBoss") then
+        bosses:RegisterUnitEvent("UNIT_SPELLCAST_START", unpack(BOSSES))
+    else
+        bosses:UnregisterAllEvents()
+    end
+end
+S.OnChange(function(key) if key == "enabled" or key == "castTargetBoss" then WatchBosses() end end)
+ns.OnApply(WatchBosses)
+
 local watch = CreateFrame("Frame")
 watch:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
-watch:RegisterEvent("UNIT_SPELLCAST_START")
-watch:SetScript("OnEvent", function(_, event, unit, _, castID)
-    if event == "UNIT_SPELLCAST_START" then
-        if S.Get("castTargetBoss") and unit:match(BOSS_UNIT) then
-            Callout.ShowTarget(unit)
-        end
-        return
-    end
+watch:SetScript("OnEvent", function(_, _, _, _, castID)
     if not (shown and S.Get("hideOnCast")) then return end
     for _, sid in ipairs(shown) do
         if Pick.Matches(sid, castID) then

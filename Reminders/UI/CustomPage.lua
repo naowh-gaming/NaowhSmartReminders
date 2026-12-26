@@ -33,6 +33,8 @@ local TEXT_REMINDER_OFF = ns.L("this reminder is switched off or belongs to anot
 local TEXT_NOTHING_TO_CALL = ns.L("nothing on that preset is talented and ready, so there is nothing to call.")
 local TEXT_BAD_TRIGGER = ns.L("|cffff6060Enter a spell ID or key, and a delay of zero or more seconds.|r")
 local TEXT_BAD_TIMELEFT = ns.L("|cffff6060Enter how many seconds before the bar ends, zero or more.|r")
+local TEXT_BAD_COUNTER = ns.L("|cffff6060Enter a counter such as 2, >3 or >3,+<7, or leave it blank.|r")
+local TEXT_NO_BOSS_MOD = ns.L("Needs BigWigs or DBM")
 local TEXT_TRIGGER_TIP = ns.L("Message fires when your boss mod announces the ability. Bar fires a set time before "
     .. "the ability's bar ends. Pull fires as the fight starts. Blank delays fire straight away.")
 local TEXT_COUNTER_TIP = ns.L("Blank fires every time. Match a count with >N, >=N, <N, <=N, !N (not N) or a bare "
@@ -63,6 +65,9 @@ local function Describe(r)
     else
         text = DEAD_TRIGGER:format(ns.L("%s, which this version does not fire"):format(
             ns.L(TRIGGER_NAMES[trigger.type] or tostring(trigger.type))))
+    end
+    if (trigger.type == "bwmsg" or trigger.type == "bwtimer") and not (_G.BigWigsLoader or _G.DBM) then
+        text = text .. "  " .. DEAD_TRIGGER:format(TEXT_NO_BOSS_MOD)
     end
     if r.specID and r.specID ~= ns.CurrentSpec() then
         local _, spec = GetSpecializationInfoByID(r.specID)
@@ -133,7 +138,9 @@ local function Save(state, ctx)
     if delayText ~= "" and not Custom.Delays(delayText) then return ns.Print(TEXT_BAD_TRIGGER) end
     if state.type ~= "pull" then
         trigger.spellID = Key(state.key)
-        trigger.counter = state.counter ~= "" and state.counter or nil
+        local counter = strtrim(state.counter)
+        if not Custom.ValidCounter(counter) then return ns.Print(TEXT_BAD_COUNTER) end
+        trigger.counter = counter ~= "" and counter or nil
         if not trigger.spellID then return ns.Print(TEXT_BAD_TRIGGER) end
     end
     if state.type == "bwtimer" then
@@ -183,7 +190,7 @@ Render = function(state, ctx)
     y = Box(panel, "delay", DELAY_LABEL[state.type], state, "delay", DELAY_LETTERS, y,
         state.type == "bwmsg" and TEXT_DELAY_TIP or nil)
 
-    local values, order = Bosses.PresetChoices()
+    local values, order = Bosses.PresetChoices(ctx.r and ctx.r.specID)
     if #order > 0 then
         _, h = W:DualRow(panel, y,
             { type = "dropdown", text = ns.L("Cooldown Preset"), values = values, order = order,
@@ -223,7 +230,8 @@ local function ShowEditor(inst, boss, uid)
     local set = Custom.Set(boss.encounterID)
     local r = uid and set and set[uid]
     local trigger = r and r.trigger or {}
-    local _, order = Bosses.PresetChoices()
+    local spec = r and r.specID
+    local _, order = Bosses.PresetChoices(spec)
     Render({
         name = r and r.name or "",
         type = TRIGGERS[trigger.type] and trigger.type or "bwmsg",
@@ -231,7 +239,7 @@ local function ShowEditor(inst, boss, uid)
         timeleft = tostring(trigger.timeleft or DEFAULT_TIMELEFT),
         counter = trigger.counter or "",
         delay = trigger.delay and tostring(trigger.delay) or "",
-        preset = r and r.preset or Bosses.ActivePreset() or order[1],
+        preset = r and r.preset or Bosses.ActivePreset(spec) or order[1],
         dur = r and r.dur or S.Get("lingerSec"),
         enabled = not r or r.enabled ~= false,
         healer = r and r.healerReminder == true or false,

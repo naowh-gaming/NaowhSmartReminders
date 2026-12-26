@@ -23,6 +23,9 @@ local MERGE_FOOT = 60
 local TEXT_EXPORT_TITLE, TEXT_IMPORT_TITLE = ns.L("Export Profile"), ns.L("Import")
 local TEXT_PROFILE = ns.L("Profile: %s. %s.")
 local TEXT_EXPORTED = ns.L("%d characters. Click the text, then Ctrl+A and Ctrl+C.")
+local TEXT_PACK_WHAT = ns.L("Profile: %s. Its reminders and settings as a pack, the kind naowh.gg releases take.")
+local TEXT_AS_PACK, TEXT_AS_PROFILE = ns.L("Make It a Pack"), ns.L("Make It a Profile")
+local TEXT_PACK_TIP = ns.L("A pack is what naowh.gg hands out. A profile string also carries your theme and font.")
 local TEXT_CLOSE, TEXT_IMPORT, TEXT_CANCEL = ns.L("Close"), ns.L("Import"), ns.L("Cancel")
 local TEXT_PASTE = ns.L("Paste a profile string above.")
 local TEXT_SHARED_BY = ns.L("%s, shared by %s on %s. Untick what you don't want.")
@@ -76,6 +79,17 @@ local function Title(panel, text)
     title:SetText(text)
 end
 
+local function PaintExport()
+    local text, why
+    if export.asPack then text, why = ns.ExportPack() else text, why = ns.ExportProfile(export.wanted) end
+    local name = ns.ActiveProfileName() or UNKNOWN
+    export.what:SetText(export.asPack and TEXT_PACK_WHAT:format(name) or TEXT_PROFILE:format(name, export.labels))
+    ns.SetButtonText(export.kind, export.asPack and TEXT_AS_PROFILE or TEXT_AS_PACK)
+    export.text = text or ""
+    export.box:SetText(export.text)
+    export.status:SetText(text and TEXT_EXPORTED:format(#text) or why or "")
+end
+
 local function BuildExport()
     local dimmer, panel = ns.MakeModal(EXPORT_W, EXPORT_H, "profileExport")
     Title(panel, TEXT_EXPORT_TITLE)
@@ -91,8 +105,14 @@ local function BuildExport()
     status:SetPoint("RIGHT", -PAD, 0)
     status:SetJustifyH("LEFT")
     local close = ns.Button(panel, TEXT_CLOSE, BUTTON_W, BUTTON_H, function() dimmer:Hide() end)
-    close:SetPoint("BOTTOM", 0, PAD)
-    return { dimmer = dimmer, box = box, what = what, status = status }
+    close:SetPoint("BOTTOMLEFT", panel, "BOTTOM", BUTTON_GAP, PAD)
+    local kind = ns.Button(panel, TEXT_AS_PACK, BUTTON_W, BUTTON_H, function()
+        export.asPack = not export.asPack
+        PaintExport()
+    end)
+    kind:SetPoint("BOTTOMRIGHT", panel, "BOTTOM", -BUTTON_GAP, PAD)
+    ns.Tooltip(kind, TEXT_AS_PACK, TEXT_PACK_TIP)
+    return { dimmer = dimmer, box = box, what = what, status = status, kind = kind }
 end
 
 local function PartLabels(wanted)
@@ -105,17 +125,8 @@ end
 
 function ns.ShowProfileExport(wanted)
     if not export then export = BuildExport() end
-    export.what:SetText(TEXT_PROFILE:format(ns.ActiveProfileName() or UNKNOWN, PartLabels(wanted)))
-    local text, why = ns.ExportProfile(wanted)
-    if text then
-        export.text = text
-        export.box:SetText(export.text)
-        export.status:SetText(TEXT_EXPORTED:format(#text))
-    else
-        export.text = ""
-        export.box:SetText("")
-        export.status:SetText(why or "")
-    end
+    export.wanted, export.labels, export.asPack = wanted, PartLabels(wanted), false
+    PaintExport()
     export.dimmer:Show()
 end
 

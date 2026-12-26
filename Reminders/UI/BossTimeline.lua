@@ -24,6 +24,7 @@ local TEXT_NOTHING_HELP = ns.L("Every defensive on the preset is still on cooldo
 local TEXT_FOR = ns.L("%s at %s")
 local TEXT_COOLDOWNS = ns.L("Worked out from base cooldowns. Talents that shorten one are not counted, so you may have "
     .. "more ready than this.")
+local RED = "|cffff6060%s|r"
 local TEXT_NO_CASTS = ns.L("No timing for this one")
 local TEXT_NO_TIMINGS = ns.L("We have no timings for this boss yet, so its timeline is empty.")
 
@@ -186,18 +187,19 @@ local function PressLane(panel, view, scale)
 end
 
 local function Marks(lane, ability, scale)
+    local calls = ability.on and not ability.blocked
     for _, at in ipairs(ability.times) do
         local edge = UI.Keep(lane, "markEdge", NewMark(1))
         edge:SetSize(MARK, MARK)
         edge:SetPoint("CENTER", lane, "LEFT", GUTTER + at * scale, 0)
         edge:SetColorTexture(ability.color.r, ability.color.g, ability.color.b, 1)
-        edge:SetAlpha(ability.on and 1 or 0)
+        edge:SetAlpha(calls and 1 or 0)
         local icon = UI.Keep(lane, "markIcon", NewMark(2))
         icon:SetSize(MARK - 3, MARK - 3)
         icon:SetPoint("CENTER", edge)
         icon:SetTexture(ability.icon)
-        icon:SetDesaturated(not ability.on)
-        icon:SetAlpha(ability.on and 1 or OFF_ALPHA)
+        icon:SetDesaturated(not calls)
+        icon:SetAlpha(calls and 1 or OFF_ALPHA)
     end
 end
 
@@ -218,13 +220,14 @@ local function Lane(panel, y, ability, view, scale)
     local c = ability.on and T.fg or T.muted
     lane.title:SetTextColor(c.r, c.g, c.b, 1)
     lane.title:SetText(ability.title)
-    ns.Tooltip(lane, ability.title, ability.tip)
+    ns.Tooltip(lane, ability.title, ability.blocked and RED:format(ability.blocked) .. "\n\n" .. ability.tip
+        or ability.tip)
     if ability.times then
         Marks(lane, ability, scale)
-    elseif view.length then
+    elseif view.length or ability.blocked then
         local none = UI.KeepFont(lane, "none", 11, nil, T.muted)
         none:SetPoint("LEFT", GUTTER, 0)
-        none:SetText(TEXT_NO_CASTS)
+        none:SetText(ability.blocked and RED:format(ability.blocked) or TEXT_NO_CASTS)
     end
     return y - LANE_H
 end
@@ -241,7 +244,8 @@ local function Connectors(over, view, scale, laneY)
     end
 end
 
--- view: enc; abilities = { { spellID, title, icon, color, on, tip, times = seconds from the pull or nil }, ... };
+-- view: enc; abilities = { { spellID, title, icon, color, on, tip, times = seconds from the pull or nil,
+-- blocked = why one that is on can't be called }, ... };
 -- length = seconds laid out, or nil without timings; forecast from Forecast.Build; selected = a spell ID; presets,
 -- presetOrder, getPreset and setPreset; onSelect(ability) and onToggle(ability, on). The bar along the top is left for
 -- the page to fill. Returns the panel.

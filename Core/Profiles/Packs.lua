@@ -1,4 +1,5 @@
--- Packs.lua: reads Smart Reminders 1.x pack strings (NSRPACK2:, optionally naowh.gg-signed) as profile strings.
+-- Packs.lua: pack strings (NSRPACK2:), the kind Smart Reminders 1.x shares and naowh.gg hands out: read as profile
+-- strings, and written. naowh.gg signs either kind for the account that downloads it.
 local ns = _G.NaowhSmartReminders
 
 local PREFIX = "NSRPACK2:"
@@ -11,8 +12,6 @@ local MAX_DEPTH = 32
 local MAX_RULES = 500
 local MAX_NAME = 120
 local MAX_TEXT = 200
-local SECTIONS = { "presets", "activePreset", "bossLists", "callouts", "customReminders", "abilityBindings",
-    "audioOff", "raidReminders", "integrationRules" }
 local FLAT_VALUES = { activePreset = "string", bossLists = "table", callouts = "string", audioOff = "boolean",
     bossPreset = "string", bossOff = "boolean", sounds = "string", disabled = "boolean" }
 local NESTED = { "presets", "customReminders", "raidReminders", "integrationRules" }
@@ -44,6 +43,7 @@ local TEXT_EMPTY = ns.L("The pack is empty.")
 local TEXT_SEVERAL = ns.L("This string holds several profiles. Only a single-profile pack can be imported.")
 local TEXT_A_PACK = ns.L("a pack")
 local TEXT_ITS_CURATOR = ns.L("its curator")
+local TEXT_NOTHING_TO_EXPORT = ns.L("There is nothing to export yet.")
 
 local function Copy(v)
     if type(v) ~= "table" then return v end
@@ -238,7 +238,7 @@ end
 
 local function ValidData(data)
     if not PlainData(data, {}, 0, { MAX_NODES }) then return false end
-    for _, field in ipairs(SECTIONS) do
+    for _, field in ipairs(TABLES) do
         local t = data[field]
         if t ~= nil and type(t) ~= "table" then return false end
         for _, inner in pairs(t or {}) do
@@ -258,18 +258,19 @@ end
 local function ApplySettings(tr, settings)
     local defaults = ns.Reminders.DEFAULTS
     for k, v in pairs(settings) do
-        if k == "pos" then
-            tr.pos = Copy(v)
-        elseif type(v) == type(defaults[k]) and not (k == "coveredSkip" and settings.coveredSkipDefaultOn == nil) then
-            tr[k] = v
+        if type(k) == "string" and k:find("[pP]os$") and Fields(v, POS_FIELDS) then
+            tr[k] = Copy(v)
+        elseif defaults[k] ~= nil and Fits(v, defaults[k])
+            and not (k == "coveredSkip" and settings.coveredSkipDefaultOn == nil) then
+            tr[k] = Copy(v)
         end
     end
-    ns.SplitSoundSwitch(tr)
+    if settings.tankHitSound == nil then ns.SplitSoundSwitch(tr) end
 end
 
 local function Profile(payload)
     local data, tr = payload.data, {}
-    for _, field in ipairs(SECTIONS) do
+    for _, field in ipairs(TABLES) do
         if type(data[field]) == "table" then tr[field] = Copy(data[field]) end
     end
     if type(data.settings) == "table" then ApplySettings(tr, data.settings) end
@@ -292,21 +293,11 @@ local function Unpack(text)
     return payload
 end
 
-local function DecodePack(text)
-    local license
-    local at = text:find(LICENSE_MARKER, 1, true)
-    if at then
-        text, license = text:sub(1, at - 1), text:sub(at + #LICENSE_MARKER)
-    end
+local function DecodePack(text, licensed)
     local payload, why = Unpack(text:sub(#PREFIX + 1))
     if not payload then return nil, why end
     if payload.format ~= PACK_FORMAT then return nil, TEXT_NEWER end
-    payload.licensed = nil
-    if license then
-        local ok, err = ns.CheckPackLicense(license)
-        if not ok then return nil, err end
-        payload.licensed = true
-    end
+    payload.licensed = licensed
     if type(payload.profiles) == "table" and next(payload.profiles) ~= nil then return nil, TEXT_SEVERAL end
     if type(payload.data) ~= "table" then return nil, TEXT_EMPTY end
     if not ValidData(payload.data) then return nil, TEXT_DAMAGED end
@@ -320,11 +311,56 @@ end
 
 local DecodeProfile = ns.DecodeProfile
 
-function ns.DecodeProfile(text)
+-- trusted: a string this account has already imported, whose licence may have run out since.
+function ns.DecodeProfile(text, trusted)
     local plain = (text or ""):gsub("%s", "")
-    if plain:sub(1, #PREFIX) == PREFIX then return DecodePack(plain) end
-    local payload, why = DecodeProfile(text)
-    local reminders = payload and ns.Profiles.Reminders(payload)
-    if reminders then DropBroken(reminders) end
-    return payload, why
+    local body, licensed = plain, nil
+    local at = plain:find(LICENSE_MARKER, 1, true)
+    if at then
+        if not trusted then
+            local ok, err = ns.CheckPackLicense(plain:sub(at + #LICENSE_MARKER))
+            if not ok then return nil, err end
+        end
+        body, licensed = plain:sub(1, at - 1), true
+    end
+    local pack = body:sub(1, #PREFIX) == PREFIX
+    local payload, why
+    if pack then payload, why = DecodePack(body, licensed) else payload, why = DecodeProfile(body) end
+    if not payload then return nil, why end
+    payload.text = plain
+    local reminders = not pack and ns.Profiles.Reminders(payload)
+    if reminders then
+        DropBroken(reminders)
+        if licensed then
+            reminders.importedPack = { name = payload.name or TEXT_A_PACK, author = payload.author or TEXT_ITS_CURATOR,
+                licensed = true }
+        end
+    end
+    return payload
+end
+
+-- The profile in use as a pack string. 1.x refuses one with a debuff alert for a boss or an enemy.
+function ns.ExportPack()
+    local LS, LD = LibStub("LibSerialize", true), LibStub("LibDeflate", true)
+    if not (LS and LD) then return nil, TEXT_NO_LIBRARIES end
+    local root = ns.SettingsRoot()
+    local locked = ns.Profiles.Lock(root)
+    if locked then return nil, locked end
+    local tr = ns.Reminders.Appearance.Merged(root.tankReminder or {})
+    ns.UpgradeBindings(tr)
+    local data = { bindingsBySpec = true, leadTime = tr.leadTime, voiceNone = tr.voiceNone }
+    -- Without these the importer reads the switches as 1.x's, which meant something else.
+    local settings, any = { coveredSkipDefaultOn = true, tankHitSound = tr.tankHitSound == true }, false
+    for _, field in ipairs(TABLES) do
+        if type(tr[field]) == "table" and next(tr[field]) then
+            data[field], any = tr[field], true
+        end
+    end
+    for key, value in pairs(tr) do
+        if ns.Reminders.DEFAULTS[key] ~= nil or key:find("[pP]os$") then settings[key] = value end
+    end
+    if not any then return nil, TEXT_NOTHING_TO_EXPORT end
+    data.settings = settings
+    return PREFIX .. LD:EncodeForPrint(LD:CompressDeflate(LS:Serialize({ format = PACK_FORMAT,
+        name = ns.ActiveProfileName(), author = UnitName("player"), made = date("%Y-%m-%d"), data = data })))
 end

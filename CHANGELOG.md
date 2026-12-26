@@ -69,7 +69,7 @@
 - A debuff alert can also listen for a buff on a boss or on any enemy with a nameplate, such as an
   enrage or a shield.
 - Edit Several changes many trash alerts, debuff alerts or boss abilities at once, and can undo it. It
-  can also set up every trash ability of a dungeon in one go.
+  can also set up every trash ability of a dungeon in one go, switched off until you turn them on.
 - Boss Timeline shows a boss's next abilities as icons that slide along a track and reach the end as
   they land, with the ability's name, a countdown and the game's role icons. It works on every boss
   the game has a timeline for, in dungeons and raids. It is off by default. Turn it on under Timers
@@ -106,12 +106,26 @@
   leaves text to speech, pings and sounds that come with addons playing. The game now plays text to
   speech on its Dialog channel, so turning that channel off also silenced spoken callouts. Turn it
   on under Sound.
+- Export can make a reminder pack of your profile, the kind naowh.gg hands out.
 
 ### Fixed
 - A raid reminder set to the start of phase 1 no longer misses the pull.
 - Testing a boss ability or a callout no longer writes "EXTERNAL!" to your group.
 - Deleting a cooldown preset says when bosses or boss abilities use it, and puts them on your active preset.
 - The Trash page says when an alert you switched on can't fire because we have no timing for its cast.
+  Boss pages do too, and leave those abilities out of the count.
+- Importing a newer version of a pack or profile keeps the changes you made to the old one.
+- Creating a profile only switches the character you are on.
+- Choosing BigWigs or DBM no longer silences callouts on bosses it has no named timers for.
+- Raid reminders set to a BigWigs message or bar work whichever boss timers you use.
+- A bar that DBM corrects moves its callout too, and switching an ability or boss off mid-pull is obeyed at once.
+- A defensive you can't cast right now is no longer called. One you are only short of power for still is.
+- Copying from another spec matches presets by name instead of picking an unrelated one.
+- Raid and defensive reminders that could never show are refused with a reason, and ones that need a boss mod
+  you do not have say so.
+- Changing spec or profile closes open editors, so they no longer save into the wrong one.
+- Defensives called together move as one when you reorder a preset.
+- A boss can go back to your spec's active preset after having one of its own.
 
 ## 1.4.32
 

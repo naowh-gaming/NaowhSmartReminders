@@ -704,6 +704,19 @@ local function ReuseShell(shell, width, height)
     return shell.dimmer, panel
 end
 
+local modalSpec, modalData
+
+-- An open dialog would save what it was opened for into the new spec or profile.
+local function CloseStaleModals()
+    local spec, data = ns.CurrentSpec(), ns.DB()
+    if spec ~= modalSpec or data ~= modalData then
+        for key, shell in pairs(shells) do
+            if key ~= "confirmReload" then shell.dimmer:Hide() end
+        end
+    end
+    modalSpec, modalData = spec, data
+end
+
 local function OnModalKeyDown(self, key)
     if InCombatLockdown() then return end
     if key == "ESCAPE" then
@@ -1431,11 +1444,7 @@ function ns.CreateProfile(name, overwrite)
     if not name then return false, err end
     local sv = DB()
     sv.profiles[name] = {}
-    sv.defaultProfile = name
-    for char in pairs(sv.charActive) do sv.charActive[char] = name end
-    activeRoot = nil
-    ns.QueueReapply()
-    return true
+    return ns.SwitchProfile(name)
 end
 
 local function DeepCopy(t)
@@ -1463,6 +1472,7 @@ end
 function ns.ResetProfileNamed(name)
     local sv = DB()
     if type(sv.profiles[name]) ~= "table" then return false, ns.L(ERR_NO_PROFILE) end
+    sv.profiles[name].importedText = nil
     if name == sv.charActive[CharKey()] then
         ns.SettingsRoot().tankReminder = nil
         ns.QueueReapply()
@@ -1522,6 +1532,7 @@ local function RunReapply()
 end
 
 function ns.QueueReapply()
+    CloseStaleModals()
     if reapplyPending then return end
     reapplyPending = true
     C_Timer.After(0, RunReapply)

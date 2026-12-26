@@ -127,9 +127,11 @@ end
 local function AddPreset(name)
     local presets = Presets(true)
     local n = 1
-    while presets["p" .. n] do n = n + 1 end
-    presets["p" .. n] = { name = name, list = {} }
-    Select("p" .. n)
+    -- Apart from the keys an update to an imported profile can add.
+    local prefix = ns.SettingsRoot().importedText and "own" or "p"
+    while presets[prefix .. n] do n = n + 1 end
+    presets[prefix .. n] = { name = name, list = {} }
+    Select(prefix .. n)
 end
 
 -- How many bosses and boss abilities this spec has set to a preset. clear puts them back on the one in use.
@@ -192,12 +194,13 @@ local function SetOnList(sid, on)
     end
 end
 
-local function Move(sid, dest)
+-- spells: the row's, which a Called Together set moves as one. dest: the list index of the row it lands on.
+local function Move(spells, dest)
     local list = List()
-    local at = IndexOf(list, sid)
-    if not at then return end
-    table.remove(list, at)
-    table.insert(list, math.max(1, math.min(dest, #list + 1)), sid)
+    local target, down = list[dest], dest > IndexOf(list, spells[1])
+    for _, sid in ipairs(spells) do table.remove(list, IndexOf(list, sid)) end
+    local at = IndexOf(list, target) + (down and 1 or 0)
+    for i, sid in ipairs(spells) do table.insert(list, at + i - 1, sid) end
 end
 
 -- profile.hidden / profile.custom [spec][tostring(spellID)] = true
@@ -606,7 +609,7 @@ local function NewRow(card)
         self:SetAlpha(1)
         local dest = DropIndex()
         if dest and dest ~= self.index then
-            Move(self.sid, dest)
+            Move(self.spells, dest)
             Refresh()
         end
     end)
@@ -627,7 +630,7 @@ local function Row(card, y, spells, name, onList)
     row:SetPoint("TOPLEFT", 0, y)
     row:SetPoint("RIGHT")
     row:SetAlpha(1)
-    row.sid, row.index = spells[1], nil
+    row.spells, row.index = spells, nil
     local x = onList and NUMBER_W + PAD or PAD
     for _, sid in ipairs(spells) do
         Timeline.KeepPress(row, sid, ORB, onList and Known(sid)):SetPoint("LEFT", x, 0)
@@ -710,7 +713,7 @@ local function OrderCard(card, preset, several)
             row.action:SetShown(dest ~= nil)
             ns.SetButtonText(row.action, "Move Up")
             row.action._onClick = function()
-                Move(sid, dest)
+                Move(spells, dest)
                 Refresh()
             end
             row.cog.tip = set and ns.L("Settings: what each one is called, and leaving the set.")

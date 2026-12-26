@@ -451,9 +451,16 @@ end
 
 local watch = CreateFrame("Frame")
 watch:RegisterEvent("PLAYER_LOGIN")
+watch:RegisterEvent("ENCOUNTER_END")
 watch:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 watch:SetScript("OnEvent", function(_, event, _, _, spellID)
     if event == "PLAYER_LOGIN" then return Build() end
+    if event == "ENCOUNTER_END" then
+        if previewTicker then return end
+        for _, a in pairs(anchors) do ReleaseAll(a) end
+        while #glows > 0 do StopGlow(glows[#glows]) end
+        return
+    end
     for _, a in pairs(anchors) do
         for i = #a.active, 1, -1 do
             if a.active[i].hideAfterCastID == spellID then Release(a, a.active[i]) end

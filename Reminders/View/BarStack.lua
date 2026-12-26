@@ -10,7 +10,7 @@ local Parts = ns.Shared.Parts
 
 local CARD = "Smart Reminders/Setup:%ss"
 local BAR_TEXTURE = "Interface\\AddOns\\NaowhSmartReminders\\Core\\Media\\NaowhGradient.tga"
-local MARKER_TEXTURE = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"
+local MARKER_TEXTURE = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_%d"
 local TEXT_INSET = 4
 local TIME_WIDTH = 3
 local TICK = 0.1
@@ -82,7 +82,6 @@ local function NewBar(stack)
     over:SetFrameLevel(fill:GetFrameLevel() + 1)
     bar.over = over
     bar.marker = over:CreateTexture(nil, "OVERLAY")
-    bar.marker:SetTexture(MARKER_TEXTURE)
     bar.marker:SetPoint("LEFT", 2, 0)
     bar.name = over:CreateFontString(nil, "OVERLAY")
     bar.name:SetJustifyH("LEFT")
@@ -130,10 +129,10 @@ function Stack:Full(bar)
     self:Run(bar)
 end
 
--- The index can be secret; its type is not. rightOf is the text the name has to stop at.
+-- The index can be secret; its type is not. From 12.2 the game refuses a secret one in SetRaidTargetIconTexture. rightOf is the text the name has to stop at.
 function Stack:Label(bar, name, index, rightOf)
     local marked = self:Get("Marker") and type(index) == "number"
-    if marked then SetRaidTargetIconTexture(bar.marker, index) end
+    if marked then bar.marker:SetTexture(MARKER_TEXTURE:format(index)) end
     bar.marker:SetShown(marked)
     bar.name:ClearAllPoints()
     bar.name:SetPoint("LEFT", marked and self:Get("Height") or TEXT_INSET, 0)

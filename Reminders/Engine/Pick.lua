@@ -70,6 +70,17 @@ function Pick.TrinketLength(sid)
     return learned and learned[tostring(sid)] or TRINKET_DEFAULT_CD
 end
 
+-- The current spec's preset with the name of another spec's; a preset's key means nothing outside its own spec.
+function Pick.SamePreset(key, from)
+    local presets = ns.DB().presets or {}
+    local theirs = presets[from] and presets[from][key]
+    local found
+    for mine, preset in pairs(theirs and theirs.name and presets[tostring(ns.CurrentSpec())] or {}) do
+        if preset.name == theirs.name and (not found or mine < found) then found = mine end
+    end
+    return found
+end
+
 -- The preset's list, and its Call Together set: profile.presets[spec][key].together[tostring(spellID)] = true.
 function Pick.List(specID, presetKey)
     local db = ns.DB()
@@ -94,7 +105,8 @@ local function Disabled(sid)
     return disabled and disabled[sid] == true
 end
 
--- isActive and isOnGCD are NeverSecret, so this answers in restricted combat too.
+-- isActive and isOnGCD are NeverSecret, so this answers in restricted combat too. A spell the game will not let you
+-- cast right now, whether for a form or a missing proc, is not ready; one short of power is.
 function Pick.Ready(sid)
     local slot = Trinkets()[sid]
     if slot then
@@ -104,9 +116,14 @@ function Pick.Ready(sid)
         return left <= 0
     end
     local charges = Charges.Available(sid)
-    if charges then return charges > 0 end
-    local info = C_Spell.GetSpellCooldown(sid)
-    return not (info and info.isActive and not info.isOnGCD)
+    if charges then
+        if charges <= 0 then return false end
+    else
+        local info = C_Spell.GetSpellCooldown(sid)
+        if not info or (info.isActive and not info.isOnGCD) then return false end
+    end
+    local usable, noPower = C_Spell.IsSpellUsable(C_Spell.GetOverrideSpell(sid))
+    return usable or noPower
 end
 
 function Pick.Usable(list)

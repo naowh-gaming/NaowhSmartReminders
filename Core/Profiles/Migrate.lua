@@ -201,13 +201,17 @@ local function RenameBarrage(all)
     end
 end
 
--- Brings ability settings saved or shared by 1.x up to date. It waits for the profile to be in use and the spec known.
-ns.OnApply(function()
-    local db, spec = ns.DB(), ns.CurrentSpec()
-    if not db.abilityBindings or spec == 0 then return end
+-- Brings ability settings saved or shared by 1.x up to date. It needs the spec to be known.
+function ns.UpgradeBindings(t)
+    local spec = ns.CurrentSpec()
+    if not t.abilityBindings or spec == 0 then return false end
     local split
-    db.abilityBindings, split = SplitBySpec(db.abilityBindings, tostring(spec))
-    local shared = ShareOut(db.abilityBindings)
-    RenameBarrage(db.abilityBindings)
-    if split or shared then ns.UI:RefreshPage(true) end
+    t.abilityBindings, split = SplitBySpec(t.abilityBindings, tostring(spec))
+    local shared = ShareOut(t.abilityBindings)
+    RenameBarrage(t.abilityBindings)
+    return split or shared
+end
+
+ns.OnApply(function()
+    if ns.UpgradeBindings(ns.DB()) then ns.UI:RefreshPage(true) end
 end)

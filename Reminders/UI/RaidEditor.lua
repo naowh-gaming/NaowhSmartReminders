@@ -38,6 +38,9 @@ local TEXT_GLOW_TIP = ns.L("Nameplate Glow does nothing inside dungeons and raid
 local TEXT_NEED_SPELL = ns.L("|cffff6060Enter the ability's spell ID.|r")
 local TEXT_NEED_DELAY = ns.L("|cffff6060Enter a delay of zero or more seconds.|r")
 local TEXT_NEED_PHASE = ns.L("|cffff6060Enter a phase number of 1 or more.|r")
+local TEXT_NEED_PLAYER = ns.L("|cffff6060Enter the player to glow.|r")
+local TEXT_NEED_TEXT = ns.L("|cffff6060Enter the text to show, or pick a sound.|r")
+local TEXT_NO_BIGWIGS, TEXT_NO_BOSS_MOD = ns.L("Needs BigWigs"), ns.L("Needs BigWigs or DBM")
 
 local RaidEditor = {}
 Reminders.RaidEditor = RaidEditor
@@ -93,13 +96,18 @@ function RaidEditor.Describe(entry)
         trigger = DEAD_TRIGGER:format(ns.L("%s, which this version does not fire"):format(
             ns.L(OLD_TRIGGERS[t.type] or tostring(t.type))))
     end
+    if (t.type == "bwmsg" or t.type == "bwtimer") and not _G.BigWigsLoader then
+        trigger = trigger .. "  " .. DEAD_TRIGGER:format(TEXT_NO_BIGWIGS)
+    elseif t.type == "stage" and not (_G.BigWigsLoader or _G.DBM) then
+        trigger = trigger .. "  " .. DEAD_TRIGGER:format(TEXT_NO_BOSS_MOD)
+    end
     local d = entry.display or {}
     return ("%s  |cff9a9ea6%s, for %s|r"):format(trigger, ns.L(DISPLAYS[d.type] or tostring(d.type)), Who(entry.target))
 end
 
 local function NewState(entry, abilitySpellID)
     local t = entry and entry.trigger or { type = "bwtimer" }
-    local target = entry and entry.target or { all = false }
+    local target = entry and entry.target or { all = true }
     local d = entry and entry.display or { type = "text" }
     return {
         tab = "trigger",
@@ -149,6 +157,12 @@ local function Entry(state)
             trigger.stage = tonumber(state.stage)
             if not trigger.stage or trigger.stage < 1 then return nil, TEXT_NEED_PHASE end
         end
+    end
+    if (state.display == "nameplateGlow" or state.display == "raidframeGlow") and strtrim(state.glowTarget) == "" then
+        return nil, TEXT_NEED_PLAYER
+    elseif (state.display == "text" or state.display == "chat") and state.sound == "none"
+        and strtrim(state.text) == "" then
+        return nil, TEXT_NEED_TEXT
     end
     local target = { all = state.all }
     if not state.all then

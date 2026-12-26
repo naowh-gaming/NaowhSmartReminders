@@ -204,6 +204,18 @@ function Countdown.Resume(key)
     Wait(count, left)
 end
 
+-- A boss mod corrected how long the bar has left.
+function Countdown.Retime(key, length)
+    local count = counts[key]
+    if not count then return end
+    if count.left then
+        count.left = length
+    else
+        Leave(count)
+        Wait(count, length)
+    end
+end
+
 local function OnScreen()
     if SCREEN[S.Get("countdown")] then return true end
     local bindings = ns.DB().abilityBindings

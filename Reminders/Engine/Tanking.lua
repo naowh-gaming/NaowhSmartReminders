@@ -32,6 +32,11 @@ local function Applies()
     return IsInRaid() and select(2, ns.CurrentSpec())
 end
 
+-- The next pull's bosses take over these units.
+function Tanking.Reset()
+    wipe(heldAt)
+end
+
 -- Called as timers start, so there is a recent answer when a callout falls in one of those drops.
 function Tanking.Sample()
     if not Applies() then return end

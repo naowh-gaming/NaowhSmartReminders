@@ -127,8 +127,9 @@ local function Several(kind, scope, which, create)
     for _, dungeon in ipairs(trash and I.Catalogue() or I.AuraCatalogue()) do
         for _, ability in ipairs(dungeon.abilities) do
             if (scope == EVERYWHERE or scope == dungeon.id) and not have[dungeon.id .. ":" .. ability.spellID] then
-                out[#out + 1] = { saved = rules, alert = (trash and NewTrashRule or NewAuraRule)(ability, dungeon.id),
-                    spellID = ability.spellID }
+                local rule = (trash and NewTrashRule or NewAuraRule)(ability, dungeon.id)
+                rule.enabled = false
+                out[#out + 1] = { saved = rules, alert = rule, spellID = ability.spellID }
             end
         end
     end

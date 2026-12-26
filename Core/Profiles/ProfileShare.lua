@@ -197,9 +197,66 @@ local function FreeProfileName(base)
     return base .. " " .. n
 end
 
-local function ImportSettings(root, settings)
+local function Same(a, b)
+    if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+    for k, v in pairs(a) do
+        if not Same(v, b[k]) then return false end
+    end
+    for k in pairs(b) do
+        if a[k] == nil then return false end
+    end
+    return true
+end
+
+-- Lists, colors, positions, triggers and displays change as one.
+local function Whole(t)
+    return t[1] ~= nil or t.r ~= nil or t.x ~= nil or t.type ~= nil
+end
+
+-- base: what the profile came from. What the player changed since is kept; the rest follows the new string.
+local function Kept(mine, base, new)
+    if Same(mine, base) then return new end
+    if type(mine) ~= "table" or type(new) ~= "table" or Whole(mine) or Whole(new) then return mine end
+    base = type(base) == "table" and base or {}
+    local out = {}
+    for k, v in pairs(mine) do out[k] = Kept(v, base[k], new[k]) end
+    for k, v in pairs(new) do
+        if mine[k] == nil then out[k] = Kept(nil, base[k], v) end
+    end
+    return out
+end
+
+-- A preset pick can outlive its preset.
+local function MendPicks(tr, spec)
+    local presets = type(tr.presets) == "table" and tr.presets[spec] or {}
+    local active = type(tr.activePreset) == "table" and tr.activePreset[spec]
+    if active and not presets[active] then
+        local first = presets.p1 and "p1"
+        for key in pairs(first and {} or presets) do
+            if not first or key < first then first = key end
+        end
+        tr.activePreset[spec] = first
+    end
+    for key, preset in pairs(type(tr.bossPreset) == "table" and tr.bossPreset or {}) do
+        if key:match("^(%d+):") == spec and not presets[preset] then tr.bossPreset[key] = nil end
+    end
+end
+
+local function Updated(key, mine, base, new)
+    if key ~= SR_KEY then return Kept(mine, base, new) end
+    for _, reminders in ipairs({ mine, base, new }) do ns.UpgradeBindings(reminders) end
+    local out = Kept(mine, base, new)
+    out.importedPack = new.importedPack
+    for spec in pairs(type(out.presets) == "table" and out.presets or {}) do MendPicks(out, spec) end
+    return out
+end
+
+local function ImportSettings(root, settings, base)
     for key, values in pairs(settings) do
         if type(values) == "table" then
+            if base and type(root[key]) == "table" and type(base[key]) == "table" then
+                values = Updated(key, root[key], base[key], values)
+            end
             if key == SR_KEY then
                 root[key] = values
             else
@@ -210,31 +267,38 @@ local function ImportSettings(root, settings)
     end
 end
 
-local function ImportLook(look)
+local function ImportLook(look, base)
     local account = ns.AccountSettings()
     for _, key in ipairs(LOOK) do
-        if type(look[key]) == LOOK_TYPES[key] then account[key] = look[key] end
+        if type(look[key]) == LOOK_TYPES[key] and (not base or Same(account[key], base[key])) then
+            account[key] = look[key]
+        end
     end
 end
 
+-- The third return is the parts of the string the profile last came from, when it is being updated.
 local function ImportTarget(payload, name, overwrite)
     local trimmed = type(name) == "string" and Trim(name)
     local replace = overwrite and trimmed ~= DEFAULT_PROFILE and ns.ProfileExists(trimmed)
     name = replace and trimmed or FreeProfileName(name or payload.name)
     local root = ns.ProfileRoot(name)
-    if replace then
-        for key in pairs(root) do root[key] = nil end
-        root.tankReminder = {}
-    end
+    if not replace then return name, root end
+    local was = root.importedText and ns.DecodeProfile(root.importedText, true)
+    if was and type(was.parts.settings) == "table" then return name, root, was.parts end
+    for key in pairs(root) do root[key] = nil end
+    root.tankReminder = {}
     return name, root
 end
 
 function ns.ImportProfile(payload, wanted, name, overwrite)
     local parts = payload.parts
-    local root
-    name, root = ImportTarget(payload, name, overwrite)
-    if wanted.settings and type(parts.settings) == "table" then ImportSettings(root, parts.settings) end
-    if wanted.look and type(parts.look) == "table" then ImportLook(parts.look) end
+    local root, base
+    name, root, base = ImportTarget(payload, name, overwrite)
+    if wanted.settings and type(parts.settings) == "table" then
+        ImportSettings(root, parts.settings, base and base.settings)
+        root.importedText = payload.text
+    end
+    if wanted.look and type(parts.look) == "table" then ImportLook(parts.look, base and base.look) end
     ns.SwitchProfile(name)
     if ns.RefreshRuntime then ns.RefreshRuntime() end
     return name, {}
@@ -269,6 +333,11 @@ function Profiles.Specs(src)
             if spec then seen[spec] = true end
         end
     end
+    for _, set in pairs(type(src.customReminders) == "table" and src.customReminders or {}) do
+        for _, r in pairs(type(set) == "table" and set or {}) do
+            if type(r) == "table" and r.specID then seen[tostring(r.specID)] = true end
+        end
+    end
     for spec in pairs(seen) do out[#out + 1] = spec end
     table.sort(out)
     return out
@@ -286,7 +355,7 @@ function ns.MergeProfile(payload, target, opts)
     local want = opts.specs
     if not next(want) and not (opts.extras or opts.settings) then return nil, TEXT_PICK_SPEC end
     local tr = ns.EnsureProfile(target)
-    local specs, entries = 0, 0
+    local specs, entries, lines = 0, 0, 0
     for _, field in ipairs(WHOLE_SPEC) do
         for spec, v in pairs(type(src[field]) == "table" and src[field] or {}) do
             if want[tostring(spec)] then
@@ -309,7 +378,10 @@ function ns.MergeProfile(payload, target, opts)
     for enc, set in pairs(type(src.customReminders) == "table" and src.customReminders or {}) do
         for uid, r in pairs(type(set) == "table" and set or {}) do
             if type(r) == "table" and r.specID and want[tostring(r.specID)] then
-                Into(Into(tr, "customReminders"), enc)[uid] = Copy(r)
+                local mine = Into(Into(tr, "customReminders"), enc)
+                -- A copied reminder keeps its ID, so yours for another spec can hold the same one.
+                if mine[uid] and mine[uid].specID ~= r.specID then uid = uid .. "-" .. r.specID end
+                mine[uid] = Copy(r)
                 entries = entries + 1
             end
         end
@@ -322,7 +394,10 @@ function ns.MergeProfile(payload, target, opts)
             end
         end
         for _, field in ipairs(NO_SPEC) do
-            for k, v in pairs(type(src[field]) == "table" and src[field] or {}) do Into(tr, field)[k] = Copy(v) end
+            for k, v in pairs(type(src[field]) == "table" and src[field] or {}) do
+                Into(tr, field)[k] = Copy(v)
+                lines = lines + 1
+            end
         end
     end
     if opts.settings then
@@ -332,7 +407,10 @@ function ns.MergeProfile(payload, target, opts)
         end
         if type(src.pos) == "table" then tr.pos = Copy(src.pos) end
     end
-    if type(src.importedPack) == "table" then tr.importedPack = Copy(src.importedPack) end
+    for spec in pairs(want) do MendPicks(tr, spec) end
+    if type(src.importedPack) == "table" and (specs + entries + lines > 0 or opts.settings) then
+        tr.importedPack = Copy(src.importedPack)
+    end
     ns.QueueReapply()
     return specs, entries
 end
@@ -403,3 +481,4 @@ end
 Profiles.PARTS = PARTS
 Profiles.Collect = Collect
 Profiles.FreeName = FreeProfileName
+Profiles.Lock = PackLock

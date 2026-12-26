@@ -40,19 +40,22 @@ local function FillPreview(bar, sample)
     if sample.time then stack:RunDown(bar, Reminders.Span(GetTime(), sample.time)) else stack:Full(bar) end
 end
 
-local function UpdateOwn()
+-- moved: the cooldown itself may have changed, as when landing a kick refunds part of it.
+local function UpdateOwn(moved)
     local shown = tContains(stack.keys, OWN)
     if (S.Get("kickBarOwn") and Kick.Spell() ~= nil) ~= shown then
         if shown then return stack:Remove(OWN) end
         table.insert(stack.keys, 1, OWN)
         return stack:Layout()
     end
-    if stack.bars[OWN] and (Kick.Spell() ~= ownSpell or Kick.Down() ~= ownDown) then FillOwn(stack.bars[OWN]) end
+    if stack.bars[OWN] and (moved and ownDown or Kick.Spell() ~= ownSpell or Kick.Down() ~= ownDown) then
+        FillOwn(stack.bars[OWN])
+    end
 end
 
 -- A cast that ends any other way has no interrupter, or an empty one.
 local function Landed(unit, spellID, by)
-    if type(by) == "nil" or (not issecretvalue(by) and by == "") then return end
+    if not UnitCanAttack("player", unit) or type(by) == "nil" or (not issecretvalue(by) and by == "") then return end
     local record = { spellID = spellID, by = by, marker = GetRaidTargetIndex(unit),
         duration = Reminders.Span(GetTime(), RECORD_TIME) }
     table.insert(stack.keys, stack.keys[1] == OWN and 2 or 1, record)
@@ -63,7 +66,7 @@ local function Landed(unit, spellID, by)
 end
 
 local function OnEvent(event, unit, _, spellID, by)
-    if event == "SPELL_UPDATE_COOLDOWN" or event == "SPELLS_CHANGED" then return UpdateOwn() end
+    if event == "SPELL_UPDATE_COOLDOWN" or event == "SPELLS_CHANGED" then return UpdateOwn(true) end
     if unit:match("^nameplate%d+$") then Landed(unit, spellID, by) end
 end
 
@@ -77,7 +80,7 @@ stack = Reminders.BarStack({
         { spellID = 116, class = "MAGE", time = 7, marker = 8 },
         { spellID = 133, class = "SHAMAN", time = 5 },
     },
-    Fill = Fill, FillPreview = FillPreview, OnTick = UpdateOwn, OnEvent = OnEvent,
+    Fill = Fill, FillPreview = FillPreview, OnTick = function() UpdateOwn() end, OnEvent = OnEvent,
     OnLive = function(live) if live then UpdateOwn() end end,
 })
 S.OnChange(function(key) if key == "kickBarOwn" and stack.live then UpdateOwn() end end)

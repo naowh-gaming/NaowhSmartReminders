@@ -9,8 +9,8 @@ Reminders.Custom = Custom
 
 local COUNTER_OPS = { ">=", "<=", ">", "<", "!", "=" }
 
-local counts, delayed, bars, armed, paused = {}, {}, {}, {}, {}
-local latched
+-- owner[uid]: the first boss mod to match a reminder this pull, so running BigWigs and DBM together does not fire it twice.
+local counts, delayed, bars, armed, paused, owner = {}, {}, {}, {}, {}, {}
 
 -- profile.customReminders[encounterID][uid] = { name, preset, dur, enabled, healerReminder, specID,
 --     trigger = { type = "bwmsg"|"bwtimer"|"pull", spellID, counter, delay, timeleft } }, the shape 1.x saved.
@@ -60,6 +60,13 @@ local function Pass(p, n)
     return n == p.num
 end
 
+function Custom.ValidCounter(text)
+    for tok in text:gmatch("[^,]+") do
+        if not Pred((strtrim(tok):gsub("^%+", ""))) then return false end
+    end
+    return true
+end
+
 -- Comma-separated terms are OR'd; a leading + ANDs a term with the one before it, so ">3,+<7" is 4 to 6.
 function Custom.Counted(text, n)
     local groups = {}
@@ -98,26 +105,33 @@ function Custom.Fire(uid, r)
     return Reminders.Alert.Fire("custom:" .. uid, r.preset, nil, nil, r.dur)
 end
 
-local function Activate(uid, r)
+local function BossOff(enc)
+    local off = ns.DB().bossOff
+    return off ~= nil and off[tostring(enc)] == true
+end
+
+-- Whether a reminder armed earlier in the pull is still there and still on.
+local function Stands(enc, uid, r)
+    return (Custom.Set(enc) or {})[uid] == r and Custom.On(r) and not BossOff(enc)
+end
+
+local function Activate(enc, uid, r)
     local delays = Custom.Delays(r.trigger.delay)
     if not delays then return Custom.Fire(uid, r) end
     for _, delay in ipairs(delays) do
         local timer
         timer = C_Timer.NewTimer(delay, function()
             delayed[timer] = nil
-            if Custom.On(r) then Custom.Fire(uid, r) end
+            if Stands(enc, uid, r) then Custom.Fire(uid, r) end
         end)
         delayed[timer] = true
     end
 end
 
 -- Whether a reminder owns this message; the ability's own callout stays quiet when one does.
--- The first boss mod to match one owns the pull, so running BigWigs and DBM together does not fire twice.
 function Custom.Message(mod, key)
     local enc = Timeline.Encounter()
-    if not enc or (latched and latched ~= mod) then return false end
-    local off = ns.DB().bossOff
-    if off and off[tostring(enc)] then return false end
+    if not enc or BossOff(enc) then return false end
     local aliases = Reminders.DBM_TO_BIGWIGS
     local want = aliases[key] or key
     local matched = false
@@ -126,18 +140,20 @@ function Custom.Message(mod, key)
         if trigger and trigger.type == "bwmsg" and (aliases[trigger.spellID] or trigger.spellID) == want
             and Custom.On(r) then
             matched = true
-            counts[uid] = (counts[uid] or 0) + 1
-            if not trigger.counter or Custom.Counted(trigger.counter, counts[uid]) then Activate(uid, r) end
+            owner[uid] = owner[uid] or mod
+            if owner[uid] == mod then
+                counts[uid] = (counts[uid] or 0) + 1
+                if not trigger.counter or Custom.Counted(trigger.counter, counts[uid]) then Activate(enc, uid, r) end
+            end
         end
     end
-    if matched then latched = mod end
     return matched
 end
 
-local function Arm(id, delay, fire)
+local function Arm(id, delay, fire, timeleft)
     if bars[id] then bars[id]:Cancel() end
     delay = math.max(delay, 0.01)
-    armed[id] = { GetTime() + delay, fire }
+    armed[id] = { GetTime() + delay, fire, timeleft }
     bars[id] = C_Timer.NewTimer(delay, function()
         bars[id], armed[id] = nil, nil
         fire()
@@ -157,28 +173,25 @@ function Custom.Bar(mod, key, duration, identity, text, retried)
         return
     end
     local enc = Timeline.Encounter()
-    if latched and latched ~= mod then return end
-    local off = ns.DB().bossOff
-    if off and off[tostring(enc)] then return end
+    if BossOff(enc) then return end
     local aliases = Reminders.DBM_TO_BIGWIGS
     local want = aliases[key] or key
     local shown = type(text) == "string" and tonumber(text:match("%((%d%d?)%)"))
-    local matched = false
     for uid, r in pairs(Custom.Set(enc) or {}) do
         local trigger = r.trigger
         if trigger and trigger.type == "bwtimer" and (aliases[trigger.spellID] or trigger.spellID) == want
-            and type(trigger.timeleft) == "number" and duration >= trigger.timeleft and Custom.On(r) then
-            matched = true
+            and type(trigger.timeleft) == "number" and duration >= trigger.timeleft and Custom.On(r)
+            and (owner[uid] or mod) == mod then
+            owner[uid] = mod
             counts[uid] = (counts[uid] or 0) + 1
             if not trigger.counter or Custom.Counted(trigger.counter, shown or counts[uid]) then
                 local id = uid .. "|" .. mod .. ":" .. tostring(identity)
                 Arm(id, duration - trigger.timeleft, function()
-                    if (Custom.Set(enc) or {})[uid] == r and Custom.On(r) then Activate(uid, r) end
-                end)
+                    if Stands(enc, uid, r) then Activate(enc, uid, r) end
+                end, trigger.timeleft)
             end
         end
     end
-    if matched then latched = mod end
 end
 
 -- No identity stops every bar from that boss mod.
@@ -200,7 +213,7 @@ function Custom.Pause(mod, identity)
     for id, timer in pairs(bars) do
         if id:sub(-#suffix) == suffix then
             timer:Cancel()
-            paused[id] = { armed[id][1] - GetTime(), armed[id][2] }
+            paused[id] = { armed[id][1] - GetTime(), armed[id][2], armed[id][3] }
             bars[id], armed[id] = nil, nil
         end
     end
@@ -211,8 +224,19 @@ function Custom.Resume(mod, identity)
     for id, held in pairs(paused) do
         if id:sub(-#suffix) == suffix then
             paused[id] = nil
-            Arm(id, held[1], held[2])
+            Arm(id, unpack(held))
         end
+    end
+end
+
+-- The boss mod corrected how long a bar has left.
+function Custom.Retime(mod, identity, left)
+    local suffix = "|" .. mod .. ":" .. tostring(identity)
+    for id, call in pairs(armed) do
+        if id:sub(-#suffix) == suffix then Arm(id, left - call[3], call[2], call[3]) end
+    end
+    for id, held in pairs(paused) do
+        if id:sub(-#suffix) == suffix then held[1] = left - held[3] end
     end
 end
 
@@ -222,11 +246,10 @@ watch:RegisterEvent("ENCOUNTER_END")
 watch:SetScript("OnEvent", function(_, event, enc)
     if event == "ENCOUNTER_START" then
         wipe(counts)
-        latched = nil
-        local off = ns.DB().bossOff
-        if off and off[tostring(enc)] then return end
+        wipe(owner)
+        if BossOff(enc) then return end
         for uid, r in pairs(Custom.Set(enc) or {}) do
-            if r.trigger and r.trigger.type == "pull" and Custom.On(r) then Activate(uid, r) end
+            if r.trigger and r.trigger.type == "pull" and Custom.On(r) then Activate(enc, uid, r) end
         end
         return
     end

@@ -499,7 +499,9 @@ function I.CopyFromSpec(spec, kind)
                 skipped = skipped + 1
             else
                 while dst["i" .. index] do index = index + 1 end
-                dst["i" .. index] = CopyTable(r)
+                local copy = CopyTable(r)
+                copy.preset = Reminders.Pick.SamePreset(r.preset, tostring(spec))
+                dst["i" .. index] = copy
                 have[RuleKey(r)], copied = true, copied + 1
             end
         end

@@ -99,7 +99,10 @@ function methods:SetFont(path, size, flags) self.font, self.size, self.flags = p
 function methods:GetFont() return self.font, self.size, self.flags end
 function methods:SetText(t)
     self.text = tostring(t or "")
-    if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, true) end
+    if not self.scripts.OnTextChanged or self.changing then return end
+    self.changing = true
+    self.scripts.OnTextChanged(self, true)
+    self.changing = nil
 end
 function methods:SetFormattedText(pattern, ...) self:SetText(pattern:format(...)) end
 function methods:GetText() return self.text or "" end
@@ -569,6 +572,125 @@ Check(ns.MergeProfile(merging, "Mine", { specs = {}, extras = true }) == 0 and m
 Check(select(2, ns.MergeProfile(merging, "Mine", { specs = {} }))
     and select(2, ns.MergeProfile(merging, "Gone", { specs = { ["73"] = true } })),
     "a merge with no spec ticked, or into a profile that is gone, is refused")
+do
+    -- Another spec's reminder under the same ID, a pick whose preset is gone, and a string with nothing for the spec.
+    theirs.data.customReminders["3001"].own = { name = "Copied", specID = 73, trigger = { type = "bwmsg", spellID = 7 } }
+    theirs.data.presets["66"], theirs.data.bossLists = nil, nil
+    mine.activePreset, mine.importedPack = { ["73"] = "p5" }, nil
+    local again = ns.DecodeProfile(PackString(theirs))
+    Check(table.concat(ns.Profiles.Specs(ns.Profiles.Reminders(again)), ",") == "66,73",
+        "a merge offers a spec the string only has reminders for")
+    ns.MergeProfile(again, "Mine", { specs = { ["250"] = true } })
+    Check(mine.importedPack == nil, "a merge that takes nothing does not mark the profile as from a pack")
+    for _ = 1, 2 do ns.MergeProfile(again, "Mine", { specs = { ["73"] = true } }) end
+    local held, n = mine.customReminders["3001"], 0
+    for _ in pairs(held) do n = n + 1 end
+    Check(held.own.name == "Own" and held["own-73"].name == "Copied" and n == 4,
+        "their reminder does not take the place of yours for another spec, however often it is merged")
+    Check(mine.activePreset["73"] == "p1" and mine.importedPack, "a merged spec whose active preset is gone uses one it has")
+end
+
+-- Updating a profile that came from a string.
+do
+    local function Pack()
+        return { format = 1, name = "Naowh", author = "Robin", data = { bindingsBySpec = true,
+            presets = { ["73"] = { p1 = { name = "Main", list = { 871, 12975 } }, p2 = { name = "Spare", list = { 1 } } } },
+            activePreset = { ["73"] = "p1" }, callouts = { [871] = "Wall", [12975] = "Stand" },
+            abilityBindings = { ["73"] = { ["3001"] = { [101] = { enabled = true, leadTime = 3, preset = "p1" },
+                [102] = { enabled = true }, [103] = { enabled = true }, [104] = { enabled = true } } } },
+            customReminders = { ["3001"] = { a = { name = "A", specID = 73,
+                trigger = { type = "bwmsg", spellID = 5, counter = "1" } } } },
+            sounds = { ["871"] = "voice:wall" }, disabled = { [871] = false },
+            settings = { iconSize = 60, textSize = 20, coveredSkip = false, coveredSkipDefaultOn = true,
+                barColor = { r = 1, g = 0, b = 0 }, pos = { point = "CENTER", relPoint = "CENTER", x = 1, y = 2 } } } }
+    end
+    local API = env.NaowhSmartReminders_API
+    API:ImportProfile(PackString(Pack()), "Robin")
+    local tr = sv.profiles.Robin.tankReminder
+    Check(tr.sounds["871"] == "voice:wall" and tr.disabled[871] == false, "a pack carries defensive sounds and switches")
+    tr.abilityBindings["73"]["3001"][101].preset = "p2"
+    tr.abilityBindings["73"]["3001"][102] = nil
+    tr.abilityBindings["73"]["3001"][109] = { enabled = true, text = "Mine" }
+    tr.callouts[871], tr.iconSize = "My Wall", 80
+    tr.pos = { point = "CENTER", relPoint = "CENTER", x = 50, y = 2 }
+    tr.presets["73"].own1 = { name = "Own", list = { 2 } }
+    local newer = Pack()
+    newer.data.abilityBindings["73"]["3001"][101].leadTime = 5
+    newer.data.abilityBindings["73"]["3001"][102].leadTime = 4
+    newer.data.abilityBindings["73"]["3001"][103] = nil
+    newer.data.abilityBindings["73"]["3001"][105] = { enabled = true }
+    newer.data.callouts = { [871] = "Big Wall", [12975] = "Last Stand" }
+    newer.data.presets["73"].p1.list = { 12975, 871, 23920 }
+    newer.data.settings.iconSize, newer.data.settings.textSize, newer.data.settings.pos.y = 64, 24, 9
+    newer.name = "Naowh Season 3"
+    API:ImportProfile(PackString(newer), "Robin")
+    tr = sv.profiles.Robin.tankReminder
+    local boss = tr.abilityBindings["73"]["3001"]
+    Check(boss[101].preset == "p2" and boss[101].leadTime == 5 and boss[102] == nil and boss[109].text == "Mine"
+        and tr.callouts[871] == "My Wall" and tr.iconSize == 80 and tr.presets["73"].own1,
+        "updating a profile keeps what the player changed, removed and added")
+    Check(boss[103] == nil and boss[104].enabled and boss[105].enabled and tr.callouts[12975] == "Last Stand" and tr.textSize == 24
+        and #tr.presets["73"].p1.list == 3, "and brings in everything they left alone")
+    Check(tr.pos.x == 50 and tr.pos.y == 2, "a position moved by the player is not mixed with the new one")
+    Check(tr.importedPack.name == "Naowh Season 3" and not sv.profiles["Robin 2"], "under the new pack's name, in place")
+    newer.data.presets["73"].p2, newer.data.activePreset = nil, nil
+    tr.activePreset["73"] = "p2"
+    API:ImportProfile(PackString(newer), "Robin")
+    Check(sv.profiles.Robin.tankReminder.presets["73"].p2 == nil and sv.profiles.Robin.tankReminder.activePreset["73"] == "p1",
+        "a preset taken out of the pack is not left as the one in use")
+    ns.ResetProfileNamed("Robin")
+    API:ImportProfile(PackString(newer), "Robin")
+    Check(sv.profiles.Robin.tankReminder.iconSize == 64, "a profile that was reset takes the pack whole")
+
+    -- Publishing: the profile as a pack, and either kind signed by naowh.gg.
+    Check(ns.ExportPack() == nil, "a profile from a pack does not go out as another")
+    ns.CreateProfile("Curated")
+    Flush()
+    local made = ns.DB()
+    Check(ns.ExportPack() == nil, "an empty profile makes no pack")
+    made.presets, made.bossPreset = { ["73"] = { p1 = { name = "Main", list = { 871 } } } }, { ["73:3001"] = "p1" }
+    made.bossOff, made.sounds, made.disabled = { ["3002"] = true }, { ["871"] = "voice:wall" }, { [12975] = true }
+    made.soundOn, made.coveredSkip, made.castBarColor = true, false, { r = 0, g = 1, b = 0 }
+    made.castBarPos = { point = "TOP", relPoint = "TOP", x = 0, y = -5 }
+    local text = ns.ExportPack()
+    local back = ns.Profiles.Reminders(ns.DecodeProfile(text))
+    Check(text:find("^NSRPACK2:") and back.presets["73"].p1.list[1] == 871 and back.bossPreset["73:3001"] == "p1"
+        and back.bossOff["3002"] and back.sounds["871"] == "voice:wall" and back.disabled[12975],
+        "a profile goes out as a pack with everything set per spec, boss and defensive")
+    Check(back.soundOn == true and not back.tankHitSound and back.coveredSkip == false and back.castBarPos.x == 0
+        and back.castBarPos.y == -5, "and its settings mean the same on the way back in")
+    local realCheck, valid = ns.CheckPackLicense, true
+    ns.CheckPackLicense = function() return valid, "expired" end
+    local signed = ns.DecodeProfile(ns.ExportProfile() .. ":LIC1:abc")
+    Check(signed and ns.Profiles.Reminders(signed).importedPack.licensed, "a signed profile string is read, and marked as licensed")
+    API:ImportProfile(text .. ":LIC1:abc", "Subscriber")
+    sv.profiles.Subscriber.tankReminder.callouts = { [871] = "Mine" }
+    valid = false
+    Check(not ns.DecodeProfile(text .. ":LIC1:abc"), "one whose licence has run out is refused")
+    valid = true
+    local checks = 0
+    ns.CheckPackLicense = function(licence)
+        checks = checks + 1
+        return licence == "new", "expired"
+    end
+    API:ImportProfile(text .. ":LIC1:new", "Subscriber")
+    Check(checks == 1 and sv.profiles.Subscriber.tankReminder.callouts[871] == "Mine",
+        "updating does not need the old licence to still be good")
+    ns.CheckPackLicense = realCheck
+
+    ns.SwitchProfile("Curated")
+    ns.ShowProfileExport()
+    Flush()
+    local box = Text("Make It a Pack")
+    Check(box, "the Export dialog offers a pack")
+    box:GetParent()._onClick()
+    Check(Text("Make It a Profile") and Text("Profile: Curated. Its reminders and settings as a pack, the kind naowh.gg "
+        .. "releases take."), "and swaps the string for one")
+    Text("Close"):GetParent()._onClick()
+    for _, name in ipairs({ "Robin", "Curated", "Subscriber" }) do sv.profiles[name] = nil end
+    API:SetProfile("Naowh")
+    Flush()
+end
 ns.ShowProfileMerge(PackString(theirs))
 Flush()
 Check(Text("Merge a Profile Into Yours") and Text("Take which specs") and Text("Protection"),
@@ -602,6 +724,7 @@ env.C_SpellBook = { IsSpellKnownOrInSpellBook = function(sid) return known[sid] 
 env.IsPlayerSpell = function() return false end
 env.GetInventoryItemID = function() end
 env.C_Spell = { GetSpellCooldown = function(sid) return { isActive = cooling[sid] == true, isOnGCD = false } end,
+    IsSpellUsable = function() return true, false end,
     GetSpellName = function(sid) return "Spell " .. sid end, GetSpellTexture = function(sid) return sid end,
     GetOverrideSpell = function(sid) return sid end, GetBaseSpell = function(sid) return sid end,
     GetSpellCharges = function() end, GetSpellChargeDuration = function() end,
@@ -909,8 +1032,13 @@ Alert.Fire = function(...) fired[#fired + 1] = { ... } end
 RS.Set("bossSource", "bigwigs")
 Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
 Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 9, source = 0, duration = 30 })
-Check(#delays == 0, "the game's timeline stands down while the chosen boss mod is loaded")
+Check(#delays == 1, "the game's timeline calls while the chosen boss mod has named no ability this pull")
+BW("BigWigs_Timer", {}, nil, 20, nil, "Unnamed")
+Check(#delays == 1 and not delays[1].timer.cancelled, "a bar that names none leaves it to the timeline")
 BW("BigWigs_Timer", {}, 1111, 30, nil, "Big Hit")
+Check(table.remove(delays, 1).timer.cancelled, "the timeline stands down once the boss mod names one")
+Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 10, source = 0, duration = 30 })
+Check(#delays == 1, "and stays down for the rest of the pull")
 BW("BigWigs_Timer", {}, 9999, 30, nil, "Unlisted")
 BW("BigWigs_Timer", {}, 2222, 45, nil, "Switched Off")
 Check(#delays == 1 and delays[1].delay == 27, "a boss mod bar for a listed ability is timed to the lead time")
@@ -1161,7 +1289,7 @@ presetsDB.presets["73"] = { p1 = { name = "Default", list = { 871 } } }
 presetsDB.activePreset["73"] = "p1"
 local function PresetRow(name, spare)
     for _, f in ipairs(frames) do
-        if f.sid and f.name.text == name and f:IsShown() and f.cog:IsShown() == not spare then return f end
+        if f.spells and f.name.text == name and f:IsShown() and f.cog:IsShown() == not spare then return f end
     end
 end
 local function Press(label) Text(label):GetParent()._onClick(); Flush() end
@@ -1224,7 +1352,7 @@ Check(presetsDB.hidden["73"] == nil and PresetRow("Spell 871", true) and not Tex
 Check(not Text("Delete"), "the last preset cannot be deleted")
 Press("Add Preset")
 Press("Create")
-Check(presetsDB.presets["73"].p2 and presetsDB.activePreset["73"] == "p2" and Text("Preset 1") and Folded("Default"),
+Check(presetsDB.presets["73"].own1 and presetsDB.activePreset["73"] == "own1" and Text("Preset 1") and Folded("Default"),
     "adding a preset names it, puts it in use and folds the other one")
 Check(Pick.List(73)[1] == nil, "the engine follows the preset in use")
 Folded("Default").scripts.OnClick(Folded("Default"))
@@ -1253,7 +1381,7 @@ end
 Folded("Preset 1").scripts.OnClick(Folded("Preset 1"))
 Flush()
 DeletePresetInUse()
-Check(presetsDB.presets["73"].p2 == nil and not Text("Preset 1") and presetsDB.activePreset["73"] == "p1",
+Check(presetsDB.presets["73"].own1 == nil and not Text("Preset 1") and presetsDB.activePreset["73"] == "p1",
     "a preset can be deleted, and another takes its place")
 
 PresetRow("Spell 12975").cog.onClick()
@@ -1784,9 +1912,20 @@ Check(BoxUnder("Name"):GetText() == "Crushing Blow" and BoxUnder("Spell ID"):Get
 Text("Warning Time"):GetParent()._cfg.setValue(5)
 Text("Who Sees It"):GetParent()._onClick()
 Flush()
+Check(not Text("Tank"), "a new raid reminder starts shown to everyone")
+Text("Everyone"):GetParent()._cfg.setValue(false)
+Flush()
 Text("Tank"):GetParent().toggle._set(true)
 BoxUnder("Player Names (comma separated, exact)"):SetText("Preview, Someone")
 Text("Display"):GetParent()._onClick()
+Flush()
+Text("Save"):GetParent()._onClick()
+Text("Display As"):GetParent()._cfg.setValue("raidframeGlow")
+Flush()
+Text("Save"):GetParent()._onClick()
+Check(not next((presetsDB.raidReminders or {})["3001"] or {}) and Text("New Dungeon Reminder"),
+    "a message with no words or sound is not saved, nor a glow on nobody")
+Text("Display As"):GetParent()._cfg.setValue("text")
 Flush()
 BoxUnder("Text"):SetText("Taunt %name")
 Text("Save"):GetParent()._onClick()
@@ -3231,7 +3370,8 @@ do
         Check(not Text(name), "or the fight ends")
         RS.Set("bossSource", "bigwigs")
         Fire("ENCOUNTER_START", 3998, "Boss", 8, 5)
-        local function BigWigs(message, ...) bwHandlers[message](message, {}, ...) end
+        local module = { IsEncounterID = function(self, enc) return enc == (self.boss or 3998) end }
+        local function BigWigs(message, ...) bwHandlers[message](message, module, ...) end
         BigWigs("BigWigs_Timer", 7003, 30, nil, "Bar")
         Pass(28)
         Check(Text(name), "a boss mod's bar counts down too")
@@ -3244,6 +3384,10 @@ do
         Check(not Text(name), "and stops")
         BigWigs("BigWigs_Timer", 7003, 30, nil, "Bar")
         Pass(28)
+        module.boss = 3001
+        BigWigs("BigWigs_OnBossDisable")
+        Check(Text(name), "another boss's module turning off leaves the bars alone")
+        module.boss = nil
         BigWigs("BigWigs_OnBossDisable")
         Check(not Text(name), "all of them when the boss mod stops its bars")
         RS.Set("bossSource", "dbm")
@@ -3411,8 +3555,13 @@ do
         RS.Set("castBarPos", { point = "TOP", relPoint = "TOP", x = 1, y = 2 })
         RS.Set("leadTime", 5)
         Check(db.trashIconSize == 30 and db.castBarPos == nil and db.leadTime == 5, "changes to it go to the look, all else to the profile")
+        local others, default = env.NaowhSmartRemindersDB.charActive, env.NaowhSmartRemindersDB.defaultProfile
+        others["Alt-Realm"] = first
         ns.CreateProfile("Second")
         Flush()
+        Check(ns.ActiveProfileName() == "Second" and others["Alt-Realm"] == first
+            and env.NaowhSmartRemindersDB.defaultProfile == default, "a new profile moves only the character making it")
+        others["Alt-Realm"] = nil
         Check(RS.Get("trashIconSize") == 24, "a new profile has its own look")
         RS.Set("appearance", "Big")
         Check(RS.Get("trashIconSize") == 50 and RS.Get("castBarPos").y == 2 and RS.Get("leadTime") == 3,
@@ -3491,7 +3640,8 @@ do
         Check(Trash() == 0, "nothing is saved before Apply")
         Press("Apply")
         local n, on, warn = Trash()
-        Check(inDungeon > 3 and n == inDungeon and on == n and warn == n, "it can set up every ability of a dungeon at once")
+        Check(inDungeon > 3 and n == inDungeon and on == 0 and warn == n,
+            "it can set up every ability of a dungeon at once, without switching them on")
         Press("Undo")
         Check(Trash() == 0, "and undo it")
         Press("Apply")
@@ -4229,12 +4379,8 @@ do
         Check(not shown.Smash and shown.Mystery == 2, "an ability can be kept off both; one we cannot name stays")
         env.BigWigsLoader = {}
         RS.Set("bossSource", "bigwigs")
-        local realKey, noted = Reminders.Diagnostics.Key, 0
-        Reminders.Diagnostics.Key = function() noted = noted + 1 end
         shown = Pull()
-        Reminders.Diagnostics.Key = realKey
-        Check(shown.Soak == 2 and not shown.Smash and waits == 0 and noted == 0,
-            "the same goes with BigWigs timing the callouts")
+        Check(shown.Soak == 2 and not shown.Smash, "the same goes with BigWigs timing the callouts")
         RS.Set("bossSource", "timeline")
         for sid = 9201, 9203 do own[sid] = { enabled = true, timer = "hide" } end
         Pull()
@@ -4267,10 +4413,12 @@ do
         local function Upvalue(fn, wanted)
             for i = 1, 20 do
                 local name, value = debug.getupvalue(fn, i)
-                if name == wanted then return value end
+                if name == wanted then return value, i end
             end
         end
-        env.wipe(Upvalue(Upvalue(Reminders.IsTankHit, "LoadMarks"), "marks"))
+        local loadMarks = Upvalue(Reminders.IsTankHit, "LoadMarks")
+        env.wipe(Upvalue(loadMarks, "marks"))
+        debug.setupvalue(loadMarks, select(2, Upvalue(loadMarks, "marked")), false)
         Check(Timeline.Wanted(9201), "a damage dealer can have them back")
         role = "TANK"
         RS.Set("hideTank", "DAMAGE")
@@ -4766,6 +4914,165 @@ Check(not soundMuted[1] and not soundMuted[10000000] and ns.AccountSettings().mu
 env.MuteSoundFile, env.UnmuteSoundFile = realMute, realUnmute
 
 -- In a function of its own: the file is near the limit on locals.
+-- calls: every callout and custom reminder fired since Reset, by trigger. BigWigs is the chosen source.
+local function TestBossModFixes(Pass, Count, Reset)
+    local R, db = ns.Reminders, ns.DB()
+    local custom, raids, off, timeline = db.customReminders, db.raidReminders, db.bossOff, R.TIMELINE[3001]
+    local raidShow, shown = R.RaidDisplay.Show, {}
+    R.RaidDisplay.Show = function(entry) shown[#shown + 1] = entry.name end
+    local bindings = { [1111] = { enabled = true, leadTime = 3 }, [2222] = { enabled = true, leadTime = 3 } }
+    db.abilityBindings, db.customReminders = { ["73"] = { ["3001"] = bindings } }, nil
+    local module = { IsEncounterID = function(_, enc) return enc == 3001 end }
+    local function Start()
+        Pass(60)
+        Reset()
+        Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+    end
+    local function End() Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1) end
+
+    -- Raid reminders follow BigWigs whatever times the callouts.
+    db.raidReminders = { ["3001"] = {
+        bar = { name = "Bar", trigger = { type = "bwtimer", spellID = 1111, leadTime = 5 }, display = {} },
+        msg = { name = "Message", trigger = { type = "bwmsg", spellID = 1111 }, display = {} },
+        phase = { name = "Phase", trigger = { type = "stage", stage = 2 }, display = {} } } }
+    for _, source in ipairs({ "timeline", "dbm" }) do
+        RS.Set("bossSource", source)
+        Start()
+        BW("BigWigs_Timer", module, 1111, 20, 20, "Slam", 0, 1, false)
+        BW("BigWigs_Timer", module, 1111, 20, 20, "Stopped", 0, 1, false)
+        BW("BigWigs_StopBar", module, "Stopped")
+        Pass(16)
+        BW("BigWigs_Message", module, 1111, "Slam")
+        Check(#shown == 2 and shown[1] == "Bar" and shown[2] == "Message" and Count("bossmod:1111") == 0,
+            "a raid reminder follows BigWigs with callouts from " .. source)
+        if source == "timeline" then BW("BigWigs_SetStage", module, 2) else DBMEvent("DBM_SetStage", nil, nil, 2) end
+        Pass(1)
+        Check(shown[3] == "Phase", "and so does one for a phase")
+        BW("BigWigs_Timer", module, 1111, 20, 20, "Slam", 0, 1, false)
+        BW("BigWigs_OnBossDisable", { IsEncounterID = function() return nil end })
+        Pass(16)
+        Check(shown[4] == "Bar", "a trash module turning off leaves its bars alone")
+        BW("BigWigs_Timer", module, 1111, 20, 20, "Slam", 0, 1, false)
+        BW("BigWigs_OnBossDisable", module)
+        Pass(20)
+        Check(#shown == 4, "the boss's own turning off ends them")
+        End()
+        shown = {}
+    end
+    db.raidReminders = nil
+
+    -- DBM correcting a timer.
+    Start()
+    DBMEvent("DBM_TimerBegin", "T", "Slam", 30, nil, nil, 1111)
+    Pass(10)
+    DBMEvent("DBM_TimerUpdate", "T", 10, 50)
+    Pass(36)
+    Check(Count("bossmod:1111") == 0, "a DBM timer given more time calls later")
+    Pass(2)
+    Check(Count("bossmod:1111") == 1, "three seconds before its new end")
+    DBMEvent("DBM_TimerUpdate", "T", 48, 60)
+    Pass(20)
+    Check(Count("bossmod:1111") == 1, "and does not call again when corrected after its call")
+    DBMEvent("DBM_TimerBegin", "T2", "Wave", 30, nil, nil, 2222)
+    DBMEvent("DBM_TimerPause", "T2")
+    DBMEvent("DBM_TimerUpdate", "T2", 0, 13)
+    Pass(20)
+    Check(Count("bossmod:2222") == 0, "a paused timer that is corrected stays paused")
+    DBMEvent("DBM_TimerResume", "T2")
+    Pass(11)
+    Check(Count("bossmod:2222") == 1, "and resumes with the corrected time")
+    db.customReminders = { ["3001"] = { mine = { name = "Mine", trigger = { type = "bwtimer", spellID = 1111, timeleft = 5 } } } }
+    DBMEvent("DBM_TimerBegin", "T", "Slam", 30, nil, nil, 1111)
+    DBMEvent("DBM_TimerUpdate", "T", 0, 12)
+    Pass(8)
+    Check(Count("custom:mine") == 1, "a reminder written for the timer moves with it")
+    End()
+
+    -- A reminder belongs to the first boss mod that names it, not the whole pull.
+    db.customReminders = { ["3001"] = { one = { name = "One", trigger = { type = "bwmsg", spellID = 7001 } },
+        two = { name = "Two", trigger = { type = "bwmsg", spellID = 7002 } } } }
+    Start()
+    BW("BigWigs_Message", module, 7001, "One")
+    DBMEvent("DBM_Announce", nil, nil, nil, 7001)
+    DBMEvent("DBM_Announce", nil, nil, nil, 7002)
+    Check(Count("custom:one") == 1 and Count("custom:two") == 1,
+        "both boss mods running fire one reminder once, and each can fire those the other does not")
+    End()
+
+    -- Changes made while something waits.
+    RS.Set("bossSource", "bigwigs")
+    db.customReminders["3001"].one.trigger.delay = "5"
+    db.customReminders["3001"].two.trigger.delay = "5"
+    Start()
+    BW("BigWigs_Message", module, 7001, "One")
+    BW("BigWigs_Message", module, 7002, "Two")
+    db.customReminders["3001"].one = nil
+    db.bossOff = { ["3001"] = true }
+    Pass(6)
+    Check(Count("custom:one") == 0 and Count("custom:two") == 0, "a deleted reminder, or a boss switched off, stays quiet")
+    db.bossOff, db.customReminders = nil, nil
+    for i, change in ipairs({ function() bindings[1111].enabled = false end, function() db.bossOff = { ["3001"] = true } end,
+        function() RS.Set("bossSource", "timeline") end }) do
+        BW("BigWigs_Timer", module, 1111, 20, 20, "Slam", 0, 1, false)
+        change()
+        Pass(20)
+        Check(Count("bossmod:1111") == 0, "a bar already running heeds a change to its ability, boss or source, " .. i)
+        bindings[1111].enabled, db.bossOff = true, nil
+        RS.Set("bossSource", "bigwigs")
+    end
+    End()
+
+    -- One hit under two bars, and our own timeline until the boss mod names an ability.
+    Start()
+    BW("BigWigs_Timer", module, 1111, 20, 20, "Slam", 0, 1, false)
+    BW("BigWigs_Timer", module, 1111, 20.5, 20.5, "Slam (Boss)", 0, 1, false)
+    BW("BigWigs_Timer", module, 1111, 26, 26, "Slam (2)", 0, 1, false)
+    Pass(18)
+    Check(Count("bossmod:1111") == 1, "two bars ending on one hit call once")
+    Pass(6)
+    Check(Count("bossmod:1111") == 2, "the next hit calls again, however soon")
+    End()
+    R.TIMELINE[3001] = { [0] = { { spellID = 1111, durations = { 20 } }, { spellID = 2222, durations = { 30 } } } }
+    RS.Set("bossSource", "bigwigs")
+    Start()
+    Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 901, source = 0, duration = 20 })
+    Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 902, source = 0, duration = 30 })
+    BW("BigWigs_Timer", module, nil, 20, 20, "Unnamed", 0, 1, false)
+    BW("BigWigs_Message", module, "stages", "Phase 1")
+    Pass(18)
+    Check(Count("timeline:1111") == 1, "a boss the chosen boss mod has no timers for is called from the game's timeline")
+    BW("BigWigs_Timer", module, 2222, 12, 12, "Wave", 0, 1, false)
+    Pass(12)
+    Check(Count("timeline:2222") == 0 and Count("bossmod:2222") == 1, "until it names an ability, which is called once")
+    End()
+    RS.Set("bossSource", "timeline")
+    Start()
+    Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", { id = 903, source = 0, duration = 20 })
+    bindings[1111].enabled = false
+    Pass(20)
+    Check(Count("timeline:1111") == 0, "a timeline callout heeds the ability being switched off as well")
+    End()
+
+    -- What can be pressed.
+    local usable, cooldown = env.C_Spell.IsSpellUsable, env.C_Spell.GetSpellCooldown
+    Check(Pick.Ready(871), "a defensive off cooldown is ready")
+    env.C_Spell.IsSpellUsable = function() return false, false end
+    Check(not Pick.Ready(871), "one the game will not let you cast is not")
+    env.C_Spell.IsSpellUsable = function() return false, true end
+    Check(Pick.Ready(871), "one only short of power is")
+    env.C_Spell.IsSpellUsable, env.C_Spell.GetSpellCooldown = usable, function() end
+    Check(not Pick.Ready(871), "one the game knows no cooldown for is not")
+    env.C_Spell.GetSpellCooldown = cooldown
+
+    R.RaidDisplay.Show = raidShow
+    R.RaidDisplay.Show({ display = { type = "text", text = "Run Out", dur = 15 } })
+    Check(Text("Run Out"), "a raid reminder is up")
+    End()
+    Check(not Text("Run Out"), "the end of the fight takes it down")
+    db.customReminders, db.raidReminders, db.bossOff, R.TIMELINE[3001] = custom, raids, off, timeline
+    RS.Set("bossSource", "bigwigs")
+end
+
 local function TestReviewFixes()
     local R, db = ns.Reminders, ns.DB()
     local waits, calls = {}, {}
@@ -4927,6 +5234,8 @@ local function TestReviewFixes()
     env.IsInRaid, env.issecretvalue, env.UnitExists, env.UnitThreatSituation, env.UnitIsUnit = realRaid, realSecret,
         exists, threats, same
 
+    TestBossModFixes(Pass, Count, function() calls = {} end)
+
     -- Raid.Stage before ENCOUNTER_START.
     local raids, raidShow, shownRaid = db.raidReminders, R.RaidDisplay.Show, 0
     db.raidReminders = { ["3001"] = { a = { name = "One", trigger = { type = "stage", stage = 1 }, target = { all = true },
@@ -5046,6 +5355,160 @@ local function TestReviewFixes()
     env.C_Timer.NewTimer, Alert.Fire = realTimer, fireAlert
 end
 TestReviewFixes()
+
+function BossPage.TestOptionsFixes()
+    local R, db = ns.Reminders, ns.DB()
+    local I, currentSpec = R.Integrations, ns.CurrentSpec
+    local was = {}
+    for _, field in ipairs({ "presets", "activePreset", "bossPreset", "abilityBindings", "customReminders",
+        "integrationRules" }) do was[field] = db[field] end
+    local source, timeline, realPrint, said = RS.Get("bossSource"), R.TIMELINE[3001], ns.Print, nil
+    ns.Print = function(text) said = text end
+    ns.CurrentSpec = function() return 73, true end
+    db.presets = { ["73"] = { p1 = { name = "Main", list = { 871, 12975, 6673 },
+            together = { ["871"] = true, ["12975"] = true } }, p2 = { name = "Raid", list = { 871 } } },
+        ["71"] = { p1 = { name = "Raid", list = { 871 } }, p2 = { name = "Arms Only", list = { 871 } } } }
+    db.activePreset, db.bossPreset = { ["73"] = "p1", ["71"] = "p2" }, {}
+
+    -- Presets are matched by name between specs.
+    local function Trash(sid, preset)
+        return { name = "T" .. sid, enabled = true, preset = preset, trigger = { type = "exboss", spellID = sid, mapID = 0,
+            timeleft = 3 }, display = { type = "icon", text = "", dur = 3 } }
+    end
+    db.integrationRules = { ["71"] = { a = Trash(61, "p1"), b = Trash(62, "p2") } }
+    I.CopyFromSpec("71", "exboss")
+    local got = {}
+    for _, rule in pairs(db.integrationRules["73"]) do got[rule.trigger.spellID] = rule.preset or "active" end
+    Check(got[61] == "p2" and got[62] == "active", "a copied trash alert takes this spec's preset of the same name, or none")
+
+    R.TIMELINE[3001] = { normal = { { spellID = 1111, durations = { 5 } } } }
+    RS.Set("bossSource", "timeline")
+    db.abilityBindings = { ["71"] = { ["3001"] = { [1111] = { enabled = true, preset = "p1" },
+        [2222] = { enabled = true, preset = "p2" } } } }
+    db.customReminders = { ["3001"] = { arms = { name = "Arms", specID = 71, preset = "p1", enabled = true,
+        trigger = { type = "bwmsg", spellID = 1111 } } } }
+    ns.OpenOptionsWindow("Bosses > Dungeon Bosses")
+    ns.UI:RefreshPage(true)
+    Flush()
+    BossPage.Press("Copy From Spec")
+    for _, f in ipairs(frames) do
+        if f._onClick and f:IsShown() and f.label and f.label.text and Text("Cancel")
+            and f.parent == Text("Cancel"):GetParent().parent and f.label.text ~= "Cancel" then f._onClick() break end
+    end
+    Flush()
+    local mine = db.abilityBindings["73"]["3001"]
+    Check(mine[1111].preset == "p2" and mine[2222].enabled and mine[2222].preset == nil, "and so does a copied ability")
+    local copy
+    for uid, r in pairs(db.customReminders["3001"]) do if uid ~= "arms" then copy = r end end
+    Check(copy and copy.specID == 73 and copy.preset == "p2", "and a copied reminder")
+
+    -- A switched-on ability that can never be called says so.
+    Check(Text("1 of 2 abilities called") and BossPage.Lane(2222).ability.blocked and not BossPage.Lane(1111).ability.blocked,
+        "an ability with no timing is not counted while our own timeline calls")
+    RS.Set("bossSource", "bigwigs")
+    ns.UI:RefreshPage(true)
+    Flush()
+    Check(Text("2 of 2 abilities called"), "a boss mod can call it")
+    mine[1111].healerReminder = true
+    R.SetHealerRemindersEnabled(false)
+    ns.UI:RefreshPage(true)
+    Flush()
+    Check(Text("1 of 2 abilities called") and BossPage.Lane(1111).on and BossPage.Lane(1111).ability.blocked,
+        "a Healer Reminder says so while those are off")
+    R.SetHealerRemindersEnabled(true)
+    ns.UI:RefreshPage(true)
+    Flush()
+
+    -- The boss's preset, there and back.
+    local view
+    local build = R.BossTimeline.Build
+    R.BossTimeline.Build = function(parent, v)
+        view = v
+        return build(parent, v)
+    end
+    ns.UI:RefreshPage(true)
+    Flush()
+    R.BossTimeline.Build = build
+    local usual = view.presetOrder[1]
+    Check(view.presets[usual] == "Active (Main)" and view.getPreset() == usual, "a boss starts on the active preset")
+    view.setPreset("p2")
+    Check(db.bossPreset["73:3001"] == "p2" and view.getPreset() == "p2", "it can have one of its own")
+    view.setPreset(usual)
+    Check(db.bossPreset["73:3001"] == nil, "and go back")
+
+    -- A Called Together row moves whole.
+    ns.OpenOptionsWindow("Cooldown Presets")
+    ns.UI:RefreshPage(true)
+    Flush()
+    local list = db.presets["73"].p1.list
+    local function Order() return table.concat(list, " ") end
+    local function RowOf(sid)
+        for _, f in ipairs(frames) do
+            if f.spells and f.spells[1] == sid and f:IsShown() and f.cog:IsShown() then return f end
+        end
+    end
+    RowOf(6673).action._onClick()
+    Flush()
+    Check(Order() == "6673 871 12975", "a row moves above a Called Together set")
+    RowOf(871).action._onClick()
+    Flush()
+    Check(Order() == "871 12975 6673", "the set moves up together")
+    local set, last = RowOf(871), RowOf(6673)
+    set.GetTop, set.GetBottom = function() return 100 end, function() return 60 end
+    last.GetTop, last.GetBottom = function() return 60 end, function() return 20 end
+    env.GetCursorPosition = function() return 0, 40 end
+    set.scripts.OnDragStart(set)
+    set.scripts.OnDragStop(set)
+    Flush()
+    Check(Order() == "6673 871 12975", "and is dragged together")
+
+    -- The reminder editor.
+    ns.OpenOptionsWindow("Bosses > Custom Reminders")
+    ns.UI:RefreshPage(true)
+    Flush()
+    Text("Arms"):GetParent().edit._onClick()
+    Flush()
+    local choices = Text("Cooldown Preset"):GetParent()._cfg
+    Check(choices.values.p2 == "Arms Only" and choices.getValue() == "p1", "another spec's reminder offers that spec's presets")
+    local panel, counter = Text("Edit Reminder"):GetParent(), nil
+    for _, f in ipairs(frames) do
+        if f.kind == "EditBox" and f.parent == panel and f._tipTitle == "Counter" then counter = f end
+    end
+    counter:SetText(">x")
+    Text("Save"):GetParent()._onClick()
+    Check(said:find("Enter a counter") and db.customReminders["3001"].arms.trigger.counter == nil and Text("Edit Reminder"),
+        "a counter that cannot be read is refused")
+    counter:SetText(">3,+<7")
+    Text("Save"):GetParent()._onClick()
+    Flush()
+    Check(db.customReminders["3001"].arms.trigger.counter == ">3,+<7", "one that can is saved")
+    local bigWigs, dbm = env.BigWigsLoader, env.DBM
+    env.BigWigsLoader, env.DBM = nil, nil
+    ns.UI:RefreshPage(true)
+    Flush()
+    Check(Starting("Message: Sample 1111  |cffff6060Needs BigWigs or DBM|r"), "a reminder that needs a boss mod says so without one")
+    env.BigWigsLoader, env.DBM = bigWigs, dbm
+
+    -- A dialog does not outlive the spec it was opened for.
+    ns.QueueReapply()
+    Flush()
+    Text("Arms"):GetParent().edit._onClick()
+    Flush()
+    ns.QueueReapply()
+    Flush()
+    Check(Text("Edit Reminder"), "a dialog stays open while nothing changed")
+    ns.CurrentSpec = function() return 71 end
+    ns.QueueReapply()
+    Flush()
+    Check(not Text("Edit Reminder"), "changing spec closes it")
+
+    ns.CurrentSpec, ns.Print, R.TIMELINE[3001] = currentSpec, realPrint, timeline
+    for field, value in pairs(was) do db[field] = value end
+    RS.Set("bossSource", source)
+    ns.QueueReapply()
+    Flush()
+end
+BossPage.TestOptionsFixes()
 
 Check(rawget(env, "_") == nil, "nothing writes the global _")
 

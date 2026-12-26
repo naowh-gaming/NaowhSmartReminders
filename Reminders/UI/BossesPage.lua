@@ -35,6 +35,8 @@ local TANK_HIT_TAG = "  |cff0091ed[tank hit]|r"
 
 local TEXT_NO_DESCRIPTION = "|cff9a9ea6" .. ns.L("No description in the journal.") .. "|r"
 local TEXT_SWITCH_ON = ns.L("switch Smart Reminders on first.")
+local TEXT_UNTIMED = ns.L("Can't fire: we have no timing for it. Boss Timers From can use BigWigs or DBM instead.")
+local TEXT_HEALER_OFF = ns.L("Can't fire: it is a Healer Reminder, and those are off under General.")
 local TEXT_TOGGLED_OFF = ns.L("this ability is switched off for this boss, so it will not call out.")
 local TEXT_NOTHING_TO_CALL = ns.L("nothing on that preset is talented and ready, so there is nothing to call.")
 local TEXT_NO_SOUND = ns.L("this ability is sound only, but has no sound, and Alert Sound is None on the Sound page.")
@@ -320,14 +322,15 @@ local function RemoveAbility(enc, sid)
     if bindings then bindings[sid] = nil end
 end
 
-local function Presets()
+-- spec: this one when left out.
+local function Presets(spec)
     local presets = ns.DB().presets
-    return presets and presets[SpecKey()]
+    return presets and presets[spec and tostring(spec) or SpecKey()]
 end
 
-local function PresetChoices()
+local function PresetChoices(spec)
     local values, order = {}, {}
-    for key, preset in pairs(Presets() or {}) do
+    for key, preset in pairs(Presets(spec) or {}) do
         values[key] = preset.name or key
         order[#order + 1] = key
     end
@@ -335,9 +338,9 @@ local function PresetChoices()
     return values, order
 end
 
-local function ActivePreset()
+local function ActivePreset(spec)
     local active = ns.DB().activePreset
-    return active and active[SpecKey()]
+    return active and active[spec and tostring(spec) or SpecKey()]
 end
 
 -- profile.bossPreset["spec:encounterID"] = presetKey, the same keys 1.x saved.
@@ -452,7 +455,7 @@ end
 
 -- A trigger this spec already has a reminder for is left alone, as an ability it already has is.
 local function CopyReminders(from, enc, encSet)
-    local mine, presets = ns.CurrentSpec(), Presets() or {}
+    local mine = ns.CurrentSpec()
     local copied, skipped = 0, 0
     for key, set in pairs(ns.DB().customReminders or {}) do
         if encSet[key] and (not enc or key == tostring(enc)) then
@@ -467,7 +470,7 @@ local function CopyReminders(from, enc, encSet)
                     else
                         local copy = CopyTable(r)
                         copy.specID = mine
-                        if not presets[copy.preset] then copy.preset = ActivePreset() end
+                        copy.preset = Reminders.Pick.SamePreset(r.preset, from) or ActivePreset()
                         fresh[#fresh + 1] = copy
                     end
                 end
@@ -493,6 +496,7 @@ local function CopyFrom(from, enc, encSet)
                     skipped = skipped + 1
                 else
                     dst[sid] = CopyTable(binding)
+                    dst[sid].preset = Reminders.Pick.SamePreset(binding.preset, from)
                     copied = copied + 1
                 end
             end
@@ -814,6 +818,14 @@ local function Tip(ability)
     return table.concat(lines, "\n\n")
 end
 
+-- Why an ability that is switched on is still never called.
+local function Blocked(enc, sid)
+    if not IsOn(enc, sid) then return nil end
+    local binding = Binding(enc, sid)
+    if binding and binding.healerReminder and not Reminders.HealerRemindersEnabled() then return TEXT_HEALER_OFF end
+    if not Reminders.BossModSource() and not Reminders.Timeline.Timed(enc, sid) then return TEXT_UNTIMED end
+end
+
 -- The boss's lanes: every ability on it, and every one our timings can place, switched on or not.
 local function Lanes(boss, inst)
     local enc, out, casts, times = boss.encounterID, {}, Reminders.Rehearsal.Casts(boss.encounterID), {}
@@ -822,7 +834,8 @@ local function Lanes(boss, inst)
         local sid = ability.spellID
         local kind, color = Reminders.AbilityType(sid)
         out[#out + 1] = { spellID = sid, title = ability.title, icon = ability.icon, tip = Tip(ability), kind = kind,
-            color = color, on = IsOn(enc, sid), times = times[sid], roles = RoleTags(ability) }
+            color = color, on = IsOn(enc, sid), times = times[sid], roles = RoleTags(ability),
+            blocked = Blocked(enc, sid) }
         times[sid] = nil
     end
     for _, ability in ipairs(Abilities(boss, inst.mapID)) do
@@ -922,12 +935,17 @@ local function DrawTimeline(host, inst, boss, isRaid)
     local lanes, casts = Lanes(boss, inst)
     local selected = Selected(enc, lanes)
     local values, order = PresetChoices()
+    if #order > 0 then
+        local active = values[ActivePreset()]
+        values[DEFAULT] = active and ns.L("Active (%s)"):format(active) or ns.L("Active Preset")
+        table.insert(order, 1, DEFAULT)
+    end
     local view = { enc = enc, abilities = lanes, length = casts and Reminders.Rehearsal.Length(enc),
         forecast = casts and Reminders.Forecast.Build(enc, casts) or {}, selected = selected and selected.spellID,
         presets = values, presetOrder = order,
-        getPreset = function() return BossPreset(enc) or ActivePreset() end,
+        getPreset = function() return BossPreset(enc) or DEFAULT end,
         setPreset = function(v)
-            SetBossPreset(enc, v)
+            SetBossPreset(enc, v ~= DEFAULT and v or nil)
             Refresh()
         end,
         onSelect = function(ability)
@@ -1168,6 +1186,7 @@ local function PreviewBase(panel, mapID, ability, text, when, soundOnly)
         return PreviewNote(panel, "Smart Reminders is switched off. Turn it on under General.")
     end
     if not ability.on then return PreviewNote(panel, "This ability is switched off, so nothing is called for it.") end
+    if ability.blocked then return PreviewNote(panel, ability.blocked) end
 
     if text then
         local own = UI.KeepFont(panel, "ownText", 16, "OUTLINE", Reminders.AbilityColor(ability.spellID) or T.fg)
@@ -1359,7 +1378,7 @@ function ns.BuildBossesHeader(slot, isRaid)
     local enc = boss.encounterID
     local called, lanes = 0, Lanes(boss, inst)
     for _, ability in ipairs(lanes) do
-        if ability.on then called = called + 1 end
+        if ability.on and not ability.blocked then called = called + 1 end
     end
     InstanceLink(slot, Instances(isRaid), inst, BossOn(enc) and TEXT_CALLED:format(called, #lanes)
         or ns.L("Switched off"), isRaid and "Select a Raid" or "Select a Dungeon",
