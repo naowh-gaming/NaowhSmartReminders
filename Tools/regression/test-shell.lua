@@ -1305,6 +1305,19 @@ function BossPage.Switch(value)
     end
     Flush()
 end
+-- Picks a trash dungeon by the link under the page's title.
+function BossPage.Dungeon(name)
+    for _, f in ipairs(frames) do
+        if f.onOpen and f:IsShown() then f.onOpen() end
+    end
+    for _, f in ipairs(frames) do
+        if f.art and f.onPick and f.label.text == name and f:IsShown() then
+            f.onPick()
+            return Flush()
+        end
+    end
+    error("no dungeon called " .. name, 2)
+end
 local bossBindings = presetsDB.abilityBindings
 bossBindings["73"]["3001"] = nil
 ns.Reminders.TIMELINE[3001] = { [0] = { { spellID = 1111, durations = { 30 }, listed = false } } }
@@ -1837,24 +1850,21 @@ RS.Set("enabled", true)
 
 ns.OpenOptionsWindow("Trash & Debuffs > Trash")
 Flush()
-Check(Text("Iron Docks") and Starting("Ogron Laborer, not set up"), "Trash lists the dungeons we time ourselves")
-local ownTrash = ns.Reminders.TRASH
-ns.Reminders.TRASH = {}
-ns.OpenOptionsWindow("Trash & Debuffs > Trash")
-Flush()
-ns.Reminders.TRASH = ownTrash
-local trashRow = Starting("Guard, not set up")
-Check(trashRow and Text("Test Dungeon") and Text("Spell 7001") and Text("Spell 7002"),
+BossPage.Dungeon("Iron Docks")
+Check(Text("Iron Docks") and Text("Ogron Laborer") and Starting("0 of 12 abilities called"),
+    "Trash lists the dungeons we time ourselves")
+BossPage.Dungeon("Test Dungeon")
+Check(Text("Guard") and Text("Test Dungeon") and BossPage.Lane(7001) and BossPage.Lane(7002),
     "Trash lists ExBoss's trash abilities for the dungeon, with the mob that casts each")
-trashRow:GetParent().toggle._set(true)
+BossPage.Lane(7001).toggle._set(true)
 Flush()
 local trashUid, trashRule
 for key, rule in pairs(I.Rules(false)) do
     if rule.trigger.spellID == 7001 then trashUid, trashRule = key, rule end
 end
 Check(trashRule and trashRule.trigger.type == "exboss" and trashRule.trigger.mapID == 1762
-    and trashRule.trigger.timeleft == 5 and Starting("Guard, 5s before it is ready"),
-    "switching an ability on saves an alert with the defaults")
+    and trashRule.trigger.timeleft == 5 and trashRule.enabled and BossPage.Lane(7001).warn.text == "5 s"
+    and Text("1 of 2 abilities called"), "switching an ability on saves an alert with the defaults")
 
 fired, delays = {}, {}
 Alert.Fire = function(...) fired[#fired + 1] = { ... }; return true end
@@ -3369,8 +3379,7 @@ do
         for uid, rule in pairs(I.Rules(true)) do if rule.trigger.type == "exboss" then I.Rules(true)[uid] = nil end end
         ns.OpenOptionsWindow("Trash & Debuffs > Trash")
         Flush()
-        Text("Dungeon"):GetParent()._cfg.setValue(3062)
-        Flush()
+        BossPage.Dungeon("Thraegar's Stand")
         local inDungeon = 0
         for _, d in ipairs(I.Catalogue()) do if d.id == 3062 then inDungeon = #d.abilities end end
         Press("Edit Several")
@@ -3400,7 +3409,7 @@ do
         Press("Close")
         Press("Edit Several")
         Pick("Which", "new")
-        Pick("Warn Before It Is Ready", 12)
+        Pick("Warning Time", 12)
         Check(Trash() == 0, "nothing is saved before Apply")
         Press("Apply")
         local n, on, warn = Trash()
@@ -3408,7 +3417,7 @@ do
         Press("Undo")
         Check(Trash() == 0, "and undo it")
         Press("Apply")
-        Pick("Warn Before It Is Ready", "_leave")
+        Pick("Warning Time", "_leave")
         Pick("Where", "all")
         Pick("Which", "all")
         Pick("Enabled", false)
@@ -3419,7 +3428,7 @@ do
         one.enabled = true
         Pick("Which", "off")
         Pick("Enabled", true)
-        Pick("Warn Before It Is Ready", 20)
+        Pick("Warning Time", 20)
         Press("Apply")
         n, on, warn = Trash()
         Check(on == n and warn == 1, "it can change only the ones that are off")
@@ -3803,22 +3812,13 @@ do
         db.integrationRules[spec] = nil
         ns.OpenOptionsWindow("Trash & Debuffs > Trash")
         Flush()
-        Text("Dungeon"):GetParent()._cfg.setValue(3062)
-        Flush()
-        for _, f in ipairs(frames) do
-            if f.onEdit and f.edit and f:IsShown() then
-                f.onEdit()
-                break
-            end
-        end
-        Text("Color"):GetParent()._cfg.setValue("adds")
-        Text("Save"):GetParent()._onClick()
-        Flush()
+        BossPage.Dungeon("Thraegar's Stand")
+        BossPage.Tab("text")
+        BossPage.Pick("Color", "adds")
         local _, saved = next(db.integrationRules[spec] or {})
         Check(saved and saved.abilityType == "adds", "a trash alert's settings save the type")
-        for _, f in ipairs(frames) do if f.onEdit and f.rule == saved and f:IsShown() then f.onEdit() end end
-        Check(Text("Color"):GetParent()._cfg.getValue() == "adds", "and show it again")
-        Text("Cancel"):GetParent()._onClick()
+        Check(BossPage.Cfg("Color").getValue() == "adds", "and show it again")
+        BossPage.Tab("call")
         Text("Edit Several"):GetParent()._onClick()
         Flush()
         Text("Color"):GetParent()._cfg.setValue("auto")
@@ -3925,31 +3925,15 @@ do
         db.integrationRules = {}
         ns.OpenOptionsWindow("Trash & Debuffs > Trash")
         Flush()
-        Pick("Dungeon", 3062)
-        Flush()
-        local function Edit(rule)
-            for _, f in ipairs(frames) do
-                if f.onEdit and f.edit and f:IsShown() and (not rule or f.rule == rule) then return f.onEdit() end
-            end
-        end
-        local function Box()
-            for _, f in ipairs(frames) do
-                if f.kind == "EditBox" and f:IsShown() and f.points.TOPLEFT
-                    and f.parent == Text("On-Screen Text").parent
-                    and f.points.TOPLEFT[4] == Text("On-Screen Text").points.TOPLEFT[4] - 16 then
-                    return f
-                end
-            end
-        end
-        Edit()
-        Box():SetText(" Kick ")
-        Box().scripts.OnTextChanged(Box())
-        Press("Save")
+        BossPage.Dungeon("Thraegar's Stand")
+        BossPage.Tab("text")
+        BossPage.Type("On-Screen Text", " Kick ")
         local _, rule = next(db.integrationRules[spec])
         Check(rule.text == "Kick" and rule.display.text == "", "a trash alert has one too, beside its call")
-        Edit(rule)
-        Check(Box():GetText() == "Kick", "and shows it again")
-        Press("Cancel")
+        ns.UI:RefreshPage(true)
+        Flush()
+        Check(BossPage.Type("On-Screen Text"):GetText() == "Kick", "and shows it again")
+        BossPage.Tab("call")
         seen, rule.display.dur, called = {}, 7, true
         Check(I.Display(rule) and seen[1].text == "Kick" and seen[1].dur == 7, "it shows for the alert's linger")
         Press("Edit Several")
@@ -3972,6 +3956,96 @@ do
         Flush()
     end
     TestAbilityText()
+
+    local function TestTrashPage()
+        local Reminders = ns.Reminders
+        local db, spec = ns.DB(), tostring(ns.CurrentSpec())
+        local rules, realPlay, realFire = db.integrationRules, ns.UI.PlaySoundKey, Reminders.Alert.Fire
+        local played, fires = {}, 0
+        db.integrationRules = {}
+        ns.UI.PlaySoundKey = function(key) played[#played + 1] = key end
+        Reminders.Alert.Fire = function() fires = fires + 1; return true end
+        local function Rules() return db.integrationRules[spec] or {} end
+        ns.OpenOptionsWindow("Trash & Debuffs > Trash")
+        Flush()
+        BossPage.Dungeon("Thraegar's Stand")
+        local lanes = {}
+        for _, f in ipairs(frames) do if f.ability and f.toggle and f.onSelect and f:IsShown() then lanes[#lanes + 1] = f end end
+        local first, second = lanes[1].ability, lanes[2].ability
+        Check(#lanes == 13 and lanes[1].fill:IsShown() and not lanes[2].fill:IsShown()
+            and Text("This ability is switched off, so nothing is called for it."), "Trash opens on its first ability, off")
+        Check(not Text("Remove") and not next(Rules()), "and saves nothing by looking")
+
+        lanes[2].onSelect()
+        Flush()
+        Check(BossPage.Lane(second.spellID).fill:IsShown() and not BossPage.Lane(first.spellID).fill:IsShown(),
+            "clicking a row picks its ability")
+        BossPage.Cfg("Warning Time").setValue(9)
+        BossPage.Cfg("Warning Time").setValue(11)
+        local uid, rule = next(Rules())
+        Check(uid and not next(Rules(), uid) and rule.trigger.spellID == second.spellID and rule.trigger.timeleft == 11
+            and rule.enabled == false and BossPage.Cfg("Warning Time").getValue() == 11,
+            "changing an ability that is off saves one alert for it, still off")
+        BossPage.Lane(second.spellID).toggle._set(true)
+        Flush()
+        Check(rule.enabled and BossPage.Lane(second.spellID).warn.text == "11 s" and Text("Remove")
+            and Text("11 seconds before it is ready"), "switching it on keeps what was changed")
+        BossPage.Cfg("Warning Time").setValue(4)
+        Check(BossPage.Lane(second.spellID).warn.text == "4 s" and Text("4 seconds before it is ready"),
+            "the list and the preview follow the slider")
+        ns.OpenOptionsWindow("General")
+        ns.OpenOptionsWindow("Trash & Debuffs > Trash")
+        Flush()
+        Check(BossPage.Lane(second.spellID).fill:IsShown(), "the page comes back to the same ability")
+
+        BossPage.Pick("Sound Only", true)
+        Check(rule.mode == "sound" and BossPage.Lane(second.spellID).says.text == "Sound Only"
+            and Text("Only its sound plays. No defensive is called and nothing shows."), "an ability can be sound only")
+        rule.display.sound = "voice:frontal"
+        Check(I.Display(rule, 5) ~= nil and played[1] == "voice:frontal" and fires == 0, "which plays its sound and calls nothing")
+        Check(ns.ValidIntegrationRule(rule), "a pack can carry it")
+        rule.mode = "loud"
+        Check(not ns.ValidIntegrationRule(rule), "but no other mode")
+        rule.mode = nil
+        I.Display(rule, 5)
+        Check(fires == 1, "without it the defensive is called")
+
+        local realPrint, said = ns.Print, nil
+        ns.Print = function(text) said = text end
+        RS.Set("enabled", false)
+        BossPage.Press("Test This Call")
+        Check(said and said:find("switch Smart Reminders on first") and fires == 1, "Test says so when Smart Reminders is off")
+        RS.Set("enabled", true)
+        ns.Print = realPrint
+
+        local realConfirm = ns.Confirm
+        ns.Confirm = function(_, yes) yes() end
+        BossPage.Press("Remove")
+        Check(not next(Rules()) and not BossPage.Lane(second.spellID).on, "Remove puts an ability back to how it starts")
+        ns.Confirm = realConfirm
+
+        I.Save(nil, { name = "Old Alert", enabled = true, trigger = { type = "exboss", spellID = 424242, mapID = 3062, timeleft = 5 },
+            display = { type = "icon", text = "Move", dur = 3 } })
+        ns.UI:RefreshPage(true)
+        Flush()
+        Check(not BossPage.Lane(424242), "an alert for a spell no dungeon lists")
+        BossPage.Dungeon("Saved (not in the list)")
+        Check(BossPage.Lane(424242) and Text("Old Alert") and BossPage.Lane(424242).says.text == "Move",
+            "has a list of its own, and shows its own text")
+        local place, map, other = instance[2], instance[8], env.ExBoss
+        env.ExBoss = nil
+        instance[2], instance[8] = "none", 0
+        I.Refresh()
+        Check(not I.trashStatus:find("missing"), "outside a dungeon nothing is said about the other addon")
+        instance[2], instance[8] = "party", 1762
+        I.Save(nil, { name = "Guard", enabled = true, trigger = { type = "exboss", spellID = 7001, mapID = 1762, timeleft = 5 },
+            display = { type = "icon", text = "", dur = 3 } })
+        Check(I.trashStatus:find("missing"), "in one, an alert only it can time says so")
+        env.ExBoss, instance[2], instance[8] = other, place, map
+        db.integrationRules, ns.UI.PlaySoundKey, Reminders.Alert.Fire = rules, realPlay, realFire
+        I.Refresh()
+    end
+    TestTrashPage()
 end
 
 do

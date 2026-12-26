@@ -7,6 +7,11 @@
   ability we have timed, when it lands, and the defensive you would press for each one. Defensives
   are round and gold, enemy abilities are square and take their type's color. Below it are the
   settings of the ability you pick, which save as you change them, and a preview of its callout.
+- The Trash page has the same look: a list of the dungeon's trash abilities with the defensives you
+  would press for each, and beside it the settings of the one you pick and a preview of its callout.
+  Click the dungeon's name for the other dungeons. Settings save as you change them.
+- Sound Only for trash abilities, under Trash or Edit Several: the sound plays and no defensive is
+  called.
 - A new callout: a round icon with a gold ring that runs out as the hit lands, the defensive's name
   beside it and the ability it is for underneath. The countdown can also be a number, a bar or off, and
   a framed background is there if you want one. Settings you changed yourself stay as they were. Trash

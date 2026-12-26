@@ -45,7 +45,7 @@ local hooked, running, racialEventsOn
 local revision = 0
 local events
 
--- profile.integrationRules[specID][uid] = { name, enabled, healerReminder, preset,
+-- profile.integrationRules[specID][uid] = { name, enabled, healerReminder, preset, mode ("sound" only plays the sound),
 --     trigger = { type = "exboss"|"auraSound", spellID, mapID (0 = anywhere), timeleft, auraEvent,
 --         target = "player"|"party"|"boss"|"enemy" },
 --     display = { type, text, sound, tts, spellID, dur } }, the shape 1.x saved.
@@ -168,6 +168,10 @@ function I.Display(rule, hitIn, preview)
     local d, t = rule.display, rule.trigger
     if rule.text then Reminders.RaidDisplay.Ability(rule.text, t.spellID, d.dur) end
     local sound = d.sound ~= "none" and d.sound or nil
+    local source = (preview and "test:" or "trash:") .. t.spellID
+    if rule.mode == "sound" then
+        return Reminders.Alert.Sound(source, sound or S.Get("soundKey")) or rule.text ~= nil
+    end
     if d.text ~= "" then
         Reminders.Callout.Show({ C_Spell.GetSpellTexture(d.spellID or t.spellID) }, d.text,
             C_Spell.GetSpellName(t.spellID), hitIn, d.dur)
@@ -175,7 +179,7 @@ function I.Display(rule, hitIn, preview)
         if sound then UI.PlaySoundKey(sound) end
         return true
     end
-    return Reminders.Alert.Fire((preview and "test:" or "trash:") .. t.spellID, rule.preset, false, hitIn,
+    return Reminders.Alert.Fire(source, rule.preset, false, hitIn,
         d.dur, d.tts, sound, C_Spell.GetSpellName(t.spellID))
 end
 
@@ -184,7 +188,7 @@ function I.Preview(rule)
         local racial = RACIALS[rule.display.sound]
         UI.PlaySoundKey(racial and racial.preview or rule.display.sound)
     else
-        I.Display(rule, rule.trigger.timeleft, true)
+        return I.Display(rule, rule.trigger.timeleft, true)
     end
 end
 
@@ -418,12 +422,12 @@ function I.Refresh()
     Reminders.Trash.Watch((watch or shown) and instanceID or nil)
     if ours then
         I.trashStatus = watch and TEXT_CONNECTED or TEXT_NO_RULES
-    elseif not Engine() then
-        I.trashStatus = TEXT_NO_ENGINE
-    elseif running then
+    elseif not running then
+        I.trashStatus = TEXT_NO_RULES
+    elseif Engine() then
         Connect()
     else
-        I.trashStatus = TEXT_NO_RULES
+        I.trashStatus = TEXT_NO_ENGINE
     end
     RefreshSounds()
     if I.OnStatusChanged then I.OnStatusChanged() end

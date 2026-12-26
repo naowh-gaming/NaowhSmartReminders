@@ -85,7 +85,7 @@ local function NewMark(layer)
     end
 end
 
-local function NewPress(lane)
+function Timeline.NewPress(lane)
     local press = CreateFrame("Frame", nil, lane)
     press:SetSize(PRESS_ICON, PRESS_ICON)
     press:EnableMouse(true)
@@ -156,7 +156,7 @@ local function PressLane(panel, view, scale)
             .. "ability's own settings can pick another.")
     end
     for _, cast in ipairs(view.forecast) do
-        local press = UI.Keep(lane, "press", NewPress)
+        local press = UI.Keep(lane, "press", Timeline.NewPress)
         press:SetPoint("CENTER", lane, "LEFT", GUTTER + cast.at * scale, 0)
         press.icon:SetShown(cast.pick ~= nil)
         if cast.pick then press.icon:SetTexture(Reminders.Pick.Texture(cast.pick)) end
