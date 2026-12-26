@@ -10,6 +10,11 @@
 - The Trash page has the same look: a list of the dungeon's trash abilities with the defensives you
   would press for each, and beside it the settings of the one you pick and a preview of its callout.
   Click the dungeon's name for the other dungeons. Settings save as you change them.
+- The Debuffs page matches it: pick a debuff or buff to hear its sound and change it beside the list.
+- The Cooldown Presets page has numbered lists with Move Up, how long each defensive's cooldown is, and
+  a preview of what the preset would call. Dragging still works.
+- Rehearse plays at 1x, 2x or 4x speed.
+- The default colors are a dark navy in place of grey. A theme you picked yourself stays.
 - Sound Only for trash abilities, under Trash or Edit Several: the sound plays and no defensive is
   called.
 - A new callout: a round icon with a gold ring that runs out as the hit lands, the defensive's name

@@ -1,18 +1,24 @@
--- PresetsPage.lua: Cooldown Presets, the spec's presets and the active one's priority list.
+-- PresetsPage.lua: Cooldown Presets, the spec's presets, the active one's priority list and what it would call.
 local ns = _G.NaowhSmartReminders
 
 local UI = ns.UI
 local T = ns.THEME
-local S = ns.Reminders.Settings
+local Reminders = ns.Reminders
+local S = Reminders.Settings
+local Pick = Reminders.Pick
+local Bosses, Timeline = Reminders.Bosses, Reminders.BossTimeline
 
 local FALLBACK = 0
-local PRESET_ROW_H = 34
-local LEFT_W = 190
-local PANE_GAP = 16
+local PAD, GAP = 16, 14
+local LIST_SHARE, COLUMN_H = 0.54, 617
+local HEAD_H, ROW_H, FOLD_H, ENTRY_H, CARD_FOOT = 64, 46, 64, 42, 8
+local ROW_HOVER = 0.06
+local NUMBER_W, ORB, ORB_STEP, ORB_SMALL = 24, 32, 22, 24
+local PREVIEW_ORB = 40
+local GOLD = Timeline.GOLD
 local NAME_LETTERS = 40
 local CALLOUT_LETTERS = 60
 local REMOVE_RED = { r = 1, g = 0.35, b = 0.35 }
-local INDENT = "      "
 local MODAL_W = 360
 local EDITOR_W, EDITOR_H = 400, 240
 local FIELD_W = 356
@@ -22,16 +28,22 @@ local SET_ROW_GAP = 32
 local TEXT_DEFAULT = "Default"
 local TEXT_PRESET_N = ns.L("Preset %d")
 local TEXT_SPELL = ns.L("Spell %d")
-local TEXT_ROW = INDENT .. "%d.  %s"
 local TEXT_NOT_TALENTED = ns.L("  (not talented)")
-local TEXT_SPARE = INDENT .. "|cff9a9ea6%s%s|r"
 local TEXT_ADDED_BY_YOU = ns.L(" (added by you)")
-local TEXT_LAST = INDENT .. "|cff0091ed" .. ns.L("Last:  %s") .. "|r"
+local TEXT_SAYS = ns.L("Says \"%s\" instead.")
+local TEXT_ID = ns.L("Spell ID %d")
+local TEXT_SECONDS = ns.L("%d s")
+local TEXT_MINUTES = ns.L("%g min")
+local TEXT_ORDER = ns.L("Pressed in this order.")
+local TEXT_ORDER_IN_USE = ns.L("In use. Pressed in this order.")
+local TEXT_DRAG = ns.L("Drag this onto another ability on the list to change the order it is called in.")
+local TEXT_DELETE = ns.L("Delete |cff0091ed%s|r? Its list goes with it.")
+local TEXT_FIRST = ns.L("The first one that is ready is the one you are told to press")
 local TEXT_IN_USE = ns.L("reassign or delete |cff0091ed%s|r before deleting this preset.")
 local TEXT_FULL = ns.L("your list is full (%d maximum), remove one first.")
 local TEXT_AND = ns.L(" and ")
 
-local dragRows, dragging = {}, nil
+local dragRows = {}
 local showAll = false
 
 local function DB()
@@ -96,7 +108,7 @@ end
 local function SortedPresets()
     local out = {}
     for key, p in pairs(Presets(false) or {}) do
-        out[#out + 1] = { key = key, name = p.name or key }
+        out[#out + 1] = { key = key, name = p.name or key, list = p.list or {} }
     end
     table.sort(out, function(a, b) return a.key < b.key end)
     return out
@@ -126,7 +138,7 @@ local function PresetUser(key)
             if r.preset == key and (not r.specID or r.specID == spec) then return r.name or ns.L("Reminder") end
         end
     end
-    for _, rule in pairs(ns.Reminders.Integrations.Rules(false) or {}) do
+    for _, rule in pairs(Reminders.Integrations.Rules(false) or {}) do
         if rule.preset == key then return rule.name or ns.L("Alert") end
     end
 end
@@ -210,6 +222,12 @@ local function CalloutFor(sid)
     return callouts and callouts[sid] or SpellName(sid)
 end
 
+local function CalledName(members)
+    local names = {}
+    for i, sid in ipairs(members) do names[i] = CalloutFor(sid) end
+    return table.concat(names, TEXT_AND)
+end
+
 local function SetCallout(sid, text)
     local db = DB()
     db.callouts = db.callouts or {}
@@ -235,7 +253,7 @@ local function SetInSet(sid, on)
 end
 
 local function Known(sid)
-    return ns.Reminders.Pick.Known(sid)
+    return Pick.Known(sid)
 end
 
 -- Externals are flagged big-defensive too but are cast on someone else, so they never belong on this list.
@@ -512,204 +530,229 @@ local function NewCrossButton(parent)
     return btn
 end
 
--- A small x left of the row's label: takes the ability out of the choices, not just off the list.
-local function Remove(row, tip, onClick)
-    local btn = row.srRemove
-    if not btn then
-        btn = NewCrossButton(row)
-        btn:SetPoint("LEFT", row, "LEFT", 22, 0)
-        row.srRemove = btn
-    end
-    btn:SetFrameLevel(row:GetFrameLevel() + 6)
-    btn.tip, btn.onClick = tip, function() onClick(); Refresh() end
-    btn:Show()
+local function NewCog(parent)
+    local cog = CreateFrame("Button", nil, parent)
+    cog:SetSize(22, 22)
+    cog:SetAlpha(0.4)
+    local tex = cog:CreateTexture(nil, "OVERLAY")
+    tex:SetAllPoints()
+    tex:SetTexture(UI.COGS_ICON)
+    cog:SetScript("OnEnter", function(self)
+        self:SetAlpha(0.7)
+        UI.ShowWidgetTooltip(self, self.tip)
+    end)
+    cog:SetScript("OnLeave", function(self)
+        self:SetAlpha(0.4)
+        UI.HideWidgetTooltip()
+    end)
+    cog:SetScript("OnClick", function(self) self.onClick() end)
+    return cog
 end
 
 local function DropIndex()
     local _, y = GetCursorPosition()
-    for _, entry in ipairs(dragRows) do
-        local f = entry.frame
-        local scale = f:GetEffectiveScale()
-        local top, bottom = f:GetTop(), f:GetBottom()
-        if f:IsShown() and top and bottom and y <= top * scale and y >= bottom * scale then return entry.index end
+    for _, row in ipairs(dragRows) do
+        local scale = row:GetEffectiveScale()
+        if y <= row:GetTop() * scale and y >= row:GetBottom() * scale then return row.index end
     end
 end
 
-local function NewGrabber(row)
-    local grab = CreateFrame("Button", nil, row)
-    grab:SetSize(14, 22)
-    grab:SetPoint("LEFT", row, "LEFT", 4, 0)
-    for c = 0, 1 do
-        for r = 0, 2 do
-            local dot = ns.Solid(grab, "OVERLAY", T.muted, 0.85)
-            dot:SetSize(3, 3)
-            dot:SetPoint("TOPLEFT", grab, "TOPLEFT", 3 + c * 5, -(4 + r * 6))
-        end
-    end
-    grab:RegisterForDrag("LeftButton")
-    grab:SetScript("OnDragStart", function(self)
-        dragging = { sid = self.sid, from = self.index }
-        row:SetAlpha(0.5)
+local function NewRow(card)
+    local row = CreateFrame("Button", nil, card)
+    row:SetHeight(ROW_H)
+    ns.Solid(row, "HIGHLIGHT", T.fg, ROW_HOVER):SetAllPoints()
+    local line = ns.Solid(row, "BORDER", T.line, 1)
+    line:SetPoint("TOPLEFT", PAD, 0)
+    line:SetPoint("TOPRIGHT", -PAD, 0)
+    ns.Hairline(line, "h")
+    row.number = ns.Font(row, 14, nil, GOLD)
+    row.number:SetPoint("LEFT", PAD, 0)
+    row.name = ns.Font(row, 14)
+    row.name:SetJustifyH("LEFT")
+    row.name:SetWordWrap(false)
+    row.remove = NewCrossButton(row)
+    row.remove:SetPoint("RIGHT", -PAD, 0)
+    row.cog = NewCog(row)
+    row.cog:SetPoint("RIGHT", row.remove, "LEFT", -8, 0)
+    row.action = ns.Button(row, "Move Up", 78, 26)
+    row.action:SetPoint("RIGHT", row.cog, "LEFT", -10, 0)
+    row:SetScript("OnDragStart", function(self)
+        self:SetAlpha(0.5)
     end)
-    grab:SetScript("OnDragStop", function()
-        row:SetAlpha(1)
-        local d = dragging
-        dragging = nil
-        local dest = d and DropIndex()
-        if dest and dest ~= d.from then
-            Move(d.sid, dest)
+    row:SetScript("OnDragStop", function(self)
+        self:SetAlpha(1)
+        local dest = DropIndex()
+        if dest and dest ~= self.index then
+            Move(self.sid, dest)
             Refresh()
         end
     end)
-    ns.Tooltip(grab, "Drag to reorder", "Drag this onto another ability on the list to change the order it is called in.")
-    return grab
+    return row
 end
 
-local function Grabber(row, sid, index)
-    local grab = row.srGrab or NewGrabber(row)
-    row.srGrab = grab
-    grab:SetFrameLevel(row:GetFrameLevel() + 6)
-    grab.sid, grab.index = sid, index
-    grab:Show()
-    dragRows[#dragRows + 1] = { frame = row, index = index }
+-- A trinket's cooldown is a guess until it has been used once, so it is left out.
+local function Length(sid)
+    local seconds = Pick.TrinketLength(sid) and 0 or Reminders.Forecast.Cooldown(sid)
+    if seconds <= 0 then return "" end
+    local text = seconds < 60 and TEXT_SECONDS:format(seconds)
+        or TEXT_MINUTES:format(math.floor(seconds / 6 + 0.5) / 10)
+    return "  " .. ns.Color("muted", text)
 end
 
--- The settings cog, left of the row's own control.
-local function Cog(row, tip, onClick)
-    local region = row._leftRegion
-    local cog = row.srCog
-    if not cog then
-        cog = CreateFrame("Button", nil, region)
-        cog:SetSize(26, 26)
-        cog:SetPoint("RIGHT", region._lastInline or region._control or region, "LEFT", -8, 0)
-        region._lastInline = cog
-        cog:SetAlpha(0.4)
-        local tex = cog:CreateTexture(nil, "OVERLAY")
-        tex:SetAllPoints()
-        tex:SetTexture(UI.COGS_ICON)
-        cog:SetScript("OnEnter", function(self)
-            self:SetAlpha(0.7)
-            UI.ShowWidgetTooltip(self, self.tip)
-        end)
-        cog:SetScript("OnLeave", function(self)
-            self:SetAlpha(0.4)
-            UI.HideWidgetTooltip()
-        end)
-        cog:SetScript("OnClick", function(self) self.onClick() end)
-        row.srCog = cog
+local function Row(card, y, spells, name, onList)
+    local row = UI.Keep(card, "row", NewRow)
+    row:SetPoint("TOPLEFT", 0, y)
+    row:SetPoint("RIGHT")
+    row:SetAlpha(1)
+    row.sid, row.index = spells[1], nil
+    local x = onList and NUMBER_W + PAD or PAD
+    for _, sid in ipairs(spells) do
+        Timeline.KeepPress(row, sid, ORB, onList and Known(sid)):SetPoint("LEFT", x, 0)
+        x = x + ORB_STEP
     end
-    cog:SetFrameLevel(region:GetFrameLevel() + 5)
-    cog.tip, cog.onClick = tip, onClick
-    cog:Show()
+    local color = onList and Known(spells[1]) and T.fg or T.muted
+    row.name:SetTextColor(color.r, color.g, color.b, 1)
+    row.name:SetPoint("LEFT", x + ORB - ORB_STEP + 12, 0)
+    row.name:SetPoint("RIGHT", row.action, "LEFT", -10, 0)
+    row.name:SetText(name)
+    row.number:SetText("")
+    row.cog:SetShown(onList)
+    return row
 end
 
-local function NewPresetRow(pane)
-    local row = CreateFrame("Button", nil, pane)
-    row:SetSize(LEFT_W, PRESET_ROW_H)
-    row.bg = ns.Solid(row, "BACKGROUND", T.grey, 0.55)
-    row.bg:SetAllPoints()
-    row.label = ns.Font(row, 13)
-    row.label:SetPoint("LEFT", row, "LEFT", 8, 0)
-    row.label:SetJustifyH("LEFT")
-    row.label:SetWordWrap(false)
-    row:SetScript("OnClick", function(self)
+local function Head(card, title, note)
+    local head = UI.KeepFont(card, "title", 16)
+    head:SetPoint("TOPLEFT", PAD, -14)
+    head:SetText(title)
+    local sub = UI.KeepFont(card, "note", 12, nil, T.muted)
+    sub:SetPoint("TOPLEFT", PAD, -37)
+    sub:SetText(note)
+end
+
+local function EmptyRow(card, y, text)
+    local note = UI.KeepFont(card, "empty", 13, nil, T.muted)
+    note:SetPoint("LEFT", card, "TOPLEFT", PAD, y - ROW_H / 2)
+    note:SetText(ns.L(text))
+end
+
+-- The preset in use, open for editing. Returns its height.
+local function OrderCard(card, preset, several)
+    local name = preset.name == TEXT_DEFAULT and ns.L(TEXT_DEFAULT) or preset.name
+    Head(card, name, several and TEXT_ORDER_IN_USE or TEXT_ORDER)
+    local rename = UI.KeepButton(card, "rename", "Rename", 76, 26, function()
+        ns.PromptText("Rename Preset", preset.name, NAME_LETTERS, function(text)
+            Presets(false)[preset.key].name = text
+            Refresh()
+        end)
+    end)
+    rename:SetPoint("TOPRIGHT", -PAD, -PAD)
+    if several then
+        local delete = UI.KeepButton(card, "delete", "Delete", 72, 26, function()
+            ns.Confirm(TEXT_DELETE:format(name), function()
+                DeletePreset(preset.key)
+                Refresh()
+            end, nil, "Delete", "Cancel")
+        end)
+        delete:SetPoint("RIGHT", rename, "LEFT", -8, 0)
+        delete.label:SetTextColor(REMOVE_RED.r, REMOVE_RED.g, REMOVE_RED.b, 1)
+    end
+
+    wipe(dragRows)
+    local list = List()
+    -- A Called Together set reads as one row, at its first member. An untalented member can never be called
+    -- with the rest, so it keeps its own row; a set of one is an ordinary row.
+    local members = {}
+    for _, sid in ipairs(list) do
+        if InSet(sid) and Known(sid) then members[#members + 1] = sid end
+    end
+    if #members < 2 then members = {} end
+
+    local y, above = -HEAD_H, nil
+    for i, sid in ipairs(list) do
+        local set = IndexOf(members, sid) ~= nil
+        if not set or members[1] == sid then
+            local spells = set and members or { sid }
+            local row = Row(card, y, spells, set and CalledName(members) or SpellName(sid)
+                .. (Known(sid) and Length(sid) or TEXT_NOT_TALENTED), true)
+            y = y - ROW_H
+            row.index = i
+            dragRows[#dragRows + 1] = row
+            row.number:SetText(#dragRows)
+            row:RegisterForDrag("LeftButton")
+            ns.Tooltip(row, set and ns.L("Called Together") or SpellName(sid), set and TEXT_DRAG
+                or TEXT_ID:format(sid) .. "\n\n" .. TEXT_DRAG)
+            local dest = above
+            above = i
+            row.action:SetShown(dest ~= nil)
+            ns.SetButtonText(row.action, "Move Up")
+            row.action._onClick = function()
+                Move(sid, dest)
+                Refresh()
+            end
+            row.cog.tip = set and ns.L("Settings: what each one is called, and leaving the set.")
+                or ns.L("Settings: audio, what it is called, and calling it together with others.")
+            row.cog.onClick = function()
+                if set then ShowSetSettings(members) else ShowAbilitySettings(sid) end
+            end
+            row.remove.tip = ns.L("Take it off the list.")
+            row.remove.onClick = function()
+                for _, member in ipairs(spells) do SetOnList(member, false) end
+                Refresh()
+            end
+        end
+    end
+    if #list == 0 then
+        EmptyRow(card, y, "Nothing on this preset yet. Add a defensive below.")
+        y = y - ROW_H
+    end
+    return -y + CARD_FOOT
+end
+
+local function NewFoldedCard(left)
+    local card = CreateFrame("Button", nil, left)
+    ns.Solid(card, "BACKGROUND", T.panel, 1):SetAllPoints()
+    ns.Border(card)
+    ns.Solid(card, "HIGHLIGHT", T.fg, ROW_HOVER):SetAllPoints()
+    card.name = ns.Font(card, 14, nil, T.muted)
+    card.name:SetPoint("LEFT", PAD, 0)
+    card.name:SetJustifyH("LEFT")
+    card.name:SetWordWrap(false)
+    card:SetScript("OnClick", function(self)
         Select(self.key)
         Refresh()
     end)
+    ns.Tooltip(card, "Use This Preset", "Opens it here and calls from it wherever no other preset is picked.")
+    return card
+end
 
-    row.edit = CreateFrame("Button", nil, row)
-    row.edit:SetSize(28, PRESET_ROW_H)
-    row.edit.text = ns.Font(row.edit, 11, nil, T.muted)
-    row.edit.text:SetPoint("CENTER")
-    row.edit.text:SetText(ns.L("Edit"))
-    row.edit:SetScript("OnEnter", function(self)
-        self.text:SetTextColor(T.accent.r, T.accent.g, T.accent.b, 1)
-        UI.ShowWidgetTooltip(self, ns.L("Rename this preset."))
-    end)
-    row.edit:SetScript("OnLeave", function(self)
-        self.text:SetTextColor(T.muted.r, T.muted.g, T.muted.b, 1)
-        UI.HideWidgetTooltip()
-    end)
-    row.edit:SetScript("OnClick", function()
-        ns.PromptText("Rename Preset", row.name, NAME_LETTERS, function(name)
-            Presets(false)[row.key].name = name
-            Refresh()
-        end)
-    end)
-
-    row.delete = NewCrossButton(row)
-    row.delete:SetPoint("RIGHT", row, "RIGHT", -6, 0)
-    row.delete.tip = "|cff0091ed" .. ns.L("Delete Preset") .. "|r\n"
-        .. ns.L("Removes this preset and its list. Cannot be undone.")
-    row.delete.onClick = function()
-        DeletePreset(row.key)
-        Refresh()
+local function FoldedCard(card, preset)
+    card.key = preset.key
+    card.name:SetText(preset.name == TEXT_DEFAULT and ns.L(TEXT_DEFAULT) or preset.name)
+    local x = -PAD
+    for i = #preset.list, 1, -1 do
+        Timeline.KeepPress(card, preset.list[i], ORB_SMALL, Known(preset.list[i])):SetPoint("RIGHT", x, 0)
+        x = x - ORB_SMALL - 5
     end
-    return row
+    card.name:SetPoint("RIGHT", x - 8, 0)
 end
 
-local function PresetRow(pane, y, preset, active, canDelete)
-    local row = UI.Keep(pane, "preset", NewPresetRow)
-    row:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, y)
-    row.key, row.name = preset.key, preset.name
-    row.bg:SetShown(active)
-    local c = active and T.accent or T.muted
-    row.label:SetTextColor(c.r, c.g, c.b, 1)
-    row.label:SetText(preset.name == TEXT_DEFAULT and ns.L(TEXT_DEFAULT) or preset.name)
-    row.label:SetPoint("RIGHT", row, "RIGHT", canDelete and -56 or -34, 0)
-    row.edit:ClearAllPoints()
-    row.edit:SetPoint("RIGHT", row, "RIGHT", canDelete and -26 or -6, 0)
-    row.delete:SetShown(canDelete)
-end
-
-local function NewAddRow(pane)
-    local row = CreateFrame("Button", nil, pane)
-    row:SetSize(LEFT_W, PRESET_ROW_H)
-    row.label = ns.Font(row, 13, nil, T.muted)
-    row.label:SetPoint("LEFT", row, "LEFT", 8, 0)
-    row.label:SetText(ns.L("+ Add Preset"))
-    row:SetScript("OnEnter", function(self) self.label:SetTextColor(T.fg.r, T.fg.g, T.fg.b, 1) end)
-    row:SetScript("OnLeave", function(self) self.label:SetTextColor(T.muted.r, T.muted.g, T.muted.b, 1) end)
-    row:SetScript("OnClick", function()
-        ns.PromptText("New Preset", NextName(), NAME_LETTERS, function(name)
-            AddPreset(name)
-            Refresh()
-        end, "Create")
-    end)
-    return row
-end
-
-local function PresetColumn(pane)
-    local presets = SortedPresets()
-    local active = ActiveKey()
-    local y = 0
-    for _, preset in ipairs(presets) do
-        PresetRow(pane, y, preset, preset.key == active, #presets > 1)
-        y = y - PRESET_ROW_H
-    end
-    UI.Keep(pane, "add", NewAddRow):SetPoint("TOPLEFT", pane, "TOPLEFT", 0, y)
-    return y - PRESET_ROW_H
-end
-
-local function NewSpellEntry(region)
-    local entry = CreateFrame("Frame", nil, region)
-    entry:SetAllPoints()
-    entry.add = ns.Button(entry, "Add", 54, 22)
-    entry.add:SetPoint("RIGHT", entry, "RIGHT", -14, 0)
+local function NewSpellEntry(card)
+    local entry = CreateFrame("Frame", nil, card)
+    entry:SetHeight(ENTRY_H)
+    entry.add = ns.Button(entry, "Add", 78, 26)
+    entry.add:SetPoint("TOPRIGHT", -PAD, -8)
     local box = ns.NewEditBox(entry)
-    box:SetPoint("LEFT", entry, "LEFT", 6, 0)
-    box:SetPoint("RIGHT", entry.add, "LEFT", -8, 0)
-    box:SetHeight(24)
+    box:SetPoint("LEFT", PAD, 0)
+    box:SetPoint("RIGHT", entry.add, "LEFT", -10, 0)
+    box:SetHeight(26)
     box:SetNumeric(true)
     box:SetMaxLetters(9)
     entry.box = box
     entry.hint = ns.Font(box, 12, nil, T.muted)
     entry.hint:SetPoint("LEFT", box, "LEFT", 8, 0)
-    entry.hint:SetText(ns.L("Enter SpellID"))
-    entry.feedback = ns.Font(entry, 10, nil, T.muted)
-    entry.feedback:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 2, -1)
-    entry.feedback:SetPoint("RIGHT", entry.add, "LEFT", -8, 0)
-    entry.feedback:SetJustifyH("LEFT")
+    entry.hint:SetText(ns.L("Add an Ability by Spell ID"))
+    entry.feedback = ns.Font(entry, 11, nil, T.muted)
+    entry.feedback:SetPoint("RIGHT", box, "RIGHT", -8, 0)
 
     local function Resolve()
         local sid = tonumber(box:GetText())
@@ -745,151 +788,143 @@ local function NewSpellEntry(region)
     return entry
 end
 
-local function ListColumn(pane)
-    local W = UI.Widgets
-    wipe(dragRows)
-    local list = List()
-    local hidden = SpecSet("hidden", false)
-    local function Hidden(sid) return hidden ~= nil and hidden[tostring(sid)] == true end
-
-    -- A Called Together set reads as one row, at its first member. An untalented member can never be called
-    -- with the rest, so it keeps its own row; a set of one is an ordinary row.
-    local members = {}
-    for _, sid in ipairs(list) do
-        if InSet(sid) and Known(sid) then members[#members + 1] = sid end
-    end
-    if #members < 2 then members = {} end
-    local function Member(sid) return IndexOf(members, sid) ~= nil end
-
-    local y = 0
-    local row, h
-    for i, sid in ipairs(list) do
-        local set = Member(sid)
-        if not set or members[1] == sid then
-            local label
-            if set then
-                local names = {}
-                for m, member in ipairs(members) do names[m] = CalloutFor(member) end
-                label = TEXT_ROW:format(i, table.concat(names, TEXT_AND))
-            else
-                label = TEXT_ROW:format(i, SpellName(sid))
-                if not Known(sid) then label = label .. TEXT_NOT_TALENTED end
-            end
-            local leaving = set and members or { sid }
-            row, h = W:DualRow(pane, y,
-                { type = "toggle", text = label,
-                  tooltip = set and ns.L("Called as one. Open the cog to rename one or take it out of the set.")
-                      or ns.L("Spell ID %d. Untick to take it off the list."):format(sid),
-                  getValue = function() return true end,
-                  setValue = function()
-                      for _, member in ipairs(leaving) do SetOnList(member, false) end
-                      Refresh()
-                  end })
-            y = y - h
-            Grabber(row, sid, i)
-            Remove(row, ns.L("Takes this out of your choices. Restore them with the button at the bottom."), function()
-                for _, member in ipairs(leaving) do
-                    SetOnList(member, false)
-                    SpecSet("hidden", true)[tostring(member)] = true
-                end
-            end)
-            if set then
-                Cog(row, ns.L("Settings: what each one is called, and leaving the set."),
-                    function() ShowSetSettings(members) end)
-            else
-                Cog(row, ns.L("Settings: audio, what it is called, and calling it together with others."),
-                    function() ShowAbilitySettings(sid) end)
-            end
-        end
-    end
-
+local function Spares()
+    local list, hidden = List(), SpecSet("hidden", false) or {}
     local spare, seen = {}, {}
-    for _, c in ipairs(Candidates()) do
-        seen[c.id] = true
-        if not Hidden(c.id) and not IndexOf(list, c.id) then spare[#spare + 1] = c end
+    local function Offer(entry)
+        if not hidden[tostring(entry.id)] and not IndexOf(list, entry.id) then spare[#spare + 1] = entry end
+    end
+    for _, candidate in ipairs(Candidates()) do
+        seen[candidate.id] = true
+        Offer(candidate)
     end
     for key in pairs(SpecSet("custom", false) or {}) do
         local sid = tonumber(key)
-        if sid and not seen[sid] and not Hidden(sid) and not IndexOf(list, sid) then
-            spare[#spare + 1] = { id = sid, name = SpellName(sid), userAdded = true }
-        end
+        if sid and not seen[sid] then Offer({ id = sid, name = SpellName(sid), userAdded = true }) end
     end
     table.sort(spare, function(a, b) return a.name < b.name end)
-    for _, c in ipairs(spare) do
-        row, h = W:DualRow(pane, y,
-            { type = "toggle", text = TEXT_SPARE:format(c.name, c.userAdded and TEXT_ADDED_BY_YOU or ""),
-              tooltip = ns.L("Spell ID %d. Tick to put it into your priority order."):format(c.id),
-              getValue = function() return false end,
-              setValue = function()
-                  SetOnList(c.id, true)
-                  Refresh()
-              end })
-        y = y - h
-        Remove(row, c.userAdded and ns.L("Deletes this spell you added.")
-            or ns.L("Takes this out of your choices. Restore them with the button at the bottom."), function()
-            if c.userAdded then Unset("custom", c.id) else SpecSet("hidden", true)[tostring(c.id)] = true end
+    return spare
+end
+
+-- What the player could still add to the preset in use. Returns its height.
+local function SpareCard(card)
+    Head(card, ns.L("Not on the List"), ns.L("Never called until you add them."))
+    if SpecSet("hidden", false) then
+        local restore = UI.KeepButton(card, "restore", "Restore Removed", 130, 26, function()
+            DB().hidden[SpecKey()] = nil
+            Refresh()
         end)
+        restore:SetPoint("TOPRIGHT", -PAD, -PAD)
+        ns.Tooltip(restore, "Restore Removed", "Brings back everything you removed from the choices for this spec.")
     end
-
-    if #list == 0 and #spare == 0 then
-        _, h = W:DualRow(pane, y,
-            { type = "label", text = INDENT .. ns.L("No major defensives found for this specialization.") })
-        y = y - h
+    local y, spare = -HEAD_H, Spares()
+    for _, c in ipairs(spare) do
+        local name = c.name .. (c.userAdded and TEXT_ADDED_BY_YOU or "") .. Length(c.id)
+        local row = Row(card, y, { c.id }, name, false)
+        y = y - ROW_H
+        row:RegisterForDrag()
+        ns.Tooltip(row, c.name, TEXT_ID:format(c.id))
+        row.action:Show()
+        ns.SetButtonText(row.action, "Add")
+        row.action._onClick = function()
+            SetOnList(c.id, true)
+            Refresh()
+        end
+        row.remove.tip = c.userAdded and ns.L("Deletes this spell you added.")
+            or ns.L("Takes this out of your choices. Restore Removed brings it back.")
+        row.remove.onClick = function()
+            if c.userAdded then Unset("custom", c.id) else SpecSet("hidden", true)[tostring(c.id)] = true end
+            Refresh()
+        end
     end
-
-    _, h = W:DualRow(pane, y,
-        { type = "toggle", text = INDENT .. ns.L("Show All Cooldowns"),
-          tooltip = ns.L("The choices are what the game marks as a major defensive. Switch this on to see every "
-              .. "cooldown on your Cooldown Manager, in case one you want is not marked."),
-          getValue = function() return showAll end,
-          setValue = function(v)
-              showAll = v
-              Refresh()
-          end })
-    y = y - h
-
-    if hidden and next(hidden) then
-        _, h = W:DualRow(pane, y,
-            { type = "toggle", text = INDENT .. ns.L("Restore Removed Abilities"),
-              tooltip = ns.L("Brings back everything you removed from the choices for this spec."),
-              getValue = function() return false end,
-              setValue = function()
-                  DB().hidden[SpecKey()] = nil
-                  Refresh()
-              end })
-        y = y - h
+    if #spare == 0 then
+        EmptyRow(card, y, "No other major defensives found for this specialization.")
+        y = y - ROW_H
     end
+    local entry = UI.Keep(card, "entry", NewSpellEntry)
+    entry:SetPoint("TOPLEFT", 0, y)
+    entry:SetPoint("RIGHT")
+    y = y - ENTRY_H
+    local all = UI.KeepFont(card, "all", 14)
+    all:SetPoint("LEFT", card, "TOPLEFT", PAD, y - ENTRY_H / 2)
+    all:SetText(ns.L("Show All Cooldowns"))
+    local toggle = UI.KeepToggle(card, "showAll", function() return showAll end, function(v)
+        showAll = v
+        Refresh()
+    end)
+    toggle:SetPoint("RIGHT", card, "TOPRIGHT", -PAD, y - ENTRY_H / 2)
+    ns.Tooltip(toggle, "Show All Cooldowns", "The choices are what the game marks as a major defensive. Switch this on "
+        .. "to see every cooldown on your Cooldown Manager, in case one you want is not marked.")
+    return -y + ENTRY_H + CARD_FOOT
+end
 
-    row, h = W:DualRow(pane, y,
-        { type = "toggle", text = TEXT_LAST:format(S.Get("voiceNone")),
-          tooltip = ns.L("The final step, used when nothing on your list is up. Switch it off to say and show "
-              .. "nothing at all in that case."),
-          getValue = function() return S.Get("fallbackOn") end,
-          setValue = function(v)
-              S.Set("fallbackOn", v)
-              Refresh()
-          end })
-    y = y - h
-    Cog(row, ns.L("Settings: audio, chat and what it says."), ShowFallbackSettings)
+local function FallbackCard(card)
+    local on = S.Get("fallbackOn")
+    Head(card, ns.L("If Nothing Is Ready"), on and TEXT_SAYS:format(S.Get("voiceNone"))
+        or ns.L("Nothing is said or shown."))
+    local toggle = UI.KeepToggle(card, "on", function() return S.Get("fallbackOn") end, function(v)
+        S.Set("fallbackOn", v)
+        Refresh()
+    end)
+    toggle:SetPoint("RIGHT", -PAD, 0)
+    local cog = UI.Keep(card, "cog", NewCog)
+    cog:SetPoint("RIGHT", toggle, "LEFT", -10, 0)
+    cog.tip, cog.onClick = ns.L("Settings: audio, chat and what it says."), ShowFallbackSettings
+end
 
-    row, h = W:DualRow(pane, y,
-        { type = "label", text = INDENT .. ns.L("Add an Ability by Spell ID") },
-        { type = "label", text = "" })
-    y = y - h
-    row.srEntry = row.srEntry or NewSpellEntry(row._rightRegion)
-    return y
+-- The callout for the first talented defensive, over the whole order.
+local function Preview(panel)
+    UI.BeginReusableRows(panel)
+    if not Bosses.PreviewBase(panel, UI.Scene(), { on = true }, nil, TEXT_FIRST) then return end
+    local usable = Pick.Usable(List())
+    local first = usable[1]
+    if not first then return Bosses.PreviewPick(panel) end
+    local called, textures, lit = { first }, { Pick.Texture(first) }, { [first] = true }
+    for i = 2, InSet(first) and #usable or 0 do
+        if InSet(usable[i]) then
+            called[#called + 1], textures[#textures + 1] = usable[i], Pick.Texture(usable[i])
+            lit[usable[i]] = true
+        end
+    end
+    Bosses.PreviewCallout(panel, textures, CalledName(called), ns.L("Boss Ability"), S.Get("leadTime"))
+    Bosses.PreviewStrip(panel, usable, lit, PREVIEW_ORB)
 end
 
 function ns.BuildPresetsPage(parent, y)
-    local width = parent:GetWidth() - UI.CONTENT_PAD * 2
-    local left = UI.Keep(parent, "presetsLeft", function(p) return CreateFrame("Frame", nil, p) end)
-    left:SetSize(LEFT_W, 10)
-    left:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
-    local right = UI.Keep(parent, "presetsRight", function(p) return CreateFrame("Frame", nil, p) end)
-    right:SetSize(width - LEFT_W - PANE_GAP, 10)
-    right:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD + LEFT_W + PANE_GAP, y)
     List()
-    local ly = PresetColumn(left)
-    local ry = ListColumn(right)
-    return y + math.min(ly, ry)
+    y = y - 4
+    local top, active, presets = y, ActiveKey(), SortedPresets()
+    local width = parent:GetWidth() - UI.CONTENT_PAD * 2
+    local left = math.floor(width * LIST_SHARE)
+    local preview = UI.Keep(parent, "preview", Timeline.Panel)
+    preview:SetPoint("TOPLEFT", UI.CONTENT_PAD + left + GAP, y)
+    preview:SetSize(width - left - GAP, COLUMN_H)
+    Preview(preview)
+
+    local function Card(key, create, Draw, ...)
+        local card = UI.Keep(parent, key, create)
+        card:SetPoint("TOPLEFT", UI.CONTENT_PAD, y)
+        card:SetWidth(left)
+        local height = Draw(card, ...) or FOLD_H
+        card:SetHeight(height)
+        y = y - height - GAP
+    end
+    for _, preset in ipairs(presets) do
+        if preset.key == active then
+            Card("order", Timeline.Panel, OrderCard, preset, #presets > 1)
+        else
+            Card("folded", NewFoldedCard, FoldedCard, preset)
+        end
+    end
+    local add = UI.KeepButton(parent, "addPreset", "Add Preset", 110, 28, function()
+        ns.PromptText("New Preset", NextName(), NAME_LETTERS, function(name)
+            AddPreset(name)
+            Refresh()
+        end, "Create")
+    end)
+    add:SetPoint("TOPLEFT", UI.CONTENT_PAD, y)
+    y = y - 28 - GAP
+    Card("spare", Timeline.Panel, SpareCard)
+    Card("fallback", Timeline.Panel, FallbackCard)
+    return math.min(y, top - COLUMN_H - GAP)
 end

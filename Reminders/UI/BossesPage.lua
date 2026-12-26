@@ -15,6 +15,7 @@ local GAP, PAD = 14, 16
 local HEADER = { sub = 42, tabs = 66, tabH = 44, tabGap = 6, portraitW = 72, portraitH = 36, tabRoom = 26, tight = 150 }
 local TILE_W, TILE_H, TILE_GAP = 236, 74, 8
 local DETAIL_SHARE, DETAIL_H, DETAIL_ICON, ROWS_TOP = 0.56, 312, 38, 104
+local SPEEDS = { 1, 2, 4 }
 local DETAIL_TABS_Y = -PAD - DETAIL_ICON - 12
 local PREVIEW_ROOM = 60
 local PORTRAIT_FALLBACK = "Interface\\EncounterJournal\\UI-EJ-BOSS-Default"
@@ -847,8 +848,23 @@ local function TimelineBar(panel, view, inst, boss, isRaid)
         .. ns.L(Rehearsal.Recorded(enc) and "The times are from our own recording of this boss. Phases that depend on its "
             .. "health can come sooner or later for you."
             or "We have no full recording of this boss, so the order is a best guess and there are no phases."))
+    local beside = rehearse
+    for _, speed in ipairs(SPEEDS) do
+        local button = UI.KeepButton(panel, "speed" .. speed, speed .. "x", 34, 26, function()
+            Rehearsal.SetSpeed(speed)
+            if running then Rehearsal.Start(enc, boss.name) end
+            Refresh()
+        end)
+        button:SetPoint("LEFT", beside, "RIGHT", beside == rehearse and 10 or 4, 0)
+        local color = Rehearsal.Speed() == speed and T.accent or T.line
+        button._rest = color
+        button._border:SetColor(color.r, color.g, color.b, 1)
+        ns.Tooltip(button, "Rehearsal Speed", "How fast the fight plays. Callouts still come your usual number of "
+            .. "seconds early. Changing it during a rehearsal starts the fight over.")
+        beside = button
+    end
     local length = UI.KeepFont(panel, "length", 13, nil, T.muted)
-    length:SetPoint("LEFT", rehearse, "RIGHT", 12, 0)
+    length:SetPoint("LEFT", beside, "RIGHT", 12, 0)
     length:SetText(Timeline.Clock(view.length))
 
     local ready = 0
@@ -1024,12 +1040,12 @@ local function AbilityIcon(panel)
 end
 
 -- The icon, name and kind of the picked ability, with its buttons. onRemove is nil when there is nothing to remove.
-local function DetailHead(panel, ability, onTest, onRemove, removeTip)
+local function DetailHead(panel, ability, onTest, onRemove, removeTip, testText)
     local icon = UI.Keep(panel, "icon", AbilityIcon)
     icon:SetPoint("TOPLEFT", PAD, -PAD)
     icon.edge:SetColorTexture(ability.color.r, ability.color.g, ability.color.b, 1)
     icon.texture:SetTexture(ability.icon)
-    local test = UI.KeepButton(panel, "test", "Test This Call", 118, 28, onTest)
+    local test = UI.KeepButton(panel, "test", testText or "Test This Call", 118, 28, onTest)
     test:SetPoint("TOPRIGHT", -PAD, -PAD - 5)
     if onRemove then
         local remove = UI.KeepButton(panel, "remove", "Remove", 80, 28, onRemove)
@@ -1096,8 +1112,7 @@ local function PreviewNote(panel, text)
     note:SetText(ns.L(text))
 end
 
--- The preview's art and head, the ability's own text and when it is called. Returns whether there is a call to show.
-local function PreviewBase(panel, mapID, ability, text, when, soundOnly)
+local function PreviewArt(panel, mapID, name)
     local art = UI.Keep(panel, "art", function(p) return p:CreateTexture(nil, "BACKGROUND", nil, 1) end)
     art:SetPoint("TOPLEFT", 1, -1)
     art:SetPoint("BOTTOMRIGHT", -1, 1)
@@ -1105,7 +1120,12 @@ local function PreviewBase(panel, mapID, ability, text, when, soundOnly)
     UI.PaintScene(art, mapID, panel:GetWidth(), panel:GetHeight())
     local title = UI.KeepFont(panel, "title", 14)
     title:SetPoint("TOPLEFT", PAD, -PAD - 4)
-    title:SetText(ns.L("On Your Screen"))
+    title:SetText(ns.L(name))
+end
+
+-- The preview's art and head, the ability's own text and when it is called. Returns whether there is a call to show.
+local function PreviewBase(panel, mapID, ability, text, when, soundOnly)
+    PreviewArt(panel, mapID, "On Your Screen")
     local look = UI.KeepButton(panel, "look", "Change the Look", 130, 28,
         function() ns.OpenOptionsWindow("Callouts") end)
     look:SetPoint("TOPRIGHT", -PAD, -PAD + 2)
@@ -1126,24 +1146,34 @@ local function PreviewBase(panel, mapID, ability, text, when, soundOnly)
     if not text then PreviewNote(panel, "Only its sound plays. No defensive is called and nothing shows.") end
 end
 
-local function PreviewCallout(panel, texture, text, ability, lead)
+local function PreviewCallout(panel, textures, text, ability, lead)
     if not (S.Get("showIcon") or S.Get("showText")) then
         return PreviewNote(panel, "The callout has no icon or text. Turn on Show Icon or Show Text under Callouts.")
     end
     local callout = UI.Keep(panel, "callout", Reminders.Callout.New)
     callout:SetSize(1, 1)
-    local box = Reminders.Callout.Draw(callout, { texture }, text, ability, lead, true)
+    local box = Reminders.Callout.Draw(callout, textures, text, ability, lead, true)
     callout:SetScale(math.min(1, (panel:GetWidth() - PREVIEW_ROOM) / (box.right - box.left)))
     callout:SetPoint("CENTER", -(box.left + box.right) / 2, -(box.top + box.bottom) / 2)
 end
 
-local function PreviewPick(panel, pick, ability, lead)
+-- The preset under the callout, with what it calls lit. lit: { [spellID] = true }
+local function PreviewStrip(panel, sids, lit, size)
+    local step = size + 10
+    for i, sid in ipairs(sids) do
+        Reminders.BossTimeline.KeepPress(panel, sid, size, lit[sid])
+            :SetPoint("BOTTOM", (i - (#sids + 1) / 2) * step, PAD + 24)
+    end
+end
+
+local function PreviewPick(panel, pick, ability, lead, sids)
     if not pick then
         return PreviewNote(panel, "Nothing on this preset is talented, so there is no defensive to call.")
     end
     local callouts = ns.DB().callouts
-    PreviewCallout(panel, Reminders.Pick.Texture(pick), callouts and callouts[pick] or C_Spell.GetSpellName(pick),
+    PreviewCallout(panel, { Reminders.Pick.Texture(pick) }, callouts and callouts[pick] or C_Spell.GetSpellName(pick),
         ability, lead)
+    PreviewStrip(panel, sids, { [pick] = true }, 28)
 end
 
 local function Preview(panel, inst, enc, ability, view)
@@ -1151,13 +1181,13 @@ local function Preview(panel, inst, enc, ability, view)
     local lead = binding.leadTime or S.Get("leadTime")
     if not PreviewBase(panel, inst.mapID, ability, binding.text,
         (lead < 0 and TEXT_BEHIND or TEXT_AHEAD):format(math.abs(lead)), binding.mode == "sound") then return end
-    local pick
+    local usable, pick = Reminders.Pick.Usable((Reminders.Pick.List(ns.CurrentSpec(),
+        Reminders.Timeline.Preset(binding, enc)))), nil
     for _, cast in ipairs(view.forecast) do
         if cast.spellID == ability.spellID and cast.pick and not pick then pick = cast.pick end
     end
-    pick = pick or Reminders.Pick.Usable((Reminders.Pick.List(ns.CurrentSpec(),
-        Reminders.Timeline.Preset(binding, enc))))[1]
-    PreviewPick(panel, pick, binding.countdownText or C_Spell.GetSpellName(ability.spellID), math.abs(lead))
+    PreviewPick(panel, pick or usable[1], binding.countdownText or C_Spell.GetSpellName(ability.spellID),
+        math.abs(lead), usable)
 end
 
 local function NewBossTab(slot)
@@ -1317,7 +1347,9 @@ Reminders.Bosses = {
     Journal = function() return Scrape(false) end,
     Abilities = Abilities, AbilityList = AbilityList, PresetChoices = PresetChoices, ActivePreset = ActivePreset,
     InstanceLink = InstanceLink, DetailHead = DetailHead, DetailBody = DetailBody, TextRow = TextRow,
+    AbilityIcon = AbilityIcon, PreviewArt = PreviewArt, PreviewNote = PreviewNote,
     PreviewBase = PreviewBase, PreviewCallout = PreviewCallout, PreviewPick = PreviewPick,
+    PreviewStrip = PreviewStrip,
     DETAIL_H = DETAIL_H, DETAIL_TABS_Y = DETAIL_TABS_Y,
 }
 

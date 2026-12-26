@@ -1157,88 +1157,131 @@ env.C_Spell.IsExternalDefensive = function(sid) return sid == 3411 end
 local presetsDB = ns.DB()
 presetsDB.presets["73"] = { p1 = { name = "Default", list = { 871 } } }
 presetsDB.activePreset["73"] = "p1"
-local function Tick(label, value) Text(label):GetParent()._cfg.setValue(value) end
-local function Spare(name) return "      |cff9a9ea6" .. name .. "|r" end
+local function PresetRow(name, spare)
+    for _, f in ipairs(frames) do
+        if f.sid and f.name.text == name and f:IsShown() and f.cog:IsShown() == not spare then return f end
+    end
+end
+local function Press(label) Text(label):GetParent()._onClick(); Flush() end
+local function ShowAll(on)
+    for _, f in ipairs(frames) do if f._tipTitle == "Show All Cooldowns" and f:IsShown() then f._set(on) end end
+end
+local function Folded(name)
+    for _, f in ipairs(frames) do if f.kind == "Button" and f.key and f:IsShown() and f.name and f.name.text == name then return f end end
+end
+-- The page's Delete, then the one in the box that asks.
+local function DeletePresetInUse()
+    Press("Delete")
+    local ask
+    for _, f in ipairs(frames) do if f._onClick and f.label and f.label.text == "Delete" and f:IsShown() then ask = f end end
+    ask._onClick()
+    Flush()
+end
 ns.OpenOptionsWindow("Cooldown Presets")
 Flush()
-Check(Text("Default") and Text("+ Add Preset"), "the Cooldown Presets page lists the spec's presets")
-Check(Text("      1.  Spell 871") and Text(Spare("Spell 12975")) and Text(Spare("Trinket")),
-    "it lists the active preset in order, then the spare defensives and worn trinkets")
-Check(not Text(Spare("Spell 3411")) and not Text(Spare("Spell 6673")), "externals and non-defensives are left out")
-Tick("      Show All Cooldowns", true)
+Check(Text("Default") and Text("Add Preset"), "the Cooldown Presets page shows the spec's presets")
+Check(PresetRow("Spell 871").number.text == "1" and PresetRow("Spell 12975", true) and PresetRow("Trinket", true),
+    "it lists the preset in use in order, then the spare defensives and worn trinkets")
+Check(not PresetRow("Spell 3411", true) and not PresetRow("Spell 6673", true), "externals and non-defensives are left out")
+ShowAll(true)
 Flush()
-Check(Text(Spare("Spell 6673")) and Text(Spare("Spell 3411")), "Show All Cooldowns offers everything on the Cooldown Manager")
-Tick("      Show All Cooldowns", false)
+Check(PresetRow("Spell 6673", true) and PresetRow("Spell 3411", true),
+    "Show All Cooldowns offers everything on the Cooldown Manager")
+ShowAll(false)
 Flush()
-Check(not Text(Spare("Spell 6673")), "and switching it off narrows the choices again")
-Tick(Spare("Spell 12975"), true)
+Check(not PresetRow("Spell 6673", true), "and switching it off narrows the choices again")
+PresetRow("Spell 12975", true).action._onClick()
 Flush()
-Check(presetsDB.presets["73"].p1.list[2] == 12975 and Text("      2.  Spell 12975"), "ticking a spare adds it to the list")
-Tick("      1.  Spell 871", false)
+Check(presetsDB.presets["73"].p1.list[2] == 12975 and PresetRow("Spell 12975").number.text == "2",
+    "adding a spare puts it last on the list")
+Check(not PresetRow("Spell 871").action:IsShown(), "the first one cannot move up")
+PresetRow("Spell 12975").action._onClick()
 Flush()
-Check(presetsDB.presets["73"].p1.list[1] == 12975 and #presetsDB.presets["73"].p1.list == 1 and Text(Spare("Spell 871")),
-    "unticking takes it off the list")
-Text(Spare("Spell 871")):GetParent():GetParent().srRemove.onClick()
+Check(presetsDB.presets["73"].p1.list[1] == 12975 and PresetRow("Spell 871").number.text == "2", "Move Up moves one up")
+do
+    local first, second = PresetRow("Spell 12975"), PresetRow("Spell 871")
+    first.GetTop, first.GetBottom = function() return 100 end, function() return 60 end
+    second.GetTop, second.GetBottom = function() return 60 end, function() return 20 end
+    env.GetCursorPosition = function() return 0, 40 end
+    first.scripts.OnDragStart(first)
+    first.scripts.OnDragStop(first)
+    Flush()
+    Check(presetsDB.presets["73"].p1.list[2] == 12975, "a row can be dragged onto another")
+end
+PresetRow("Spell 871").remove.onClick()
 Flush()
-Check(presetsDB.hidden["73"]["871"] and not Text(Spare("Spell 871")) and Text("      Restore Removed Abilities"),
+Check(presetsDB.presets["73"].p1.list[1] == 12975 and #presetsDB.presets["73"].p1.list == 1 and PresetRow("Spell 871", true),
+    "its x takes it off the list")
+PresetRow("Spell 871", true).remove.onClick()
+Flush()
+Check(presetsDB.hidden["73"]["871"] and not PresetRow("Spell 871", true) and Text("Restore Removed"),
     "removing a spare hides it from the choices")
-Tick("      Restore Removed Abilities", true)
-Flush()
-Check(presetsDB.hidden["73"] == nil and Text(Spare("Spell 871")), "restoring brings it back")
-Text("+ Add Preset"):GetParent().scripts.OnClick()
-Text("Create"):GetParent()._onClick()
-Flush()
-Check(presetsDB.presets["73"].p2 and presetsDB.activePreset["73"] == "p2" and Text("Preset 1"),
-    "adding a preset names it and makes it active")
-Check(Pick.List(73)[1] == nil, "the engine follows the active preset")
-Text("Default"):GetParent().scripts.OnClick(Text("Default"):GetParent())
+Press("Restore Removed")
+Check(presetsDB.hidden["73"] == nil and PresetRow("Spell 871", true) and not Text("Restore Removed"),
+    "restoring brings it back")
+Check(not Text("Delete"), "the last preset cannot be deleted")
+Press("Add Preset")
+Press("Create")
+Check(presetsDB.presets["73"].p2 and presetsDB.activePreset["73"] == "p2" and Text("Preset 1") and Folded("Default"),
+    "adding a preset names it, puts it in use and folds the other one")
+Check(Pick.List(73)[1] == nil, "the engine follows the preset in use")
+Folded("Default").scripts.OnClick(Folded("Default"))
 Flush()
 Check(presetsDB.activePreset["73"] == "p1" and Pick.List(73)[1] == 12975, "clicking a preset switches to it")
-Text("Preset 1"):GetParent().delete.onClick()
+Folded("Preset 1").scripts.OnClick(Folded("Preset 1"))
 Flush()
-Check(presetsDB.presets["73"].p2 == nil and not Text("Preset 1"), "a preset can be deleted")
-Check(not Text("Default"):GetParent().delete:IsShown(), "the last preset cannot be")
+DeletePresetInUse()
+Check(presetsDB.presets["73"].p2 == nil and not Text("Preset 1") and presetsDB.activePreset["73"] == "p1",
+    "a preset can be deleted, and another takes its place")
 
-Text("      1.  Spell 12975"):GetParent():GetParent().srCog.onClick()
+PresetRow("Spell 12975").cog.onClick()
 Flush()
 Check(Text("Audio") and Text("Edit Callout"), "an ability's cog opens its audio settings")
 Text("Edit Callout"):GetParent()._onClick()
 local calloutBox
 for _, f in ipairs(frames) do if f.kind == "EditBox" and f:IsShown() and f.text == "Spell 12975" then calloutBox = f end end
+do
+    local speak, heard = ns.Reminders.Speak, nil
+    ns.Reminders.Speak = function(text) heard = text end
+    Press("Hear It")
+    Check(heard == "Spell 12975", "Hear It speaks the callout")
+    ns.Reminders.Speak = speak
+end
 calloutBox:SetText("Recklessness")
 Text("Save"):GetParent()._onClick()
 Check(presetsDB.callouts[12975] == "Recklessness", "its callout can be renamed")
 Text("Audio"):GetParent()._cfg.setValue(false)
 Check(presetsDB.audioOff["12975"] and not Text("Edit Callout"), "and its audio switched off")
 Text("Close"):GetParent()._onClick()
-Tick(Spare("Spell 871"), true)
+PresetRow("Spell 871", true).action._onClick()
 Flush()
-local function Cogs(label) Text(label):GetParent():GetParent().srCog.onClick(); Flush() end
-Cogs("      1.  Spell 12975")
+local function Cogs(name) PresetRow(name).cog.onClick(); Flush() end
+Cogs("Spell 12975")
 Text("Call Together"):GetParent()._cfg.setValue(true)
 Text("Close"):GetParent()._onClick()
 Flush()
-Check(Text("      1.  Spell 12975") and presetsDB.presets["73"].p1.together["12975"], "a set of one is an ordinary row")
-Cogs("      2.  Spell 871")
+Check(PresetRow("Spell 12975") and presetsDB.presets["73"].p1.together["12975"], "a set of one is an ordinary row")
+Cogs("Spell 871")
 Text("Call Together"):GetParent()._cfg.setValue(true)
 Text("Close"):GetParent()._onClick()
 Flush()
-Check(Text("      1.  Recklessness and Wall") and not Text("      2.  Spell 871"),
+Check(PresetRow("Recklessness and Wall") and not PresetRow("Spell 871"),
     "a Called Together set is drawn as one row, by its callouts")
-Cogs("      1.  Recklessness and Wall")
+Cogs("Recklessness and Wall")
 Check(Text("Called Together") and Text("Recklessness"), "the set's cog lists its members")
 Text("Recklessness"):GetParent()._onClick()
 Flush()
 Check(Text("Call Together") and Text("Audio"), "each member opens its own settings")
 Text("Close"):GetParent()._onClick()
-Tick("      1.  Recklessness and Wall", false)
+PresetRow("Recklessness and Wall").remove.onClick()
 Flush()
-Check(#presetsDB.presets["73"].p1.list == 0, "unticking the set takes every member off the list")
+Check(#presetsDB.presets["73"].p1.list == 0 and Text("Nothing on this preset yet. Add a defensive below."),
+    "the set's x takes every member off the list")
 presetsDB.presets["73"].p1.together = nil
 presetsDB.presets["73"].p1.list = { 1, 2, 3, 4, 5, 6, 7, 8 }
 ns.UI:RefreshPage(true)
 Flush()
-Tick(Spare("Spell 871"), true)
+PresetRow("Spell 871", true).action._onClick()
 Check(#presetsDB.presets["73"].p1.list == 8, "the list holds eight at most")
 presetsDB.presets["73"].p1.list = { 12975 }
 local realSet = env.C_CooldownViewer.GetCooldownViewerCategorySet
@@ -1249,7 +1292,7 @@ book[1] = { spellID = 642, name = "Divine Shield", isPassive = false, isOffSpec 
 book[2] = { spellID = 643, name = "Passive Shield", isPassive = true, isOffSpec = false }
 ns.UI:RefreshPage(true)
 Flush()
-Check(Text(Spare("Divine Shield")) and not Text(Spare("Passive Shield")),
+Check(PresetRow("Divine Shield", true) and not PresetRow("Passive Shield", true),
     "with the Cooldown Manager empty, the spellbook's big defensives are offered")
 env.C_CooldownViewer.GetCooldownViewerCategorySet, env.C_UnitAuras.AuraIsBigDefensive = realSet, realBig
 book[1], book[2] = nil, nil
@@ -1900,8 +1943,7 @@ local function Field(label)
 end
 ns.OpenOptionsWindow("Trash & Debuffs > Debuffs")
 Flush()
-Text("+ Add a Debuff Alert"):GetParent()._onClick()
-Flush()
+BossPage.Press("Add an Alert")
 Field("Aura Spell ID"):SetText("8001")
 Field("Name"):SetText("Rot")
 for _, f in ipairs(frames) do
@@ -1911,7 +1953,11 @@ for _, f in ipairs(frames) do
     end
 end
 Flush()
-BossPage.Cfg("Sound").setValue("voice:stoneform-ready")
+for _, f in ipairs(frames) do
+    if f._cfg and f._cfg.text == "Sound" and f:IsShown() and f.parent.parent == Field("Name").parent then
+        f._cfg.setValue("voice:stoneform-ready")
+    end
+end
 Text("Save"):GetParent()._onClick()
 Flush()
 local auraUid, auraRule
@@ -1921,8 +1967,9 @@ end
 local stoneform = ns.UI.SoundPathFor("voice:stoneform-ready")
 local _, registeredSound = next(auraSounds)
 Check(auraRule and auraRule.trigger.type == "auraSound" and auraRule.trigger.mapID == 1762
-    and auraRule.trigger.auraEvent == "Added" and auraRule.trigger.target == "player" and Text("Test Dungeon")
-    and Starting("Aura 8001 on you, when applied"), "saving a debuff alert lists it under its dungeon")
+    and auraRule.trigger.auraEvent == "Added" and auraRule.trigger.target == "player" and Text("Saved for Other Instances")
+    and BossPage.Lane(8001).mob.text == "Test Dungeon" and BossPage.Lane(8001).fill:IsShown()
+    and Text("Plays when it lands on you"), "saving a debuff alert shows it, under the dungeon it is for")
 Check(registeredSound and registeredSound.trigger == 0 and registeredSound.info.unitToken == "player"
     and registeredSound.info.spellID == 8001 and registeredSound.info.soundFileName == stoneform,
     "and registers its sound with the game")
@@ -1953,11 +2000,11 @@ ns.DB().presets["73"].spare = { name = "Spare", list = {} }
 trashRule.preset = "spare"
 ns.OpenOptionsWindow("Cooldown Presets")
 Flush()
-for _, f in ipairs(frames) do
-    if f.key == "spare" and f.delete and f:IsShown() then f.delete.onClick() end
-end
+Folded("Spare").scripts.OnClick(Folded("Spare"))
+Flush()
+DeletePresetInUse()
 Check(ns.DB().presets["73"].spare, "a preset a trash alert uses cannot be deleted")
-ns.DB().presets["73"].spare = nil
+ns.DB().presets["73"].spare, ns.DB().activePreset["73"] = nil, "p1"
 I.Rules(false)[trashUid] = nil
 
 -- Trash we time ourselves: the plate's traits and casts name the mob, then its next casts are predicted.
@@ -3541,12 +3588,16 @@ do
             end
             return n, units
         end
-        local function Toggle(text)
-            local label = Starting(text)
-            for _, f in ipairs(frames) do
-                if f.desc == label and f.toggle then f.toggle._set(true) end
-            end
+        local function Toggle(sid)
+            BossPage.Lane(sid).toggle._set(true)
             Flush()
+        end
+        local function Rows(sid)
+            local rows = {}
+            for _, f in ipairs(frames) do
+                if f.ability and f.toggle and f:IsShown() and f.ability.spellID == sid then rows[#rows + 1] = f end
+            end
+            return rows
         end
 
         local seen, bad, dungeons = {}, {}, 0
@@ -3569,21 +3620,31 @@ do
         Reminders.NaowhCall = function(word) return "call:" .. word end
         ns.OpenOptionsWindow("Trash & Debuffs > Debuffs")
         Flush()
-        Text("Dungeon"):GetParent()._cfg.setValue(1195)
-        Flush()
-        Check(not Text("Dungeon"):GetParent()._cfg.values.saved and Starting("Oshir, on you, not set up"),
-            "Debuffs lists a dungeon's auras with who casts them, and nothing saved means no list of others")
+        BossPage.Dungeon("Iron Docks")
+        local wolf = BossPage.Lane(178139)
+        Check(wolf.mob.text == "Ravenous Wolf" and not wolf.on and Starting("0 of ") and not next(I.Rules(true)),
+            "Debuffs lists a dungeon's auras with who casts them, and saves nothing by looking")
         instance[2], instance[8] = "party", 1195
-        Toggle("Ravenous Wolf, on you, not set up")
+        Toggle(178139)
         local rule = Find(178139)
         Check(rule and rule.enabled and rule.trigger.mapID == 1195 and rule.trigger.target == "player"
             and rule.trigger.auraEvent == "Added" and rule.display.sound == "call:Fixate", "switching one on uses its own call")
-        Check(Registered(178139) == 1 and Starting("Aura 178139 on you, when applied")
-            and not Text("Dungeon"):GetParent()._cfg.values.saved, "and registers it with the game")
-        Toggle("Skulloc, on a boss, not set up")
+        wolf = BossPage.Lane(178139)
+        Check(Registered(178139) == 1 and wolf.says.text == "call:Fixate" and wolf.warn.text == "You"
+            and wolf.fill:IsShown() and Text("Plays when it lands on you"), "registers it with the game and shows what it plays")
+        BossPage.Pick("When", "Removed")
+        BossPage.Pick("Unit", "party")
+        rule = Find(178139)
+        Check(rule.trigger.auraEvent == "Removed" and rule.trigger.target == "party" and rule.enabled
+            and Text("Plays when it leaves a party member"), "its settings save as they change")
+        BossPage.Pick("Sound", "voice:stoneform-ready")
+        Check(Find(178139).display.sound == "call:Fixate", "a racial's voice is refused for a party member")
+        BossPage.Pick("When", "Added")
+        BossPage.Pick("Unit", "player")
+        Toggle(1322584)
         local n, units = Registered(1322584)
         Check(n == 5 and units.boss1 and units.boss5, "a buff on a boss listens to every boss")
-        Toggle("Fervent Shaman, on an enemy, not set up")
+        Toggle(1336497)
         n, units = Registered(1336497)
         Check(n == 40 and units.nameplate1 and units.nameplate40, "one on any enemy listens to every nameplate")
         Check(I.auraStatus:find("^3 "), "the count is of alerts, not of units")
@@ -3592,59 +3653,58 @@ do
         Check(Registered(1336497) == 0 and Registered(178139) == 0, "none of them listen in another dungeon")
 
         Reminders.NaowhCall = function() end
-        Toggle("Makogg Emberblade, on you, not set up")
-        Check(not Find(1321957) and Text("Save") and Field("Aura Spell ID").text == "1321957",
-            "without Naowh's sounds the editor opens to pick one")
+        Toggle(1321957)
+        Check(not Find(1321957) and BossPage.Lane(1321957).fill:IsShown(),
+            "without Naowh's sounds it asks for a sound before it goes on")
+        BossPage.Pick("Sound", "x")
+        Check(Find(1321957) and Find(1321957).enabled == false, "picking one saves it, still off")
+        Toggle(1321957)
+        Check(Find(1321957).enabled, "and then it goes on")
+        BossPage.Press("Edit Name and Spell")
+        Check(Field("Aura Spell ID").text == "1321957", "the editor opens on the alert")
         for _, f in ipairs(frames) do
             if f._cfg and f._cfg.text == "Dungeon" and f._cfg.values.other and f:IsShown() then
                 f._cfg.setValue(2811)
                 break
             end
         end
+        BossPage.Press("Save")
+        Check(Text("Magisters' Terrace") and BossPage.Lane(1321957).fill:IsShown(), "saving one shows its dungeon")
+        BossPage.Press("Remove")
+        for _, f in ipairs(frames) do
+            if f._onClick and f.label and f.label.text == "Remove" and f:IsShown()
+                and f.parent ~= Text("Hear It"):GetParent().parent then wolf = f end
+        end
+        wolf._onClick()
         Flush()
-        BossPage.Cfg("Sound").setValue("x")
-        Text("Save"):GetParent()._onClick()
-        Flush()
-        Check(Find(1321957) and Text("Dungeon"):GetParent()._cfg.getValue() == 2811, "saving one shows its dungeon")
-        Text("Dungeon"):GetParent()._cfg.setValue(1195)
-        Flush()
-        Toggle("Grom'kar Battlemaster, on an enemy, not set up")
-        Check(Text("Unit"):GetParent()._cfg.getValue() == "enemy", "and the editor starts on the aura's unit")
-        Text("Cancel"):GetParent()._onClick()
+        Check(not Find(1321957) and #Rows(1321957) == 0, "Remove takes it away")
 
         I.Rules(true).ix = { name = "Extra", enabled = true, trigger = { type = "auraSound", spellID = 178139,
             mapID = 1195, auraEvent = "Removed", target = "party" },
             display = { type = "icon", text = "", sound = "x", dur = 3 } }
         ns.OpenOptionsWindow("Trash & Debuffs > Debuffs")
         Flush()
-        Check(Starting("Aura 178139 on you, when applied") and Starting("Aura 178139 on a party member, when removed"),
-            "a second alert for a listed aura shows too")
-        local rows = 0
-        for _, f in ipairs(frames) do
-            if f.toggle and f.desc and f:IsShown() and f.desc.text == "Aura 178139 on you, when applied" then
-                rows = rows + 1
-            end
-        end
-        Check(rows == 1, "and each alert shows once")
+        BossPage.Dungeon("Iron Docks")
+        local rows = Rows(178139)
+        Check(#rows == 2 and rows[1].ability.uid ~= rows[2].ability.uid and rows[2].warn.text == "Party",
+            "a second alert for a listed aura shows too, each once")
         I.Rules(true).iy = { name = "Old", enabled = true, trigger = { type = "auraSound", spellID = 1331323,
             mapID = 0, auraEvent = "Added", target = "player" },
             display = { type = "icon", text = "", sound = "x", dur = 3 } }
         ns.OpenOptionsWindow("Trash & Debuffs > Debuffs")
         Flush()
-        Check(not Starting("Aura 1331323") and Starting("Grom'kar Battlemaster, on you, not set up"),
+        Check(#Rows(1331323) == 1 and not Rows(1331323)[1].on,
             "an alert for every dungeon is not mixed into one dungeon's list")
-        Text("Dungeon"):GetParent()._cfg.setValue("saved")
-        Flush()
-        Check(Text("Every Dungeon or Raid") and Starting("Aura 1331323 on you") and not Starting("Aura 178139"),
+        BossPage.Dungeon("Saved for Other Instances")
+        Check(#Rows(1331323) == 1 and Rows(1331323)[1].mob.text == "Every Dungeon or Raid" and #Rows(178139) == 0,
             "it has a list of its own")
 
         env.wipe(I.Rules(true))
         Reminders.NaowhCall, Reminders.HasNaowhSounds = function(word) return "call:" .. word end, function() return true end
         ns.OpenOptionsWindow("Trash & Debuffs > Debuffs")
         Flush()
-        Check(Text("Dungeon"):GetParent()._cfg.getValue() ~= "saved", "that list goes with its last alert")
-        Text("Dungeon"):GetParent()._cfg.setValue(725)
-        Flush()
+        Check(not Text("Saved for Other Instances"), "that list goes with its last alert")
+        BossPage.Dungeon("The Stonecore")
         Text("Edit Several"):GetParent()._onClick()
         Flush()
         Text("Which"):GetParent()._cfg.setValue("new")
@@ -4460,6 +4520,18 @@ do
         Check(Rehearsal.Elapsed() == 2, "with the timeline's marker back at the pull")
         Rehearsal.Stop()
         Check(Rehearsal.Elapsed() == nil, "which goes when it stops")
+        local pulls = #fired
+        Alert.Fire = function(...) fired[#fired + 1] = { ... }; return true end
+        Rehearsal.SetSpeed(2)
+        Rehearsal.Start(7777, "Boss")
+        Tell()
+        Check(Lengths(1332768) == "3", "at twice the speed the casts come twice as soon")
+        Pass(2)
+        Check(#fired == pulls + 1, "and so does a reminder set to the pull")
+        Pass(1)
+        Check(Lengths(1332768) == "12" and Rehearsal.Elapsed() == 6, "and the marker keeps up")
+        Rehearsal.Stop()
+        Rehearsal.SetSpeed(1)
         local laid = Rehearsal.Casts(7777)
         Check(#laid == 1 and table.concat(laid[1].times, " ") == "6 30" and Rehearsal.Length(7777) == 40,
             "the timeline lays out the same casts")
@@ -4472,6 +4544,9 @@ do
         Flush()
         Check(Rehearsal.Boss() == 3001 and Text("Stop Rehearsal") and not Text("Rehearse"),
             "a boss's page has the button")
+        BossPage.Press("4x")
+        Check(Rehearsal.Speed() == 4 and Rehearsal.Boss() == 3001, "changing the speed plays on from the pull")
+        BossPage.Press("1x")
         Text("Stop Rehearsal"):GetParent()._onClick()
         Flush()
         Check(not Rehearsal.Boss() and Text("Rehearse"), "which stops it as well")

@@ -151,12 +151,12 @@ function Raid.Resume(identity)
 end
 
 -- pull and stage reminders fire delay seconds after their moment, leadTime early so a countdown ends on it.
-local function Timed(list, kind, enc, wanted)
+local function Timed(list, kind, enc, wanted, speed)
     for uid, entry in pairs(Raid.Set(enc) or {}) do
         local trigger = entry.trigger
         if trigger and trigger.type == kind and (kind ~= "stage" or trigger.stage == wanted) then
             local delay = trigger.delay and trigger.delay >= 0 and trigger.delay or SOON
-            Schedule(list, uid, delay - (trigger.leadTime or 0), enc, uid, entry)
+            Schedule(list, uid, delay / (speed or 1) - (trigger.leadTime or 0), enc, uid, entry)
         end
     end
 end
@@ -179,10 +179,10 @@ function Raid.StopAll()
 end
 
 -- enc is nil when the pull ends.
-function Raid.Pull(enc)
+function Raid.Pull(enc, speed)
     Raid.StopAll()
     Cancel(pulled)
-    if enc then Timed(pulled, "pull", enc) end
+    if enc then Timed(pulled, "pull", enc, nil, speed) end
 end
 
 local watch = CreateFrame("Frame")

@@ -102,6 +102,20 @@ function Timeline.NewPress(lane)
     return press
 end
 
+-- One without a place on the timeline: gold when it is one to press, grey when it is not.
+function Timeline.KeepPress(parent, sid, size, bright)
+    local press = UI.Keep(parent, "press", Timeline.NewPress)
+    local color = bright and GOLD or T.muted
+    press:EnableMouse(false)
+    press:SetSize(size, size)
+    press.icon:SetTexture(Reminders.Pick.Texture(sid))
+    press.icon:SetDesaturated(not bright)
+    press.ring:SetSize(size + 3, size + 3)
+    press.ring:SetVertexColor(color.r, color.g, color.b)
+    press:SetAlpha(bright and 1 or 0.6)
+    return press
+end
+
 local function NewMarker(over)
     local marker = CreateFrame("Frame", nil, over)
     marker:SetWidth(2)

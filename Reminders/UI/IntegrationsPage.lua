@@ -1,5 +1,5 @@
--- IntegrationsPage.lua: Trash & Debuffs > Debuffs, the debuff or buff sounds saved per spec, and what it shares with
--- the Trash page: copying alerts from another spec and changing several at once.
+-- IntegrationsPage.lua: what the Trash and Debuffs pages share: new alerts, copying them from another spec, changing
+-- several at once, and the editor for a debuff alert.
 local ns = _G.NaowhSmartReminders
 
 local UI = ns.UI
@@ -10,20 +10,16 @@ local Bosses = Reminders.Bosses
 
 local PANEL_W = 480
 local PAD = 20
-local ROW_H = 44
 local FIELD_H = 50
 local NAME_LETTERS, ID_LETTERS = 40, 12
 local DEFAULT_WARN, DEFAULT_LINGER = 5, 3
-local REMOVE_RED = { r = 1, g = 0.38, b = 0.38 }
 local ACTIVE_PRESET = "none"
 local OTHER_INSTANCE = "other"
 local EVERYWHERE = "all"
-local ELSEWHERE = "saved"
 local AURA_EVENTS = { Added = "Applied", ApplicationsIncreased = "Stack Increased", Removed = "Removed" }
 local AURA_EVENT_ORDER = { "Added", "ApplicationsIncreased", "Removed" }
 local UNITS = { player = "Me", party = "Party Members", boss = "Bosses", enemy = "Any Enemy" }
 local UNIT_ORDER = { "player", "party", "boss", "enemy" }
-local ON_UNIT = { player = "you", party = "a party member", boss = "a boss", enemy = "an enemy" }
 local RACIAL_NAMES = { ["voice:stoneform-ready"] = "Stoneform - Naowh",
     ["voice:shadowmeld-ready"] = "Shadowmeld - Naowh" }
 
@@ -31,76 +27,8 @@ local TEXT_BAD_RULE = ns.L("|cffff6060Check the spell ID, instance and sound. A 
 local TEXT_COPIED = ns.L("copied |cff0091ed%d|r %s from %s.")
 local TEXT_COPY_SKIPPED = ns.L("copied |cff0091ed%d|r %s from %s, and left %d already here alone.")
 
-local selectedAuras
-
 local function Refresh()
     UI:RefreshPage(true)
-end
-
-local function NewRow(pane)
-    local row = CreateFrame("Frame", nil, pane)
-    row:SetHeight(ROW_H)
-    row.toggle = UI.BuildToggleControl(row, nil,
-        function() return row.rule ~= nil and row.rule.enabled ~= false end,
-        function(v) row.onToggle(v) end)
-    row.toggle:SetPoint("LEFT", row, "LEFT", 0, 0)
-    row.icon = row:CreateTexture(nil, "ARTWORK")
-    row.icon:SetSize(24, 24)
-    row.icon:SetPoint("LEFT", row.toggle, "RIGHT", 10, 0)
-    row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    row.edit = ns.Button(row, "...", 30, 26, function() row.onEdit() end)
-    row.edit:SetPoint("RIGHT", row, "RIGHT", 0, 0)
-    row.test = ns.Button(row, "Test", 44, 26, function() I.Preview(row.rule) end)
-    row.test:SetPoint("RIGHT", row.edit, "LEFT", -4, 0)
-    row.remove = ns.Button(row, "X", 26, 26, function()
-        ns.Confirm(ns.L("Delete the alert |cff0091ed%s|r?"):format(row.rule.name or ""), function()
-            I.Rules(false)[row.uid] = nil
-            I.Refresh()
-            Refresh()
-        end, nil, "Delete", "Cancel")
-    end)
-    row.remove:SetPoint("RIGHT", row.test, "LEFT", -4, 0)
-    row.remove.label:SetTextColor(REMOVE_RED.r, REMOVE_RED.g, REMOVE_RED.b, 1)
-    row.title = ns.Font(row, 13)
-    row.title:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 8, 4)
-    row.title:SetPoint("RIGHT", row.remove, "LEFT", -8, 0)
-    row.title:SetJustifyH("LEFT")
-    row.desc = ns.Font(row, 11, nil, T.muted)
-    row.desc:SetPoint("TOPLEFT", row.title, "BOTTOMLEFT", 0, -3)
-    row.desc:SetPoint("RIGHT", row.remove, "LEFT", -8, 0)
-    row.desc:SetJustifyH("LEFT")
-    local line = ns.Solid(row, "ARTWORK", T.line, 1)
-    line:SetPoint("BOTTOMLEFT")
-    line:SetPoint("BOTTOMRIGHT")
-    line:SetHeight(1)
-    return row
-end
-
-local function Row(pane, py, uid, rule, icon, title, desc)
-    local row = UI.Keep(pane, "row", NewRow)
-    row:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, py)
-    row:SetPoint("RIGHT")
-    row.uid, row.rule = uid, rule
-    row.toggle._refreshValue()
-    row.icon:SetTexture(icon)
-    row.title:SetText(title)
-    row.desc:SetText(desc)
-    row.test:SetShown(rule ~= nil)
-    row.remove:SetShown(rule ~= nil)
-    row.onToggle = function(v)
-        rule.enabled = v
-        I.Refresh()
-        Refresh()
-    end
-    return row
-end
-
-local function Pane(parent, y)
-    local pane = UI.Keep(parent, "integrationPane", function(p) return CreateFrame("Frame", nil, p) end)
-    pane:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
-    pane:SetPoint("RIGHT", parent, "RIGHT", -UI.CONTENT_PAD, 0)
-    pane:SetHeight(1)
-    return pane
 end
 
 local function ShowCopy(kind, noun)
@@ -261,21 +189,6 @@ local function ShowEditSeveral(kind, from)
     })
 end
 
-local function ToolButtons(parent, y)
-    local noun = ns.L("debuff alerts")
-    local edit = UI.KeepButton(parent, "editSeveral", "Edit Several", 160, 26,
-        function() ShowEditSeveral("auraSound", selectedAuras) end)
-    edit:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
-    ns.Tooltip(edit, "Edit Several", "Makes the same change to many " .. noun .. " at once.")
-    if #I.SpecsWithRules("auraSound") == 0 then return y - 34 end
-    local copy = UI.KeepButton(parent, "copySpec", "Copy From Spec", 160, 26,
-        function() ShowCopy("auraSound", noun) end)
-    copy:SetPoint("LEFT", edit, "RIGHT", 8, 0)
-    ns.Tooltip(copy, "Copy From Spec", "Brings another spec's " .. noun .. " over to this one. They are saved "
-        .. "per spec, and anything already here is left alone.")
-    return y - 34
-end
-
 -- state holds every field so a re-render keeps what was typed.
 local Render
 local function Box(panel, key, label, state, field, letters, y)
@@ -366,7 +279,7 @@ Render = function(state)
     head:SetText(ns.L("Debuff Alert"))
     local sub = UI.KeepFont(panel, "sub", 11, nil, T.muted)
     sub:SetPoint("TOP", 0, -36)
-    sub:SetText(state.subtitle)
+    sub:SetText(ns.L("Saved for this profile and spec."))
     local y = EditorBody(panel, state, -60)
     panel:SetHeight(-y + 60)
     UI.KeepButton(panel, "test", "Test", 90, 26, function()
@@ -376,155 +289,30 @@ Render = function(state)
     UI.KeepButton(panel, "save", "Save", 90, 26, function()
         local rule = Rule(state)
         if not I.Valid(rule) then return ns.Print(TEXT_BAD_RULE) end
-        I.Save(state.uid, rule)
-        selectedAuras = Reminders.AURAS[rule.trigger.mapID] and rule.trigger.mapID or ELSEWHERE
+        local uid = I.Save(state.uid, rule)
         dimmer:Hide()
-        Refresh()
+        state.onSaved(uid, rule)
     end):SetPoint("BOTTOM", panel, "BOTTOM", 0, 16)
     UI.KeepButton(panel, "cancel", "Cancel", 90, 26, function() dimmer:Hide() end)
         :SetPoint("BOTTOM", panel, "BOTTOM", 100, 16)
     dimmer:Show()
 end
 
--- rule nil starts a new alert, from the aura listed, or blank.
-local function ShowEditor(uid, rule, aura, mapID)
+-- rule nil starts a new alert, for the instance given.
+local function ShowEditor(uid, rule, mapID, onSaved)
     local t, d = rule and rule.trigger or {}, rule and rule.display or {}
     local _, dungeons = AuraDungeonNames()
     Render({
-        uid = uid, display = d,
-        subtitle = aura and ("%s  |  %s"):format(aura.mob, ns.L("Spell %d"):format(aura.spellID))
-            or ns.L("Saved for this profile and spec."),
-        name = rule and rule.name or aura and aura.name or "",
-        spellID = tostring(t.spellID or aura and aura.spellID or ""),
-        mapID = t.mapID or mapID or selectedAuras ~= ELSEWHERE and selectedAuras or dungeons[1],
-        instanceID = tostring(t.mapID or 0),
-        auraEvent = t.auraEvent or "Added", target = t.target or aura and aura.on or "player",
-        sound = d.sound or aura and I.AuraPick(aura.spellID) or "none",
+        uid = uid, display = d, onSaved = onSaved,
+        name = rule and rule.name or "", spellID = tostring(t.spellID or ""),
+        mapID = t.mapID or mapID or dungeons[1], instanceID = tostring(t.mapID or 0),
+        auraEvent = t.auraEvent or "Added", target = t.target or "player", sound = d.sound or "none",
         enabled = not rule or rule.enabled ~= false, healer = rule ~= nil and rule.healerReminder == true,
     })
 end
 
 Reminders.TrashAlerts = { New = NewTrashRule, PresetNames = PresetNames, SoundChoices = SoundChoices,
     ShowCopy = ShowCopy, ShowEditSeveral = ShowEditSeveral, ACTIVE_PRESET = ACTIVE_PRESET }
-
-function ns.BuildDebuffsPage(parent, y)
-    local W = UI.Widgets
-    I.Refresh()
-    local _, h = W:Note(parent, "The game plays a sound when a debuff lands on you or your party, or when a boss or "
-        .. "mob gains a buff. Switch one on to start with Naowh's call for it, or add any other by its aura spell "
-        .. "ID. Alerts are saved per spec.", y)
-    y = y - h
-    local status = UI.KeepFont(parent, "auraStatus", 11, nil, T.muted)
-    status:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
-    status:SetPoint("RIGHT", parent, "RIGHT", -UI.CONTENT_PAD, 0)
-    status:SetJustifyH("LEFT")
-    local function StatusText()
-        return (I.auraStatus or "") .. (I.racialStatus and ("  " .. I.racialStatus) or "")
-    end
-    status:SetText(StatusText())
-    I.OnStatusChanged = function() status:SetText(StatusText()) end
-    y = y - 22
-    local add = UI.KeepButton(parent, "add", "+ Add a Debuff Alert", 180, 26, function()
-        ShowEditor()
-    end)
-    add:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
-    y = y - 34
-    y = ToolButtons(parent, y)
-
-    local catalogue = I.AuraCatalogue()
-    local values, order = DungeonNames(catalogue), {}
-    for _, dungeon in ipairs(catalogue) do order[#order + 1] = dungeon.id end
-    local rules, uids, elsewhere = I.Rules(false) or {}, {}, false
-    for uid, rule in pairs(rules) do
-        if I.Valid(rule) and rule.trigger.type == "auraSound" then
-            uids[#uids + 1] = uid
-            elsewhere = elsewhere or not values[rule.trigger.mapID]
-        end
-    end
-    table.sort(uids)
-    if elsewhere then
-        values[ELSEWHERE] = ns.L("Saved for Other Instances")
-        order[#order + 1] = ELSEWHERE
-    end
-    if not values[selectedAuras] then selectedAuras = values[ELSEWHERE] and ELSEWHERE or order[1] end
-    _, h = W:DualRow(parent, y,
-        { type = "dropdown", text = ns.L("Dungeon"), width = 220, values = values, order = order,
-          getValue = function() return selectedAuras end,
-          setValue = function(v)
-              selectedAuras = v
-              Refresh()
-          end })
-    y = y - h - 6
-
-    local pane = Pane(parent, y)
-    local py = 0
-    local function AuraRow(uid, rule, aura, mapID)
-        local t = rule and rule.trigger
-        local row = Row(pane, py, uid, rule, C_Spell.GetSpellTexture((aura or t).spellID),
-            rule and rule.name or aura.name, rule
-            and ns.L("Aura %d on %s, when %s"):format(t.spellID, ns.L(ON_UNIT[t.target]),
-                ns.L(AURA_EVENTS[t.auraEvent]):lower())
-            or ns.L("%s, on %s, not set up"):format(aura.mob, ns.L(ON_UNIT[aura.on])))
-        row.onEdit = function() ShowEditor(uid, rule, aura, mapID) end
-        if not rule then
-            row.onToggle = function(v)
-                if not v then return end
-                local new = NewAuraRule(aura, mapID)
-                if I.Valid(new) then
-                    I.Save(nil, new)
-                else
-                    ShowEditor(nil, nil, aura, mapID)
-                end
-                Refresh()
-            end
-        end
-        py = py - ROW_H
-    end
-
-    if selectedAuras ~= ELSEWHERE then
-        local claimed = {}
-        for _, dungeon in ipairs(catalogue) do
-            for _, aura in ipairs(dungeon.id == selectedAuras and dungeon.abilities or {}) do
-                local mine
-                for _, uid in ipairs(uids) do
-                    local t = rules[uid].trigger
-                    if not mine and t.spellID == aura.spellID and t.mapID == dungeon.id then mine = uid end
-                end
-                if mine then claimed[mine] = true end
-                AuraRow(mine, rules[mine], aura, dungeon.id)
-            end
-        end
-        for _, uid in ipairs(uids) do
-            if rules[uid].trigger.mapID == selectedAuras and not claimed[uid] then AuraRow(uid, rules[uid]) end
-        end
-        return y + py - 12
-    end
-
-    local names = DungeonNames(I.Catalogue())
-    local groups, byMap = {}, {}
-    for _, uid in ipairs(uids) do
-        local mapID = rules[uid].trigger.mapID
-        if not Reminders.AURAS[mapID] then
-            local group = byMap[mapID]
-            if not group then
-                group = { mapID = mapID, uids = {}, name = mapID == 0 and ns.L("Every Dungeon or Raid")
-                    or names[mapID] or ns.L("Instance %d"):format(mapID) }
-                byMap[mapID] = group
-                groups[#groups + 1] = group
-            end
-            group.uids[#group.uids + 1] = uid
-        end
-    end
-    table.sort(groups, function(a, b)
-        if (a.mapID == 0) ~= (b.mapID == 0) then return b.mapID == 0 end
-        return a.name < b.name
-    end)
-    for _, group in ipairs(groups) do
-        local heading = UI.KeepFont(pane, "group", 13, nil, T.accent)
-        heading:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, py - 4)
-        heading:SetText(group.name)
-        py = py - 26
-        for _, uid in ipairs(group.uids) do AuraRow(uid, rules[uid]) end
-    end
-    return y + py - 12
-end
+Reminders.DebuffAlerts = { New = NewAuraRule, SoundChoices = SoundChoices, ShowCopy = ShowCopy,
+    ShowEditSeveral = ShowEditSeveral, ShowEditor = ShowEditor, EVENTS = AURA_EVENTS, EVENT_ORDER = AURA_EVENT_ORDER,
+    UNITS = UNITS, UNIT_ORDER = UNIT_ORDER }

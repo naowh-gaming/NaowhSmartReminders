@@ -23,6 +23,8 @@ local Rehearsal = {}
 Reminders.Rehearsal = Rehearsal
 
 local boss, startedAt
+-- How many seconds of the fight go by in one.
+local speed = 1
 local adding = false
 -- Timeline event IDs, and each ability's timer to its next cast.
 local events, timers = {}, {}
@@ -37,6 +39,11 @@ end
 function Rehearsal.Has(enc) return Data(enc) ~= nil end
 
 function Rehearsal.Boss() return boss end
+
+function Rehearsal.Speed() return speed end
+
+-- For the next start.
+function Rehearsal.SetSpeed(n) speed = n end
 
 -- The game may announce an event before AddScriptEvent has returned its ID.
 function Rehearsal.Owns(info)
@@ -121,7 +128,7 @@ end
 -- Where a running rehearsal is on that layout; nil once it has passed the end of a guessed one.
 function Rehearsal.Elapsed()
     if not boss then return nil end
-    local elapsed, length = GetTime() - startedAt, Rehearsal.Length(boss)
+    local elapsed, length = (GetTime() - startedAt) * speed, Rehearsal.Length(boss)
     if Reminders.CASTS[boss] then return elapsed % length end
     return elapsed <= length and elapsed or nil
 end
@@ -156,9 +163,9 @@ function Cast(ability)
     local lands
     repeat
         ability.step = ability.step + 1
-        lands = startedAt + CastAt(ability, ability.step)
+        lands = startedAt + CastAt(ability, ability.step) / speed
     until lands > GetTime()
-    local wait = lands - ability.longest - GetTime()
+    local wait = lands - ability.longest / speed - GetTime()
     if wait <= 0 then return Add(ability, lands) end
     timers[ability] = C_Timer.NewTimer(wait, function() Add(ability, lands) end)
 end
@@ -191,7 +198,7 @@ function Rehearsal.Start(enc, name)
     watch:RegisterEvent("PLAYER_REGEN_DISABLED")
     watch:RegisterEvent("ENCOUNTER_START")
     Timeline.Rehearse(enc, list)
-    Raid.Pull(enc)
+    Raid.Pull(enc, speed)
     local abilities = Abilities(enc, list)
     AddIcons(abilities)
     for _, ability in ipairs(abilities) do Cast(ability) end

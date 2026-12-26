@@ -22,6 +22,7 @@ local function Cooldown(sid)
     end
     return (GetSpellBaseCooldown(sid) or 0) / 1000, 1
 end
+Forecast.Cooldown = Cooldown
 
 -- ready[i] is when that charge is back; the earliest is spent first and refills after the ones already refilling.
 local function Spend(state, now)

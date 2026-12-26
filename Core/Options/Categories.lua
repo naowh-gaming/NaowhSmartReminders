@@ -28,7 +28,7 @@ local CATEGORIES = {
       subtitle = "Reminders for dangerous trash casts and the debuffs that land on you.",
       pages = {
           { name = "Trash", tab = "Smart Reminders/Trash", header = "BuildTrashHeader" },
-          { name = "Debuffs", tab = "Smart Reminders/Debuffs" },
+          { name = "Debuffs", tab = "Smart Reminders/Debuffs", header = "BuildDebuffsHeader" },
       } },
     { name = "Cooldown Presets", navIcon = "shield", noOverview = true, band = "Your Defensives",
       subtitle = "The defensives you press, in the order you want them called.",

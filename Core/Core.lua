@@ -98,12 +98,12 @@ end
 ns.CODE_BUILD = "2.0.0-shell"
 
 ns.THEME = {
-    bg     = { r = 0x19 / 255, g = 0x1b / 255, b = 0x1d / 255 },
-    panel  = { r = 0x1e / 255, g = 0x20 / 255, b = 0x22 / 255 },
-    line   = { r = 0x37 / 255, g = 0x3b / 255, b = 0x40 / 255 },
-    fg     = { r = 0xf0 / 255, g = 0xf1 / 255, b = 0xf3 / 255 },
-    muted  = { r = 0x9a / 255, g = 0x9e / 255, b = 0xa6 / 255 },
-    grey   = { r = 0x3d / 255, g = 0x41 / 255, b = 0x46 / 255 },
+    bg     = { r = 0x0f / 255, g = 0x15 / 255, b = 0x1d / 255 },
+    panel  = { r = 0x15 / 255, g = 0x1e / 255, b = 0x28 / 255 },
+    line   = { r = 0x26 / 255, g = 0x33 / 255, b = 0x40 / 255 },
+    fg     = { r = 0xed / 255, g = 0xf4 / 255, b = 0xfa / 255 },
+    muted  = { r = 0xa3 / 255, g = 0xb5 / 255, b = 0xc6 / 255 },
+    grey   = { r = 0x34 / 255, g = 0x43 / 255, b = 0x52 / 255 },
     accent     = { r = 0x00 / 255, g = 0x91 / 255, b = 0xed / 255 },
     accentSoft = { r = 0x4d / 255, g = 0xb5 / 255, b = 0xf5 / 255 },
 }

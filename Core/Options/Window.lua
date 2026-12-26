@@ -210,6 +210,7 @@ end
 
 -- The dungeon or raid whose art sits behind the header, until another is picked.
 function UI.SetScene(mapID) scene = mapID end
+function UI.Scene() return scene end
 
 -- A page with a header of its own fills headerSlot and returns its title and height, or nothing for the usual header.
 local function LayoutHeader(page)

@@ -167,36 +167,70 @@ local function PaintPress(row, rule)
     end
 end
 
-local function DrawList(panel, dungeon, abilities, selected)
-    UI.BeginReusableRows(panel)
+-- The list's column names. The third is over whatever the page puts in row.warn.
+local function Heads(panel, name, press, warn, call)
     local function Head(key, text, x, side)
         local label = UI.KeepFont(panel, key, 12, nil, T.muted)
         label:SetPoint("LEFT", panel, side, x, -HEAD_H / 2)
         label:SetText(ns.L(text))
     end
-    Head("headName", "Ability", NAME_X, "TOPLEFT")
-    Head("headPress", "You Press", -PRESS_X, "TOPRIGHT")
-    Head("headWarn", "Warn Early", -WARN_X, "TOPRIGHT")
-    Head("headCall", "Call", -CALL_X, "TOPRIGHT")
+    Head("headName", name, NAME_X, "TOPLEFT")
+    Head("headPress", press, -PRESS_X, "TOPRIGHT")
+    Head("headWarn", warn, -WARN_X, "TOPRIGHT")
+    Head("headCall", call, -CALL_X, "TOPRIGHT")
+end
+
+-- A row with its icon, name and switch; the page fills in says and warn, and sets onSelect and onToggle.
+local function Row(panel, i, ability, selected)
+    local row, on = UI.Keep(panel, "row", NewRow), ability.on
+    row:SetPoint("TOPLEFT", 0, -HEAD_H - (i - 1) * ROW_H)
+    row:SetPoint("RIGHT")
+    row.ability, row.on = ability, on
+    row.toggle._refreshValue()
+    row.fill:SetShown(ability == selected)
+    row.edge:SetColorTexture(ability.color.r, ability.color.g, ability.color.b, 1)
+    row.edge:SetAlpha(on and 1 or 0)
+    row.icon:SetTexture(ability.icon)
+    row.icon:SetDesaturated(not on)
+    row.icon:SetAlpha(on and 1 or OFF_ALPHA)
+    local color = on and T.fg or T.muted
+    row.title:SetTextColor(color.r, color.g, color.b, 1)
+    row.title:SetText(ability.title)
+    row.mob:SetText(ability.mob)
+    row.says:SetText("")
+    row.warn:SetText("")
+    return row
+end
+
+-- The list, preview and details panels, and where the page goes on below them.
+local function Columns(parent, y, rows)
+    y = y - 4
+    local width = parent:GetWidth() - UI.CONTENT_PAD * 2
+    local left, listH = math.floor(width * LIST_SHARE), math.max(COLUMN_H, HEAD_H + rows * ROW_H)
+    local right, previewH = width - left - GAP, COLUMN_H - Bosses.DETAIL_H - GAP
+    local list = UI.Keep(parent, "list", Timeline.Panel)
+    list:SetPoint("TOPLEFT", UI.CONTENT_PAD, y)
+    list:SetSize(left, listH)
+    local preview = UI.Keep(parent, "preview", Timeline.Panel)
+    preview:SetPoint("TOPLEFT", list, "TOPRIGHT", GAP, 0)
+    preview:SetSize(right, previewH)
+    local details = UI.Keep(parent, "details", Timeline.Panel)
+    details:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -GAP)
+    details:SetSize(right, Bosses.DETAIL_H)
+    return list, preview, details, y - listH - 8
+end
+
+Reminders.AlertList = { Heads = Heads, Row = Row, Columns = Columns }
+
+local function DrawList(panel, dungeon, abilities, selected)
+    UI.BeginReusableRows(panel)
+    Heads(panel, "Ability", "You Press", "Warn Early", "Call")
     for i, ability in ipairs(abilities) do
-        local row, rule, on = UI.Keep(panel, "row", NewRow), ability.rule, ability.on
-        row:SetPoint("TOPLEFT", 0, -HEAD_H - (i - 1) * ROW_H)
-        row:SetPoint("RIGHT")
-        row.ability, row.on = ability, on
-        row.toggle._refreshValue()
-        row.fill:SetShown(ability == selected)
-        row.edge:SetColorTexture(ability.color.r, ability.color.g, ability.color.b, 1)
-        row.edge:SetAlpha(on and 1 or 0)
-        row.icon:SetTexture(ability.icon)
-        row.icon:SetDesaturated(not on)
-        row.icon:SetAlpha(on and 1 or OFF_ALPHA)
-        local color = on and T.fg or T.muted
-        row.title:SetTextColor(color.r, color.g, color.b, 1)
-        row.title:SetText(ability.title)
-        row.mob:SetText(ability.mob)
-        row.says:SetText("")
-        row.warn:SetText(on and TEXT_SECONDS:format(rule.trigger.timeleft) or "")
-        if on then PaintPress(row, rule) end
+        local row, rule = Row(panel, i, ability, selected), ability.rule
+        if ability.on then
+            row.warn:SetText(TEXT_SECONDS:format(rule.trigger.timeleft))
+            PaintPress(row, rule)
+        end
         row.onSelect = function()
             selectedAbility[dungeon.id] = ability.key
             Refresh()
@@ -327,10 +361,11 @@ local function Preview(panel, dungeon, ability)
     if not Bosses.PreviewBase(panel, rule.trigger.mapID, ability, rule.text, TEXT_AHEAD:format(lead),
         rule.mode == "sound") then return end
     if rule.display.text ~= "" then
-        return Bosses.PreviewCallout(panel, C_Spell.GetSpellTexture(rule.display.spellID or ability.spellID),
+        return Bosses.PreviewCallout(panel, { C_Spell.GetSpellTexture(rule.display.spellID or ability.spellID) },
             rule.display.text, name, lead)
     end
-    Bosses.PreviewPick(panel, Usable(rule)[1], name, lead)
+    local usable = Usable(rule)
+    Bosses.PreviewPick(panel, usable[1], name, lead, usable)
 end
 
 function ns.BuildTrashHeader(slot)
@@ -360,26 +395,14 @@ function ns.BuildTrashPage(parent, y)
     I.Refresh()
     local _, dungeon, abilities = Dungeons()
     local selected = Selected(dungeon, abilities)
-    y = y - 4
-    local width = parent:GetWidth() - UI.CONTENT_PAD * 2
-    local left, listH = math.floor(width * LIST_SHARE), math.max(COLUMN_H, HEAD_H + #abilities * ROW_H)
-    local right, previewH = width - left - GAP, COLUMN_H - Bosses.DETAIL_H - GAP
-    local list = UI.Keep(parent, "list", Timeline.Panel)
-    list:SetPoint("TOPLEFT", UI.CONTENT_PAD, y)
-    list:SetSize(left, listH)
-    local preview = UI.Keep(parent, "preview", Timeline.Panel)
-    preview:SetPoint("TOPLEFT", list, "TOPRIGHT", GAP, 0)
-    preview:SetSize(right, previewH)
-    local details = UI.Keep(parent, "details", Timeline.Panel)
-    details:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -GAP)
-    details:SetSize(right, Bosses.DETAIL_H)
+    local list, preview, details
+    list, preview, details, y = Columns(parent, y, #abilities)
     DrawList(list, dungeon, abilities, selected)
     Preview(preview, dungeon, selected)
     Details(details, dungeon, selected, function()
         DrawList(list, dungeon, abilities, selected)
         Preview(preview, dungeon, selected)
     end)
-    y = y - listH - 8
 
     local status = UI.KeepFont(parent, "trashStatus", 11, nil, T.muted)
     status:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)

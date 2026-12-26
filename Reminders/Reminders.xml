@@ -13,7 +13,6 @@
     <Script file="Data\Sounds.lua"/>
     <Script file="Data\Auras.lua"/>
     <Script file="UI\SetupPage.lua"/>
-    <Script file="UI\PresetsPage.lua"/>
     <Script file="UI\BossTimeline.lua"/>
     <Script file="UI\BossesPage.lua"/>
     <Script file="Engine\Diagnostics.lua"/>
@@ -49,7 +48,9 @@
     <Script file="Engine\Integrations.lua"/>
     <Script file="UI\RaidEditor.lua"/>
     <Script file="UI\CustomPage.lua"/>
+    <Script file="UI\PresetsPage.lua"/>
     <Script file="UI\IntegrationsPage.lua"/>
     <Script file="UI\TrashPage.lua"/>
+    <Script file="UI\DebuffsPage.lua"/>
     <Script file="UI\EditSeveral.lua"/>
 </Ui>
