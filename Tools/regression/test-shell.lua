@@ -449,7 +449,7 @@ Flush()
 Check(Text("Window Scale") and Text("Minimap Button") and Text("Theme"), "the Settings page shows SR's own rows")
 Check(not Text("Language") and not Text("Skin") and not Text("Game Font"), "NF-only settings are gone")
 
-for _, each in ipairs({ { "General", "reminders", "Smart Reminders", nil, "Warn This Many Seconds Early" },
+for _, each in ipairs({ { "General", "reminders", "Smart Reminders", nil, "Call (S) Early" },
     { "Callouts", "display", "Icon and Text", "Nothing shown", "Show Icon" },
     { "Sound", "sound", "Sounds and Voice", "Voice", "Speak Which Defensive to Use" } }) do
     local page, id, card, sum, row = each[1], each[2], each[3], each[4], each[5]

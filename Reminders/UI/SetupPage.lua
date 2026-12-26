@@ -60,7 +60,7 @@ page:Card({
         { key = "bossSource", label = "Boss Timers From", choice = BOSS_SOURCES,
           help = "Where reminders take boss timings from. BigWigs or DBM is only used while it is installed and "
               .. "has timers for the boss; otherwise the game's own boss timeline is." },
-        { key = "leadTime", label = "Warn This Many Seconds Early", slider = { 1, 5, 1 }, unit = SECONDS,
+        { key = "leadTime", label = "Call (S) Early", slider = { 1, 5, 1 }, unit = SECONDS,
           help = "How long before the hit the reminder fires. Every defensive uses this unless a boss ability "
               .. "sets its own." },
         { key = "coveredSkip", label = "Skip When Already Covered", toggle = true,
