@@ -72,14 +72,18 @@ local function LoadMarks()
     end
 end
 
+function Reminders.IsTankHit(spellID)
+    LoadMarks()
+    return TypeOf(spellID) == "tank"
+end
+
 -- Whether the player's role leaves this ability to the tanks.
 function Reminders.SkipsTank(spellID)
     local mode = S.Get("hideTank")
     if mode == "NONE" then return false end
     local role = select(5, GetSpecializationInfoByID((ns.CurrentSpec())))
     if role ~= "DAMAGER" and not (mode == "BOTH" and role == "HEALER") then return false end
-    LoadMarks()
-    return TypeOf(spellID) == "tank"
+    return Reminders.IsTankHit(spellID)
 end
 
 -- What an ability counts as and the color picked for that, whether or not the timers use the colors.

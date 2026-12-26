@@ -400,8 +400,8 @@ Check(old.enabled == true and old.iconSize == 80 and old.leadTime == nil, "chang
 Check(old.presets["71"].p1.list[2] == 23920 and old.activePreset["71"] == "p1" and old.lists == nil,
     "an old spec list became that spec's Default preset")
 Check(old.callouts[871] == "Shield Wall", "the old 'Use' prefix is gone from callouts")
-Check(old.tankHitSound == true and old.soundOn == true and sv.profiles.Tanking.tankReminder.tankHitSound == nil,
-    "1.x's Play a Sound turns on the tank hit sound")
+Check(old.tankHitSound == true and old.soundOn == nil and sv.profiles.Tanking.tankReminder.tankHitSound == nil,
+    "1.x's Play a Sound turns on the tank hit sound, and not a sound on every callout")
 Check(old.callLog == nil and old.bwCatalogue == nil and old.showBar == nil, "logs and dead keys were dropped")
 Check(old.coveredSkip ~= false, "Skip When Already Covered was flipped on, as 1.x did")
 Check(sv.profiles.Tanking.tankReminder.coveredSkip == false, "a profile that chose it off keeps it off")
@@ -629,7 +629,7 @@ clock = 40
 cooling[12975] = true
 RS.Set("fallbackOn", true)
 RS.Set("externalChat", true)
-Alert.Fire("test")
+Alert.Fire("timeline:5")
 local line = RS.Get("voiceNone")
 Check(Text(line) and said[3] == line and chat[1] == "PARTY",
     "nothing ready calls for an external, aloud and in party chat")
@@ -921,6 +921,7 @@ BW("BigWigs_Timer", {}, 3333, 60, nil, "Slam")
 BW("BigWigs_StopBar", {}, "Slam")
 Run(2)
 Check(#fired == 1 and delays[2].delay == 59, "a stopped bar does not fire, and the ability's own lead time is used")
+clock = clock + 10
 BW("BigWigs_Message", {}, 1111, "Big Hit")
 Check(#fired == 2 and fired[2][4] == nil, "a boss mod message for a listed ability fires straight away, with no countdown")
 BW("BigWigs_Message", {}, 3333, "Slam")
@@ -940,6 +941,7 @@ BW("BigWigs_Message", {}, 1111, "Big Hit")
 DBMEvent("DBM_TimerBegin", "Timer1111", "Big Hit", 30, nil, nil, 1111)
 DBMEvent("DBM_TimerStop", "Timer1111")
 Run(3)
+clock = clock + 10
 DBMEvent("DBM_Announce", nil, nil, nil, 1111)
 Check(#fired == 3 and delays[3].timer.cancelled, "only the chosen boss mod is followed, with DBM's timers and stops")
 ns.Reminders.DBM_TO_BIGWIGS[7777] = 1111
@@ -1228,6 +1230,26 @@ Check(Pick.List(73)[1] == nil, "the engine follows the preset in use")
 Folded("Default").scripts.OnClick(Folded("Default"))
 Flush()
 Check(presetsDB.activePreset["73"] == "p1" and Pick.List(73)[1] == 12975, "clicking a preset switches to it")
+do
+    local saved, picks = presetsDB.abilityBindings, presetsDB.bossPreset
+    presetsDB.presets["73"].p9 = { name = "Big Hits", list = {} }
+    presetsDB.bossPreset = { ["73:3001"] = "p9", ["71:3001"] = "p9" }
+    presetsDB.abilityBindings = { ["73"] = { ["3001"] = { [1111] = { enabled = true, preset = "p9" } } } }
+    ns.UI:RefreshPage(true)
+    Flush()
+    Folded("Big Hits").scripts.OnClick(Folded("Big Hits"))
+    Flush()
+    local realConfirm, asked = ns.Confirm, nil
+    ns.Confirm = function(text, ...) asked = text; return realConfirm(text, ...) end
+    DeletePresetInUse()
+    ns.Confirm = realConfirm
+    Check(asked:find("for 2 bosses", 1, true) and not presetsDB.presets["73"].p9, "deleting a preset says how many bosses use it")
+    Check(presetsDB.bossPreset["73:3001"] == nil and presetsDB.bossPreset["71:3001"] == "p9"
+        and presetsDB.abilityBindings["73"]["3001"][1111].preset == nil, "and puts them back on the one in use")
+    presetsDB.abilityBindings, presetsDB.bossPreset, presetsDB.activePreset["73"] = saved, picks, "p1"
+    ns.UI:RefreshPage(true)
+    Flush()
+end
 Folded("Preset 1").scripts.OnClick(Folded("Preset 1"))
 Flush()
 DeletePresetInUse()
@@ -1508,10 +1530,19 @@ Flush()
 Check(Starting("No abilities picked") and Starting("We have no timings"), "a boss without timings or abilities says so")
 ns.Reminders.TIMELINE[3001] = { [0] = { { spellID = 1111, durations = { 30 }, listed = false } } }
 bossBindings["71"] = { ["3001"] = { [2222] = { enabled = true } }, ["3002"] = { [7777] = { enabled = true } } }
+ns.DB().customReminders = { ["3001"] = { x = { name = "Theirs", defensive = true, specID = 71, preset = "theirs",
+    trigger = { type = "bwmsg", spellID = 5555 } } } }
 ns.UI:RefreshPage(true)
 Flush()
 Text("Copy All Dungeons From a Spec"):GetParent()._onClick()
-Text("Arms  (1)"):GetParent()._onClick()
+Text("Arms  (2)"):GetParent()._onClick()
+do
+    local set, copy = ns.DB().customReminders["3001"], nil
+    for _, r in pairs(set) do if r.specID == 73 then copy = r end end
+    Check(copy and copy.name == "Theirs" and copy.trigger ~= set.x.trigger and copy.preset == ns.DB().activePreset["73"]
+        and set.x.specID == 71, "copying from a spec brings its reminders too, on this spec's preset")
+    ns.DB().customReminders = nil
+end
 Check(bossBindings["73"]["3001"][2222] and not bossBindings["73"]["3002"],
     "copying from a spec brings its dungeon abilities, not its raid ones")
 Check(bossBindings["73"]["3001"][2222] ~= bossBindings["71"]["3001"][2222], "as copies")
@@ -4092,6 +4123,11 @@ do
         BossPage.Dungeon("Saved (not in the list)")
         Check(BossPage.Lane(424242) and Text("Old Alert") and BossPage.Lane(424242).says.text == "Move",
             "has a list of its own, and shows its own text")
+        local warned
+        for _, f in ipairs(frames) do
+            if f:IsShown() and type(f.text) == "string" and f.text:find("1 switched-on alerts can't fire", 1, true) then warned = true end
+        end
+        Check(warned and Text("Can't fire: this cast has no timing"), "and the page says it can't fire")
         local place, map, other = instance[2], instance[8], env.ExBoss
         env.ExBoss = nil
         instance[2], instance[8] = "none", 0
@@ -4234,7 +4270,7 @@ do
                 if name == wanted then return value end
             end
         end
-        env.wipe(Upvalue(Upvalue(Reminders.SkipsTank, "LoadMarks"), "marks"))
+        env.wipe(Upvalue(Upvalue(Reminders.IsTankHit, "LoadMarks"), "marks"))
         Check(Timeline.Wanted(9201), "a damage dealer can have them back")
         role = "TANK"
         RS.Set("hideTank", "DAMAGE")
@@ -4728,5 +4764,289 @@ RunMute()
 Check(not soundMuted[1] and not soundMuted[10000000] and ns.AccountSettings().muteNpcDialogue == nil
     and ns.AccountSettings().soundMute == nil, "switching it off unmutes them")
 env.MuteSoundFile, env.UnmuteSoundFile = realMute, realUnmute
+
+-- In a function of its own: the file is near the limit on locals.
+local function TestReviewFixes()
+    local R, db = ns.Reminders, ns.DB()
+    local waits, calls = {}, {}
+    local realTimer, fireAlert, realChat = env.C_Timer.NewTimer, Alert.Fire, env.C_ChatInfo.SendChatMessage
+    local bindings, custom, presets, active, bossSource = db.abilityBindings, db.customReminders, db.presets,
+        db.activePreset, RS.Get("bossSource")
+    env.C_Timer.NewTimer = function(delay, fn)
+        local t = { fn = fn, at = clock + delay, Cancel = function(self) self.cancelled = true end }
+        waits[#waits + 1] = t
+        return t
+    end
+    local function Pass(seconds)
+        local till = clock + seconds
+        while true do
+            local due
+            for _, t in ipairs(waits) do
+                if not (t.cancelled or t.done) and t.at <= till and (not due or t.at < due.at) then due = t end
+            end
+            if not due then break end
+            clock, due.done = due.at, true
+            due.fn()
+        end
+        clock = till
+        Flush()
+    end
+    local function Count(trigger)
+        local n = 0
+        for _, call in ipairs(calls) do if call == trigger then n = n + 1 end end
+        return n
+    end
+
+    -- Every switch the settings pages draw, through its own click path.
+    local clicked = 0
+    for _, page in ipairs({ "General", "Callouts", "Timers", "Casts & Interrupts", "Warnings", "Sound" }) do
+        ns.OpenOptionsWindow(page)
+        Flush()
+        for i = 1, #frames do
+            local f = frames[i]
+            local setting = rawget(f, "setting")
+            if type(setting) == "table" and setting.kind == "toggle" and rawget(f, "Set") and f:IsShown() then
+                local was = setting.get()
+                f.Set(true)
+                Check(setting.get() == true, "switching a setting on in the window works (" .. tostring(setting.key) .. ")")
+                f.Set(was)
+                clicked = clicked + 1
+            end
+        end
+        Flush()
+    end
+    Check(clicked > 0, "the settings pages have switches to click")
+
+    Alert.Fire = function(trigger) calls[#calls + 1] = trigger end
+    db.customReminders = nil
+    db.abilityBindings = { ["73"] = { ["3001"] = { [1111] = { enabled = true, leadTime = 3 },
+        [3333] = { enabled = true, leadTime = 1 }, [4444] = { enabled = true, leadTime = -2 } } } }
+    RS.Set("bossSource", "bigwigs")
+    Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+    BW("BigWigs_Timer", {}, 1111, 30, 30, "Slam", 0, 1, false)
+    Pass(30)
+    BW("BigWigs_Message", {}, 1111, "Slam")
+    Check(Count("bossmod:1111") == 1, "the message of a cast its bar already called stays quiet")
+    Pass(10)
+    BW("BigWigs_Timer", {}, 1111, 4, 4, "Slam", 0, 1, false)
+    BW("BigWigs_Message", {}, 1111, "Slam")
+    Pass(10)
+    Check(Count("bossmod:1111") == 2, "a message takes over from the same cast's waiting bar")
+    BW("BigWigs_Message", {}, 1111, "Slam")
+    Check(Count("bossmod:1111") == 3, "and a later cast's message calls again")
+    calls = {}
+    BW("BigWigs_Timer", {}, 4444, 5, 5, "Late", 0, 1, false)
+    Pass(5)
+    BW("BigWigs_Message", {}, 4444, "Late")
+    Check(#calls == 0, "a warning set to come after the hit is not brought forward by the message")
+    Pass(3)
+    Check(Count("bossmod:4444") == 1, "and comes when it was set to")
+
+    calls = {}
+    Pass(20)
+    BW("BigWigs_Timer", {}, 1111, 20, 20, "Slam (1)", 0, 1, true)
+    Pass(5)
+    BW("BigWigs_Timer", {}, 1111, 8, 8, "Debuffs", 0, 1, false)
+    BW("BigWigs_StopBar", {}, "Debuffs")
+    Pass(15)
+    Check(Count("bossmod:1111") == 1, "a debuff's bar during the countdown neither calls nor stops the callout")
+    BW("BigWigs_Timer", {}, 1111, 15, 15, "Slam", 0, 1, false)
+    Pass(20)
+    Check(Count("bossmod:1111") == 1, "a buff's bar as the countdown ends does not call")
+    BW("BigWigs_Timer", {}, 1111, 20, 20, "Slam (2)", 0, 1, true)
+    Pass(10)
+    BW("BigWigs_Timer", {}, 1111, 10, 10, "Slam (2)", 0, 1, false)
+    Pass(10)
+    BW("BigWigs_Timer", {}, 1111, 20, 20, "Slam (3)", 0, 1, false)
+    Pass(20)
+    Check(Count("bossmod:1111") == 3, "an estimate made exact calls once, and so does the exact bar after it")
+
+    calls = {}
+    Pass(10)
+    BW("BigWigs_Timer", {}, 1111, 20, 20, "Slam (4)", 0, 1, true)
+    Pass(5)
+    BW("BigWigs_StopBar", {}, "Slam (4)")
+    Pass(20)
+    Check(Count("bossmod:1111") == 1, "an estimate BigWigs drops still calls")
+    BW("BigWigs_Timer", {}, 1111, 20, 20, "Slam (5)", 0, 1, true)
+    BW("BigWigs_StopBar", {}, "Slam (5)")
+    BW("BigWigs_Timer", {}, 1111, 15, 15, "Slam (6)", 0, 1, true)
+    Pass(30)
+    Check(Count("bossmod:1111") == 2, "unless a nearer bar takes its place")
+    BW("BigWigs_Timer", {}, 1111, 20, 20, "Slam (7)", 0, 1, false)
+    BW("BigWigs_StopBar", {}, "Slam (7)")
+    Pass(30)
+    Check(Count("bossmod:1111") == 2, "an exact bar that stops does not call")
+    local rage = { GetRename = function(_, _, slot) return slot == 3 and "Rage on Boss" or "Rage" end }
+    db.abilityBindings["73"]["3001"][474197] = { enabled = true }
+    BW("BigWigs_Timer", rage, 474197, 15, 15, "Rage on Boss", 0, 1, false)
+    BW("BigWigs_Message", rage, 474197, "Rage on Boss")
+    Pass(20)
+    Check(Count("bossmod:474197") == 0, "a bar and message known to be about a buff do not call")
+    BW("BigWigs_Message", rage, 474197, "Rage")
+    Check(Count("bossmod:474197") == 1, "that ability's cast does")
+    Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
+
+    -- Two tanks. threat: what the game says of each boss frame, "sealed" being hidden.
+    local threat, target = { boss1 = 0 }, {}
+    local realRaid, realSecret, exists, threats, same = env.IsInRaid, env.issecretvalue, env.UnitExists,
+        env.UnitThreatSituation, env.UnitIsUnit
+    env.IsInRaid = function() return true end
+    env.issecretvalue = function(v) return v == "sealed" end
+    env.UnitExists = function(unit) return threat[unit] ~= nil end
+    env.UnitThreatSituation = function(_, unit) return threat[unit] end
+    env.UnitIsUnit = function(unit) return target[unit] end
+    local hits, hitUnits, tankHit = R.TANK_HITS, R.TANK_HIT_UNIT, R.IsTankHit
+    R.IsTankHit = function(sid) return sid ~= 1111 end
+    R.TANK_HIT_UNIT[3333] = "boss2"
+    local function Called(sid, source)
+        calls = {}
+        R.Timeline.Call(source or "timeline", sid, { enabled = true }, 3)
+        return #calls == 1
+    end
+    Pass(100)
+    Check(not Called(5555), "a tank hit is left to the other tank when they have the boss")
+    Check(Called(1111) and Called(5555, "test"), "but not a hit on everyone, nor a test")
+    threat.boss1 = 3
+    Check(Called(5555), "it calls for the tank who has the boss")
+    threat.boss1 = 0
+    Pass(5)
+    Check(Called(5555), "and still does through a short drop in threat")
+    Pass(5)
+    Check(not Called(5555), "until the other tank has clearly taken over")
+    threat.boss1, target.boss1target = "sealed", "sealed"
+    Check(Called(5555), "a hidden answer calls")
+    target.boss1target = false
+    Check(not Called(5555), "with threat hidden, the boss's target answers")
+    threat.boss1, threat.boss2 = 3, 0
+    Check(not Called(3333) and Called(5555), "a hit known to come from one boss frame asks about that one")
+    env.IsInRaid = function() return false end
+    threat.boss1 = 0
+    Check(Called(5555), "a dungeon's only tank is always called")
+    R.IsTankHit, R.TANK_HIT_UNIT[3333] = tankHit, nil
+    env.IsInRaid, env.issecretvalue, env.UnitExists, env.UnitThreatSituation, env.UnitIsUnit = realRaid, realSecret,
+        exists, threats, same
+
+    -- Raid.Stage before ENCOUNTER_START.
+    local raids, raidShow, shownRaid = db.raidReminders, R.RaidDisplay.Show, 0
+    db.raidReminders = { ["3001"] = { a = { name = "One", trigger = { type = "stage", stage = 1 }, target = { all = true },
+        display = { type = "text", text = "Go" } } } }
+    R.RaidDisplay.Show = function() shownRaid = shownRaid + 1 end
+    BW("BigWigs_SetStage", {}, 1)
+    Fire("ENCOUNTER_START", 3001, "Boss", 16, 20)
+    Flush()
+    Pass(1)
+    Check(shownRaid == 1, "a phase named a frame before the pull still shows its raid reminder")
+    Fire("ENCOUNTER_END", 3001, "Boss", 16, 20, 1)
+    db.raidReminders, R.RaidDisplay.Show = raids, raidShow
+    RS.Set("bossSource", "timeline")
+
+    -- /nsr keys names a rehearsal's boss.
+    local printed, realPrint = {}, ns.Print
+    ns.Print = function(msg) printed[#printed + 1] = msg end
+    R.Timeline.Rehearse(4242, {})
+    R.Diagnostics.Key("timeline", 1111, "calls")
+    R.Timeline.Rehearse(nil)
+    env.SlashCmdList.NAOWHSMARTREMINDERS("keys")
+    Check(printed[1] and printed[1]:find("4242", 1, true) and #printed == 2,
+        "/nsr keys reads back a rehearsal, under its own boss")
+    ns.Print = realPrint
+
+    -- Muting, and the chat line on a test.
+    Alert.Fire = realFire
+    local realPick = { List = Pick.List, Covered = Pick.Covered, Choose = Pick.Choose, Members = Pick.Members }
+    local realSpeak, spoke, sent = R.Speak, nil, 0
+    R.Speak = function(text) spoke = text end
+    Pick.List, Pick.Covered = function() return { 871, 1160 } end, function() return false end
+    Pick.Choose, Pick.Members = function() return 871 end, function() return { 871, 1160 } end
+    local off, own, on = db.audioOff, db.sounds, { RS.Get("enabled"), RS.Get("voiceOn"), RS.Get("externalChat") }
+    RS.Set("enabled", true)
+    RS.Set("voiceOn", true)
+    RS.Set("externalChat", true)
+    db.sounds, db.audioOff = nil, { ["871"] = true }
+    Pass(60)
+    Alert.Fire("mute:1")
+    Check(spoke ~= nil and not spoke:find(" and ", 1, true), "muting one of a group leaves the others spoken")
+    db.audioOff["1160"], spoke = true, nil
+    Pass(60)
+    Alert.Fire("mute:2")
+    Check(spoke == nil, "muting all of them is silent")
+    env.C_ChatInfo.SendChatMessage = function() sent = sent + 1 end
+    Pick.Choose = function() end
+    Pass(60)
+    Alert.Fire("test:5", nil, true)
+    Alert.Fire("test", nil, true)
+    Check(sent == 0, "a test never writes to the group")
+    Pass(60)
+    Alert.Fire("timeline:5", nil, true)
+    Check(sent == 1, "a real call for an external does")
+    env.C_ChatInfo.SendChatMessage, R.Speak = realChat, realSpeak
+    for name, fn in pairs(realPick) do Pick[name] = fn end
+    db.audioOff, db.sounds = off, own
+    RS.Set("enabled", on[1])
+    RS.Set("voiceOn", on[2])
+    RS.Set("externalChat", on[3])
+
+    -- Abilities as the first 1.x builds saved them, and ones shared by role or class.
+    local realSpecs, realInfo = env.C_SpecializationInfo.GetNumSpecializationsForClassID,
+        env.GetSpecializationInfoForClassID
+    env.C_SpecializationInfo.GetNumSpecializationsForClassID = function() return 2 end
+    env.GetSpecializationInfoForClassID = function(class, i)
+        return class * 100 + i, "", "", 1, i == 1 and "TANK" or "DAMAGER"
+    end
+    db.abilityBindings = { ["2902"] = { [11] = { enabled = true, preset = "p1" },
+            [12] = { enabled = true, scope = { specs = { [250] = true } } } },
+        ["250"] = { ["2902"] = { [13] = { enabled = true } } } }
+    ns.Apply()
+    local split = db.abilityBindings
+    Check(split["2902"] == nil and split["73"]["2902"][11].preset == "p1" and split["250"]["2902"][12].enabled
+        and split["250"]["2902"][13].enabled and not split["73"]["2902"][12],
+        "abilities saved without a spec go to the specs they name, or this one")
+    db.abilityBindings = { ["73"] = { ["3001"] = { [1] = { enabled = true, scope = { roles = { TANK = true } } },
+            [2] = { enabled = true, scope = { classes = { PRIEST = true } } }, [1284103] = { enabled = false } } },
+        ["201"] = { ["3001"] = { [1] = { enabled = false } } } }
+    ns.Apply()
+    local out = db.abilityBindings
+    Check(out["101"]["3001"][1].enabled and not out["102"] and out["202"]["3001"][2].enabled
+        and out["201"]["3001"][1].enabled == false and out["201"]["3001"][2].enabled
+        and out["73"]["3001"][1].scope == nil, "abilities shared by role or class reach those specs, except over their own")
+    Check(out["73"]["3001"][1292036].enabled == false and out["73"]["3001"][1284103] == nil,
+        "Possession Barrage moves to the ID it is timed by")
+    out["101"]["3001"][1] = nil
+    ns.Apply()
+    Check(db.abilityBindings == out and out["101"]["3001"][1] == nil, "all of it happens once")
+    env.C_SpecializationInfo.GetNumSpecializationsForClassID, env.GetSpecializationInfoForClassID = realSpecs, realInfo
+
+    -- A damaged profile string.
+    local broken = { format = 1, name = "Broken", parts = { settings = { tankReminder = { iconSize = "big",
+        textSize = 30, bossCastPos = 7, onYouPos = { point = "TOP", relPoint = "TOP", x = 1, y = 2 },
+        phaseBarColor = { r = "red" }, callouts = { [871] = "Wall", [872] = {} }, sounds = 5,
+        presets = { ["73"] = { p1 = { name = "Main", list = { 871 } }, p2 = "no" } },
+        abilityBindings = { ["73"] = { ["3001"] = { [1] = { enabled = true }, [2] = { enabled = "yes" } } } } } } } }
+    local text = "NSRPROFILE1:" .. LD:EncodeForPrint(LD:CompressDeflate(LS:Serialize(broken)))
+    local safe = ns.DecodeProfile(text).parts.settings.tankReminder
+    Check(safe.bossCastPos == nil and safe.onYouPos.x == 1, "a display's broken position is left out, a good one kept")
+    Check(safe.iconSize == nil and safe.phaseBarColor == nil and safe.sounds == nil and safe.callouts[872] == nil
+        and safe.presets["73"].p2 == nil and safe.abilityBindings["73"]["3001"][2] == nil,
+        "a profile string's broken settings are left out")
+    Check(safe.textSize == 30 and safe.callouts[871] == "Wall" and safe.presets["73"].p1.list[1] == 871
+        and safe.abilityBindings["73"]["3001"][1].enabled, "and the rest comes in")
+
+    -- Resetting the profile in use.
+    local realApply, applied = ns.Apply, 0
+    local root = ns.SettingsRoot()
+    ns.Apply = function() applied = applied + 1 end
+    ns.ResetProfileNamed(ns.ActiveProfileName())
+    Flush()
+    Check(applied == 1, "resetting the profile in use applies it")
+    ns.Apply, root.tankReminder = realApply, db
+
+    db.abilityBindings, db.customReminders, db.presets, db.activePreset = bindings, custom, presets, active
+    RS.Set("bossSource", bossSource)
+    env.C_Timer.NewTimer, Alert.Fire = realTimer, fireAlert
+end
+TestReviewFixes()
+
+Check(rawget(env, "_") == nil, "nothing writes the global _")
 
 print(("test-shell: %d checks passed"):format(cases))

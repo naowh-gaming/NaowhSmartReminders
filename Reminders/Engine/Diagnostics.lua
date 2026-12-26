@@ -27,6 +27,15 @@ function Diag.Note(text)
     log[#log + 1] = (pullAt and ("%6.1f  "):format(GetTime() - pullAt) or "     -  ") .. text
 end
 
+-- enc is nil when the pull or rehearsal ends; what it named stays for /nsr keys.
+function Diag.Pull(enc)
+    pullAt = enc and GetTime()
+    if not enc then return end
+    pullEnc = enc
+    wipe(seen)
+    wipe(order)
+end
+
 -- Every ability the boss timer named this pull, and what we did with it.
 function Diag.Key(kind, key, outcome)
     local id = kind .. ":" .. tostring(key)
@@ -157,13 +166,11 @@ watch:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 watch:SetScript("OnEvent", function(_, event, ...)
     if event == "ENCOUNTER_START" then
         local enc, name, difficultyID = ...
-        pullAt, pullEnc = GetTime(), enc
-        wipe(seen)
-        wipe(order)
+        Diag.Pull(enc)
         Diag.Note(("pull: %s (%d), difficulty %d"):format(tostring(name), enc, difficultyID))
     elseif event == "ENCOUNTER_END" then
         Diag.Note(select(5, ...) == 1 and "kill" or "wipe")
-        pullAt = nil
+        Diag.Pull(nil)
     elseif tracing then
         local castID = select(3, ...)
         local Pick = Reminders.Pick

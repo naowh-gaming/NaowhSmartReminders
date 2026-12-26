@@ -107,6 +107,12 @@
   speech on its Dialog channel, so turning that channel off also silenced spoken callouts. Turn it
   on under Sound.
 
+### Fixed
+- A raid reminder set to the start of phase 1 no longer misses the pull.
+- Testing a boss ability or a callout no longer writes "EXTERNAL!" to your group.
+- Deleting a cooldown preset says when bosses or boss abilities use it, and puts them on your active preset.
+- The Trash page says when an alert you switched on can't fire because we have no timing for its cast.
+
 ## 1.4.32
 
 ### Fixed

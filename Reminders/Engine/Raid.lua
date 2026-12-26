@@ -75,7 +75,7 @@ local function Cancel(list)
     end
 end
 
--- Boss mods can send a pull's first messages and bars a frame before ENCOUNTER_START names the boss.
+-- Boss mods can send a pull's first messages, bars and phase a frame before ENCOUNTER_START names the boss.
 local function Later(fn, ...)
     local args, at = { ... }, GetTime()
     C_Timer.After(0, function()
@@ -162,8 +162,12 @@ local function Timed(list, kind, enc, wanted, speed)
 end
 
 -- Only a change arms phase reminders, so both boss mods reporting the same phase fire it once.
-function Raid.Stage(n)
-    if n == stage or not Timeline.InEncounter() then return end
+function Raid.Stage(n, retried)
+    if not Timeline.InEncounter() then
+        if not retried then Later(function(_, new) Raid.Stage(new, true) end, n) end
+        return
+    end
+    if n == stage then return end
     stage = n
     Cancel(phased)
     Timed(phased, "stage", Timeline.Encounter(), n)

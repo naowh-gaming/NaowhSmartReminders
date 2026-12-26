@@ -23,6 +23,10 @@ local TEXT_CALLED = ns.L("%d of %d abilities called")
 local TEXT_SECONDS = ns.L("%d s")
 local TEXT_AHEAD = ns.L("%d seconds before it is ready")
 local TEXT_SPELL = ns.L("Spell %d")
+local TEXT_SAVED = ns.L("Saved (not in the list)")
+local TEXT_UNTIMED = ns.L("Can't fire: this cast has no timing")
+local TEXT_SOME_UNTIMED = ns.L("|cffff6060%d switched-on alerts can't fire, because their casts have no timing. Click the "
+    .. "dungeon's name above and pick %s to see them.|r")
 local TEXT_REMOVE = ns.L("Remove |cff0091ed%s|r? All of its settings go with it.")
 local TEXT_SWITCH_ON = ns.L("switch Smart Reminders on first.")
 local TEXT_NOTHING_TO_CALL = ns.L("nothing on that preset is talented and ready, so there is nothing to call.")
@@ -64,7 +68,7 @@ local function Dungeons()
     end
     if #loose > 0 then
         table.sort(loose)
-        list[#list + 1] = { id = SAVED, name = ns.L("Saved (not in the list)") }
+        list[#list + 1] = { id = SAVED, name = TEXT_SAVED }
     end
 
     local current = list[1]
@@ -76,7 +80,8 @@ local function Dungeons()
         for i, uid in ipairs(loose) do
             local rule = rules[uid]
             local sid = rule.trigger.spellID
-            abilities[i] = Ability(uid, sid, rule.name, C_Spell.GetSpellTexture(sid), TEXT_SPELL:format(sid), uid, rule)
+            abilities[i] = Ability(uid, sid, rule.name, C_Spell.GetSpellTexture(sid),
+                I.Untimed(rule) and TEXT_UNTIMED or TEXT_SPELL:format(sid), uid, rule)
         end
     else
         for i, a in ipairs(current.abilities) do
@@ -391,6 +396,15 @@ function ns.BuildTrashHeader(slot)
     return ns.L("Trash Abilities")
 end
 
+local function StatusText()
+    local untimed = 0
+    for _, rule in pairs(I.Rules(false) or {}) do
+        if I.Valid(rule) and I.On(rule) and I.Untimed(rule) then untimed = untimed + 1 end
+    end
+    local status = I.trashStatus or ""
+    return untimed > 0 and status .. "|n" .. TEXT_SOME_UNTIMED:format(untimed, TEXT_SAVED) or status
+end
+
 function ns.BuildTrashPage(parent, y)
     I.Refresh()
     local _, dungeon, abilities = Dungeons()
@@ -406,7 +420,9 @@ function ns.BuildTrashPage(parent, y)
 
     local status = UI.KeepFont(parent, "trashStatus", 11, nil, T.muted)
     status:SetPoint("TOPLEFT", parent, "TOPLEFT", UI.CONTENT_PAD, y)
-    status:SetText(I.trashStatus or "")
-    I.OnStatusChanged = function() status:SetText(I.trashStatus or "") end
-    return y - 14
+    status:SetPoint("RIGHT", parent, "RIGHT", -UI.CONTENT_PAD, 0)
+    status:SetJustifyH("LEFT")
+    status:SetText(StatusText())
+    I.OnStatusChanged = function() status:SetText(StatusText()) end
+    return y - math.max(14, math.ceil(status:GetStringHeight()))
 end

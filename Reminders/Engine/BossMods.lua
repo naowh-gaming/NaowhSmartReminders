@@ -7,10 +7,19 @@ local Timeline = Reminders.Timeline
 local Raid = Reminders.Raid
 local Diag = Reminders.Diagnostics
 local Countdown = Reminders.Countdown
+local Tanking = Reminders.Tanking
 
 local MOD_GLOBAL = { bigwigs = "BigWigsLoader", dbm = "DBM" }
+-- A bar and a message, or two bars, this close to each other are about one cast.
+local SAME_CAST = 2
+local REPEAT_MIN = 4
+local UPTIME_WITHIN = 1.5
+-- BigWigs bars and messages about what a cast leaves behind, sent under the cast's own key: the label they carry.
+local UPTIME_LABEL = { [474197] = 3 } -- Xathuux the Annihilator: Demonic Rage
 
-local pending, armed, paused = {}, {}, {}
+-- armed[identity] = { at, sid, fire, estimate, stopped }. estimate: a guess at the next cast, not an exact length.
+-- called[sid] is when an ability last called, estimated[key] when BigWigs' latest estimate for it runs out.
+local pending, armed, paused, called, estimated = {}, {}, {}, {}, {}
 
 function Reminders.BossModSource()
     local source = S.Get("bossSource")
@@ -36,14 +45,16 @@ end
 local function CancelAll()
     for identity in pairs(pending) do Cancel(identity) end
     wipe(paused)
+    wipe(called)
+    wipe(estimated)
     Countdown.StopAll()
 end
 
-local function Arm(identity, delay, fire)
-    armed[identity] = { GetTime() + delay, fire }
+local function Arm(identity, delay, call)
+    armed[identity], call.at = call, GetTime() + delay
     pending[identity] = C_Timer.NewTimer(delay, function()
         pending[identity], armed[identity] = nil, nil
-        fire()
+        call.fire()
     end)
 end
 
@@ -54,10 +65,10 @@ end
 
 local function Pause(identity)
     Countdown.Pause(identity)
-    local at = armed[identity]
-    if not at then return end
+    local call = armed[identity]
+    if not call then return end
     Cancel(identity)
-    paused[identity] = { at[1] - GetTime(), at[2] }
+    paused[identity] = { call.at - GetTime(), call }
 end
 
 local function Resume(identity)
@@ -68,12 +79,32 @@ local function Resume(identity)
     Arm(identity, math.max(0, held[1]), held[2])
 end
 
+local function Call(sid, binding, hitIn)
+    called[sid] = GetTime()
+    Timeline.Call("bossmod", sid, binding, hitIn)
+end
+
+-- A message is the cast itself, so it stays quiet when the cast's bar has called, and takes over from a bar that has yet
+-- to. A bar whose warning comes after the hit still calls for it.
+local function Landed(sid, binding, lead)
+    local now = GetTime()
+    if called[sid] and now - called[sid] < math.max(lead + 1, REPEAT_MIN) then return end
+    for identity, call in pairs(armed) do
+        if call.sid == sid then
+            if lead < 0 then return end
+            if call.stopped or call.at <= now + lead + SAME_CAST then Cancel(identity) end
+        end
+    end
+    Call(sid, binding)
+end
+
 -- Boss mods can start a pull's first bars a frame before ENCOUNTER_START names the boss.
-local function Start(identity, sid, duration, retried)
+local function Start(identity, sid, duration, estimate, retried)
     if not Timeline.InEncounter() then
-        if not retried then C_Timer.After(0, function() Start(identity, sid, duration, true) end) end
+        if not retried then C_Timer.After(0, function() Start(identity, sid, duration, estimate, true) end) end
         return
     end
+    Tanking.Sample()
     local wanted, binding = Timeline.Wanted(sid)
     -- A binding made from the BigWigs list is under BigWigs' ID; one from the journal list may be under DBM's.
     local bigwigs = Reminders.DBM_TO_BIGWIGS[sid]
@@ -85,12 +116,16 @@ local function Start(identity, sid, duration, retried)
         wanted and "calls" or binding and "switched off for this boss"
         or Reminders.SkipsTank(sid) and "left to the tanks" or "not on this boss")
     if not wanted then return end
-    Cancel(identity)
-    if not duration then return Timeline.Call("bossmod", sid, binding) end
     local lead = binding and binding.leadTime or S.Get("leadTime")
-    Arm(identity, math.max(0, duration - lead), function()
-        Timeline.Call("bossmod", sid, binding, math.min(lead, duration))
-    end)
+    if not duration then return Landed(sid, binding, lead) end
+    Cancel(identity)
+    local delay = math.max(0, duration - lead)
+    for other, call in pairs(armed) do
+        if call.sid == sid and call.stopped and call.at >= GetTime() + delay - SAME_CAST then Cancel(other) end
+    end
+    Arm(identity, delay, { sid = sid, estimate = estimate, fire = function()
+        Call(sid, binding, math.min(lead, duration))
+    end })
     Countdown.Start(identity, sid, binding, duration, lead)
 end
 
@@ -105,21 +140,49 @@ local function Message(mod, key, retried)
     Start("message", key)
 end
 
+local function Label(module, key, slot)
+    -- GetRename raises an error for a label the installed BigWigs does not have.
+    local ok, label = pcall(module.GetRename, module, key, slot)
+    return ok and label or nil
+end
+
+local function NamesUptime(module, key, text)
+    local slot = UPTIME_LABEL[key]
+    if not slot or Secret(text) then return false end
+    local label = Label(module, key, slot)
+    return label ~= nil and label == text and label ~= Label(module, key, 1)
+end
+
+-- An exact bar that starts while, or just as, an estimate for the same key runs out times what the cast left behind,
+-- not the next cast. Under the estimate's own text it is that estimate made exact.
+local function IsUptime(key, text)
+    for identity, call in pairs(armed) do
+        if call.sid == key and call.estimate and identity ~= text then return true end
+    end
+    return estimated[key] ~= nil and math.abs(GetTime() - estimated[key]) <= UPTIME_WITHIN
+end
+
 local function OnBigWigs(event, ...)
     if event == "BigWigs_Message" then
-        local _, key = ...
-        if key == nil or Secret(key) then return end
+        local module, key, text = ...
+        if key == nil or Secret(key) or NamesUptime(module, key, text) then return end
         Message("bigwigs", key)
         if Reminders.BossModSource() == "bigwigs" then Raid.Message(key) end
         return
     end
     local source = Reminders.BossModSource() == "bigwigs"
     if event == "BigWigs_Timer" then
-        local _, key, duration, _, text = ...
-        if key == nil or Secret(key, duration, text) then return end
+        local module, key, duration, _, text, _, _, estimate = ...
+        if key == nil or Secret(key, duration, text) or NamesUptime(module, key, text) then return end
+        if estimate then
+            estimated[key] = GetTime() + duration
+        elseif estimate == false then
+            if IsUptime(key, text) then return end
+            estimated[key] = nil
+        end
         Reminders.Custom.Bar("bigwigs", key, duration, text, text)
         if not source then return end
-        Start(text, key, duration)
+        Start(text, key, duration, estimate)
         Raid.Bar(key, duration, text)
     elseif event == "BigWigs_StopBar" or event == "BigWigs_PauseBar" or event == "BigWigs_ResumeBar" then
         local _, text = ...
@@ -138,7 +201,14 @@ local function OnBigWigs(event, ...)
         else
             Reminders.Custom.Stop("bigwigs", text)
             if not source then return end
-            Stop(text)
+            local call = armed[text]
+            if call and call.estimate then
+                -- BigWigs drops an estimate when it has nothing better, without the cast being off.
+                call.stopped = true
+                Countdown.Stop(text)
+            else
+                Stop(text)
+            end
             Raid.Stop(text)
         end
     elseif event == "BigWigs_SetStage" then

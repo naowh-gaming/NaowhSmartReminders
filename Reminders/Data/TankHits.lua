@@ -66,3 +66,29 @@ ns.Reminders.TANK_HITS = {
     [1321947] = "Mixed", -- Grimrail Enforcers: Burning Blade
     [1322566] = "Physical", -- Skulloc: Rive
 }
+
+-- The boss frame each raid tank hit comes from, for fights where the tanks hold different bosses or an add has a frame
+-- of its own.
+ns.Reminders.TANK_HIT_UNIT = {
+    [1221781] = "boss1", -- Rotmire: Putrid Fist
+    [1241692] = "boss1", -- Vorasius: Shadowclaw Slam
+    [1245645] = "boss2", -- Vaelgor & Ezzorak: Rakfang
+    [1250803] = "boss1", -- Fallen-King Salhadaar: Shattering Twilight
+    [1260763] = "boss1", -- Belo'ren, Child of Al'ar: Guardian's Edict
+    [1262623] = "boss1", -- Vaelgor & Ezzorak: Nullbeam
+    [1265131] = "boss1", -- Vaelgor & Ezzorak: Vaelwing
+    [1267049] = "boss1", -- Midnight Falls: Heaven's Lance
+    [1268562] = "boss1", -- Nymrissa Wavecaller: Water Jet
+    [1277025] = "boss1", -- Sszorak: Apex Predator
+    [1280935] = "boss1", -- Vashnik the Malignant: Dripping Fangs
+    [1284458] = "boss1", -- Entombed Sentinels: Empowering Slam (Breath of Ula'tek)
+    [1284487] = "boss2", -- Entombed Sentinels: Bloodvenom Injection (Blood of Ula'tek)
+    [1286573] = "boss2", -- The Coiled Altar: Soul Sever (Hex Lord Malacrass)
+    [1288538] = "boss2", -- The Twin Fangs: Stone Breaker (Ithraz)
+    [1289192] = "boss1", -- The Twin Fangs: Caustic Deluge (Vexhul)
+    [1292036] = "boss1", -- Nek'zali the Soulcoiler: Possession Barrage
+    [1295854] = "boss4", -- The Lost Explorers: Shredding Shards (Scrollsage Iku)
+    [1298367] = "boss1", -- Ula'tek: Mother's Wrath
+    [1299680] = "boss1", -- The Coiled Altar: Sever (Zul'jan)
+    [1307279] = "boss1", -- The Coiled Altar: Blighted Sever (Zul'jan)
+}

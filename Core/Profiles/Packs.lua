@@ -13,8 +13,13 @@ local MAX_NAME = 120
 local MAX_TEXT = 200
 local SECTIONS = { "presets", "activePreset", "bossLists", "callouts", "customReminders", "abilityBindings",
     "audioOff", "raidReminders", "integrationRules" }
-local FLAT_VALUES = { activePreset = "string", bossLists = "table", callouts = "string", audioOff = "boolean" }
-local ENTRY_TABLES = { "trigger", "display", "target", "list", "together" }
+local FLAT_VALUES = { activePreset = "string", bossLists = "table", callouts = "string", audioOff = "boolean",
+    bossPreset = "string", bossOff = "boolean", sounds = "string", disabled = "boolean" }
+local NESTED = { "presets", "customReminders", "raidReminders", "integrationRules" }
+local TABLES = { "abilityBindings", "presets", "customReminders", "raidReminders", "integrationRules", "activePreset",
+    "bossLists", "callouts", "audioOff", "bossPreset", "bossOff", "sounds", "disabled" }
+local ENTRY_TABLES = { "trigger", "display", "target", "list", "together", "scope" }
+local SCOPE_SETS = { "roles", "classes", "specs" }
 local TARGET_SETS = { "roles", "classes", "specs", "names", "subgroups" }
 local COLOR_FIELDS = { r = "number", g = "number", b = "number", a = "number" }
 local POS_FIELDS = { point = "string", relPoint = "string", x = "number", y = "number" }
@@ -26,7 +31,7 @@ local DISPLAY_FIELDS = { type = "string", text = "string", spellID = "number", d
     sound = "string", tts = "boolean", glowTarget = "string", hideAfterCastID = "number" }
 local ENTRY_FIELDS = { name = "string", enabled = "boolean", specID = "number", healerReminder = "boolean",
     preset = "string", mode = "string", defensive = "boolean", dur = "number",
-    text = "string", sound = "string", abilitySpellID = "number",
+    text = "string", sound = "string", abilitySpellID = "number", leadTime = "number", removed = "boolean",
     countdown = "string", countdownText = "string", abilityType = "string", timer = "string" }
 local AURA_TARGETS = { player = true, party = true, boss = true, enemy = true }
 local RACIALS = { ["voice:stoneform-ready"] = true, ["voice:shadowmeld-ready"] = true }
@@ -116,6 +121,9 @@ local function ValidEntry(entry)
         return false
     end
     if entry.color and not Fields(entry.color, COLOR_FIELDS) then return false end
+    for _, key in ipairs(entry.scope and SCOPE_SETS or {}) do
+        if not FlagMap(entry.scope[key]) then return false end
+    end
     local target = entry.target
     if target then
         if not Fields(target, TARGET_FIELDS) then return false end
@@ -176,6 +184,58 @@ local function ValidNested(field, inner, bindingsBySpec)
     return true
 end
 
+local function Keep(t, Valid)
+    for key, v in pairs(t) do
+        if not Valid(v) then t[key] = nil end
+    end
+end
+
+local function Fits(v, default)
+    if type(v) ~= type(default) then return false end
+    if type(v) ~= "table" then return true end
+    for key, inner in pairs(default) do
+        if v[key] ~= nil and not Fits(v[key], inner) then return false end
+    end
+    return true
+end
+
+local function IsTable(v) return type(v) == "table" end
+
+-- Drops whatever in a profile string's reminders has the wrong type, so a damaged string cannot break a profile.
+local function DropBroken(tr)
+    for key, default in pairs(ns.Reminders.DEFAULTS) do
+        if tr[key] ~= nil and not Fits(tr[key], default) then tr[key] = nil end
+    end
+    for key, v in pairs(tr) do
+        -- Where each display was moved to; none of these has a default.
+        if type(key) == "string" and key:find("[pP]os$") and not Fields(v, POS_FIELDS) then tr[key] = nil end
+    end
+    for _, field in ipairs(TABLES) do
+        if tr[field] ~= nil and not IsTable(tr[field]) then tr[field] = nil end
+    end
+    for field, want in pairs(FLAT_VALUES) do
+        Keep(tr[field] or {}, function(v) return type(v) == want and (field ~= "bossLists" or SpellList(v)) end)
+    end
+    for _, field in ipairs(NESTED) do
+        Keep(tr[field] or {}, IsTable)
+        for _, inner in pairs(tr[field] or {}) do
+            Keep(inner, field == "integrationRules" and ValidRule or ValidEntry)
+        end
+    end
+    Keep(tr.abilityBindings or {}, IsTable)
+    for _, byEnc in pairs(tr.abilityBindings or {}) do
+        Keep(byEnc, IsTable)
+        for enc, bySpell in pairs(byEnc) do
+            -- 1.x's first builds had the spell here, not the encounter.
+            if type(enc) == "string" then
+                Keep(bySpell, ValidEntry)
+            elseif not ValidEntry(bySpell) then
+                byEnc[enc] = nil
+            end
+        end
+    end
+end
+
 local function ValidData(data)
     if not PlainData(data, {}, 0, { MAX_NODES }) then return false end
     for _, field in ipairs(SECTIONS) do
@@ -204,6 +264,7 @@ local function ApplySettings(tr, settings)
             tr[k] = v
         end
     end
+    ns.SplitSoundSwitch(tr)
 end
 
 local function Profile(payload)
@@ -262,5 +323,8 @@ local DecodeProfile = ns.DecodeProfile
 function ns.DecodeProfile(text)
     local plain = (text or ""):gsub("%s", "")
     if plain:sub(1, #PREFIX) == PREFIX then return DecodePack(plain) end
-    return DecodeProfile(text)
+    local payload, why = DecodeProfile(text)
+    local reminders = payload and ns.Profiles.Reminders(payload)
+    if reminders then DropBroken(reminders) end
+    return payload, why
 end

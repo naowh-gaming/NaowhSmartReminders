@@ -7,6 +7,7 @@ local Reminders = ns.Reminders
 local S = Reminders.Settings
 local Diag = Reminders.Diagnostics
 local Countdown = Reminders.Countdown
+local Tanking = Reminders.Tanking
 
 local MATCH = 0.05
 local RECAST = 0.1
@@ -100,6 +101,10 @@ function Timeline.Call(source, sid, binding, hitIn, enc)
     if binding and binding.mode == "sound" then
         return Reminders.Alert.Sound(trigger, binding.sound or S.Get("soundKey")) or text
     end
+    if source ~= "test" and Tanking.IsOthers(sid) then
+        Diag.Note(trigger .. ": skipped, the other tank has the boss")
+        return text
+    end
     return Reminders.Alert.Fire(trigger, Timeline.Preset(binding, enc), binding and binding.external, hitIn, nil, nil,
         binding and binding.sound, binding and binding.countdownText or C_Spell.GetSpellName(sid)) or text
 end
@@ -186,7 +191,9 @@ end
 
 local function Added(info)
     if Reminders.Rehearsal.Owns(info) then return Start(info.id, info.spellID, info.duration) end
-    if not abilities or info.source ~= ENCOUNTER then return end
+    if info.source ~= ENCOUNTER then return end
+    Tanking.Sample()
+    if not abilities then return end
     local now = GetTime()
     local sid, inherited, reset = Timeline.Match(abilities, info.duration)
     for id, bar in pairs(bars) do
@@ -278,6 +285,7 @@ end
 function Timeline.Rehearse(enc, list)
     Clear()
     encounterID, abilities, rehearsing = enc, list, enc ~= nil
+    Diag.Pull(enc)
 end
 
 local watch = CreateFrame("Frame")

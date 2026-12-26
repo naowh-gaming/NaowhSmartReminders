@@ -34,6 +34,7 @@
     <Script file="Engine\Charges.lua"/>
     <Script file="Engine\Pick.lua"/>
     <Script file="Engine\Alert.lua"/>
+    <Script file="Engine\Tanking.lua"/>
     <Script file="Engine\Timeline.lua"/>
     <Script file="Engine\Custom.lua"/>
     <Script file="Engine\Raid.lua"/>

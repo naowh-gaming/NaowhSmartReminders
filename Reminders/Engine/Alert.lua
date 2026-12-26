@@ -33,14 +33,15 @@ local function Muted(sid)
     return off and off[tostring(sid)] == true
 end
 
-local function Announce(trigger, sid, text, speak)
+-- heard: whose own sound to play, nil when nothing is to be heard.
+local function Announce(trigger, sid, heard, text, speak)
     local now = GetTime()
     local gap = trigger == spoken.trigger and REPEAT_SAME_TRIGGER or REPEAT_OTHER_TRIGGER
     if sid == spoken.sid and now - spoken.at < gap then return end
     spoken.trigger, spoken.sid, spoken.at = trigger, sid, now
-    if Muted(sid) then return end
+    if not heard then return end
     local sounds = ns.DB().sounds
-    local own = sounds and sounds[tostring(sid)]
+    local own = sounds and sounds[tostring(heard)]
     if own and own ~= "none" then
         UI.PlaySoundKey(own)
     elseif S.Get("voiceOn") or speak then
@@ -48,15 +49,19 @@ local function Announce(trigger, sid, text, speak)
     end
 end
 
--- The callout names every member; the voice leaves out members whose audio is off.
+-- The callout names every member; the voice leaves out members whose audio is off. The third return is the first member
+-- to be heard.
 local function Lines(members)
-    local shownNames, spokenNames = {}, {}
+    local shownNames, spokenNames, heard = {}, {}, nil
     for _, sid in ipairs(members) do
         local text = CalloutText(sid)
         shownNames[#shownNames + 1] = text
-        if not Muted(sid) then spokenNames[#spokenNames + 1] = text end
+        if not Muted(sid) then
+            spokenNames[#spokenNames + 1] = text
+            heard = heard or sid
+        end
     end
-    return table.concat(shownNames, TEXT_AND), table.concat(spokenNames, TEXT_AND)
+    return table.concat(shownNames, TEXT_AND), table.concat(spokenNames, TEXT_AND), heard
 end
 
 -- Group channels only: SAY would carry the call to strangers in the open world.
@@ -88,11 +93,11 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak, sound, a
         local members = Pick.Members(list, together, sid)
         local textures = {}
         for i, member in ipairs(members) do textures[i] = Pick.Texture(member) end
-        local text, said = Lines(members)
+        local text, said, heard = Lines(members)
         shown = members
         Callout.Show(textures, text, ability, hitIn, linger)
         if S.Get("cdmGlow") then Callout.Glow(members) end
-        if speak or not sound then Announce(trigger, sid, said, speak) end
+        if speak or not sound then Announce(trigger, sid, heard, said, speak) end
         Diag.Note(trigger .. ": called " .. text)
         return true
     end
@@ -104,8 +109,10 @@ function Alert.Fire(trigger, presetKey, external, hitIn, linger, speak, sound, a
     local line = S.Get("voiceNone")
     shown = nil
     Callout.Show({}, line, ability, hitIn, linger)
-    if speak or not sound then Announce(trigger, EXTERNAL, line, speak) end
-    if S.Get("externalChat") and not ns.Reminders.Rehearsal.Boss() then ExternalChat() end
+    if speak or not sound then Announce(trigger, EXTERNAL, EXTERNAL, line, speak) end
+    if S.Get("externalChat") and not trigger:find("^test") and not ns.Reminders.Rehearsal.Boss() then
+        ExternalChat()
+    end
     Diag.Note(trigger .. ": called for an external")
     return true
 end

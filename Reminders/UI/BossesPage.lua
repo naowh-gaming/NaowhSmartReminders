@@ -45,7 +45,7 @@ local TEXT_BEHIND = ns.L("%d seconds after it lands")
 local COUNTS = { none = "Off", screen = "On Screen", voice = "Aloud", both = "On Screen and Aloud" }
 local COUNT_ORDER = { "none", "screen", "voice", "both" }
 local COUNT_LETTERS, TEXT_LETTERS = 40, 80
-local TEXT_COPIED = ns.L("copied |cff0091ed%d|r abilities from %s%s.")
+local TEXT_COPIED = ns.L("copied |cff0091ed%d|r abilities and reminders from %s%s.")
 local TEXT_LEFT_ALONE = ns.L(", left %d already here alone")
 
 local cache, rescrapeQueued
@@ -411,45 +411,80 @@ local function EncounterSet(isRaid)
     return set
 end
 
--- Other specs with abilities saved inside encSet, with how many in all and on enc.
+-- { [spec] = { total, here } }: the abilities and custom reminders each spec has saved inside encSet, in all and on enc.
+local function SpecCounts(enc, encSet)
+    local counts = {}
+    local function Count(spec, key)
+        if not encSet[key] then return end
+        counts[spec] = counts[spec] or { total = 0, here = 0 }
+        counts[spec].total = counts[spec].total + 1
+        if key == tostring(enc) then counts[spec].here = counts[spec].here + 1 end
+    end
+    for spec, byEnc in pairs(ns.DB().abilityBindings or {}) do
+        for key, bySpell in pairs(byEnc) do
+            for _, binding in pairs(bySpell) do
+                if not binding.removed then Count(spec, key) end
+            end
+        end
+    end
+    for key, set in pairs(ns.DB().customReminders or {}) do
+        for _, r in pairs(set) do
+            if r.specID and r.trigger then Count(tostring(r.specID), key) end
+        end
+    end
+    return counts
+end
+
 local function OtherSpecs(enc, encSet)
     local mine, out = SpecKey(), {}
-    for spec, byEnc in pairs(ns.DB().abilityBindings or {}) do
+    for spec, count in pairs(SpecCounts(enc, encSet)) do
         if spec ~= mine then
-            local total, here = 0, 0
-            for key, bySpell in pairs(byEnc) do
-                if encSet[key] then
-                    for _, binding in pairs(bySpell) do
-                        if not binding.removed then
-                            total = total + 1
-                            if key == tostring(enc) then here = here + 1 end
-                        end
-                    end
-                end
-            end
-            if total > 0 then out[#out + 1] = { key = spec, name = SpecName(spec), total = total, here = here } end
+            out[#out + 1] = { key = spec, name = SpecName(spec), total = count.total, here = count.here }
         end
     end
     table.sort(out, function(a, b) return a.name < b.name end)
     return out
 end
 
-local function OwnCount(encSet)
-    local n = 0
-    for key, bySpell in pairs(((ns.DB().abilityBindings or {})[SpecKey()]) or {}) do
-        if encSet[key] then
-            for _, binding in pairs(bySpell) do
-                if not binding.removed then n = n + 1 end
+local function TriggerKey(r)
+    return r.trigger.type .. ":" .. tostring(r.trigger.spellID)
+end
+
+-- A trigger this spec already has a reminder for is left alone, as an ability it already has is.
+local function CopyReminders(from, enc, encSet)
+    local mine, presets = ns.CurrentSpec(), Presets() or {}
+    local copied, skipped = 0, 0
+    for key, set in pairs(ns.DB().customReminders or {}) do
+        if encSet[key] and (not enc or key == tostring(enc)) then
+            local have, fresh = {}, {}
+            for _, r in pairs(set) do
+                if r.trigger and (not r.specID or r.specID == mine) then have[TriggerKey(r)] = true end
+            end
+            for _, r in pairs(set) do
+                if r.trigger and tostring(r.specID) == from then
+                    if have[TriggerKey(r)] then
+                        skipped = skipped + 1
+                    else
+                        local copy = CopyTable(r)
+                        copy.specID = mine
+                        if not presets[copy.preset] then copy.preset = ActivePreset() end
+                        fresh[#fresh + 1] = copy
+                    end
+                end
+            end
+            for _, copy in ipairs(fresh) do
+                copied = copied + 1
+                set["c" .. math.floor(GetTime() * 1000) .. "-" .. copied] = copy
             end
         end
     end
-    return n
+    return copied, skipped
 end
 
 -- Additive: an ability this spec already has is left as it is. enc limits the copy to one boss.
 local function CopyFrom(from, enc, encSet)
-    local all = ns.DB().abilityBindings
-    local copied, skipped = 0, 0
+    local all = ns.DB().abilityBindings or {}
+    local copied, skipped = CopyReminders(from, enc, encSet)
     for key, bySpell in pairs(all[from] or {}) do
         if encSet[key] and (not enc or key == tostring(enc)) then
             local dst = Bindings(tonumber(key), true)
@@ -929,7 +964,7 @@ end
 -- Each setting saves as it changes. Set repaints the whole page; Live leaves the control being typed in or dragged alone.
 local ROWS = {
     call = function(body, y, binding, Set, Live)
-        local W, h = UI.Widgets
+        local W, _, h = UI.Widgets
         local values, order = PresetChoices()
         values[DEFAULT] = ns.L("Same as the Boss")
         table.insert(order, 1, DEFAULT)
@@ -978,7 +1013,7 @@ local ROWS = {
               setValue = function(v) Set("abilityType", v ~= kindOrder[1] and v or nil) end })
     end,
     more = function(body, y, binding, Set)
-        local W, h = UI.Widgets
+        local W, _, h = UI.Widgets
         local counts, countOrder = CountChoices()
         local timers, timerOrder = TimerChoices()
         _, h = W:DualRow(body, y,
@@ -1365,7 +1400,7 @@ end
 local function CopyOffer(parent, y, isRaid)
     local W, encSet = UI.Widgets, EncounterSet(isRaid)
     local others = OtherSpecs(nil, encSet)
-    if #others == 0 or OwnCount(encSet) > 0 then return y end
+    if #others == 0 or SpecCounts(nil, encSet)[SpecKey()] then return y end
     local total = 0
     for _, spec in ipairs(others) do total = total + spec.total end
     local _, h = W:Note(parent, ns.L("This profile has %d abilities set up, but none of them on %s. Abilities are "
@@ -1382,7 +1417,7 @@ local function Holder(parent)
 end
 
 function ns.BuildBossesPage(parent, y, isRaid)
-    local W, h = UI.Widgets
+    local W, _, h = UI.Widgets
     local inst, boss = Picked(isRaid)
     if not boss then
         _, h = W:Note(parent, inst and "This instance has no bosses in the journal yet."

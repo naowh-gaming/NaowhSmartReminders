@@ -39,6 +39,8 @@ local TEXT_ORDER_IN_USE = ns.L("In use. Pressed in this order.")
 local TEXT_DRAG = ns.L("Drag this onto another ability on the list to change the order it is called in.")
 local TEXT_DELETE = ns.L("Delete |cff0091ed%s|r? Its list goes with it.")
 local TEXT_FIRST = ns.L("The first one that is ready is the one you are told to press")
+local TEXT_DELETE_USED = ns.L("Delete |cff0091ed%s|r? Its list goes with it. You picked it for %d bosses or boss "
+    .. "abilities, which will use your active preset instead.")
 local TEXT_IN_USE = ns.L("reassign or delete |cff0091ed%s|r before deleting this preset.")
 local TEXT_FULL = ns.L("your list is full (%d maximum), remove one first.")
 local TEXT_AND = ns.L(" and ")
@@ -130,6 +132,26 @@ local function AddPreset(name)
     Select("p" .. n)
 end
 
+-- How many bosses and boss abilities this spec has set to a preset. clear puts them back on the one in use.
+local function BossUses(key, clear)
+    local db, spec, n = ns.DB(), tostring(ns.CurrentSpec()), 0
+    for picked, preset in pairs(db.bossPreset or {}) do
+        if preset == key and picked:match("^%d+") == spec then
+            n = n + 1
+            if clear then db.bossPreset[picked] = nil end
+        end
+    end
+    for _, bySpell in pairs((db.abilityBindings or {})[spec] or {}) do
+        for _, binding in pairs(bySpell) do
+            if binding.preset == key then
+                n = n + 1
+                if clear then binding.preset = nil end
+            end
+        end
+    end
+    return n
+end
+
 -- A reminder pointing at a deleted preset would quietly fall back to the active one.
 local function PresetUser(key)
     local db, spec = ns.DB(), ns.CurrentSpec()
@@ -148,6 +170,7 @@ local function DeletePreset(key)
     if not presets or #SortedPresets() <= 1 then return end
     local user = PresetUser(key)
     if user then return ns.Print(TEXT_IN_USE:format(user)) end
+    BossUses(key, true)
     presets[key] = nil
     ActiveKey()
 end
@@ -648,7 +671,8 @@ local function OrderCard(card, preset, several)
     rename:SetPoint("TOPRIGHT", -PAD, -PAD)
     if several then
         local delete = UI.KeepButton(card, "delete", "Delete", 72, 26, function()
-            ns.Confirm(TEXT_DELETE:format(name), function()
+            local uses = BossUses(preset.key)
+            ns.Confirm(uses > 0 and TEXT_DELETE_USED:format(name, uses) or TEXT_DELETE:format(name), function()
                 DeletePreset(preset.key)
                 Refresh()
             end, nil, "Delete", "Cancel")

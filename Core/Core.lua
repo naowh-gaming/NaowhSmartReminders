@@ -1465,6 +1465,7 @@ function ns.ResetProfileNamed(name)
     if type(sv.profiles[name]) ~= "table" then return false, ns.L(ERR_NO_PROFILE) end
     if name == sv.charActive[CharKey()] then
         ns.SettingsRoot().tankReminder = nil
+        ns.QueueReapply()
         return true
     end
     sv.profiles[name].tankReminder = nil

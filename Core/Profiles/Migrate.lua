@@ -11,6 +11,8 @@ local OLD_DEFAULTS = {
     cdmGlow = false, voiceOn = false, voiceNone = "Call for external", externalChat = false,
     voiceVol = 100, iconSize = 64, textSize = 21, textSide = "BOTTOM", bossSource = "timeline",
 }
+-- Nek'zali the Soulcoiler's Possession Barrage: the Adventure Guide's ID, and the one it is timed by.
+local JOURNAL_BARRAGE, TIMED_BARRAGE = 1284103, 1292036
 local ACCOUNT_KEYS = { "windowScale", "healerRemindersEnabled", "minimap", "muteNpcDialogue" }
 
 local function Copy(v)
@@ -58,6 +60,11 @@ local function DropChains(t)
     end
 end
 
+-- 1.x's Play a Sound was the game-played tank hit sound, which is its own switch here.
+function ns.SplitSoundSwitch(t)
+    if t.soundOn == true then t.tankHitSound, t.soundOn = true, nil end
+end
+
 local function Convert(old)
     local t = Copy(old)
     ListsToPresets(t)
@@ -65,8 +72,7 @@ local function Convert(old)
     CleanCallouts(t)
     CleanTrashRules(t)
     DropChains(t)
-    -- 1.x's Play a Sound was the game-played tank hit sound, which is its own switch here.
-    if t.soundOn == true then t.tankHitSound = true end
+    ns.SplitSoundSwitch(t)
     if not t.coveredSkipDefaultOn then t.coveredSkip = true end
     for _, key in ipairs(DROPPED) do t[key] = nil end
     for key, value in pairs(OLD_DEFAULTS) do
@@ -119,3 +125,89 @@ function ns.MigrateOldData()
 end
 
 ns.MigrateOldData()
+
+local function Slot(all, spec, enc)
+    all[spec] = all[spec] or {}
+    all[spec][enc] = all[spec][enc] or {}
+    return all[spec][enc]
+end
+
+-- The first 1.x builds saved abilities as [encounterID][spellID], without a spec. They go to the specs they name, or
+-- to the one being played. Encounter IDs are text and spell IDs numbers, which tells the two shapes apart.
+local function SplitBySpec(all, spec)
+    local out, found = {}, false
+    for key, inner in pairs(all) do
+        if type(next(inner)) == "number" then
+            found = true
+            for sid, binding in pairs(inner) do
+                local specs = binding.scope and binding.scope.specs
+                for owner in pairs(specs and next(specs) and specs or { [spec] = true }) do
+                    local slot = Slot(out, tostring(owner), key)
+                    slot[sid] = slot[sid] or Copy(binding)
+                end
+            end
+        end
+    end
+    if not found then return all, false end
+    for key, inner in pairs(all) do
+        if type(next(inner)) ~= "number" then
+            for enc, bySpell in pairs(inner) do
+                local slot = Slot(out, key, enc)
+                for sid, binding in pairs(bySpell) do slot[sid] = binding end
+            end
+        end
+    end
+    return out, true
+end
+
+-- 1.x offered an ability shared by role or class to every spec it named that had no settings of its own for it.
+local function ShareOut(all)
+    local shared = {}
+    for _, byEnc in pairs(all) do
+        for enc, bySpell in pairs(byEnc) do
+            for sid, binding in pairs(bySpell) do
+                if binding.scope then
+                    shared[#shared + 1] = { enc = enc, sid = sid, binding = binding,
+                        roles = binding.scope.roles or {}, classes = binding.scope.classes or {} }
+                    binding.scope = nil
+                end
+            end
+        end
+    end
+    if #shared == 0 then return false end
+    for classID = 1, GetNumClasses() do
+        local _, class = GetClassInfo(classID)
+        for i = 1, C_SpecializationInfo.GetNumSpecializationsForClassID(classID) do
+            local spec, _, _, _, role = GetSpecializationInfoForClassID(classID, i)
+            for _, share in ipairs(shared) do
+                if share.roles[role] or share.classes[class] then
+                    local slot = Slot(all, tostring(spec), share.enc)
+                    slot[share.sid] = slot[share.sid] or Copy(share.binding)
+                end
+            end
+        end
+    end
+    return true
+end
+
+local function RenameBarrage(all)
+    for _, byEnc in pairs(all) do
+        for _, bySpell in pairs(byEnc) do
+            if bySpell[JOURNAL_BARRAGE] then
+                bySpell[TIMED_BARRAGE] = bySpell[TIMED_BARRAGE] or bySpell[JOURNAL_BARRAGE]
+                bySpell[JOURNAL_BARRAGE] = nil
+            end
+        end
+    end
+end
+
+-- Brings ability settings saved or shared by 1.x up to date. It waits for the profile to be in use and the spec known.
+ns.OnApply(function()
+    local db, spec = ns.DB(), ns.CurrentSpec()
+    if not db.abilityBindings or spec == 0 then return end
+    local split
+    db.abilityBindings, split = SplitBySpec(db.abilityBindings, tostring(spec))
+    local shared = ShareOut(db.abilityBindings)
+    RenameBarrage(db.abilityBindings)
+    if split or shared then ns.UI:RefreshPage(true) end
+end)

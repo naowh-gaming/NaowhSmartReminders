@@ -82,9 +82,7 @@ local function RowGet(row)
 end
 
 local function RowSet(row, v, ...)
-    local setting = row.setting
-    Control.Store(setting, v, ...)
-    if setting.kind == "toggle" and v then Settings.EllesmereClash(setting.card, setting.key) end
+    Control.Store(row.setting, v, ...)
 end
 
 local function DotEnter(dot)
@@ -276,10 +274,7 @@ end
 local function HeadSwitchSet(head, v)
     local card = head.card
     card.switchSet(v)
-    if v then
-        Settings.SetOpen(card, true)
-        Settings.EllesmereClash(card, card.switch)
-    end
+    if v then Settings.SetOpen(card, true) end
     head:GetParent():QueueSettingsRedraw()
 end
 

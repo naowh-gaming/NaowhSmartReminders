@@ -433,6 +433,12 @@ function I.Refresh()
     if I.OnStatusChanged then I.OnStatusChanged() end
 end
 
+-- Whether a trash alert is for a cast in one of our own dungeons that we have no timing for, so it can never fire.
+function I.Untimed(rule)
+    local t = rule.trigger
+    return t.type == "exboss" and Reminders.TRASH[t.mapID] ~= nil and not Reminders.Trash.Times(t.mapID, t.spellID)
+end
+
 function I.NewKey(rules)
     local index = 1
     while rules["i" .. index] do index = index + 1 end
