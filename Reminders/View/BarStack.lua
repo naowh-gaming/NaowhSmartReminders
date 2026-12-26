@@ -1,4 +1,4 @@
--- BarStack.lua: a movable stack of timer bars, for dungeons or everywhere, that previews itself in the HUD Editor.
+-- BarStack.lua: a movable stack of timer bars for dungeons that previews itself in the HUD Editor.
 local ns = _G.NaowhSmartReminders
 
 local GetTime = GetTime
@@ -208,7 +208,7 @@ local function On(stack) return S.Get("enabled") and S.Get(stack.prefix .. "s") 
 
 local function Refresh(stack)
     local _, instanceType = GetInstanceInfo()
-    local live = On(stack) and (stack.everywhere or instanceType == "party") and not stack.preview or false
+    local live = On(stack) and instanceType == "party" and not stack.preview or false
     if live == stack.live then return end
     stack.live = live
     if live then

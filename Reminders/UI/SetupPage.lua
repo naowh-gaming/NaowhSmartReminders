@@ -12,9 +12,6 @@ local TEXT_SIDES = { { TOP = "Above the Icon", BOTTOM = "Below the Icon", LEFT =
 local BOSS_SOURCES = { { timeline = "The Game's Boss Timeline", bigwigs = "BigWigs", dbm = "DBM" },
     { "timeline", "bigwigs", "dbm" } }
 local GROW = { { UP = "Up", DOWN = "Down" }, { "UP", "DOWN" } }
-local MOVES = { { DOWN = "Down", UP = "Up", LEFT = "Left", RIGHT = "Right" }, { "DOWN", "UP", "LEFT", "RIGHT" } }
-local NAME_SIDES = { { AFTER = "Right or Below", BEFORE = "Left or Above", NONE = "Hidden" },
-    { "AFTER", "BEFORE", "NONE" } }
 local TANK_HIDERS = { { NONE = "Never", DAMAGE = "When I Deal Damage", BOTH = "Unless I Tank" },
     { "NONE", "DAMAGE", "BOTH" } }
 local SHAPES = { { RING = "A Ring", BAR = "A Bar" }, { "RING", "BAR" } }
@@ -72,7 +69,7 @@ page:Card({
           unit = SECONDS,
           help = "How long after you press a defensive the reminders stay quiet. 0 warns on every hit." },
         { key = "hideTank", label = "Hide Tank Abilities", choice = TANK_HIDERS,
-          help = "Leaves tank hits out of the timers for bosses and trash, and makes no callout or countdown for one "
+          help = "Leaves tank hits out of the trash timers, and makes no callout or countdown for one "
               .. "unless you switched it on yourself. Follows the role of your spec." },
         { label = "Healer Reminders", toggle = true, always = true,
           get = Reminders.HealerRemindersEnabled, set = function(on) Reminders.SetHealerRemindersEnabled(on) end,
@@ -175,30 +172,6 @@ page:Card({
 })
 
 page:Card({
-    id = "bossBars", name = "Boss Timers", order = 33, switch = "bossBars",
-    help = "Shows a boss's next abilities as a stack of bars that empty as they land, soonest first. Works on every "
-        .. "boss the game has a timeline for. Boss Timeline shows the same abilities as sliding icons. Move the stack "
-        .. "in the HUD Editor.",
-    summary = function(store) return store.Get("bossBars") and TEXT_ON or TEXT_OFF end,
-    rows = {
-        { key = "bossBarSeconds", label = "Look Ahead", slider = { 5, 60, 1 }, unit = SECONDS,
-          help = "An ability gets a bar when it is this close." },
-        { key = "bossBarMark", label = "Change Color When This Close", slider = { 0, 15, 1 }, unit = SECONDS },
-        { key = "bossBarRoles", label = "Show Role and Danger Icons", toggle = true,
-          help = "The game's own icons for who an ability concerns, such as tanks or healers, beside the bar." },
-        Settings.Group("Layout"),
-        { key = "bossBarMax", label = "Most Bars at Once", slider = { 1, 10, 1 } },
-        { key = "bossBarGrow", label = "Grow", choice = GROW },
-        { key = "bossBarWidth", label = "Width", slider = { 100, 600, 10 } },
-        { key = "bossBarHeight", label = "Height", slider = { 12, 60, 1 } },
-        { key = "bossBarTextSize", label = "Text Size", slider = { 8, 32, 1 } },
-        Settings.Group("Color"),
-        { key = "bossBarColor", label = "Bar", colour = true },
-        { key = "bossBarNearColor", label = "About to Land", colour = true },
-    },
-})
-
-page:Card({
     id = "trashBars", name = "Trash Timers", order = 34, switch = "trashBars",
     help = "Shows a bar for each cast Smart Reminders times on the trash you are fighting, counting down to the "
         .. "next one, soonest first. At zero the bar fills and says Ready until the mob casts. The bars appear once "
@@ -231,34 +204,6 @@ page:Card({
 })
 
 local TEXT_SIZES = { 8, 48, 1 }
-
-page:Card({
-    id = "bossTrack", name = "Boss Timeline", order = 36, switch = "bossTrack",
-    help = "Shows a boss's next abilities as icons that slide along a track and reach the end as they land. "
-        .. "Works on every boss the game has a timeline for. The game's own timeline has its own switch in the "
-        .. "game's Options. Move the track in the HUD Editor.",
-    summary = function(store) return store.Get("bossTrack") and TEXT_ON or TEXT_OFF end,
-    rows = {
-        { key = "bossTrackSeconds", label = "Look Ahead", slider = { 5, 60, 1 }, unit = SECONDS,
-          help = "An ability joins the track when it is this close." },
-        { key = "bossTrackRoles", label = "Show Role and Danger Icons", toggle = true,
-          help = "The game's own icons for who an ability concerns, such as tanks or healers." },
-        { key = "bossTrackMark", label = "Line This Far From the End", slider = { 0, 15, 1 }, unit = SECONDS,
-          help = "Countdowns past the line change color. 0 turns it off." },
-        Settings.Group("Layout"),
-        { key = "bossTrackDirection", label = "Icons Move", choice = MOVES },
-        { key = "bossTrackName", label = "Ability Name", choice = NAME_SIDES,
-          help = "Beside the icon on a track that runs up or down, above or below it on one that runs sideways." },
-        { key = "bossTrackLength", label = "Track Length", slider = { 100, 1000, 10 } },
-        { key = "bossTrackThickness", label = "Track Thickness", slider = { 1, 40, 1 } },
-        { key = "bossTrackIconSize", label = "Icon Size", slider = { 16, 80, 1 } },
-        { key = "bossTrackTextSize", label = "Name Size", slider = { 8, 32, 1 } },
-        { key = "bossTrackTimeSize", label = "Countdown Size", slider = { 8, 32, 1 } },
-        Settings.Group("Color"),
-        { key = "bossTrackColor", label = "Track", colour = true },
-        { key = "bossTrackMarkColor", label = "Line", colour = true },
-    },
-})
 
 page:Card({
     id = "castBars", name = "Enemy Cast Bars", order = 37, switch = "castBars",
@@ -375,8 +320,8 @@ page:Card({
 
 page:Card({
     id = "abilityColors", name = "Ability Colors", order = 44, switch = "abilityColors",
-    help = "Colors each boss and trash ability by what it asks of you, on Boss Timers, Boss Timeline, Trash Timers and "
-        .. "Ability Countdown, and on the game's own boss timeline and warnings. The type comes from the game's marks "
+    help = "Colors each boss and trash ability by what it asks of you, on Trash Timers and Ability Countdown, and "
+        .. "on the game's own boss timeline and warnings. The type comes from the game's marks "
         .. "and from the ability's description. You can pick another one in the settings of an ability or a trash "
         .. "alert, or for many with Edit Several.",
     summary = function(store) return store.Get("abilityColors") and TEXT_ON or TEXT_OFF end,
@@ -394,7 +339,7 @@ page:Card({
 
 page:Card({
     id = "gameWarnings", name = "The Game's Boss Timeline and Warnings", order = 45,
-    help = "Hides the game's own displays when you use the ones here or a boss mod's. Timers and sounds from Smart "
+    help = "Hides the game's own displays when you use a boss mod's instead. Callouts and sounds from Smart "
         .. "Reminders keep working. For every character and profile on this account. A boss mod can hide them too.",
     rows = {
         { label = "Hide the Game's Boss Timeline", toggle = true, get = Reminders.GameTimelineHidden,
@@ -465,13 +410,13 @@ page:Card({
 
 page:Card({
     id = "barStyle", name = "Bar Style", order = 43,
-    help = "How every bar looks: Boss Timers, Trash Timers, Enemy Cast Bars, Party Interrupts, Phase Warnings and "
+    help = "How every bar looks: Trash Timers, Enemy Cast Bars, Party Interrupts, Phase Warnings and "
         .. "Boss Cast as a bar. Size and bar colors are in each one's own settings.",
     rows = {
         { key = "barTexture", label = "Texture", texture = "Naowh Gradient" },
         { key = "barFillFrom", label = "Bars Start From", choice = FILLS },
         { key = "barCountdown", label = "Bars That Count Down", choice = COUNTDOWNS,
-          help = "For Boss Timers, Trash Timers and Party Interrupts. Cast bars follow the cast." },
+          help = "For Trash Timers and Party Interrupts. Cast bars follow the cast." },
         { key = "barIconSide", label = "Icon", choice = ICON_SIDES },
         { key = "barGap", label = "Space Between Bars", slider = { 0, 20, 1 } },
         Settings.Group("Text"),

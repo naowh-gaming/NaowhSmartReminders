@@ -32,12 +32,11 @@ local PAGES = {
             { id = "raid:icon", cards = { "raidDisplays" }, onlyOpen = true },
             { id = "raid:circle", cards = { "raidDisplays" }, onlyOpen = true } },
         { { id = "raid:bar", cards = { "raidDisplays" }, onlyOpen = true } },
-        { { id = "bossBar", cards = { "abilityColors" }, onlyOpen = true } },
+        { { id = "trashBar", cards = { "abilityColors" }, onlyOpen = true } },
     },
     Timers = {
-        { { id = "bossBar", cards = { "bossBars", "barStyle" } }, { id = "trashBar", cards = { "trashBars" } } },
+        { { id = "trashBar", cards = { "trashBars", "barStyle" } }, { id = "trashIcons", cards = { "trashIcons" } } },
         { { id = "countdown", cards = { "countdown" } } },
-        { { id = "bossTrack", cards = { "bossTrack" } }, { id = "trashIcons", cards = { "trashIcons" } } },
     },
     ["Casts & Interrupts"] = {
         { { id = "castBar", cards = { "castBars" } }, { id = "kickBar", cards = { "kickBars" } } },

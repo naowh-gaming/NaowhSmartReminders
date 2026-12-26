@@ -15,6 +15,7 @@ local MODULES = {
     { name = "Smart Reminders", navIcon = "bell",
       subtitle = "Which defensive to press before each boss ability, shown and spoken.",
       tabs = {
+          { name = "Get Ready", build = "BuildReadyPage", reuse = true },
           { name = "Setup", reuse = true },
           { name = "Cooldown Presets", build = "BuildPresetsPage", reuse = true },
           { name = "Dungeon Bosses", build = "BuildBossesPage", arg = false, reuse = true },

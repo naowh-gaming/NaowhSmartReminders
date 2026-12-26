@@ -7,6 +7,10 @@
   ability we have timed, when it lands, and the defensive you would press for each one. Defensives
   are round and gold, enemy abilities are square and take their type's color. Below it are the
   settings of the ability you pick, which save as you change them, and a preview of its callout.
+- Get Ready, the first page in the options. Quick Setup turns on callouts, picks your defensives, and adds
+  the boss and trash abilities that hit the whole group, or tank hits on trash for tanks. Once you are set
+  up it lists what is still missing before a pull with a button to fix it, and how many bosses and trash
+  casts are covered in each dungeon and raid. Also under /nsr ready.
 - The Trash page has the same look: a list of the dungeon's trash abilities with the defensives you
   would press for each, and beside it the settings of the one you pick and a preview of its callout.
   Click the dungeon's name for the other dungeons. Settings save as you change them.
@@ -44,7 +48,7 @@
   time left. It works on any boss that aims a cast at a player, in dungeons and raids. It is off by
   default. Turn it on under Warnings and move it in the HUD Editor.
 - The game's own boss timeline and boss warnings can be hidden under Warnings, so they do not double
-  up with the ones here. Timers and sounds from Smart Reminders keep working.
+  up with a boss mod's. Callouts and sounds from Smart Reminders keep working.
 - Dungeon Dialogue picks dialogue options at dungeon NPCs for you: the ones you picked before, and
   if you like, the only one there is. Hold Shift to choose yourself. It is off by default. Turn it
   on under General.
@@ -70,19 +74,12 @@
   enrage or a shield.
 - Edit Several changes many trash alerts, debuff alerts or boss abilities at once, and can undo it. It
   can also set up every trash ability of a dungeon in one go, switched off until you turn them on.
-- Boss Timeline shows a boss's next abilities as icons that slide along a track and reach the end as
-  they land, with the ability's name, a countdown and the game's role icons. It works on every boss
-  the game has a timeline for, in dungeons and raids. It is off by default. Turn it on under Timers
-  and move it in the HUD Editor.
-- Boss Timers shows a boss's next abilities as a stack of bars that empty as they land, soonest
-  first, with the game's role icons. It is off by default. Turn it on under Timers and move it in
-  the HUD Editor.
 - Rehearse plays a boss's abilities out of combat, on the timings of real pulls, so you can try your
-  timers, sounds, countdowns and callouts before the fight. Find it on the boss's page in Bosses. It
+  sounds, countdowns and callouts before the fight. Find it on the boss's page in Bosses. It
   stops when you press it again, type /nsr stop or enter combat.
-- Boss abilities can have a Short Name, such as "Soak", shown on Boss Timers, Boss Timeline and Ability
-  Countdown, and any ability can be kept off the timers. Both are in the ability's settings.
-- Hide Tank Abilities leaves tank hits out of the boss and trash timers and makes no callout for one
+- Boss abilities can have a Short Name, such as "Soak", shown on their callout and Ability
+  Countdown. Set it in the ability's settings.
+- Hide Tank Abilities leaves tank hits out of the trash timers and makes no callout for one
   you have not switched on yourself. It is on for damage dealers. Under General you can add healers
   or turn it off.
 - Ability Colors gives each boss and trash ability a color for what it asks of you: a tank hit,

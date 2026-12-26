@@ -1,6 +1,5 @@
 -- AbilityColors.lua: sorts boss and trash abilities into types, each with its own color on every timer that shows them.
--- A boss ability is secret once it is on the timeline, so the game is given each one's color beforehand and hands it
--- back with the ability.
+-- A boss ability is secret once it is on the game's timeline, so the game is given each one's color beforehand.
 local ns = _G.NaowhSmartReminders
 
 local Reminders = ns.Reminders
@@ -73,6 +72,12 @@ local function LoadMarks()
     marked = next(marks) ~= nil
 end
 
+-- "tank", "group", "player", "move", "stop", "adds" or "other".
+function Reminders.AbilityKind(spellID)
+    LoadMarks()
+    return TypeOf(spellID)
+end
+
 function Reminders.IsTankHit(spellID)
     LoadMarks()
     return TypeOf(spellID) == "tank"
@@ -97,14 +102,6 @@ end
 -- Nil while the colors are off. kind: a type to use whatever the ability is.
 function Reminders.AbilityColor(spellID, kind)
     if On() then return S.Get(KEYS[kind or TypeOf(spellID)]) end
-end
-
--- The color of an event on the boss timeline, secret for an encounter's own; nil while the colors are off.
-function Reminders.EventColor(id)
-    if not On() then return end
-    local info = C_EncounterTimeline.GetEventInfo(id)
-    if info and Reminders.Rehearsal.Owns(info) then return Reminders.AbilityColor(info.spellID) end
-    return C_EncounterTimeline.GetEventColor(id, Enum.EncounterEventColorTrigger.TimelineEvent)
 end
 
 function Reminders.AbilityTypeChoices(spellID)

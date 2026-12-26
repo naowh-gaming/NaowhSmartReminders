@@ -20,10 +20,8 @@
     <Script file="View\Callout.lua"/>
     <Script file="View\RaidDisplay.lua"/>
     <Script file="View\TrashIcons.lua"/>
-    <Script file="View\BossTrack.lua"/>
     <Script file="View\BarStack.lua"/>
     <Script file="View\TrashBars.lua"/>
-    <Script file="View\BossBars.lua"/>
     <Script file="View\BossCast.lua"/>
     <Script file="View\OnYou.lua"/>
     <Script file="View\Countdown.lua"/>
@@ -54,4 +52,5 @@
     <Script file="UI\TrashPage.lua"/>
     <Script file="UI\DebuffsPage.lua"/>
     <Script file="UI\EditSeveral.lua"/>
+    <Script file="UI\ReadyPage.lua"/>
 </Ui>

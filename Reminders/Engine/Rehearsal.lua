@@ -1,5 +1,5 @@
 -- Rehearsal.lua: plays a boss's abilities out of combat on the timings in our data. They are the game's own practice
--- events, so the timers, colors, countdowns and callouts treat them as they would a pull's.
+-- events, so the countdowns and callouts treat them as they would a pull's.
 local ns = _G.NaowhSmartReminders
 
 local Reminders = ns.Reminders
@@ -48,10 +48,6 @@ function Rehearsal.SetSpeed(n) speed = n end
 -- The game may announce an event before AddScriptEvent has returned its ID.
 function Rehearsal.Owns(info)
     return info.source == SOURCE.Script and (adding or events[info.id] == true)
-end
-
-function Reminders.IsBossEvent(info)
-    return info.source == SOURCE.Encounter or Rehearsal.Owns(info)
 end
 
 -- When an ability's cast number i lands, in seconds from the pull. A recording starts over once it has run out.

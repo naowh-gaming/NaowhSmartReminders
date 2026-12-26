@@ -17,6 +17,9 @@ local ERROR_NO_PAGE = "Categories: no module page for "
 local ERROR_TWICE = "Categories: placed twice: "
 
 local CATEGORIES = {
+    { name = "Get Ready", navIcon = "checklist", noOverview = true,
+      subtitle = "Set up in one click, and see what is missing before you pull.",
+      pages = { { name = "Get Ready", tab = "Smart Reminders/Get Ready", header = "BuildReadyHeader", live = true } } },
     { name = "Bosses", navIcon = "swords", noOverview = true, band = "Fights",
       subtitle = "What each boss ability calls for, in dungeons and raids.",
       pages = {
@@ -45,10 +48,10 @@ local CATEGORIES = {
           "Smart Reminders/Setup:abilityColors",
       } } } },
     { name = "Timers", navIcon = "bars", noOverview = true, band = "Your Screen",
-      subtitle = "When the next abilities land, for bosses and trash.",
+      subtitle = "When the next trash casts are due, and a countdown for boss abilities.",
       pages = { { name = "Timers", stage = "BuildStage", cards = {
-          "Smart Reminders/Setup:bossBars", "Smart Reminders/Setup:countdown", "Smart Reminders/Setup:bossTrack",
-          "Smart Reminders/Setup:trashBars", "Smart Reminders/Setup:trashIcons", "Smart Reminders/Setup:barStyle",
+          "Smart Reminders/Setup:trashBars", "Smart Reminders/Setup:trashIcons", "Smart Reminders/Setup:countdown",
+          "Smart Reminders/Setup:barStyle",
       } } } },
     { name = "Casts & Interrupts", navIcon = "spark", noOverview = true, band = "Your Screen",
       subtitle = "What enemies are casting now, and who can stop it.",

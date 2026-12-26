@@ -5,13 +5,13 @@ local ns = _G.NaowhSmartReminders
 local Reminders = ns.Reminders
 local S = Reminders.Settings
 
-local ENDINGS = { "Size", "Width", "Height", "Length", "Thickness", "Color", "Pos", "Grow", "Direction", "Shape" }
+local ENDINGS = { "Size", "Width", "Height", "Thickness", "Color", "Pos", "Grow", "Shape" }
 local TEXT_OWN = ns.L("This Profile Only")
 
 local Appearance = {}
 Reminders.Appearance = Appearance
 
-local isLook = { pos = true, fontName = true, textSide = true, defensiveTextColorOn = true, bossTrackName = true,
+local isLook = { pos = true, fontName = true, textSide = true, defensiveTextColorOn = true,
     calloutCountdown = true, calloutFramed = true, bossCastIcon = true, bossCastName = true, bossCastTime = true,
     countdownIcon = true, onYouName = true, onYouTime = true }
 

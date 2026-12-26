@@ -264,8 +264,8 @@ local function SpecName(key)
 end
 
 -- profile.abilityBindings[spec][encounterID][spellID] = { enabled, preset, leadTime, external,
--- healerReminder, sound, text, countdown, countdownText, timer, abilityType, mode }. mode "sound" only plays the sound.
--- countdownText is the short name on every timer.
+-- healerReminder, sound, text, countdown, countdownText, abilityType, mode }. mode "sound" only plays the sound.
+-- countdownText is the short name on the callout and the countdown.
 local function Bindings(enc, create)
     local db, spec, key = ns.DB(), SpecKey(), tostring(enc)
     if create then
@@ -518,11 +518,6 @@ local function CountChoices()
     return values, order
 end
 
-local function TimerChoices()
-    return { [DEFAULT] = ns.L("Same as Usual"), show = ns.L("Always Show"), hide = ns.L("Never Show") },
-        { DEFAULT, "show", "hide" }
-end
-
 -- An ability our data lists has no saved settings until it is changed; it is on. "sounds" are the ones we can time
 -- that are not on the boss and have one of Naowh's calls.
 local function Several(bosses, which, create)
@@ -576,7 +571,6 @@ local function ShowEditSeveral(isRaid, inst, boss)
     table.insert(lead.order, 1, DEFAULT)
     local sounds, soundOrder = SoundChoices()
     local counts, countOrder = CountChoices()
-    local timers, timerOrder = TimerChoices()
     local kinds, kindOrder = Reminders.AbilityTypeChoices()
     Edit.Show({
         title = "Edit Several Boss Abilities",
@@ -592,8 +586,6 @@ local function ShowEditSeveral(isRaid, inst, boss)
             { label = "Countdown", values = counts, order = countOrder,
               Set = function(binding, v) binding.countdown = v ~= DEFAULT and v or nil end },
             Edit.Text(),
-            { label = "On the Timers", values = timers, order = timerOrder,
-              Set = function(binding, v) binding.timer = v ~= DEFAULT and v or nil end },
             { label = "Color", values = kinds, order = kindOrder, Set = Reminders.SetAbilityType },
             { label = "Cooldown Preset", values = presets, order = order,
               Set = function(binding, v) binding.preset = v ~= DEFAULT and v or nil end },
@@ -826,6 +818,33 @@ local function Blocked(enc, sid)
     if not Reminders.BossModSource() and not Reminders.Timeline.Timed(enc, sid) then return TEXT_UNTIMED end
 end
 
+-- How many of a boss's abilities are called, and how many are switched on but can't be. Goes by what is saved and our
+-- data, so no boss mod has to load for it.
+local function Called(enc)
+    if not BossOn(enc) then return 0, 0 end
+    local called, blocked, seen = 0, 0, {}
+    local function Add(sid)
+        if seen[sid] then return end
+        seen[sid] = true
+        if Blocked(enc, sid) then
+            blocked = blocked + 1
+        elseif Reminders.Timeline.Wanted(sid, enc) then
+            called = called + 1
+        end
+    end
+    for _, list in pairs(Reminders.TIMELINE[enc] or {}) do
+        for _, ability in ipairs(list) do Add(ability.spellID) end
+    end
+    for sid in pairs(Bindings(enc, false) or {}) do Add(sid) end
+    return called, blocked
+end
+
+local function Open(inst, index)
+    selectedInstance[inst.isRaid], selectedBoss[inst.id] = inst.id, index or selectedBoss[inst.id]
+    ns.OpenOptionsWindow(inst.isRaid and "Raid Bosses" or "Dungeon Bosses")
+    UI:RefreshPage(true)
+end
+
 -- The boss's lanes: every ability on it, and every one our timings can place, switched on or not.
 local function Lanes(boss, inst)
     local enc, out, casts, times = boss.encounterID, {}, Reminders.Rehearsal.Casts(boss.encounterID), {}
@@ -1019,34 +1038,26 @@ local ROWS = {
             .. "and stays until the ability lands. %name is your name and {spell:12345} a spell's icon and name. Move "
             .. "it in the HUD Editor and size it under Callouts, as the raid reminder message.", TEXT_LETTERS,
             binding.text or "", function(v) Live("text", v ~= "" and v or nil) end)
-        y = TextRow(body, "countText", y, "Short Name", "Shown in place of the ability's name on Boss Timers, Boss "
-            .. "Timeline and Ability Countdown, such as Frontal or Soak.", COUNT_LETTERS, binding.countdownText or "",
+        y = TextRow(body, "countText", y, "Short Name", "Shown in place of the ability's name on its callout and "
+            .. "Ability Countdown, such as Frontal or Soak.", COUNT_LETTERS, binding.countdownText or "",
             function(v) Live("countdownText", v ~= "" and v or nil) end)
         local kinds, kindOrder = Reminders.AbilityTypeChoices(ability.spellID)
         UI.Widgets:DualRow(body, y,
             { type = "dropdown", text = ns.L("Color"), values = kinds, order = kindOrder,
-              tooltip = ns.L("What the ability counts as for its color. The timers use it when Ability Colors is on "
-                  .. "under Callouts."),
+              tooltip = ns.L("What the ability counts as for its color. Ability Countdown and the game's own "
+                  .. "timeline use it when Ability Colors is on under Callouts."),
               getValue = function() return binding.abilityType or kindOrder[1] end,
               setValue = function(v) Set("abilityType", v ~= kindOrder[1] and v or nil) end })
     end,
     more = function(body, y, binding, Set)
         local W, _, h = UI.Widgets
         local counts, countOrder = CountChoices()
-        local timers, timerOrder = TimerChoices()
         _, h = W:DualRow(body, y,
             { type = "dropdown", text = ns.L("Countdown"), values = counts, order = countOrder,
               tooltip = ns.L("Counts the last seconds before it lands. The Ability Countdown card under Timers sets "
                   .. "where it starts and how it looks."),
               getValue = function() return binding.countdown or DEFAULT end,
               setValue = function(v) Set("countdown", v ~= DEFAULT and v or nil) end })
-        y = y - h
-        _, h = W:DualRow(body, y,
-            { type = "dropdown", text = ns.L("On the Timers"), values = timers, order = timerOrder,
-              tooltip = ns.L("Whether Boss Timers and Boss Timeline show it. General can hide the tank abilities for "
-                  .. "your role."),
-              getValue = function() return binding.timer or DEFAULT end,
-              setValue = function(v) Set("timer", v ~= DEFAULT and v or nil) end })
         y = y - h
         _, h = W:DualRow(body, y,
             { type = "toggle", text = ns.L("Healer Reminder"),
@@ -1073,7 +1084,7 @@ local ROWS = {
 local function NewDetailTabs(panel)
     return ns.Shared.Parts.Tabs(panel, 400, {
         { key = "call", label = "Call" }, { key = "text", label = "Text and Color" },
-        { key = "more", label = "Timers and External" },
+        { key = "more", label = "Countdown and External" },
     }, function(key)
         detailTab = key
         Refresh()
@@ -1403,7 +1414,7 @@ Reminders.Bosses = {
     InstanceLink = InstanceLink, DetailHead = DetailHead, DetailBody = DetailBody, TextRow = TextRow,
     AbilityIcon = AbilityIcon, PreviewArt = PreviewArt, PreviewNote = PreviewNote,
     PreviewBase = PreviewBase, PreviewCallout = PreviewCallout, PreviewPick = PreviewPick,
-    PreviewStrip = PreviewStrip,
+    PreviewStrip = PreviewStrip, NewTile = NewTile, Called = Called, Open = Open, AddAbility = AddAbility,
     DETAIL_H = DETAIL_H, DETAIL_TABS_Y = DETAIL_TABS_Y,
 }
 

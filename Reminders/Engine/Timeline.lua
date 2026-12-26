@@ -130,20 +130,6 @@ function Timeline.Abilities()
     return abilities
 end
 
--- Finds which ability an event's timer is for and how the player wants it shown: entry.label is what it reads, which
--- can be secret, and entry.hidden keeps it off. Returns whether either may have changed.
-function Timeline.Resolve(entry)
-    local info = entry.info
-    local bar = bars[info.id]
-    local sid = Reminders.Rehearsal.Owns(info) and info.spellID or bar and bar.sid
-    if entry.hidden ~= nil and (not sid or sid == entry.sid) then return false end
-    local binding = sid and Binding(sid)
-    local timer = binding and binding.timer
-    entry.sid, entry.label = sid, binding and binding.countdownText or info.spellName
-    entry.hidden = timer == "hide" or (timer ~= "show" and sid ~= nil and Reminders.SkipsTank(sid))
-    return true
-end
-
 function Timeline.InEncounter()
     return encounterID ~= nil and not rehearsing
 end

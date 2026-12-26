@@ -12,6 +12,7 @@ local HELP_LINES = {
     ns.L("/nsr move (or /nsr hud): opens or closes the HUD Editor"),
     ns.L("/nsr test: fires a reminder with your current preset"),
     ns.L("/nsr stop: ends a boss rehearsal"),
+    ns.L("/nsr ready: what is missing before you pull"),
     ns.L("/nsr status: what is set up, and anything stopping callouts"),
     ns.L("/nsr cds: your preset's defensives and what a callout would say right now"),
     ns.L("/nsr keys: the abilities the boss timer named this pull, and what each did"),
@@ -52,6 +53,8 @@ SlashCmdList.NAOWHSMARTREMINDERS = function(msg)
         NaowhSmartReminders_ToggleHudEditor()
     elseif cmd == "test" then
         ns.Reminders.Alert.Fire("test")
+    elseif cmd == "ready" then
+        ns.OpenOptionsWindow("Get Ready")
     elseif cmd == "stop" then
         ns.Reminders.Rehearsal.Stop()
     elseif ns.Reminders.Diagnostics.commands[cmd] then

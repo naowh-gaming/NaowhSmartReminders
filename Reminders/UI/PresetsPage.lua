@@ -304,16 +304,16 @@ local function Defensive(info)
     return false
 end
 
--- Every defensive the player could put on the list: worn on-use trinkets, then the Cooldown Manager's defensives,
--- or everything on it with Show All Cooldowns.
-local function Candidates()
+-- Every defensive the player could put on the list: worn on-use trinkets when asked for, then the Cooldown Manager's
+-- defensives, or everything on it.
+local function Candidates(trinkets, everything)
     local out, seen = {}, {}
     local function Add(sid, name)
         if seen[sid] then return end
         seen[sid] = true
         out[#out + 1] = { id = sid, name = name or SpellName(sid) }
     end
-    for _, slot in ipairs({ INVSLOT_TRINKET1, INVSLOT_TRINKET2 }) do
+    for _, slot in ipairs(trinkets and { INVSLOT_TRINKET1, INVSLOT_TRINKET2 } or {}) do
         local itemID = GetInventoryItemID("player", slot)
         if itemID then
             local name, sid = C_Item.GetItemSpell(itemID)
@@ -324,7 +324,7 @@ local function Candidates()
     for _, category in ipairs({ Enum.CooldownViewerCategory.Essential, Enum.CooldownViewerCategory.Utility }) do
         for _, id in ipairs(CV.GetCooldownViewerCategorySet(category, false) or {}) do
             local info = CV.GetCooldownViewerCooldownInfo(id)
-            if info and info.isKnown and (showAll or Defensive(info)) then
+            if info and info.isKnown and (everything or Defensive(info)) then
                 local sid = info.overrideSpellID
                 if not sid or sid == 0 then sid = info.spellID end
                 if sid then
@@ -350,6 +350,34 @@ local function Candidates()
         end
     end
     return out
+end
+
+-- The spec's defensives for a first list, the ones that come back soonest first.
+local function Starter()
+    local hidden, out = SpecSet("hidden", false) or {}, {}
+    for _, candidate in ipairs(Candidates()) do
+        if not hidden[tostring(candidate.id)] then
+            candidate.cooldown = Reminders.Forecast.Cooldown(candidate.id)
+            out[#out + 1] = candidate
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.cooldown ~= b.cooldown then return a.cooldown < b.cooldown end
+        return a.name < b.name
+    end)
+    local sids = {}
+    for i = 1, math.min(#out, MAX_SLOTS) do sids[i] = out[i].id end
+    return sids
+end
+
+-- Returns how many it added.
+local function AddStarter()
+    local list = List()
+    local before = #list
+    for _, sid in ipairs(Starter()) do
+        if #list < MAX_SLOTS and not IndexOf(list, sid) then list[#list + 1] = sid end
+    end
+    return #list - before
 end
 
 local function CloseButton(panel, dimmer, x)
@@ -821,7 +849,7 @@ local function Spares()
     local function Offer(entry)
         if not hidden[tostring(entry.id)] and not IndexOf(list, entry.id) then spare[#spare + 1] = entry end
     end
-    for _, candidate in ipairs(Candidates()) do
+    for _, candidate in ipairs(Candidates(true, showAll)) do
         seen[candidate.id] = true
         Offer(candidate)
     end
@@ -903,7 +931,7 @@ end
 local function Preview(panel)
     UI.BeginReusableRows(panel)
     if not Bosses.PreviewBase(panel, UI.Scene(), { on = true }, nil, TEXT_FIRST) then return end
-    local usable = Pick.Usable(List())
+    local usable = Pick.Usable((Pick.List(ns.CurrentSpec())))
     local first = usable[1]
     if not first then return Bosses.PreviewPick(panel) end
     local called, textures, lit = { first }, { Pick.Texture(first) }, { [first] = true }
@@ -916,6 +944,8 @@ local function Preview(panel)
     Bosses.PreviewCallout(panel, textures, CalledName(called), ns.L("Boss Ability"), S.Get("leadTime"))
     Bosses.PreviewStrip(panel, usable, lit, PREVIEW_ORB)
 end
+
+Reminders.Presets = { Starter = Starter, AddStarter = AddStarter, Preview = Preview }
 
 function ns.BuildPresetsPage(parent, y)
     List()

@@ -294,7 +294,7 @@ local function ShowWrapper(pageWrappers, child, key, filter)
     end
     if not pageWrappers[key] then pageWrappers[key] = NewWrapper(child) end
     local wrapper = pageWrappers[key]
-    if wrapper._builtWidth ~= child:GetWidth() then wrapper._dirty = true end
+    if wrapper._builtWidth ~= child:GetWidth() or PAGES[key].live then wrapper._dirty = true end
     if wrapper._dirty then BuildWrapper(wrapper, child, key, filter) end
     child:SetHeight(wrapper:GetHeight())
 end

@@ -530,10 +530,6 @@ pack.data.abilityBindings["73"]["2902"][1234].abilityType = 5
 bad = env.NaowhSmartReminders_API:ImportProfile(PackString(pack), "Bad")
 Check(bad == false and sv.profiles.Bad == nil, "or an invalid ability type")
 pack.data.abilityBindings["73"]["2902"][1234].abilityType = nil
-pack.data.abilityBindings["73"]["2902"][1234].timer = 5
-bad = env.NaowhSmartReminders_API:ImportProfile(PackString(pack), "Bad")
-Check(bad == false and sv.profiles.Bad == nil, "or a timer choice that is not a word")
-pack.data.abilityBindings["73"]["2902"][1234].timer = nil
 bad, why = env.NaowhSmartReminders_API:ImportProfile(PackString(pack) .. ":LIC1:" .. LD:EncodeForPrint("\1\4abcd"),
     "Bad")
 Check(bad == false and why:find("license"), "a pack with a broken licence is refused")
@@ -2566,266 +2562,6 @@ do
     end
     TestPhases()
 
-    local function TestBossTrack()
-        local frame
-        for _, f in ipairs(frames) do
-            local fn = f.scripts.OnEvent
-            if fn and debug.getinfo(fn, "S").source:find("View[/\\]BossTrack%.lua") then frame = f end
-        end
-        local real, game = env.C_EncounterTimeline, {}
-        env.Constants = { EncounterTimelineIconMasks = { EncounterTimelineAllIcons = 1023 } }
-        env.C_EncounterTimeline = {
-            GetEventState = function(id) return game[id] and game[id].state end,
-            IsEventBlocked = function(id) return game[id].blocked == true end,
-            GetEventTimeRemaining = function(id) if game[id] then return game[id].left end end,
-            GetEventInfo = function(id) return game[id].info end,
-            GetEventList = function()
-                local ids = {}
-                for id in pairs(game) do ids[#ids + 1] = id end
-                return ids
-            end,
-            SetEventIconTextures = function(id, mask, textures) game[id].roles = mask == 1023 and #textures end,
-        }
-        local function Put(id, name, left, source)
-            game[id] = { left = left, state = 0,
-                info = { id = id, source = source or 0, spellName = name, iconFileID = 5, duration = left } }
-        end
-        local function Event(id, name, left, source)
-            Put(id, name, left, source)
-            Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", game[id].info)
-        end
-        local function Icon(name)
-            local text = Text(name)
-            return text and text:GetParent():GetParent()
-        end
-        local track
-        local function Slide() track.scripts.OnUpdate(track, 1) end
-        local function At(name) return Icon(name).points.CENTER[4] end
-        local function State(id, state)
-            game[id].state = state
-            Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", id)
-        end
-        local built = #frames
-        ns.Apply()
-        Check(frame and not frame:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED") and #frames == built,
-            "the boss timeline is off by default: no events, no frames")
-        Put(1, "Slam", 10)
-        RS.Set("bossTrack", true)
-        for _, f in ipairs(frames) do
-            local fn = f.scripts.OnUpdate
-            if fn and debug.getinfo(fn, "S").source:find("BossTrack") then track = f end
-        end
-        Slide()
-        Check(Icon("Slam") and At("Slam") == 160 and game[1].roles == 2, "turning it on mid-fight picks up the abilities under way")
-        game[1].left = 5
-        Slide()
-        Check(At("Slam") == 80, "an icon slides towards the end as its ability nears")
-        Event(2, "Wave", 5.5)
-        Event(3, "Late", 40)
-        Event(4, "Addon", 8, 1)
-        Slide()
-        Check(At("Wave") == 120, "one that would overlap it queues up behind")
-        Check(not Icon("Late") and not Icon("Addon"), "far away abilities and other addons' events stay off the track")
-        game[3].left = 20
-        Slide()
-        Check(At("Late") == 320, "an ability joins the track when it is close enough")
-        State(1, 1)
-        Slide()
-        Check(Icon("Slam").alpha == 0.5 and At("Wave") == 88, "a paused one dims and holds nothing up")
-        State(1, 0)
-        game[1].blocked = true
-        Fire("ENCOUNTER_TIMELINE_EVENT_BLOCK_STATE_CHANGED", 1)
-        Check(Icon("Slam").alpha == 0.5, "so does one that may not happen")
-        State(1, 2)
-        Check(not Icon("Slam"), "an ability that landed leaves the track")
-        RS.Set("bossTrackDirection", "LEFT")
-        Slide()
-        Check(Icon("Wave").points.CENTER[3] == 88 and Icon("Wave").points.CENTER[2] == "LEFT", "the track can run sideways")
-        RS.Set("bossTrackDirection", "DOWN")
-        game[2] = nil
-        Slide()
-        Check(not Icon("Wave") and Icon("Late"), "an event the game no longer knows is dropped")
-        ns.ShowUnlockMode()
-        Slide()
-        Check(Icon("Sample 116") and not Icon("Late")
-            and not frame:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED"), "the HUD Editor previews the track")
-        ns.HideUnlockMode()
-        Slide()
-        Check(not Icon("Sample 116") and Icon("Late"), "closing it goes back to the fight")
-        State(3, 3)
-        Check(not track:IsShown(), "an empty track hides")
-        RS.Set("bossTrack", false)
-        Check(not frame:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED"), "turning it off stops listening")
-        env.C_EncounterTimeline, env.Constants = real, nil
-    end
-    TestBossTrack()
-
-    do
-    local function TestBossBars()
-        local real, realConstants, game, listener, watcher = env.C_EncounterTimeline, env.Constants, {}, nil, nil
-        for _, f in ipairs(frames) do
-            local fn = f.scripts.OnUpdate
-            if fn and debug.getinfo(fn, "S").source:find("BossBars") then watcher = f end
-            if type(f.scripts.OnEvent) == "function" then
-                local _, stack = debug.getupvalue(f.scripts.OnEvent, 1)
-                if type(stack) == "table" and stack.prefix == "bossBar" then listener = f end
-            end
-        end
-        env.Constants = { EncounterTimelineIconMasks = { EncounterTimelineAllIcons = 1023 } }
-        env.C_EncounterTimeline = {
-            GetEventState = function(id) return game[id].state end,
-            IsEventBlocked = function(id) return game[id].blocked == true end,
-            GetEventTimeRemaining = function(id) if game[id] then return game[id].left end end,
-            GetEventInfo = function(id) return game[id].info end,
-            GetEventList = function()
-                local ids = {}
-                for id in pairs(game) do ids[#ids + 1] = id end
-                return ids
-            end,
-            SetEventIconTextures = function(id, _, textures) game[id].roles = #textures end,
-        }
-        local function Put(id, name, left, source, duration)
-            game[id] = { left = left, state = 0, info = { id = id, source = source or 0, spellName = name, iconFileID = 5,
-                duration = duration or left } }
-        end
-        local function Event(...)
-            Put(...)
-            Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", game[(...)].info)
-        end
-        local function Bar(name)
-            local text = Text(name)
-            return text and text:GetParent():GetParent()
-        end
-        local function Tick() if watcher:IsShown() then watcher.scripts.OnUpdate(watcher, 1) end end
-        local function State(id, state)
-            game[id].state = state
-            Fire("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED", id)
-        end
-        local place, realMinMax = instance[2], methods.SetMinMaxValues
-        function methods:SetMinMaxValues(from, to) self.from, self.to = from, to end
-        instance[2] = "raid"
-        local built = #frames
-        ns.Apply()
-        Check(listener and not listener:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED") and not watcher:IsShown() and #frames == built,
-            "boss timers are off by default: no events, no frames")
-        Put(1, "Slam", 10, 0, 60)
-        RS.Set("bossBars", true)
-        Tick()
-        local slam = Bar("Slam")
-        Check(slam and slam.fill.to == 30 and slam.fill:GetValue() == 10 and slam.time:GetText() == "10" and game[1].roles == 2,
-            "turning them on mid-fight, in a raid too, picks up the abilities under way")
-        Event(2, "Wave", 5.5)
-        Event(3, "Late", 40)
-        Event(4, "Addon", 8, 1)
-        Tick()
-        Check(Bar("Wave").points.TOPLEFT[4] == 0 and Bar("Slam").points.TOPLEFT[4] == -25, "the soonest is first")
-        Check(Bar("Wave").fill.to == 5.5, "a short one starts full")
-        Check(not Bar("Late") and not Bar("Addon"), "far away abilities and other addons' events get no bar")
-        game[1].left = 4.2
-        Tick()
-        Check(Bar("Slam") == slam and slam.points.TOPLEFT[4] == 0 and slam.time:GetText() == "4.2",
-            "they change places as the times do, and the last seconds show tenths")
-        game[3].left = 30
-        Tick()
-        Check(Bar("Late"), "an ability gets its bar when it is close enough")
-        RS.Set("bossBarMax", 2)
-        Check(not Bar("Late") and Bar("Wave"), "past the limit the later ones wait")
-        State(1, 1)
-        Check(Bar("Slam").alpha == 0.5, "a paused one dims")
-        State(1, 0)
-        Check(Bar("Slam").alpha == 1, "and comes back")
-        game[1].blocked = true
-        Fire("ENCOUNTER_TIMELINE_EVENT_BLOCK_STATE_CHANGED", 1)
-        Check(Bar("Slam").alpha == 0.5, "one that may not happen dims too")
-        State(1, 2)
-        Check(not Bar("Slam") and Bar("Late"), "one that landed makes room for the next")
-        Check(Bar("Late").alpha == 1, "whose bar is not dimmed by the last one's")
-        RS.Set("bossBarRoles", false)
-        Check(Bar("Wave") and not Bar("Wave").roles[1]:IsShown(), "the role icons can be left out")
-        do
-            local wave, realTexture, realReverse, realColorTexture, realTextColor, realFont, realPath, realShadow = Bar("Wave"),
-                methods.SetStatusBarTexture, methods.SetReverseFill, methods.SetColorTexture, methods.SetTextColor,
-                ns.UI.FontPath, ns.UI.TexturePath, methods.SetShadowColor
-            function methods:SetStatusBarTexture(path) self.look = path end
-            function methods:SetReverseFill(on) self.reverse = on end
-            function methods:SetColorTexture(r, _, _, a) self.red, self.opacity = r, a end
-            function methods:SetTextColor(r) self.red = r end
-            function methods:SetShadowColor(_, _, _, a) self.shadow = a end
-            ns.UI.FontPath = function(name) return "font:" .. name end
-            ns.UI.TexturePath = function(name, fallback) return name ~= "" and "texture:" .. name or fallback end
-            local function Set(key, value) RS.Set(key, value); wave = Bar("Wave") end
-            Set("fontName", "Main")
-            Check(wave.fill.look:find("NaowhGradient") and wave.fill.reverse == false and wave.icon:IsShown()
-                and wave.icon.points.LEFT[1] == wave and wave.fill.points.TOPLEFT[3] == wave.icon:GetWidth() + 1
-                and wave.fill.points.BOTTOMRIGHT[3] == 0, "a bar has its icon on the left and fills from the left")
-            Check(wave.back.red == ns.THEME.bg.r and wave.back.opacity == 0.8 and wave.border._frame:IsShown()
-                and wave.border.pixels == 1, "with the theme's background and a thin border")
-            Check(wave.name.font == "font:Main" and wave.time.font == "font:Main" and wave.name.flags == "OUTLINE"
-                and wave.time.size == wave.name.size and wave.time:GetWidth() == wave.name.size * 2.5,
-                "and both texts in the reminders' font")
-            Set("barTexture", "Flat")
-            Set("barFillFrom", "RIGHT")
-            Check(wave.fill.look == "texture:Flat" and wave.fill.reverse == true, "Bar Style changes the texture and the side")
-            Set("barIconSide", "RIGHT")
-            Check(wave.icon.points.RIGHT[1] == wave and not wave.icon.points.LEFT and wave.fill.points.TOPLEFT[3] == 0
-                and wave.fill.points.BOTTOMRIGHT[3] == -wave.icon:GetWidth() - 1, "the icon can go on the right")
-            Set("barIconSide", "NONE")
-            Check(not wave.icon:IsShown() and wave.fill.points.TOPLEFT[3] == 0 and wave.fill.points.BOTTOMRIGHT[3] == 0,
-                "or away, leaving the bar its room")
-            Set("barNameFont", "Names")
-            Set("barTimeFont", "Times")
-            Set("barTimeSize", 200)
-            Check(wave.name.font == "font:Names" and wave.time.font == "font:Times" and wave.time.size == wave.name.size * 2
-                and wave.time:GetWidth() == wave.time.size * 2.5, "the name and the time have their own fonts, the time its own size")
-            Set("barNameColor", { r = 0.2, g = 0, b = 0 })
-            Set("barTimeColor", { r = 0.3, g = 0, b = 0 })
-            Check(wave.name.red == 0.2 and wave.time.red == 0.3, "and colors")
-            Set("barOutline", "NONE")
-            Check(wave.name.flags == "" and wave.name.shadow == 0, "None is no outline")
-            Set("barOutline", "")
-            Check(wave.name.flags == "" and wave.name.shadow > 0, "and Shadow a shadow")
-            Set("barBackColor", { r = 0.4, g = 0, b = 0 })
-            Set("barBackOpacity", 50)
-            Set("barBorder", 3)
-            Check(wave.back.red == 0.4 and wave.back.opacity == 0.5 and wave.border.pixels == 3, "so do the background and border")
-            Set("barBorder", 0)
-            Check(not wave.border._frame:IsShown(), "which can be hidden")
-            Set("barGap", 10)
-            Check(math.abs(Bar("Late").points.TOPLEFT[4] - wave.points.TOPLEFT[4]) == RS.Get("bossBarHeight") + 10,
-                "and the space between bars changes")
-            local left = wave.fill:GetValue()
-            Set("barCountdown", "FILL")
-            Check(left > 0 and wave.fill:GetValue() == wave.fill.to - left, "bars can fill up as they count down")
-            Reminders.Appearance.Save("Bars")
-            local look = ns.AccountSettings().appearances.Bars
-            Check(look.barTexture == "Flat" and look.barCountdown == "FILL" and look.barGap == 10, "a shared look holds all of it")
-            Reminders.Appearance.Delete("Bars")
-            for key in pairs(Reminders.DEFAULTS) do if key:find("^bar%u") then RS.DB()[key] = nil end end
-            RS.DB().fontName = nil
-            methods.SetStatusBarTexture, methods.SetReverseFill, methods.SetColorTexture, methods.SetTextColor,
-                ns.UI.FontPath, ns.UI.TexturePath, methods.SetShadowColor = realTexture, realReverse, realColorTexture,
-                realTextColor, realFont, realPath, realShadow
-            ns.Apply()
-            Tick()
-        end
-        game[2] = nil
-        Tick()
-        Check(not Bar("Wave"), "an event the game no longer knows is dropped")
-        ns.ShowUnlockMode()
-        Check(Bar("Sample 133") and not Bar("Late") and not listener:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED"), "the HUD Editor previews them")
-        ns.HideUnlockMode()
-        Tick()
-        Check(not Bar("Sample 133") and Bar("Late"), "closing it goes back to the fight")
-        State(3, 3)
-        Check(not Bar("Late") and not watcher:IsShown(), "with nothing coming up it stops counting")
-        RS.Set("bossBars", false)
-        Check(not listener:IsEventRegistered("ENCOUNTER_TIMELINE_EVENT_ADDED"), "turning them off stops listening")
-        methods.SetMinMaxValues, instance[2] = realMinMax, place
-        env.C_EncounterTimeline, env.Constants = real, realConstants
-    end
-    TestBossBars()
-    end
-
     local function FrameOf(file, script)
         for _, f in ipairs(frames) do
             local fn = f.scripts[script or "OnEvent"]
@@ -2896,6 +2632,85 @@ do
         ns.Apply()
     end
     TestTrashBars()
+
+    local function TestBarStyle()
+        local Trash = Reminders.TrashBars
+        local function Bar(name)
+            local text = Text(name)
+            return text and text:GetParent():GetParent()
+        end
+        instance[2], instance[8] = "party", 3062
+        RS.Set("trashBars", true)
+        ns.Apply()
+        Trash.Set("nameplate1", { spellID = 41, cd = 10 }, clock + 5)
+        Trash.Set("nameplate2", { spellID = 43, cd = 30 }, clock + 20)
+        local wave, realTexture, realReverse, realColorTexture, realTextColor, realFont, realPath, realShadow = Bar("Sample 41"),
+            methods.SetStatusBarTexture, methods.SetReverseFill, methods.SetColorTexture, methods.SetTextColor,
+            ns.UI.FontPath, ns.UI.TexturePath, methods.SetShadowColor
+        function methods:SetStatusBarTexture(path) self.look = path end
+        function methods:SetReverseFill(on) self.reverse = on end
+        function methods:SetColorTexture(r, _, _, a) self.red, self.opacity = r, a end
+        function methods:SetTextColor(r) self.red = r end
+        function methods:SetShadowColor(_, _, _, a) self.shadow = a end
+        ns.UI.FontPath = function(name) return "font:" .. name end
+        ns.UI.TexturePath = function(name, fallback) return name ~= "" and "texture:" .. name or fallback end
+        local function Set(key, value) RS.Set(key, value); wave = Bar("Sample 41") end
+        Set("fontName", "Main")
+        Check(wave.fill.look:find("NaowhGradient") and wave.fill.reverse == false and wave.icon:IsShown()
+            and wave.icon.points.LEFT[1] == wave and wave.fill.points.TOPLEFT[3] == wave.icon:GetWidth() + 1
+            and wave.fill.points.BOTTOMRIGHT[3] == 0, "a bar has its icon on the left and fills from the left")
+        Check(wave.back.red == ns.THEME.bg.r and wave.back.opacity == 0.8 and wave.border._frame:IsShown()
+            and wave.border.pixels == 1, "with the theme's background and a thin border")
+        Check(wave.name.font == "font:Main" and wave.time.font == "font:Main" and wave.name.flags == "OUTLINE"
+            and wave.time.size == wave.name.size and wave.time:GetWidth() == wave.name.size * 4,
+            "and both texts in the reminders' font")
+        Set("barTexture", "Flat")
+        Set("barFillFrom", "RIGHT")
+        Check(wave.fill.look == "texture:Flat" and wave.fill.reverse == true, "Bar Style changes the texture and the side")
+        Set("barIconSide", "RIGHT")
+        Check(wave.icon.points.RIGHT[1] == wave and not wave.icon.points.LEFT and wave.fill.points.TOPLEFT[3] == 0
+            and wave.fill.points.BOTTOMRIGHT[3] == -wave.icon:GetWidth() - 1, "the icon can go on the right")
+        Set("barIconSide", "NONE")
+        Check(not wave.icon:IsShown() and wave.fill.points.TOPLEFT[3] == 0 and wave.fill.points.BOTTOMRIGHT[3] == 0,
+            "or away, leaving the bar its room")
+        Set("barNameFont", "Names")
+        Set("barTimeFont", "Times")
+        Set("barTimeSize", 200)
+        Check(wave.name.font == "font:Names" and wave.time.font == "font:Times" and wave.time.size == wave.name.size * 2
+            and wave.time:GetWidth() == wave.time.size * 4, "the name and the time have their own fonts, the time its own size")
+        Set("barNameColor", { r = 0.2, g = 0, b = 0 })
+        Set("barTimeColor", { r = 0.3, g = 0, b = 0 })
+        Check(wave.name.red == 0.2 and wave.time.red == 0.3, "and colors")
+        Set("barOutline", "NONE")
+        Check(wave.name.flags == "" and wave.name.shadow == 0, "None is no outline")
+        Set("barOutline", "")
+        Check(wave.name.flags == "" and wave.name.shadow > 0, "and Shadow a shadow")
+        Set("barBackColor", { r = 0.4, g = 0, b = 0 })
+        Set("barBackOpacity", 50)
+        Set("barBorder", 3)
+        Check(wave.back.red == 0.4 and wave.back.opacity == 0.5 and wave.border.pixels == 3, "so do the background and border")
+        Set("barBorder", 0)
+        Check(not wave.border._frame:IsShown(), "which can be hidden")
+        Set("barGap", 10)
+        Check(math.abs(Bar("Sample 43").points.TOPLEFT[4] - wave.points.TOPLEFT[4]) == RS.Get("trashBarHeight") + 10,
+            "and the space between bars changes")
+        Set("barCountdown", "FILL")
+        Reminders.Appearance.Save("Bars")
+        local look = ns.AccountSettings().appearances.Bars
+        Check(look.barTexture == "Flat" and look.barCountdown == "FILL" and look.barGap == 10, "a shared look holds all of it")
+        Reminders.Appearance.Delete("Bars")
+        for key in pairs(Reminders.DEFAULTS) do if key:find("^bar%u") then RS.DB()[key] = nil end end
+        RS.DB().fontName = nil
+        methods.SetStatusBarTexture, methods.SetReverseFill, methods.SetColorTexture, methods.SetTextColor,
+            ns.UI.FontPath, ns.UI.TexturePath, methods.SetShadowColor = realTexture, realReverse, realColorTexture,
+            realTextColor, realFont, realPath, realShadow
+        Trash.Clear("nameplate1")
+        Trash.Clear("nameplate2")
+        RS.Set("trashBars", false)
+        instance[2], instance[8] = "none", 1762
+        ns.Apply()
+    end
+    TestBarStyle()
 
     local function TestBossCast()
         local casts, left = {}, 5
@@ -3102,13 +2917,11 @@ do
         Check(#Staged() == 2 and not Text("ON YOU"), "each page has its own displays")
         ns.OpenOptionsWindow("Timers")
         Flush()
-        for _, id in ipairs({ "bossTrack", "trashIcons", "countdown", "trashBars" }) do Settings.SetOpen(Card(id), true) end
-        Check(#Staged() == 4 and Text("Enemy"), "Timers has a made-up nameplate for the trash icons")
+        for _, id in ipairs({ "trashIcons", "countdown" }) do Settings.SetOpen(Card(id), true) end
+        Check(#Staged() == 2 and Text("Enemy"), "Timers has a made-up nameplate for the trash icons")
         Settings.SetOpen(Card("barStyle"), true)
-        Check(#Staged() == 5, "and Bar Style brings a stack to style")
-        for _, id in ipairs({ "bossTrack", "trashIcons", "countdown", "trashBars", "barStyle" }) do
-            Settings.SetOpen(Card(id), false)
-        end
+        Check(#Staged() == 3, "and Bar Style brings a stack to style")
+        for _, id in ipairs({ "trashIcons", "countdown", "barStyle" }) do Settings.SetOpen(Card(id), false) end
         Check(#Staged() == 0, "all of them go with their cards")
 
         ns.OpenOptionsWindow("Callouts")
@@ -3910,8 +3723,8 @@ end
 
 do
     local function TestAbilityColors()
-        local Reminders, real, given, asked, game = ns.Reminders, {}, {}, 0, {}
-        for _, key in ipairs({ "Enum", "C_EncounterEvents", "C_EncounterTimeline", "Constants" }) do real[key] = env[key] end
+        local Reminders, real, given, asked = ns.Reminders, {}, {}, 0
+        for _, key in ipairs({ "Enum", "C_EncounterEvents" }) do real[key] = env[key] end
         local realFill, realText, realPlates = methods.SetStatusBarColor, methods.SetTextColor, env.GetRaidTargetIndex
         local db, spec, place, map = ns.DB(), tostring(ns.CurrentSpec()), instance[2], instance[8]
         local bindings, rules = db.abilityBindings, db.integrationRules
@@ -3920,7 +3733,6 @@ do
             EncounterEventIconmask = { MagicEffect = 8, DiseaseEffect = 16, CurseEffect = 32, PoisonEffect = 64,
                 TankRole = 128, HealerRole = 256 },
         }, { __index = real.Enum })
-        env.Constants = { EncounterTimelineIconMasks = { EncounterTimelineAllIcons = 1023 } }
         local list = { { 1332768, 0 }, { 1335086, 128 }, { 265910, 0 }, { 9101, 8 }, { 9102, 256 }, { 9103, 0 }, { 1335079, 256 } }
         for i = #list + 1, 150 do list[i] = { 20000 + i, 0 } end
         env.C_EncounterEvents = {
@@ -3935,12 +3747,6 @@ do
                 given[id] = given[id] or {}
                 given[id][trigger] = color
             end,
-        }
-        env.C_EncounterTimeline = {
-            GetEventState = function() return 0 end, IsEventBlocked = function() return false end,
-            GetEventTimeRemaining = function(id) return game[id] and 10 end,
-            GetEventInfo = function(id) return game[id] end, GetEventList = function() return {} end,
-            GetEventColor = function(id, trigger) return given[id][trigger] end, SetEventIconTextures = function() end,
         }
         env.GetRaidTargetIndex = function() end
         function methods:SetStatusBarColor(r) self.red = r end
@@ -3959,7 +3765,7 @@ do
         instance[2], instance[8] = "party", 3062
         ns.Apply()
         Flush()
-        Check(asked == 0 and Reminders.AbilityColor(9101) == nil and Reminders.EventColor(1) == nil,
+        Check(asked == 0 and Reminders.AbilityColor(9101) == nil,
             "ability colors are off by default and ask the game nothing")
         RS.Set("abilityColors", true)
         Flush()
@@ -3970,24 +3776,9 @@ do
             "every event has one, for the game's timeline, its last seconds and its warnings")
         Check(Reminders.AbilityColor(9101).r == Red("Stop"), "an ability known only by the game's mark has it elsewhere too")
 
-        RS.Set("bossBars", true)
-        RS.Set("bossTrack", true)
-        game[1] = { id = 1, source = 0, spellName = "Roll", iconFileID = 5, duration = 10 }
-        Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", game[1])
-        for _, f in ipairs(frames) do
-            local fn = f.scripts.OnUpdate
-            if fn and f:IsShown() and debug.getinfo(fn, "S").source:find("BossBars") then fn(f, 1) end
-        end
-        local bar, icon = Bar("Roll"), nil
-        for _, f in ipairs(frames) do if f.border and f.name and f.name.text == "Roll" and f.roles and not f.fill then icon = f end end
-        Check(bar and bar.fill.red == Red("Player") and icon and icon.name.red == Red("Player") and icon.border.pixels == 2,
-            "a boss's timers and timeline icons wear them")
-        given[1][1] = { r = 0.123, g = 0, b = 0 }
-        Fire("ENCOUNTER_TIMELINE_EVENT_COLOR_CHANGED", 1)
-        Check(icon.name.red == 0.123 and bar.color.r == 0.123, "and follow a change to it")
         RS.Set("trashBars", true)
         Reminders.TrashBars.Set("nameplate1", { spellID = 1335086, cd = 10 }, clock + 9)
-        Check(Bar("Sample 1335086").fill.red == Red("Tank"), "so do trash timers")
+        Check(Bar("Sample 1335086").fill.red == Red("Tank"), "trash timers wear them")
 
         local realTimer = env.C_Timer.NewTimer
         env.C_Timer.NewTimer = function(_, fn)
@@ -4024,7 +3815,7 @@ do
         RS.Set("abilityColors", false)
         Flush()
         Check(given[1][0] == nil and given[1][1] == nil and given[150][2] == nil, "turning them off gives every color back")
-        Check(Bar("Sample 1335086").fill.red == RS.Get("trashBarColor").r and bar.fill.red == RS.Get("bossBarColor").r,
+        Check(Bar("Sample 1335086").fill.red == RS.Get("trashBarColor").r,
             "and the timers have their own again")
         before = asked
         ns.Apply()
@@ -4039,13 +3830,11 @@ do
         ns.ShowUnlockMode()
         local shown = {}
         for _, f in ipairs(frames) do
-            if f.name and f.name.text == "Sample 133" and (f.roles or f.fill and f:IsShown()) then
-                shown[#shown + 1] = f.fill and f.fill.red or f.name.red
+            if f.name and f.name.text == "Sample 133" and f.fill and f:IsShown() then
+                shown[#shown + 1] = f.fill.red
             end
         end
-        table.sort(shown)
-        Check(#shown == 3 and shown[1] == RS.Get("trashBarReadyColor").r and shown[2] == Red("Tank")
-            and shown[3] == Red("Tank"), "the HUD Editor previews them, and a trash cast that is ready stays marked")
+        Check(#shown == 1 and shown[1] == RS.Get("trashBarReadyColor").r, "a trash cast that is ready stays marked")
         ns.HideUnlockMode()
         RS.Set("abilityColors", false)
         Flush()
@@ -4069,7 +3858,7 @@ do
         Check(saved and saved.abilityType == nil, "Edit Several can put it back to Automatic")
         Text("Close"):GetParent()._onClick()
 
-        for _, key in ipairs({ "bossBars", "bossTrack", "trashBars" }) do RS.Set(key, false) end
+        RS.Set("trashBars", false)
         for key, value in pairs(real) do env[key] = value end
         methods.SetStatusBarColor, methods.SetTextColor, env.GetRaidTargetIndex = realFill, realText, realPlates
         db.abilityBindings, db.integrationRules = bindings, rules
@@ -4295,11 +4084,11 @@ do
 end
 
 do
-    local function TestTimerNames()
+    local function TestHideTank()
         local Reminders, real, game = ns.Reminders, {}, {}
         local Timeline = Reminders.Timeline
-        for _, key in ipairs({ "Enum", "C_EncounterEvents", "C_EncounterTimeline", "Constants",
-            "GetSpecializationInfoByID", "BigWigsLoader", "C_NamePlate" }) do
+        for _, key in ipairs({ "Enum", "C_EncounterEvents", "C_EncounterTimeline",
+            "GetSpecializationInfoByID", "C_NamePlate" }) do
             real[key] = env[key] or false
         end
         local db, spec, role = ns.DB(), tostring(ns.CurrentSpec()), "DAMAGER"
@@ -4313,7 +4102,6 @@ do
             EncounterEventIconmask = { MagicEffect = 8, DiseaseEffect = 16, CurseEffect = 32, PoisonEffect = 64,
                 TankRole = 128, HealerRole = 256 } },
             { __index = real.Enum })
-        env.Constants = { EncounterTimelineIconMasks = { EncounterTimelineAllIcons = 1023 } }
         env.GetSpecializationInfoByID = function(id) return id, "Spec", "", 1, role end
         env.C_EncounterEvents = { GetEventList = function() return { 1 } end, SetEventColor = function() end,
             GetEventInfo = function() return { spellID = 9203, icons = 128 } end }
@@ -4322,41 +4110,24 @@ do
             IsEventBlocked = function() return false end,
             GetEventTimeRemaining = function(id) return game[id] and game[id].left end,
             GetEventInfo = function(id) return game[id] and game[id].info end,
-            GetEventList = function() return {} end, SetEventIconTextures = function() end,
+            GetEventList = function() return {} end,
         }
         local function Event(id, name, length)
             game[id] = { state = 0, left = length, info = { id = id, source = 0, spellName = name, iconFileID = 1,
                 duration = length } }
             Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", game[id].info)
         end
-        local function Views(elapsed)
-            local shown = {}
-            for _, f in ipairs(frames) do
-                local fn = f.scripts.OnUpdate
-                local source = fn and f:IsShown() and debug.getinfo(fn, "S").source or ""
-                if source:find("BossBars") or source:find("BossTrack") then fn(f, elapsed or 1) end
-            end
-            for _, f in ipairs(frames) do
-                local parent = f.text and f:IsShown() and f.parent
-                while parent and parent:IsShown() do parent = parent.parent end
-                if f.text and f:IsShown() and not parent then shown[f.text] = (shown[f.text] or 0) + 1 end
-            end
-            return shown
-        end
+        -- Returns how many callouts were set up.
         local function Pull()
             game = {}
             Fire("ENCOUNTER_END", 3001, "Boss", 8, 5, 1)
-            RS.Set("bossBars", false)
-            RS.Set("bossTrack", false)
-            RS.Set("bossBars", true)
-            RS.Set("bossTrack", true)
             waits = 0
             Fire("ENCOUNTER_START", 3001, "Boss", 8, 5)
             Event(1, "Slam", 5)
             Event(2, "Wave", 9)
             Event(3, "Smash", 13)
             Event(4, "Mystery", 17)
-            return Views()
+            return waits
         end
 
         Reminders.TANK_HITS[9201] = true
@@ -4365,50 +4136,9 @@ do
             { spellID = 9203, durations = { 13 }, listed = false } } }
         local own = {}
         db.abilityBindings, db.raidReminders = { [spec] = { ["3001"] = own } }, nil
-        RS.Set("bossTrackSeconds", 30)
-        RS.Set("bossBarMax", 6)
         Check(not Timeline.Wanted(9201), "a damage dealer gets no tank abilities unless they ask")
         RS.Set("hideTank", "NONE")
-        local shown = Pull()
-        Check(shown.Slam == 2 and shown.Wave == 2 and shown.Smash == 2 and shown.Mystery == 2 and waits == 2,
-            "both boss displays show everything under the game's names to begin with")
-        own[9202] = { enabled = true, countdownText = "Soak" }
-        own[9203] = { enabled = false, timer = "hide" }
-        shown = Pull()
-        Check(shown.Soak == 2 and not shown.Wave, "a short name goes on both")
-        Check(not shown.Smash and shown.Mystery == 2, "an ability can be kept off both; one we cannot name stays")
-        env.BigWigsLoader = {}
-        RS.Set("bossSource", "bigwigs")
-        shown = Pull()
-        Check(shown.Soak == 2 and not shown.Smash, "the same goes with BigWigs timing the callouts")
-        RS.Set("bossSource", "timeline")
-        for sid = 9201, 9203 do own[sid] = { enabled = true, timer = "hide" } end
-        Pull()
-        local data = Reminders.TIMELINE[3001]
-        Reminders.TIMELINE[3001] = {}
-        shown = Pull()
-        Check(shown.Slam == 2 and shown.Wave == 2 and shown.Smash == 2 and shown.Mystery == 2,
-            "a reused icon does not stay hidden")
-        Reminders.TIMELINE[3001] = data
-        own[9201], own[9203] = nil, nil
-        own[9202] = { enabled = true, countdownText = "Soak" }
-
-        Pull()
-        local late = { info = { id = 6, source = 0, spellName = "Wave", duration = 9 } }
-        Check(Timeline.Resolve(late) and late.label == "Wave",
-            "a timer seen before we know its ability reads as the game's")
-        clock = clock + 100
-        Event(6, "Wave", 9)
-        Check(Timeline.Resolve(late) and late.label == "Soak", "then takes its short name")
-        Check(not Timeline.Resolve(late), "and is settled")
-        local realResolve = Timeline.Resolve
-        Timeline.Resolve = function(entry)
-            entry.label, entry.hidden = "Renamed", false
-            return true
-        end
-        shown = Views()
-        Timeline.Resolve = realResolve
-        Check(shown.Renamed == 10, "a bar already up changes its name as well")
+        Check(Pull() == 2, "with the setting off they are called")
 
         local function Upvalue(fn, wanted)
             for i = 1, 20 do
@@ -4429,19 +4159,9 @@ do
         Check(not Timeline.Wanted(9201), "or leave them to the tanks too")
         role = "DAMAGER"
         RS.Set("hideTank", "DAMAGE")
-        own[9203] = nil
-        shown = Pull()
-        Check(not shown.Slam and not shown.Smash and shown.Soak == 2 and shown.Mystery == 2 and waits == 1,
-            "a damage dealer sees no tank hits, by our list or the game's marks, and gets no call for them")
-        clock = clock + 100
-        Event(7, "Slam", 5)
-        Check(not Views(0).Slam, "not even for a moment")
+        Check(Pull() == 1, "a damage dealer gets no call for tank hits, by our list or the game's marks")
         own[9201] = { enabled = true }
-        shown = Pull()
-        Check(not shown.Slam and waits == 2, "one they switched on calls again")
-        own[9201].timer = "show"
-        shown = Pull()
-        Check(shown.Slam == 2, "and can be put back on the timers")
+        Check(Pull() == 2, "one they switched on calls again")
         own[9201] = { enabled = true, abilityType = "move" }
         Check(not Reminders.SkipsTank(9201), "an ability typed as something else is not a tank's")
         own[9201] = nil
@@ -4460,22 +4180,16 @@ do
         local function Saved() return db.abilityBindings[spec]["3001"][1111] end
         Check(BossPage.Lane(1111).toggle._get() == false, "a hidden tank ability's switch is off on its boss")
         Press("Edit Several")
-        Pick("On the Timers", "show")
+        Pick("Countdown", "screen")
         Press("Apply")
-        Check(Saved().timer == "show" and Saved().enabled == false, "Edit Several leaves it off")
-        Pick("On the Timers", "_default")
+        Check(Saved().countdown == "screen" and Saved().enabled == false, "Edit Several leaves it off")
+        Pick("Countdown", "_default")
         Press("Apply")
-        Check(Saved().timer == nil, "and can put the timers back to the usual choice")
+        Check(Saved().countdown == nil, "and can put the countdown back to the usual choice")
         Press("Close")
         BossPage.Lane(1111).toggle._set(true)
         Flush()
         Check(Saved().enabled and BossPage.Lane(1111).toggle._get(), "the switch turns it on for good")
-        BossPage.Tab("more")
-        BossPage.Pick("On the Timers", "hide")
-        Check(Saved().timer == "hide" and BossPage.Cfg("On the Timers").getValue() == "hide",
-            "an ability's settings keep it off the timers")
-        BossPage.Tab("call")
-
         instance[2] = "party"
         RS.Set("trashBars", true)
         Reminders.TrashBars.Set("nameplate1", { spellID = 9201, cd = 20 }, clock + 9)
@@ -4494,22 +4208,21 @@ do
         instance[2] = place
 
         Reminders.TANK_HITS[9201], Reminders.TANK_HITS[1111] = nil, nil
-        for _, key in ipairs({ "bossBars", "bossTrack" }) do RS.Set(key, false) end
-        for _, key in ipairs({ "hideTank", "bossTrackSeconds" }) do RS.Set(key, nil) end
+        RS.Set("hideTank", nil)
         for key, value in pairs(real) do env[key] = value or nil end
         env.C_Timer.NewTimer = realTimer
         db.abilityBindings, db.raidReminders, Reminders.TIMELINE[3001] = bindings, plans, timeline
         ns.Apply()
         Flush()
     end
-    TestTimerNames()
+    TestHideTank()
 end
 
 do
     local function TestRehearsal()
         local Reminders, real, game, waits, nextID = ns.Reminders, {}, {}, {}, 100
         local Rehearsal, Timeline, Alert = Reminders.Rehearsal, Reminders.Timeline, Reminders.Alert
-        for _, key in ipairs({ "Enum", "C_EncounterEvents", "C_EncounterTimeline", "Constants", "InCombatLockdown" }) do
+        for _, key in ipairs({ "Enum", "C_EncounterEvents", "C_EncounterTimeline", "InCombatLockdown" }) do
             real[key] = env[key]
         end
         local realTimer, realFire, realShow = env.C_Timer.NewTimer, Alert.Fire, Reminders.RaidDisplay.Show
@@ -4520,7 +4233,6 @@ do
             EncounterEventIconmask = { MagicEffect = 8, DiseaseEffect = 16, CurseEffect = 32, PoisonEffect = 64,
                 TankRole = 128, HealerRole = 256 } },
             { __index = real.Enum })
-        env.Constants = { EncounterTimelineIconMasks = { EncounterTimelineAllIcons = 1023 } }
         env.InCombatLockdown = function() return combat end
         env.C_EncounterEvents = { GetEventList = function() return { 1, 2 } end, SetEventColor = function() end,
             GetEventInfo = function(id)
@@ -4552,8 +4264,6 @@ do
                 for id in pairs(game) do ids[#ids + 1] = id end
                 return ids
             end,
-            GetEventColor = function() return { r = 0.01, g = 0, b = 0 } end,
-            SetEventIconTextures = function(id) game[id].tracked = true end,
         }
         env.C_Timer.NewTimer = function(delay, fn)
             local t = { at = clock + delay, fn = fn, Cancel = function(self) self.off = true end }
@@ -4604,9 +4314,6 @@ do
         RS.Set("bossSource", "bigwigs")
         db.raidReminders = { ["7777"] = { a = { name = "Plan", trigger = { type = "pull", delay = 4 }, display = {} } } }
         RS.Set("leadTime", 3)
-        RS.Set("bossBars", true)
-        RS.Set("bossBarMax", 6)
-        RS.Set("abilityColors", true)
         Flush()
         Check(Rehearsal.Has(7777) and not Rehearsal.Has(7778), "a boss we have timings for can be rehearsed")
         combat = true
@@ -4621,16 +4328,7 @@ do
         local id
         for i, event in pairs(game) do if event.ask.spellID == 1332768 then id = i end end
         Check(game[id].ask.icons == 256 and game[id].ask.iconFileID, "with the game's icons for it")
-        Check(Reminders.EventColor(id).r == RS.Get("abilityPlayerColor").r, "and its color")
         Check(not Timeline.InEncounter() and Timeline.Encounter() == 7777, "nothing takes it for a real pull")
-        for _, f in ipairs(frames) do
-            local fn = f.scripts.OnUpdate
-            if fn and f:IsShown() and debug.getinfo(fn, "S").source:find("BossBars") then fn(f, 1) end
-        end
-        Check(Text("Spell 1332768") and Text("Short"), "both get a boss timer, under the name you gave it")
-        game[id].tracked = nil
-        RS.Set("bossTrack", true)
-        Check(game[id].tracked, "and a place on the boss timeline")
         Pass(5)
         Check(fired[1] == "timeline:1332768@" .. start + 2 and #fired == 1,
             "an ability on the boss calls a defensive when a pull would, and one that is not stays quiet")
@@ -4645,7 +4343,7 @@ do
 
         local foreign = { id = 5, source = 1, spellID = 1332768, spellName = "Foreign", iconFileID = 5, duration = 20 }
         Fire("ENCOUNTER_TIMELINE_EVENT_ADDED", foreign)
-        Check(not Reminders.IsBossEvent(foreign), "another addon's events are still left alone")
+        Check(not Rehearsal.Owns(foreign), "another addon's events are still left alone")
         Fire("PLAYER_REGEN_DISABLED")
         Check(not Rehearsal.Boss() and not next(game) and Timeline.Encounter() == nil and Active() == 0,
             "combat ends it, with nothing left running")
@@ -4750,9 +4448,6 @@ do
 
         Reminders.TIMELINE[7777] = nil
         RS.Set("bossSource", "timeline")
-        RS.Set("bossTrack", false)
-        RS.Set("bossBars", false)
-        RS.Set("abilityColors", false)
         Flush()
         for key, value in pairs(real) do env[key] = value end
         Reminders.RaidDisplay.Show = realShow
@@ -5509,6 +5204,117 @@ function BossPage.TestOptionsFixes()
     Flush()
 end
 BossPage.TestOptionsFixes()
+
+function BossPage.TestReadyPage()
+    local R, db = ns.Reminders, ns.DB()
+    local I, was, kept = R.Integrations, {}, {}
+    for _, field in ipairs({ "presets", "activePreset", "bossPreset", "abilityBindings", "customReminders",
+        "raidReminders", "integrationRules", "bossOff", "hidden" }) do was[field], db[field] = db[field], nil end
+    for _, key in ipairs({ "enabled", "showIcon", "showText", "voiceOn", "soundOn", "bossSource" }) do
+        kept[key] = RS.Get(key)
+        RS.Set(key, key == "bossSource" and "timeline" or false)
+    end
+    local held = { spec = ns.CurrentSpec, print = ns.Print, kind = R.AbilityKind, timeline = R.TIMELINE[3001],
+        trash = R.TRASH, catalogue = I.Catalogue, info = env.GetSpecializationInfoByID, cvar = env.C_CVar,
+        bigWigs = env.BigWigsLoader, dbm = env.DBM }
+    local role, said, cvars = "DAMAGER", nil, { Sound_EnableAllSound = "1", Sound_EnableDialog = "0" }
+    env.GetSpecializationInfoByID = function(id) return id, "Spec", "", 1, role end
+    env.C_CVar = { GetCVarBool = function(name) return cvars[name] == "1" end,
+        SetCVar = function(name, value) cvars[name] = value end }
+    env.BigWigsLoader, env.DBM = {}, nil
+    ns.Print = function(text) said = text end
+    ns.CurrentSpec = function() return 73, true end
+    local kinds = { [7101] = "group", [7102] = "group", [7103] = "tank", [7201] = "group", [7202] = "tank" }
+    R.AbilityKind = function(sid) return kinds[sid] or "other" end
+    local function Ability(sid) return { spellID = sid, durations = { 5 }, listed = false } end
+    R.TIMELINE[3001] = { [0] = { Ability(7101), Ability(7102), Ability(7103) }, [8] = { Ability(7101) } }
+    R.TRASH = { [900] = { name = "Ours", mobs = { { name = "Mob", spells = { { spellID = 7201 }, { spellID = 7202 } } } } } }
+    local function Cast(sid) return { spellID = sid, name = "Cast " .. sid } end
+    I.Catalogue = function()
+        return { { id = 900, name = "Ours", abilities = { Cast(7201), Cast(7201), Cast(7202) } },
+            { id = 901, name = "Not Ours", abilities = { Cast(7201) } } }
+    end
+    -- One boss ability is already set up, switched off.
+    db.abilityBindings = { ["73"] = { ["3001"] = { [7102] = { enabled = false } } } }
+
+    local function Show()
+        ns.OpenOptionsWindow("Get Ready")
+        Flush()
+    end
+    local function Rules()
+        local out = {}
+        for _, rule in pairs((db.integrationRules or {})["73"] or {}) do out[#out + 1] = rule.trigger.spellID end
+        return out
+    end
+    Show()
+    Check(ns.Options.FIRST_PAGE == ns.Options.NavPage("Get Ready"), "the window opens on Get Ready")
+    Check(Text("Quick Setup") and Text("Set Up") and not Text("Before You Pull"), "which starts with the quick setup")
+    Check(Text("Abilities that hit the whole group (1)")
+        and Text("Casts that hit the whole group in the season's dungeons (1)"),
+        "it offers only what is not set up yet, once each")
+    Check(not db.presets and not db.integrationRules, "and changes nothing until it is used")
+
+    BossPage.Press("Set Up")
+    local mine = db.abilityBindings["73"]["3001"]
+    Check(RS.Get("enabled") and RS.Get("showIcon") and RS.Get("showText") and RS.Get("voiceOn")
+        and RS.Get("bossSource") == "bigwigs", "Set Up switches it all on and takes the boss mod that is loaded")
+    Check(mine[7101].enabled and mine[7102].enabled == false and not mine[7103], "adds what hits the group, not what was off")
+    local rules = Rules()
+    Check(#rules == 1 and rules[1] == 7201, "adds one alert for a cast two enemies share")
+    local list = db.presets["73"].p1.list
+    Check(#list > 0 and said and said == "Set up. Defensives added: " .. #list .. ". Boss abilities: 1. Trash casts: 1.",
+        "adds the spec's defensives, and says what it did")
+    Check(Text("Before You Pull") and not Text("Set Up"), "then the checklist takes its place")
+
+    -- The checklist.
+    Check(Text("1 Thing to Fix") and Text("The game's Dialog sound is off, and the voice plays on it."),
+        "a voice nobody can hear is one thing to fix")
+    BossPage.Press("Turn On")
+    Check(cvars.Sound_EnableDialog == "1" and Text("Ready to Pull"), "which one press fixes")
+    Check(Text("Abilities called: 1.") and Text("Casts called: 1."), "the checklist counts what is called")
+    env.BigWigsLoader = nil
+    Show()
+    Check(Text("BigWigs is chosen but not loaded, so the game's own timeline is used."), "a missing boss mod is named")
+    db.raidReminders = { ["3001"] = { a = { name = "A", trigger = { type = "bwmsg", spellID = 7101 } } } }
+    Show()
+    Check(Text("Waiting for a boss mod you do not have loaded: 1."), "and so are the reminders waiting for it")
+    db.bossOff = { ["3001"] = true }
+    Show()
+    Check(not Text("Your Own Reminders") and Text("No boss ability is called yet."), "a boss switched off does not count")
+    db.bossOff, db.raidReminders = nil, nil
+    RS.Set("enabled", false)
+    ns.OpenOptionsWindow("Callouts")
+    Flush()
+    Show()
+    Check(Text("Switched off, so nothing is called."), "the page is up to date each time it is opened")
+    BossPage.Press("Turn On")
+    Check(RS.Get("enabled") and Text("Ready to Pull"), "switching on is one press too")
+
+    -- Setting up again keeps what the player chose.
+    env.BigWigsLoader = {}
+    RS.Set("bossSource", "timeline")
+    RS.Set("voiceOn", false)
+    BossPage.Press("Quick Setup")
+    Check(Text("Back") and Text("Already on your preset."), "Quick Setup can be opened again")
+    BossPage.Press("Set Up")
+    Check(not RS.Get("voiceOn") and RS.Get("bossSource") == "timeline" and #db.presets["73"].p1.list == #list
+        and #Rules() == 1, "and changes nothing that was set up")
+
+    role = "TANK"
+    BossPage.Press("Quick Setup")
+    Check(Text("The tank hits we know are already on.") and Text("Tank hits in the season's dungeons (1)"),
+        "a tank is offered tank hits on trash")
+    BossPage.Press("Back")
+
+    ns.CurrentSpec, ns.Print, R.AbilityKind, R.TIMELINE[3001] = held.spec, held.print, held.kind, held.timeline
+    R.TRASH, I.Catalogue, env.GetSpecializationInfoByID = held.trash, held.catalogue, held.info
+    env.C_CVar, env.BigWigsLoader, env.DBM = held.cvar, held.bigWigs, held.dbm
+    for field in pairs({ presets = 1, activePreset = 1, bossPreset = 1, abilityBindings = 1, customReminders = 1,
+        raidReminders = 1, integrationRules = 1, bossOff = 1, hidden = 1 }) do db[field] = was[field] end
+    for key, value in pairs(kept) do RS.Set(key, value) end
+    I.Refresh()
+end
+BossPage.TestReadyPage()
 
 Check(rawget(env, "_") == nil, "nothing writes the global _")
 
